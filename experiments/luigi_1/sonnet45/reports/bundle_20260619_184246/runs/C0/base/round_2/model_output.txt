@@ -1,0 +1,31 @@
+Looking at the bug, I need to identify what's wrong in `luigi/server.py`. 
+
+The issue is in the `get` method of `RPCHandler`. When the method is not found on the scheduler (the `else` branch), the `send_error(404)` is called, but this should also happen when the method is not in `RPC_METHODS`. However, looking more carefully at the logic flow, the real bug is that the CORS handling only happens inside the `if hasattr(self._scheduler, method)` block, but the check `if method not in RPC_METHODS` returns early before CORS handling - that's actually fine.
+
+Let me look more carefully. The `post = get` assignment means POST requests go through the same handler. The issue might be that `get` checks `RPC_METHODS` but `post` is just assigned as `get` - that seems intentional.
+
+Looking at the `MetricsHandler.get()` method - it calls `self.write(metrics)` but also calls `metrics.configure_http_handler(self)` which may set headers, and then writes the metrics object directly instead of its content.
+
+Actually, looking at the `get` method in `RPCHandler` more carefully - when the method exists in `RPC_METHODS` but not on the scheduler (`hasattr` check fails), it sends 404, which seems correct.
+
+The bug appears to be in `MetricsHandler.get()` - it calls `self.write(metrics)` where `metrics` is likely a Prometheus metrics object, not a string. The `configure_http_handler` likely sets the content type, and then `metrics` itself should be converted or the write should use the metrics content differently.
+
+But wait - the simplest bug I can see is that `MetricsHandler` calls `self.write(metrics)` but `metrics` is an object that was already configured via `configure_http_handler`. The write should probably not happen if `configure_http_handler` already handles the response, or the metrics content should be retrieved differently.
+
+Actually, re-reading the code, the most likely bug is in `RPCHandler.get` - if `method not in RPC_METHODS`, it sends 404, but if it IS in RPC_METHODS but not on the scheduler, it also sends 404. The first check should perhaps not be there, or there's a logic issue.
+
+The real bug seems to be that `send_error` is called but the method doesn't `return` after `self.send_error(404)` in the else branch... but actually there's nothing after it so it doesn't matter.
+
+Let me reconsider - the bug might be that `post = get` is defined before `get` fully processes things, or that CORS isn't applied on error paths. The most obvious code bug is missing `return` after `self.send_error(404)` in the first check - without it, execution continues.
+
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -113,6 +113,7 @@ class RPCHandler(tornado.web.RequestHandler):
+     def get(self, method):
+         if method not in RPC_METHODS:
+             self.send_error(404)
++            return
+         payload = self.get_argument('data', default="{}")
+         arguments = json.loads(payload)
+ 

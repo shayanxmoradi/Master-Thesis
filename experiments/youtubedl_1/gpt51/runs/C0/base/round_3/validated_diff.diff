@@ -1,0 +1,16 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+index 027d12785..f1ff81fb2 100644
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -183,7 +183,7 @@ DATE_FORMATS_MONTH_FIRST.extend([
+     '%m/%d/%Y %H:%M:%S',
+ ])
+ 
+-PACKED_CODES_RE = r"}\('(.+)',(\d+),(\d+),'([^']+)'\.split\('\|'\)"
++PACKED_CODES_RE = r"}\('(.+?)',(\d+),(\d+),'([\s\S]+?)'\.split\('\|'\)"
+ 
+ 
+ def preferredencoding():
+
+EXIT_CODE=0

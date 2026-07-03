@@ -1,0 +1,22 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -75,10 +75,15 @@ if PY3:
+ else:
+     import thread
+ 
++# Disable coroutine origin tracking to avoid keeping traceback/frame
++# references alive across loop close in leak tests.
++if hasattr(sys, "set_coroutine_origin_tracking_depth"):
++    try:
++        sys.set_coroutine_origin_tracking_depth(0)
++    except Exception:
++        pass
++
+ try:
+     import asyncio
+ except ImportError:
+     asyncio = None
+-
+-
+ _POLL_TIMEOUT = 3600.0

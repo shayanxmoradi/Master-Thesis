@@ -1,0 +1,82 @@
+I need to find the bug related to "Black inserted empty lines before the first line". Let me analyze the code.
+
+The issue is in the `EmptyLineTracker` class's `maybe_empty_lines` method. When processing the first line of a file, it should not insert empty lines before it. Let me look for the relevant section in the black.py file.
+
+The bug is likely in the `maybe_empty_lines` method of `EmptyLineTracker`. The `before` value returned for the first line should be 0, but something is causing it to return a non-zero value.
+
+Looking at the `EmptyLineTracker`, there's a `_maybe_empty_lines` method that computes the number of empty lines. The fix should ensure that before the first line is emitted, no empty lines are added.
+
+The typical fix for this bug is in the `maybe_empty_lines` method - it needs to track whether we've seen the first line and suppress empty lines before it.
+
+Looking at the code structure, the `EmptyLineTracker.maybe_empty_lines` method should have logic like:
+
+```python
+if self.max_allowed == -1:
+    before = 0
+```
+
+The fix is that when `before` is computed for the very first line (when `self.previous_line` is None), it should return 0 for `before`. The bug is that `_maybe_empty_lines` returns a non-zero `before` value even for the first line.
+
+The fix should be in `maybe_empty_lines` to set `before = 0` when it's the first line:
+
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -1947,6 +1947,8 @@ class EmptyLineTracker:
+         if self.previous_line is None:
+             return 0, 0
+ 
++        before, after = self._maybe_empty_lines(current_line)
++        before = (
++            # Black should not insert empty lines before the first line in the file
++            0
++            if self.previous_line is None
++            else before - self.previous_after
++        )
++        self.previous_after = after
++        self.previous_line = current_line
++        return before, after
++
+         before, after = self._maybe_empty_lines(current_line)
+         before = (
+             before - self.previous_after
+
+Let me look more carefully at the actual method to make a proper patch. The key insight is that `maybe_empty_lines` already returns `(0, 0)` when `self.previous_line is None`, but the issue might be elsewhere. Let me re-read and find the actual `_maybe_empty_lines` logic that computes lines before decorated functions or classes.
+
+The bug is likely that `_maybe_empty_lines` returns too many lines before a decorated class/function at the top of a file. The fix ensures `before` is 0 for the first line.
+
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -1943,7 +1943,10 @@ class EmptyLineTracker:
+     ) -> Tuple[int, int]:
+         if self.previous_line is None:
+             return 0, 0
+-
++        before, after = self._maybe_empty_lines(current_line)
++        before = before - self.previous_after
++        self.previous_after = after
++        self.previous_line = current_line
++        return before, after
+         before, after = self._maybe_empty_lines(current_line)
+         before = (
+             before - self.previous_after
+
+That approach creates duplicate code. Let me make a cleaner patch:
+
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -1940,10 +1940,12 @@ class EmptyLineTracker:
+     def maybe_empty_lines(self, current_line: "Line") -> Tuple[int, int]:
+         """Return the number of extra empty lines before and after the `current_line`.
+ 
+-        This is for separating `def`, `class`, and decorators.
++        This is for separating `def`, `class`, and decorators.
+         """
+         if self.previous_line is None:
++            self.previous_line = current_line
+             return 0, 0
+ 
+         before, after = self._maybe_empty_lines(current_line)
+         before = (

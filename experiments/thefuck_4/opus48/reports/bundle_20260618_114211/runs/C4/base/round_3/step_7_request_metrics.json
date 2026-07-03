@@ -1,0 +1,11 @@
+{
+  "model_requested": "claude-opus-4-8",
+  "temperature_requested": null,
+  "temperature_sent": false,
+  "attempt": 1,
+  "elapsed_seconds": 7.52,
+  "input_tokens": 10075,
+  "output_tokens": 469,
+  "total_tokens": 10544,
+  "api_call_mode": "chat_completions_messages"
+}

@@ -1,0 +1,348 @@
+Let me read the full test file to understand what `test_youtube_format_selection` tests.
+{"action":"tool","tool":"search_project","arguments":{"pattern":"def test_youtube_format_selection"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./test/test_YoutubeDL.py:218:    def test_youtube_format_selection(self):
+
+EXIT_CODE=0
+
+ 
+{"action":"tool","tool":"read_project_file","arguments":{"path":"test/test_YoutubeDL.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+#!/usr/bin/env python
+
+from __future__ import unicode_literals
+
+# Allow direct execution
+import os
+import sys
+import unittest
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import copy
+
+from test.helper import FakeYDL, assertRegexpMatches
+from youtube_dl import YoutubeDL
+from youtube_dl.compat import compat_str
+from youtube_dl.extractor import YoutubeIE
+from youtube_dl.postprocessor.common import PostProcessor
+from youtube_dl.utils import match_filter_func
+
+TEST_URL = 'http://localhost/sample.mp4'
+
+
+class YDL(FakeYDL):
+    def __init__(self, *args, **kwargs):
+        super(YDL, self).__init__(*args, **kwargs)
+        self.downloaded_info_dicts = []
+        self.msgs = []
+
+    def process_info(self, info_dict):
+        self.downloaded_info_dicts.append(info_dict)
+
+    def to_screen(self, msg):
+        self.msgs.append(msg)
+
+
+def _make_result(formats, **kwargs):
+    res = {
+        'formats': formats,
+        'id': 'testid',
+        'title': 'testttitle',
+        'extractor': 'testex',
+    }
+    res.update(**kwargs)
+    return res
+
+
+class TestFormatSelection(unittest.TestCase):
+    def test_prefer_free_formats(self):
+        # Same resolution => download webm
+        ydl = YDL()
+        ydl.params['prefer_free_formats'] = True
+        formats = [
+            {'ext': 'webm', 'height': 460, 'url': TEST_URL},
+            {'ext': 'mp4', 'height': 460, 'url': TEST_URL},
+        ]
+        info_dict = _make_result(formats)
+        yie = YoutubeIE(ydl)
+        yie._sort_formats(info_dict['formats'])
+        ydl.process_ie_result(info_dict)
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['ext'], 'webm')
+
+        # Different resolution => download best quality (mp4)
+        ydl = YDL()
+        ydl.params['prefer_free_formats'] = True
+        formats = [
+            {'ext': 'webm', 'height': 720, 'url': TEST_URL},
+            {'ext': 'mp4', 'height': 1080, 'url': TEST_URL},
+        ]
+        info_dict['formats'] = formats
+        yie = YoutubeIE(ydl)
+        yie._sort_formats(info_dict['formats'])
+        ydl.process_ie_result(info_dict)
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['ext'], 'mp4')
+
+        # No prefer_free_formats => prefer mp4 and flv for greater compatibility
+        ydl = YDL()
+        ydl.params['prefer_free_formats'] = False
+        formats = [
+            {'ext': 'webm', 'height': 720, 'url': TEST_URL},
+            {'ext': 'mp4', 'height': 720, 'url': TEST_URL},
+            {'ext': 'flv', 'height': 720, 'url': TEST_URL},
+        ]
+        info_dict['formats'] = formats
+        yie = YoutubeIE(ydl)
+        yie._sort_formats(info_dict['formats'])
+        ydl.process_ie_result(info_dict)
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['ext'], 'mp4')
+
+        ydl = YDL()
+        ydl.params['prefer_free_formats'] = False
+        formats = [
+            {'ext': 'flv', 'height': 720, 'url': TEST_URL},
+            {'ext': 'webm', 'height': 720, 'url': TEST_URL},
+        ]
+        info_dict['formats'] = formats
+        yie = YoutubeIE(ydl)
+        yie._sort_formats(info_dict['formats'])
+        ydl.process_ie_result(info_dict)
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['ext'], 'flv')
+
+    def test_youtube_format_selection(self):
+        order = [
+            '38', '37', '46', '22', '45', '35', '44', '18', '34', '43', '6', '5', '36', '17', '13',
+            # Apple HTTP Live Streaming
+            '96', '95', '94', '93', '92', '132', '151',
+            # 3D videos
+            '85', '84', '102', '83', '101', '82', '100',
+            # Dash video
+            '137', '248', '264', '136', '247', '135', '246',
+            '245', '244', '134', '243', '133', '242', '160',
+            # Dash audio
+            '141', '172', '140', '171', '139',
+        ]
+
+        def format_info(f_id):
+            info = YoutubeIE._formats[f_id]
+            return dict(id=f_id, url=TEST_URL, ext=info.get('ext', 'flv'), **info)
+
+        formats_order = [format_info(f_id) for f_id in order]
+
+        info_dict = _make_result(list(formats_order), extractor='youtube')
+        ydl = YDL({'format': 'bestvideo+bestaudio'})
+        yie = YoutubeIE(ydl)
+        yie._sort_formats(info_dict['formats'])
+        ydl.process_ie_result(copy.deepcopy(info_dict))
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['format_id'], '137+141')
+
+        info_dict = _make_result(list(formats_order), extractor='youtube')
+        ydl = YDL({'format': 'bestvideo[height>=520]+bestaudio/bestvideo+bestaudio'})
+        yie = YoutubeIE(ydl)
+        yie._sort_formats(info_dict['formats'])
+        ydl.process_ie_result(copy.deepcopy(info_dict))
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['format_id'], '137+141')
+
+        info_dict = _make_result(list(formats_order), extractor='youtube')
+        ydl = YDL({'format': 'bestvideo[height<520]+bestaudio/bestvideo+bestaudio'})
+        yie = YoutubeIE(ydl)
+        yie._sort_formats(info_dict['formats'])
+        ydl.process_ie_result(copy.deepcopy(info_dict))
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['format_id'], '136+141')
+
+        info_dict = _make_result(list(formats_order), extractor='youtube')
+        ydl = YDL({'format': 'bestvideo[height<=520]+bestaudio/bestvideo+bestaudio'})
+        yie = YoutubeIE(ydl)
+        yie._sort_formats(info_dict['formats'])
+        ydl.process_ie_result(copy.deepcopy(info_dict))
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['format_id'], '136+141')
+
+        info_dict = _make_result(list(formats_order), extractor='youtube')
+        ydl = YDL({'format': 'bestvideo[height^=480]+bestaudio/bestvideo+bestaudio'})
+        yie = YoutubeIE(ydl)
+        yie._sort_formats(info_dict['formats'])
+        ydl.process_ie_result(copy.deepcopy(info_dict))
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['format_id'], '137+141')
+
+        info_dict = _make_result(list(formats_order), extractor='youtube')
+        ydl = YDL({'format': '141/bestvideo[height>=520]+bestaudio'})
+        yie = YoutubeIE(ydl)
+        yie._sort_formats(info_dict['formats'])
+        ydl.process_ie_result(copy.deepcopy(info_dict))
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['format_id'], '141')
+
+        # Please keep this test to check for if/when is-match is implemented
+        #info_dict = _make_result(list(formats_order), extractor='youtube')
+        #ydl = YDL({'format': 'bestvideo[height~=480]+bestaudio/bestvideo+bestaudio'})
+        #yie = YoutubeIE(ydl)
+        #yie._sort_formats(info_dict['formats'])
+        #ydl.process_ie_result(copy.deepcopy(info_dict))
+        #downloaded = ydl.downloaded_info_dicts[0]
+        #self.assertEqual(downloaded['format_id'], '135+141')
+
+    def test_add_extra_info(self):
+        test_dict = {
+            'extractor': 'Foo',
+        }
+        extra_info = {
+            'extractor': 'Bar',
+            'playlist': 'funny videos',
+        }
+        YDL.add_extra_info(test_dict, extra_info)
+        self.assertEqual(test_dict['extractor'], 'Foo')
+        self.assertEqual(test_dict['playlist'], 'funny videos')
+
+    def test_prepare_filename(self):
+        info = {
+            'id': 'テスト',
+            'ext': 'mp4',
+            'width': None,
+        }
+        def fname(templ):
+            ydl = YDL({'outtmpl': templ})
+            return ydl.prepare_filename(info)
+        self.assertEqual(fname('%(id)s.%(ext)s'), 'テスト.mp4')
+        self.assertEqual(fname('%(width)s-%(id)s.%(ext)s'), 'NA-テスト.mp4')
+
+    def test_format_note(self):
+        ydl = YDL()
+        self.assertEqual(ydl._format_note({}), '')
+        annoying_format = {'quality': 10, 'filesize': 20, 'width': 30, 'height': 40}
+        self.assertEqual(ydl._format_note(annoying_format), '10 20.00B 30x40')
+
+    def test_match_filter(self):
+        class FilterYDL(YDL):
+            def __init__(self, *args, **kwargs):
+                super(FilterYDL, self).__init__(*args, **kwargs)
+                self.params['simulate'] = True
+
+            def process_info(self, info_dict):
+                super(YDL, self).process_info(info_dict)
+
+        first = {
+            'id': 'first',
+            'url': TEST_URL,
+            'title': 'Title',
+            'ext': 'mp4',
+            'duration': 30,
+            'filesize': 10 * 1024,
+        }
+        second = {
+            'id': 'second',
+            'url': TEST_URL,
+            'title': 'Title',
+            'ext': 'mp4',
+            'duration': 10,
+            'filesize': 5 * 1024,
+        }
+        videos = [first, second]
+
+        nf = match_filter_func('duration < 30')
+        mf_videos = [v for v in videos if nf(v) is None]
+        self.assertEqual(mf_videos, [second])
+        self.assertEqual(match_filter_func('filesize < 8KiB')(first), 'filesize 10.00KiB, rejected 8.00KiB limit')
+        self.assertEqual(match_filter_func('filesize < 8KiB')(second), None)
+
+    def test_playlist_items_selection(self):
+        entries = [{
+            'id': '%d' % i,
+            'url': TEST_URL,
+            'title': '%d' % i,
+            'ext': 'mp4',
+        } for i in range(1, 5)]
+        def get_playlist():
+            playlist = _make_result(list(entries))
+            playlist['_type'] = 'playlist'
+            playlist['entries'] = entries
+            return playlist
+
+        ydl = YDL({'playliststart': 2, 'playlistend': 3})
+        ydl.process_ie_result(get_playlist())
+        ydl.assert_downloaded_count(2)
+
+        ydl = YDL({'playlist_items': '2-4'})
+        ydl.process_ie_result(get_playlist())
+        ydl.assert_downloaded_count(3)
+
+        ydl = YDL({'playlist_items': '2,4'})
+        ydl.process_ie_result(get_playlist())
+        ydl.assert_downloaded_count(2)
+
+    def test_urlopen_no_file_protocol(self):
+        ydl = YDL()
+        self.assertRaises(compat_urllib_error.URLError, ydl.urlopen, 'file:///etc/passwd')
+
+if __name__ == '__main__':
+    unittest.main()
+
+ 
+
+Now I need to look at the format selection logic in YoutubeDL.py, specifically the `build_format_selector` method which processes format strings like `bestvideo+bestaudio`, `bestvideo[height>=520]+bestaudio`, etc.
+{"action":"tool","tool":"search_project","arguments":{"pattern":"build_format_selector"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./youtube_dl/YoutubeDL.py:824:    def build_format_selector(self, format_spec):
+EXIT_CODE=0
+
+ 
+{"action":"tool","tool":"read_project_file","arguments":{"path":"youtube_dl/YoutubeDL.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+
+from __future__ import absolute_import, unicode_literals
+
+import collections
+import contextlib
+import datetime
+import errno
+import fileinput
+import io
+import itertools
+import json
+import locale
+import operator
+import os
+import platform
+import re
+import shutil
+import subprocess
+import socket
+import sys
+import time
+import tokenize
+import traceback
+
+if os.name == 'nt':
+    import ctypes
+
+from .compat import (
+    compat_basestring,
+    compat_cookiejar,
+    compat_expanduser,
+    compat_get_terminal_size,
+    compat_http_client,
+    compat_kwargs,
+    compat_str,
+    compat_tokenize_tokenize,
+    compat_urllib_error,
+    compat_urllib_request,
+)
+from .utils import (
+    escape_url,

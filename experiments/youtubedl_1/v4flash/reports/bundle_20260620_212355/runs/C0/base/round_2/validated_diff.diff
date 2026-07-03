@@ -1,0 +1,20 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+index 027d12785..43ad284b0 100644
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -524,6 +524,12 @@ def sanitize_path(s):
+     """Sanitizes and normalizes path on Windows"""
+     if sys.platform != 'win32':
+         return s
++
++    def remove_start(s, start):
++        if s.startswith(start):
++            return s[len(start):]
++        return s
++
+     drive_or_unc, _ = os.path.splitdrive(s)
+     if sys.version_info < (2, 7) and not drive_or_unc:
+         drive_or_unc, _ = os.path.splitunc(s)
+
+EXIT_CODE=0

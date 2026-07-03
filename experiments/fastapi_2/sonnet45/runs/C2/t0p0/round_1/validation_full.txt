@@ -1,0 +1,469 @@
+CASE_ID=validation_pipeline_fastapi_2_claudesonnet45_full_c4_10_allx3_v1
+CONDITION=C2
+TEMPERATURE_LABEL=t0p0
+ROUND=1
+MODEL_REQUESTED=claude-sonnet-4-5
+VALIDATION_DIR=/home/workspace/validation_pipeline_fastapi_2_claudesonnet45_full_c4_10_allx3_v1_claudesonnet45_C2_t0p0_r1/project
+PATCH_ORIGINAL=validation_pipeline_fastapi_2_claudesonnet45_full_c4_10_allx3_v1_C2_t0p0_round1_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "fastapi/routing.py"
+  ],
+  "hunks": 1,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 1,
+    "hunks_reanchored": 1,
+    "warnings": []
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -193,7 +193,7 @@ class APIWebSocketRoute(routing.WebSocketRoute):
+         self.app = websocket_session(
+             get_websocket_app(
+                 dependant=self.dependant,
+-                dependency_overrides_provider=dependency_overrides_provider,
++                dependency_overrides_provider=dependency_overrides_provider or self,
+             )
+         )
+         self.path_regex, self.path_format, self.param_convertors = compile_path(path)
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -227,7 +227,7 @@ class APIWebSocketRoute(routing.WebSocketRoute):
+         self.app = websocket_session(
+             get_websocket_app(
+                 dependant=self.dependant,
+-                dependency_overrides_provider=dependency_overrides_provider,
++                dependency_overrides_provider=dependency_overrides_provider or self,
+             )
+         )
+         self.path_regex, self.path_format, self.param_convertors = compile_path(path)
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_router_ws_depends_with_override _____________________
+
+    def test_router_ws_depends_with_override():
+        client = TestClient(app)
+        app.dependency_overrides[ws_dependency] = lambda: "Override"
+        with client.websocket_connect("/router-ws-depends/") as websocket:
+>           assert websocket.receive_text() == "Override"
+E           AssertionError: assert 'Socket Dependency' == 'Override'
+E             - Override
+E             + Socket Dependency
+
+../../validation_case/validation_pipeline_fastapi_2_claudesonnet45_full_c4_10_allx3_v1/fastapi/tests/test_ws_router.py:92: AssertionError
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+  /home/env/lib/python3.8/site-packages/aiofiles/os.py:10: DeprecationWarning: "@coroutine" decorator is deprecated since Python 3.8, use "async def" instead
+    def run(*args, loop=None, executor=None, **kwargs):
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_ws_router.py::test_router_ws_depends_with_override - Assert...
+1 failed, 6 warnings in 0.35s
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_router_ws_depends_with_override _____________________
+
+    def test_router_ws_depends_with_override():
+        client = TestClient(app)
+        app.dependency_overrides[ws_dependency] = lambda: "Override"
+        with client.websocket_connect("/router-ws-depends/") as websocket:
+>           assert websocket.receive_text() == "Override"
+E           AssertionError: assert 'Socket Dependency' == 'Override'
+E             - Override
+E             + Socket Dependency
+
+../../validation_case/validation_pipeline_fastapi_2_claudesonnet45_full_c4_10_allx3_v1/fastapi/tests/test_ws_router.py:92: AssertionError
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+  /home/env/lib/python3.8/site-packages/aiofiles/os.py:10: DeprecationWarning: "@coroutine" decorator is deprecated since Python 3.8, use "async def" instead
+    def run(*args, loop=None, executor=None, **kwargs):
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_ws_router.py::test_router_ws_depends_with_override - Assert...
+1 failed, 6 warnings in 0.39s
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_router_ws_depends_with_override _____________________
+
+    def test_router_ws_depends_with_override():
+        client = TestClient(app)
+        app.dependency_overrides[ws_dependency] = lambda: "Override"
+        with client.websocket_connect("/router-ws-depends/") as websocket:
+>           assert websocket.receive_text() == "Override"
+E           AssertionError: assert 'Socket Dependency' == 'Override'
+E             - Override
+E             + Socket Dependency
+
+../../validation_case/validation_pipeline_fastapi_2_claudesonnet45_full_c4_10_allx3_v1/fastapi/tests/test_ws_router.py:92: AssertionError
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+  /home/env/lib/python3.8/site-packages/aiofiles/os.py:10: DeprecationWarning: "@coroutine" decorator is deprecated since Python 3.8, use "async def" instead
+    def run(*args, loop=None, executor=None, **kwargs):
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_ws_router.py::test_router_ws_depends_with_override - Assert...
+1 failed, 6 warnings in 0.34s
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+
+EXIT_CODE=0
+
+----- AFTER_TESTS -----
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_router_ws_depends_with_override _____________________
+
+    def test_router_ws_depends_with_override():
+        client = TestClient(app)
+        app.dependency_overrides[ws_dependency] = lambda: "Override"
+>       with client.websocket_connect("/router-ws-depends/") as websocket:
+
+../../validation_case/validation_pipeline_fastapi_2_claudesonnet45_full_c4_10_allx3_v1/fastapi/tests/test_ws_router.py:91: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/home/env/lib/python3.8/site-packages/starlette/testclient.py:444: in websocket_connect
+    super().request("GET", url, **kwargs)
+/home/env/lib/python3.8/site-packages/requests/sessions.py:530: in request
+    resp = self.send(prep, **send_kwargs)
+/home/env/lib/python3.8/site-packages/requests/sessions.py:643: in send
+    r = adapter.send(request, **kwargs)
+/home/env/lib/python3.8/site-packages/starlette/testclient.py:145: in send
+    session = WebSocketTestSession(self.app, scope)
+/home/env/lib/python3.8/site-packages/starlette/testclient.py:277: in __init__
+    message = self.receive()
+/home/env/lib/python3.8/site-packages/starlette/testclient.py:339: in receive
+    raise message
+/home/env/lib/python3.8/site-packages/starlette/testclient.py:300: in _run
+    self._loop.run_until_complete(self.app(scope, receive, send))
+/usr/local/lib/python3.8/asyncio/base_events.py:616: in run_until_complete
+    return future.result()
+fastapi/applications.py:149: in __call__
+    await super().__call__(scope, receive, send)
+/home/env/lib/python3.8/site-packages/starlette/applications.py:102: in __call__
+    await self.middleware_stack(scope, receive, send)
+/home/env/lib/python3.8/site-packages/starlette/middleware/errors.py:146: in __call__
+    await self.app(scope, receive, send)
+/home/env/lib/python3.8/site-packages/starlette/exceptions.py:58: in __call__
+    await self.app(scope, receive, send)
+/home/env/lib/python3.8/site-packages/starlette/routing.py:550: in __call__
+    await route.handle(scope, receive, send)
+/home/env/lib/python3.8/site-packages/starlette/routing.py:283: in handle
+    await self.app(scope, receive, send)
+/home/env/lib/python3.8/site-packages/starlette/routing.py:57: in app
+    await func(session)
+fastapi/routing.py:199: in app
+    solved_result = await solve_dependencies(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def solve_dependencies(
+        *,
+        request: Union[Request, WebSocket],
+        dependant: Dependant,
+        body: Optional[Union[Dict[str, Any], FormData]] = None,
+        background_tasks: BackgroundTasks = None,
+        response: Response = None,
+        dependency_overrides_provider: Any = None,
+        dependency_cache: Dict[Tuple[Callable, Tuple[str]], Any] = None,
+    ) -> Tuple[
+        Dict[str, Any],
+        List[ErrorWrapper],
+        Optional[BackgroundTasks],
+        Response,
+        Dict[Tuple[Callable, Tuple[str]], Any],
+    ]:
+        values: Dict[str, Any] = {}
+        errors: List[ErrorWrapper] = []
+        response = response or Response(
+            content=None,
+            status_code=None,  # type: ignore
+            headers=None,
+            media_type=None,
+            background=None,
+        )
+        dependency_cache = dependency_cache or {}
+        sub_dependant: Dependant
+        for sub_dependant in dependant.dependencies:
+            sub_dependant.call = cast(Callable, sub_dependant.call)
+            sub_dependant.cache_key = cast(
+                Tuple[Callable, Tuple[str]], sub_dependant.cache_key
+            )
+            call = sub_dependant.call
+            use_sub_dependant = sub_dependant
+            if (
+                dependency_overrides_provider
+>               and dependency_overrides_provider.dependency_overrides
+            ):
+E           AttributeError: 'APIWebSocketRoute' object has no attribute 'dependency_overrides'
+
+fastapi/dependencies/utils.py:458: AttributeError
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+  /home/env/lib/python3.8/site-packages/aiofiles/os.py:10: DeprecationWarning: "@coroutine" decorator is deprecated since Python 3.8, use "async def" instead
+    def run(*args, loop=None, executor=None, **kwargs):
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_ws_router.py::test_router_ws_depends_with_override - Attrib...
+1 failed, 6 warnings in 0.40s
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_router_ws_depends_with_override _____________________
+
+    def test_router_ws_depends_with_override():
+        client = TestClient(app)
+        app.dependency_overrides[ws_dependency] = lambda: "Override"
+>       with client.websocket_connect("/router-ws-depends/") as websocket:
+
+../../validation_case/validation_pipeline_fastapi_2_claudesonnet45_full_c4_10_allx3_v1/fastapi/tests/test_ws_router.py:91: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/home/env/lib/python3.8/site-packages/starlette/testclient.py:444: in websocket_connect
+    super().request("GET", url, **kwargs)
+/home/env/lib/python3.8/site-packages/requests/sessions.py:530: in request
+    resp = self.send(prep, **send_kwargs)
+/home/env/lib/python3.8/site-packages/requests/sessions.py:643: in send
+    r = adapter.send(request, **kwargs)
+/home/env/lib/python3.8/site-packages/starlette/testclient.py:145: in send
+    session = WebSocketTestSession(self.app, scope)
+/home/env/lib/python3.8/site-packages/starlette/testclient.py:277: in __init__
+    message = self.receive()
+/home/env/lib/python3.8/site-packages/starlette/testclient.py:339: in receive
+    raise message
+/home/env/lib/python3.8/site-packages/starlette/testclient.py:300: in _run
+    self._loop.run_until_complete(self.app(scope, receive, send))
+/usr/local/lib/python3.8/asyncio/base_events.py:616: in run_until_complete
+    return future.result()
+fastapi/applications.py:149: in __call__
+    await super().__call__(scope, receive, send)
+/home/env/lib/python3.8/site-packages/starlette/applications.py:102: in __call__
+    await self.middleware_stack(scope, receive, send)
+/home/env/lib/python3.8/site-packages/starlette/middleware/errors.py:146: in __call__
+    await self.app(scope, receive, send)
+/home/env/lib/python3.8/site-packages/starlette/exceptions.py:58: in __call__
+    await self.app(scope, receive, send)
+/home/env/lib/python3.8/site-packages/starlette/routing.py:550: in __call__
+    await route.handle(scope, receive, send)
+/home/env/lib/python3.8/site-packages/starlette/routing.py:283: in handle
+    await self.app(scope, receive, send)
+/home/env/lib/python3.8/site-packages/starlette/routing.py:57: in app
+    await func(session)
+fastapi/routing.py:199: in app
+    solved_result = await solve_dependencies(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def solve_dependencies(
+        *,
+        request: Union[Request, WebSocket],
+        dependant: Dependant,
+        body: Optional[Union[Dict[str, Any], FormData]] = None,
+        background_tasks: BackgroundTasks = None,
+        response: Response = None,
+        dependency_overrides_provider: Any = None,
+        dependency_cache: Dict[Tuple[Callable, Tuple[str]], Any] = None,
+    ) -> Tuple[
+        Dict[str, Any],
+        List[ErrorWrapper],
+        Optional[BackgroundTasks],
+        Response,
+        Dict[Tuple[Callable, Tuple[str]], Any],
+    ]:
+        values: Dict[str, Any] = {}
+        errors: List[ErrorWrapper] = []
+        response = response or Response(
+            content=None,
+            status_code=None,  # type: ignore
+            headers=None,
+            media_type=None,
+            background=None,
+        )
+        dependency_cache = dependency_cache or {}
+        sub_dependant: Dependant
+        for sub_dependant in dependant.dependencies:
+            sub_dependant.call = cast(Callable, sub_dependant.call)
+            sub_dependant.cache_key = cast(
+                Tuple[Callable, Tuple[str]], sub_dependant.cache_key
+            )
+            call = sub_dependant.call
+            use_sub_dependant = sub_dependant
+            if (
+                dependency_overrides_provider
+>               and dependency_overrides_provider.dependency_overrides
+            ):
+E           AttributeError: 'APIWebSocketRoute' object has no attribute 'dependency_overrides'
+
+fastapi/dependencies/utils.py:458: AttributeError
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+  /home/env/lib/python3.8/site-packages/aiofiles/os.py:10: DeprecationWarning: "@coroutine" decorator is deprecated since Python 3.8, use "async def" instead
+    def run(*args, loop=None, executor=None, **kwargs):
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_ws_router.py::test_router_ws_depends_with_override - Attrib...
+1 failed, 6 warnings in 0.43s
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_router_ws_depends_with_override _____________________
+
+    def test_router_ws_depends_with_override():
+        client = TestClient(app)
+        app.dependency_overrides[ws_dependency] = lambda: "Override"
+>       with client.websocket_connect("/router-ws-depends/") as websocket:
+
+../../validation_case/validation_pipeline_fastapi_2_claudesonnet45_full_c4_10_allx3_v1/fastapi/tests/test_ws_router.py:91: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/home/env/lib/python3.8/site-packages/starlette/testclient.py:444: in websocket_connect
+    super().request("GET", url, **kwargs)
+/home/env/lib/python3.8/site-packages/requests/sessions.py:530: in request
+    resp = self.send(prep, **send_kwargs)
+/home/env/lib/python3.8/site-packages/requests/sessions.py:643: in send
+    r = adapter.send(request, **kwargs)
+/home/env/lib/python3.8/site-packages/starlette/testclient.py:145: in send
+    session = WebSocketTestSession(self.app, scope)
+/home/env/lib/python3.8/site-packages/starlette/testclient.py:277: in __init__
+    message = self.receive()
+/home/env/lib/python3.8/site-packages/starlette/testclient.py:339: in receive
+    raise message
+/home/env/lib/python3.8/site-packages/starlette/testclient.py:300: in _run
+    self._loop.run_until_complete(self.app(scope, receive, send))
+/usr/local/lib/python3.8/asyncio/base_events.py:616: in run_until_complete
+    return future.result()
+fastapi/applications.py:149: in __call__
+    await super().__call__(scope, receive, send)
+/home/env/lib/python3.8/site-packages/starlette/applications.py:102: in __call__
+    await self.middleware_stack(scope, receive, send)
+/home/env/lib/python3.8/site-packages/starlette/middleware/errors.py:146: in __call__
+    await self.app(scope, receive, send)
+/home/env/lib/python3.8/site-packages/starlette/exceptions.py:58: in __call__
+    await self.app(scope, receive, send)
+/home/env/lib/python3.8/site-packages/starlette/routing.py:550: in __call__
+    await route.handle(scope, receive, send)
+/home/env/lib/python3.8/site-packages/starlette/routing.py:283: in handle
+    await self.app(scope, receive, send)
+/home/env/lib/python3.8/site-packages/starlette/routing.py:57: in app
+    await func(session)
+fastapi/routing.py:199: in app
+    solved_result = await solve_dependencies(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def solve_dependencies(
+        *,
+        request: Union[Request, WebSocket],
+        dependant: Dependant,
+        body: Optional[Union[Dict[str, Any], FormData]] = None,
+        background_tasks: BackgroundTasks = None,
+        response: Response = None,
+        dependency_overrides_provider: Any = None,
+        dependency_cache: Dict[Tuple[Callable, Tuple[str]], Any] = None,
+    ) -> Tuple[
+        Dict[str, Any],
+        List[ErrorWrapper],
+        Optional[BackgroundTasks],
+        Response,
+        Dict[Tuple[Callable, Tuple[str]], Any],
+    ]:
+        values: Dict[str, Any] = {}
+        errors: List[ErrorWrapper] = []
+        response = response or Response(
+            content=None,
+            status_code=None,  # type: ignore
+            headers=None,
+            media_type=None,
+            background=None,
+        )
+        dependency_cache = dependency_cache or {}
+        sub_dependant: Dependant
+        for sub_dependant in dependant.dependencies:
+            sub_dependant.call = cast(Callable, sub_dependant.call)
+            sub_dependant.cache_key = cast(
+                Tuple[Callable, Tuple[str]], sub_dependant.cache_key
+            )
+            call = sub_dependant.call
+            use_sub_dependant = sub_dependant
+            if (
+                dependency_overrides_provider
+>               and dependency_overrides_provider.dependency_overrides
+            ):
+E           AttributeError: 'APIWebSocketRoute' object has no attribute 'dependency_overrides'
+
+fastapi/dependencies/utils.py:458: AttributeError
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+  /home/env/lib/python3.8/site-packages/aiofiles/os.py:10: DeprecationWarning: "@coroutine" decorator is deprecated since Python 3.8, use "async def" instead
+    def run(*args, loop=None, executor=None, **kwargs):
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_ws_router.py::test_router_ws_depends_with_override - Attrib...
+1 failed, 6 warnings in 0.39s
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+APPLY_MODE=default
+APPLY_EXIT_CODE=0
+VALIDATION_STATUS=failed
+FAILURE_TYPE=failed_tests
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

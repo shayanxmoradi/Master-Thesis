@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/sanic/log.py b/sanic/log.py\nindex 5488c5f..d071853 100644\n--- a/sanic/log.py\n+++ b/sanic/log.py\n@@ -1,5 +1,4 @@\n import logging\n import sys\n-import copy\n \n \n LOGGING_CONFIG_DEFAULTS = dict(\n@@ -52,10 +51,3 @@\n     },\n )\n \n-# Store the original default configuration in a private variable.\n-_LOGGING_CONFIG_DEFAULTS_BASE = LOGGING_CONFIG_DEFAULTS\n-\n-# Replace the global dict with a function that returns a deep copy of the base.\n-# This ensures that any modifications made by callers do not affect the original\n-# default configuration, preventing side-effects across different parts of the\n-# application or test runs.\n-LOGGING_CONFIG_DEFAULTS = lambda: copy.deepcopy(_LOGGING_CONFIG_DEFAULTS_BASE)\n \n \n logger = logging.getLogger(\"sanic.root\")\n"
+  }
+}

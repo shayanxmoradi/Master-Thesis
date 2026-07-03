@@ -1,0 +1,3 @@
+I need to see the specific area around line 289 in ioloop.py to understand the leak. Let me look at the `current` and related methods.
+
+{"action": "tool", "tool": "search_project", "arguments": {"pattern": "def current"}}

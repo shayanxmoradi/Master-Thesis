@@ -1,0 +1,37 @@
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -1,4 +1,4 @@
+-# -*- coding: utf-8 -*-
++# -*- coding: utf-8 -*-s
+ #
+ # Copyright 2012-2015 Spotify AB
+ #
+@@ -19,6 +19,7 @@
+ import atexit
+ import datetime
+ import json
++import calendar
+ import logging
+ import os
+ import signal
+@@ -233,8 +233,8 @@
+ def from_utc(utcTime, fmt=None):
+     """convert UTC time string to time.struct_time: change datetime.datetime to time, return time.struct_time type"""
+     if fmt is None:
+-        try_formats = ["%Y-%m-%d %H:%M:%S.%f", "%Y-%m-%d %H:%M:%S"]
++        try_formats = ["%Y-%m-%d %H:%M:%S.%f", "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S.%f", "%Y-%m-%dT%H:%M:%S"]
+     else:
+         try_formats = [fmt]
+ 
+@@ -242,7 +242,7 @@
+         try:
+             time_struct = datetime.datetime.strptime(utcTime, fmt)
+         except ValueError:
+             pass
+         else:
+-            date = int(time.mktime(time_struct.timetuple()))
++            date = int(calendar.timegm(time_struct.timetuple()))
+             return date
+     else:
+         raise ValueError("No UTC format matches {}".format(utcTime))

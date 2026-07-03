@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "run_safe_command",
+  "arguments": {
+    "command": "cd /root && git log --oneline -10 2>/dev/null || git -C /home log --oneline -10 2>/dev/null || find / -name '.git' -maxdepth 5 -type d 2>/dev/null | head -5"
+  }
+}

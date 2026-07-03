@@ -1,0 +1,52 @@
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -24,7 +24,7 @@
+ from tornado.log import gen_log, app_log
+ from tornado.util import GzipDecompressor
+ 
+-
++from typing import Any
+ from typing import cast, Optional, Type, Awaitable, Callable, Union, Tuple
+ 
+ 
+@@ -417,7 +417,32 @@
+             crlf = await self.stream.read_bytes(2)
+             assert crlf == b"\r\n"
+ 
+-    async def _read_body_until_close(
+-        self, delegate: httputil.HTTPMessageDelegate
+-    ) -> N
+-...[truncated]
++    async def _read_body_until_close(
++        self, delegate: httputil.HTTPMessageDelegate
++    ) -> None:
++        """Read the body until the server closes the connection.
++
++        This is used for responses that do not have a Content-Length and
++        are not otherwise delimited (i.e. no ``Transfer-Encoding``).
++        """
++        # Similar to _read_fixed_body and _read_chunked_body, but loops
++        # until the stream is closed.
++        while True:
++            try:
++                body = await self.stream.read_bytes(
++                    self.params.chunk_size, partial=True
++                )
++            except iostream.StreamClosedError:
++                # Normal termination of read-until-close.
++                break
++
++            if not body:
++                # No more data.
++                break
++
++            if not self._write_finished or self.is_client:
++                with _ExceptionLoggingContext(app_log):
++                    ret = delegate.data_received(body)
++                    if ret is not None:
++                        # Delegate may return a Future.
++                        await cast(Awaitable[Any], ret)
++
++        # When we reach here, the stream has been closed and there is no more
++        # body data to read.

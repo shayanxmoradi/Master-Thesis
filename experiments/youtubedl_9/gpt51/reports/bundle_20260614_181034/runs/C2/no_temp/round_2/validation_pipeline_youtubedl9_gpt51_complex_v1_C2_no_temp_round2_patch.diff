@@ -1,0 +1,39 @@
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+index 6fbcafe..c045be3 100644
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -1484,7 +1484,24 @@ class YoutubeDL(object):
+         formats = info_dict.get('formats')
+         if formats is None:
+             formats = [info_dict]
+-        formats = list(filter(lambda f: f.get('preference') is None or f['preference'] >= -1000, formats))
++
++        # Filter out formats with very low preference unless all formats are of
++        # such kind. Some extractors (notably YouTube) use extremely low
++        # preference values (e.g. -2000) for special formats like DASH
++        # manifests.  Previously those where always filtered out which broke
++        # format selection when only such formats were present.  Now we only
++        # apply this filter if there is at least one "normal" format
++        # (preference > -1000); otherwise we keep all formats.
++        has_normal_pref = any(
++            f.get('preference') is None or f.get('preference', 0) > -1000
++            for f in formats
++        )
++        if has_normal_pref:
++            formats = list(filter(
++                lambda f: f.get('preference') is None
++                or f.get('preference', 0) >= -1000,
++                formats
++            ))
+ 
+         # Look for requested formats sorted by quality
+         if format_spec is None:
+@@ -1588,7 +1605,7 @@ class YoutubeDL(object):
+                     filter_f = lambda f: (f.get('vcodec') != 'none' and f.get('acodec') != 'none') or f.get('vcodec') != 'none'
+                 elif audio:
+                     filter_f = lambda f: f.get('vcodec') == 'none' and f.get('acodec') != 'none'
+-                elif video:
++                elif video is not None:
+                     filter_f = lambda f: f.get('vcodec') != 'none' and f.get('acodec') == 'none'
+                 if filter_f is not None:
+                     formats = list(filter(filter_f, formats))

@@ -1,0 +1,1 @@
+{"case_id": "validation_pipeline_tornado2_gpt51_simple_v1", "condition": "C4", "temperature_label": "base", "round_id": 3, "model_requested": "gpt-5.1", "patch_file": "validation_pipeline_tornado2_gpt51_simple_v1_C4_base_round3_patch.diff", "patch_bytes": 745, "manual_edit": "none"}

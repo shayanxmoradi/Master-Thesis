@@ -1,0 +1,27 @@
+Looking at the bug, the test `test_invalid_config_return_code` expects exit code 2 when an invalid config file is provided, but it's getting exit code 1.
+
+The issue is in the `read_pyproject_toml` function. When a `click.FileError` is raised, Click exits with code 1 by default. The test expects exit code 2 for invalid configuration.
+
+Looking at the `main` function, when `--config` is passed with a non-existent file, the `read_pyproject_toml` callback raises a `click.FileError`. The `click.FileError` has a default exit code of 1, but the test expects 2.
+
+The fix should change the exit code in the `click.FileError` to use `ctx.exit(2)` or use a `click.BadParameter` which exits with code 2, or we need to handle this differently.
+
+Looking more carefully: `click.FileError` exits with code 1. We need exit code 2. We should use `click.BadParameter` instead, or catch the error in `main` and exit with 2.
+
+The proper fix is to raise a `click.BadOptionUsage` or use `click.UsageError` (which exits with code 2) instead of `click.FileError` (which exits with code 1).
+
+diff --git a/black.py b/black.py
+index 1c63e82..b78e3a2 100644
+--- a/black.py
++++ b/black.py
+@@ -215,9 +215,7 @@ def read_pyproject_toml(
+     try:
+         config = parse_pyproject_toml(value)
+     except (toml.TomlDecodeError, OSError) as e:
+-        raise click.FileError(
+-            filename=value, hint=f"Error reading configuration file: {e}"
+-        )
++        raise click.BadOptionUsage("config", f"Error reading configuration file: {e}")
+ 
+     if not config:
+         return None

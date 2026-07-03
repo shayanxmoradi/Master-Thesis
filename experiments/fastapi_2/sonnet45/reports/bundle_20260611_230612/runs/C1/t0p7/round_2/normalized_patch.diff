@@ -1,0 +1,16 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -61,10 +61,10 @@ def _prepare_response_content(
+     elif isinstance(res, list):
+         return [
+-            _prepare_response_content(item, exclude_unset=exclude_unset) for item in res
++            _prepare_response_content(item, by_alias=by_alias, exclude_unset=exclude_unset) for item in res
+         ]
+     elif isinstance(res, dict):
+         return {
+-            k: _prepare_response_content(v, exclude_unset=exclude_unset)
++            k: _prepare_response_content(v, by_alias=by_alias, exclude_unset=exclude_unset)
+             for k, v in res.items()
+         }
+     return res

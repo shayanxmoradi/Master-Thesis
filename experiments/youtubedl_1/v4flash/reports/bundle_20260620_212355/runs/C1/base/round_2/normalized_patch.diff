@@ -1,0 +1,18 @@
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -413,10 +413,14 @@
+     """ Remove all duplicates from the input iterable """
+     res = []
+     for el in iterable:
+         if el not in res:
+             res.append(el)
+     return res
+
++
++def remove_start(s, prefix):
++    return s[len(prefix):] if s.startswith(prefix) else s
++
+ def _htmlentity_transform(entity_with_semicolon):
+     """Transforms an HTML entity to a character."""
+     entity = entity_with_semicolon[:-1]

@@ -1,0 +1,6 @@
+We need to inspect the `EmptyLineTracker` class, especially its `maybe_empty_lines` and `_maybe_empty_lines_for_class_or_def` methods, to understand the bug. The error indicates that Black inserts empty lines before the first line, which should not happen. The issue likely is that when the first line is a class or function definition (without decorator), the logic returns a non-zero `before` value, causing an empty line at the top.
+
+Let's read the relevant lines.
+
+Tool call:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '1462,1540p' black.py"}}

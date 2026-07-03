@@ -1,0 +1,19 @@
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -26,6 +26,7 @@
+ """
+ #
+ # Description: Added codes for visualization of how long each task takes
++# running-time until it reaches the next status (failed or done)
+ # running-time until it reaches the next status (failed or done)
+ # At "{base_url}/tasklist", all completed(failed or done) tasks are shown.
+ # At "{base_url}/tasklist", a user can select one specific task to see
+@@ -47,6 +48,7 @@
+ import tornado.httpserver
+ import tornado.ioloop
+ import tornado.netutil
++import tornado.escape
+ import tornado.web
+ 
+ from luigi import Config, parameter

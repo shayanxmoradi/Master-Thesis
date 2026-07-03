@@ -1,0 +1,15 @@
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "sanic/log.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 2,
+    "hunks_reanchored": 2,
+    "warnings": []
+  }
+}

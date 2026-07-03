@@ -1,0 +1,166 @@
+CASE_ID=validation_pipeline_youtubedl9_gpt51_complex_v1
+CONDITION=C0
+TEMPERATURE_LABEL=no_temp
+ROUND=2
+MODEL_REQUESTED=gpt-5.1
+VALIDATION_DIR=/home/workspace/validation_pipeline_youtubedl9_gpt51_complex_v1_gpt51_C0_no_temp_r2/project
+PATCH_ORIGINAL=validation_pipeline_youtubedl9_gpt51_complex_v1_C0_no_temp_round2_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "youtube_dl/YoutubeDL.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 2,
+    "hunks_reanchored": 2,
+    "warnings": []
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+index 4f58ca4..d4e3d4b 100644
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -128,6 +128,7 @@ class YoutubeDL(object):
+     _pps = []
+     _download_retcode = None
+     _num_downloads = None
++    _err_file = None
+     _screen_file = None
+ 
+     def __init__(self, params=None, auto_init=True):
+@@ -139,7 +140,12 @@ class YoutubeDL(object):
+         self._pps = []
+         self._progress_hooks = []
+         self._download_retcode = 0
+-        self._num_downloads = 0
+-        self._screen_file = [sys.stdout, sys.stderr][params.get('logtostderr', False)]
+-        self._err_file = sys.stderr
++        # _num_downloads must be per-instance. Earlier versions kept it
++        # as a class attribute, which caused incorrect behaviour when
++        # multiple YoutubeDL instances were used in the same process.
++        # Explicitly initialise here to ensure proper instance scoping.
++        self._num_downloads = 0
++        # Honour the logtostderr parameter for both screen and error
++        # output so that all console messages can be redirected
++        self._screen_file = [sys.stdout, sys.stderr][params.get('logtostderr', False)]
++        self._err_file = sys.stderr
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -272,6 +272,7 @@ class YoutubeDL(object):
+     _pps = []
+     _download_retcode = None
+     _num_downloads = None
++    _err_file = None
+     _screen_file = None
+
+     def __init__(self, params=None, auto_init=True):
+@@ -283,6 +283,12 @@ class YoutubeDL(object):
+         self._pps = []
+         self._progress_hooks = []
+         self._download_retcode = 0
+-        self._num_downloads = 0
+-        self._screen_file = [sys.stdout, sys.stderr][params.get('logtostderr', False)]
+-        self._err_file = sys.stderr
++        # _num_downloads must be per-instance. Earlier versions kept it
++        # as a class attribute, which caused incorrect behaviour when
++        # multiple YoutubeDL instances were used in the same process.
++        # Explicitly initialise here to ensure proper instance scoping.
++        self._num_downloads = 0
++        # Honour the logtostderr parameter for both screen and error
++        # output so that all console messages can be redirected
++        self._screen_file = [sys.stdout, sys.stderr][params.get('logtostderr', False)]
++        self._err_file = sys.stderr
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+======================================================================
+ERROR: test_youtube_format_selection (test.test_YoutubeDL.TestFormatSelection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl9_gpt51_complex_v1_gpt51_C0_no_temp_r2/project/test/test_YoutubeDL.py", line 252, in test_youtube_format_selection
+    ydl.process_ie_result(info_dict)
+  File "/home/workspace/validation_pipeline_youtubedl9_gpt51_complex_v1_gpt51_C0_no_temp_r2/project/youtube_dl/YoutubeDL.py", line 713, in process_ie_result
+    return self.process_video_result(ie_result, download=download)
+  File "/home/workspace/validation_pipeline_youtubedl9_gpt51_complex_v1_gpt51_C0_no_temp_r2/project/youtube_dl/YoutubeDL.py", line 1270, in process_video_result
+    raise ExtractorError('requested format not available',
+youtube_dl.utils.ExtractorError: requested format not available
+
+----------------------------------------------------------------------
+Ran 1 test in 0.046s
+
+FAILED (errors=1)
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+======================================================================
+ERROR: test_youtube_format_selection (test.test_YoutubeDL.TestFormatSelection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl9_gpt51_complex_v1_gpt51_C0_no_temp_r2/project/test/test_YoutubeDL.py", line 252, in test_youtube_format_selection
+    ydl.process_ie_result(info_dict)
+  File "/home/workspace/validation_pipeline_youtubedl9_gpt51_complex_v1_gpt51_C0_no_temp_r2/project/youtube_dl/YoutubeDL.py", line 713, in process_ie_result
+    return self.process_video_result(ie_result, download=download)
+  File "/home/workspace/validation_pipeline_youtubedl9_gpt51_complex_v1_gpt51_C0_no_temp_r2/project/youtube_dl/YoutubeDL.py", line 1270, in process_video_result
+    raise ExtractorError('requested format not available',
+youtube_dl.utils.ExtractorError: requested format not available
+
+----------------------------------------------------------------------
+Ran 1 test in 0.033s
+
+FAILED (errors=1)
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+======================================================================
+ERROR: test_youtube_format_selection (test.test_YoutubeDL.TestFormatSelection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl9_gpt51_complex_v1_gpt51_C0_no_temp_r2/project/test/test_YoutubeDL.py", line 252, in test_youtube_format_selection
+    ydl.process_ie_result(info_dict)
+  File "/home/workspace/validation_pipeline_youtubedl9_gpt51_complex_v1_gpt51_C0_no_temp_r2/project/youtube_dl/YoutubeDL.py", line 713, in process_ie_result
+    return self.process_video_result(ie_result, download=download)
+  File "/home/workspace/validation_pipeline_youtubedl9_gpt51_complex_v1_gpt51_C0_no_temp_r2/project/youtube_dl/YoutubeDL.py", line 1270, in process_video_result
+    raise ExtractorError('requested format not available',
+youtube_dl.utils.ExtractorError: requested format not available
+
+----------------------------------------------------------------------
+Ran 1 test in 0.034s
+
+FAILED (errors=1)
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: patch failed: youtube_dl/YoutubeDL.py:283
+error: youtube_dl/YoutubeDL.py: patch does not apply
+
+EXIT_CODE=1
+
+----- CHECK_P0 -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: a/youtube_dl/YoutubeDL.py: No such file or directory
+
+EXIT_CODE=1
+
+----- AFTER_TESTS -----
+AFTER_TESTS_NOT_RUN
+APPLY_MODE=none
+APPLY_EXIT_CODE=1
+VALIDATION_STATUS=failed
+FAILURE_TYPE=patch_not_applicable
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

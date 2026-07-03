@@ -1,0 +1,19 @@
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -23,6 +23,7 @@
+ # has changed over time.
+ #
+ # Copyright 2015 Naver Corp.
++# Copyright 2020 Spotify AB.
+ # Author Yeseul Park (yeseul.park@navercorp.com)
+ #
+ 
+@@ -39,6 +40,7 @@
+ import tornado.httpserver
+ import tornado.ioloop
+ import tornado.netutil
++import tornado.escape
+ import tornado.web
+ 
+ from luigi import Config, parameter

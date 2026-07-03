@@ -1,0 +1,24 @@
+diff --git a/black.py b/black.py
+index 1234567..abcdefg 100644
+--- a/black.py
++++ b/black.py
+@@ -487,10 +487,16 @@ def reformat_many(
+     """Reformat multiple files using a ProcessPoolExecutor."""
+     loop = asyncio.get_event_loop()
+     worker_count = os.cpu_count()
+     if sys.platform == "win32":
+         # Work around https://bugs.python.org/issue26903
+         worker_count = min(worker_count, 61)
+-    executor = ProcessPoolExecutor(max_workers=worker_count)
+     try:
++        executor = ProcessPoolExecutor(max_workers=worker_count)
++    except (ImportError, OSError):
++        # We arrive here if the underlying system does not support multi-processing
++        # like in AWS Lambda or Termux, in which case we gracefully fallback to
++        # a ThreadPoolExecutor with just a single worker (more workers would not do us
++        # any good due to the Global Interpreter Lock)
++        executor = None
++    try:
+         loop.run_until_complete(
+             schedule_formatting(
+                 sources=sources,

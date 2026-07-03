@@ -1,0 +1,10 @@
+project=luigi
+bug_id=1
+difficulty=simple
+target_files=luigi/server.py
+primary_target_file=luigi/server.py
+test_file=test/server_test.py
+buggy_commit_id=1164eb6b85b8a70f596dbb99452bec513e72c12e
+fixed_commit_id=aec5dc2ed8db53fc282a0bd24aabe59031b6d1ba
+official_run_test=pytest test/server_test.py::MetricsHandlerTest::test_get
+selected_test=MetricsHandler metrics collector configuration regression

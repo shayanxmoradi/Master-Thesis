@@ -1,0 +1,40 @@
+Looking at the error, `format_meter(0, 1000, 13)` returns `None`. The issue is that when `total` is set and we have a bar, the function doesn't always return a value. Let me analyze the code path:
+
+When `total=1000`, `n=0`, `ncols=None` (default), `bar_format=None`:
+1. `total` is truthy, so we enter the `if total:` block
+2. `bar_format` is None, so it gets set to `"{l_bar}{bar}{r_bar}"`
+3. We format the bar
+4. `if ncols:` - since ncols is None, this is False, so we don't return!
+5. The function falls through and returns `None`
+
+The fix is to add a `return res` after the `if ncols:` block in the `if total:` section.
+
+The full_bar section code is:
+```python
+res = bar_format.format(bar=full_bar, **format_dict)
+if ncols:
+    return disp_trim(res, ncols)
+```
+
+It needs to be:
+```python
+res = bar_format.format(bar=full_bar, **format_dict)
+if ncols:
+    return disp_trim(res, ncols)
+return res
+```
+
+The previous patch attempted this but the test is still failing. Let me look at the actual file content more carefully to get the right context for the diff.
+
+The truncated source shows the code around line 414 in the original file. The normalized patch used line 486. The issue is the same - `return res` is missing. Let me check if there might be another issue - perhaps also in the `elif bar_format:` section.
+
+Looking at the `elif bar_format:` section:
+```python
+res = bar_format.format(bar=full_bar, **format_dict)
+if ncols:
+    return disp_trim(res, ncols)
+```
+
+Same issue! Both sections need `return res`.
+
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/tqdm/std.py b/tqdm/std.py\n--- a/tqdm/std.py\n+++ b/tqdm/std.py\n@@ -486,11 +486,13 @@ class tqdm(Comparable):\n             if not _is_ascii(full_bar.charset) and _is_ascii(bar_format):\n                 bar_format = _unicode(bar_format)\n             res = bar_format.format(bar=full_bar, **format_dict)\n-            if ncols:\n-                return disp_trim(res, ncols)\n+            if ncols:\n+                return disp_trim(res, ncols)\n+            return res\n \n         elif bar_format:\n             # user-specified bar_format but no total\n             l_bar += '|'\n             format_dict.update(l_bar=l_bar, percentage=0)\n             full_bar = FormatReplace()\n             nobar = bar_format.format(bar=full_bar, **format_dict)\n             if not full_bar.format_called:\n                 return nobar\n             full_bar = Bar(\n                 0,\n                 max(1, ncols - disp_len(nobar))\n                 if ncols else 10,\n                 charset=Bar.BLANK)\n             res = bar_format.format(bar=full_bar, **format_dict)\n-            if ncols:\n-                return disp_trim(res, ncols)\n+            if ncols:\n+                return disp_trim(res, ncols)\n+            return res\n"}}

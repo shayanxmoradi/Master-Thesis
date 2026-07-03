@@ -1,0 +1,5 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+test/test_YoutubeDL.py:218:    def test_youtube_format_selection(self):
+grep: test/__pycache__/test_YoutubeDL.cpython-38.pyc: binary file matches
+
+EXIT_CODE=0

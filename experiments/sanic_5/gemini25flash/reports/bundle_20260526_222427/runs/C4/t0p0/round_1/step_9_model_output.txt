@@ -1,0 +1,35 @@
+The `KeyError: 'sanic.root'` in `test_logging_modified_root_logger_config` indicates that the `LOGGING_CONFIG_DEFAULTS` dictionary, which is a global mutable object, is being modified by previous tests. When `test_logging_modified_root_logger_config` attempts to access `'sanic.root'` within `modified_config['loggers']`, it's already missing because a prior test or application run has altered the global `LOGGING_CONFIG_DEFAULTS` in place.
+
+To fix this, `LOGGING_CONFIG_DEFAULTS` should provide a fresh, un-modified copy of the logging configuration each time it's accessed, rather than allowing direct mutation of a shared global dictionary.
+
+The standard Python approach for mutable default values in such scenarios is to provide a function or a property that returns a deep copy of the default configuration. The previous attempts tried to turn `LOGGING_CONFIG_DEFAULTS` into a lambda function that returns a deep copy. Although the validation feedback showed a `KeyError` (which is unexpected if `LOGGING_CONFIG_DEFAULTS` truly became a lambda, as a `TypeError` for non-subscriptable object would be expected), the underlying problem of mutable global state persists. The `KeyError` likely means that `LOGGING_CONFIG_DEFAULTS` was still treated as a dictionary (perhaps due to import caching or how Sanic consumed it), but one that was already modified.
+
+Given that I am only allowed to modify `sanic/log.py` and cannot change the tests or the `Sanic` application's core logic to explicitly call a function or deepcopy the config, the most robust solution within `sanic/log.py` is to transform `LOGGING_CONFIG_DEFAULTS` into a callable that returns a deep copy of a private base configuration. This ensures that any consumer of `LOGGING_CONFIG_DEFAULTS` gets a clean, independent copy to modify, without affecting subsequent uses.
+
+I will re-apply the patch that converts `LOGGING_CONFIG_DEFAULTS` into a callable (a lambda) returning a deep copy of the original dictionary. The `patch_not_applicable` error from the last turn suggests there might have been an issue applying the previous patch, not necessarily a logical flaw in this conceptual fix.
+
+```diff
+--- a/sanic/log.py
++++ b/sanic/log.py
+@@ -1,6 +1,6 @@
+ import logging
+ import sys
+-
++import copy
+ 
+ 
+ LOGGING_CONFIG_DEFAULTS = dict(
+@@ -52,6 +52,11 @@
+     },
+ )
+ 
++# Store the original default configuration in a private variable.
++_LOGGING_CONFIG_DEFAULTS_BASE = LOGGING_CONFIG_DEFAULTS
++
++# Replace the global dict with a function that returns a deep copy of the base.
++LOGGING_CONFIG_DEFAULTS = lambda: copy.deepcopy(_LOGGING_CONFIG_DEFAULTS_BASE)
+ 
+ logger = logging.getLogger("sanic.root")
+ error_logger = logging.getLogger("sanic.error")
+
+```

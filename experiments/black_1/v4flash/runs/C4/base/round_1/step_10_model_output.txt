@@ -1,0 +1,22 @@
+```diff
+--- a/black.py
++++ b/black.py
+@@ -612,10 +612,17 @@ def reformat_many(
+     """Reformat multiple files using a ProcessPoolExecutor."""
+     loop = asyncio.get_event_loop()
+     worker_count = os.cpu_count()
+     if sys.platform == "win32":
+         # Work around https://bugs.python.org/issue26903
+         worker_count = min(worker_count, 61)
+-    executor = ProcessPoolExecutor(max_workers=worker_count)
++    try:
++        executor = ProcessPoolExecutor(max_workers=worker_count)
++    except OSError:
++        # The multiprocessing pool can't be started (e.g. no fork support).
++        # Fall back to a thread pool for formatting.
++        from concurrent.futures import ThreadPoolExecutor
++        executor = ThreadPoolExecutor(max_workers=worker_count)
+     try:
+         loop.run_until_complete(
+             schedule_formatting(
+                 sources=sources,

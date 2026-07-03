@@ -1,0 +1,16 @@
+{
+  "changed": false,
+  "errors": [
+    "no_hunks_found",
+    "no_file_headers_found"
+  ],
+  "warnings": [],
+  "files": [],
+  "hunks": 0,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 0,
+    "hunks_reanchored": 0,
+    "warnings": []
+  }
+}

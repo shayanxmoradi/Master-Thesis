@@ -1,0 +1,13 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -2866,6 +2866,9 @@ class EmptyLineTracker:
+         if a preceding empty line.
+         """
+         if isinstance(current_line.leaves[0], Leaf):
++            # Don't insert empty lines before the first line in the file.
++            if self.previous_line is None:
++                return 0, 0
+             # Consume the first leaf's extra newlines.
+             first_leaf = current_line.leaves[0]
+             before = first_leaf.prefix.count("\n")

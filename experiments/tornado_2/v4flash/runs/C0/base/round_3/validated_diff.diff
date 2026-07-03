@@ -1,0 +1,16 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+index 30f2a172..bd6d4964 100644
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -244,7 +244,7 @@ class HTTP1Connection(httputil.HTTPConnection):
+                         )
+                     # TODO: client delegates will get headers_received twice
+                     # in the case of a 100-continue.  Document or change?
+-                    await self._read_message(delegate)
++                    return await self._read_message(delegate)
+             else:
+                 if headers.get("Expect") == "100-continue" and not self._write_finished:
+                     self.stream.write(b"HTTP/1.1 100 (Continue)\r\n\r\n")
+
+EXIT_CODE=0

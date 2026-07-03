@@ -1,0 +1,21 @@
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -1874,7 +1874,7 @@
+                 elif format_limit is not None:
+                     if total_size is None:
+                         continue
+-                    elif total_size <= format_limit:
++                    elif total_size >= format_limit:
+                         continues.append(format)
+                         continue
+                 elif format_ is not None:  # Specific formats. We can accept the first. Only used for youtube:youtube. FIXME
+@@ -1924,7 +1924,7 @@
+                     pass
+                 elif format_limit is not None:
+                     if format_info.get('filesize') is None:
+-                        pass
++                        continue
+                     elif format_info['filesize'] <= format_limit:
+                         continues.append(format_info)
+                         continue

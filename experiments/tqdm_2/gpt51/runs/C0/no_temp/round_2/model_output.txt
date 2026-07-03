@@ -1,0 +1,29 @@
+diff --git a/tqdm/std.py b/tqdm/std.py
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -352,7 +352,19 @@
+         return instance
+ 
+     @classmethod
+-    def _get_free_pos(cls, instance=None):
++    def _get_free_pos(cls, instance=None):
++        """Skips specified instance.
++
++        Thread-safe version of the original implementation.
++        See https://github.com/tqdm/tqdm/issues/2
++        """
++        # Ensure the instances set and their `pos` attributes are not modified
++        # while computing free positions. This avoids race conditions in
++        # multithreaded environments where bars may overlap or share the same
++        # position.
++        lock = getattr(cls, '_lock', None)
++        if lock is None:
++            return cls.__get_free_pos_unsafe(instance)
++        with lock:
++            return cls.__get_free_pos_unsafe(instance)
++
++    @classmethod
++    def __get_free_pos_unsafe(cls, instance=None):
+         """Skips specified instance."""
+         positions = set(abs(inst.pos) for inst in cls._instances
+                         if inst is not instance and hasattr(inst, "pos"))

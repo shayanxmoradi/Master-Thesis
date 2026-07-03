@@ -1,0 +1,13 @@
+Looking at the test, `test_get_aliases` expects functions like `fish_config`, `fuck`, etc., but NOT `cd`, `grep`, `ls`, `man` (overridden). The Popen output has `fish_key_reader` not in functions list. Let me analyze.
+
+The functions list: `cd fish_config fuck funced funcsave grep history ll ls man math popd pushd ruby`
+
+Expected aliases output excludes `cd`, `grep`, `ls`, `man` (overridden defaults), but includes `funced` which... wait test_from_shell says `funced` → `fish -ic "funced"`. So funced should be in aliases. Expected get_aliases doesn't include `funced`? Let me check - yes it does: `'funced': 'funced'`.
+
+But `funced`, `funcsave`, `fuck`, `fish_config` are fish builtins. The issue is the test expects these filtered. Actually expected output excludes `cd`, `grep`, `ls`, `man`. The current code filters via `overridden`.
+
+The real bug: `_get_aliases` parsing. The alias format in fish changed - `alias g git` vs `alias g 'git'`. Let me check test data: `alias fish_key_reader /usr/bin/fish_key_reader` and `alias g git`. Current `.replace('alias ', '', 1).split(' ', 1)` gives `g`, `git` — fine.
+
+Let me look closer - the test passes `functions` containing builtins that should be filtered. The expected get_aliases excludes builtins like `cd`. Let me run the test to see actual failure.
+
+{"action":"tool","tool":"read_project_file","arguments":{"path":"thefuck/shells/fish.py"}}

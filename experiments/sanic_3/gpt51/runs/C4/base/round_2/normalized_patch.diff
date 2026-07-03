@@ -1,0 +1,40 @@
+diff --git a/sanic/app.py b/sanic/app.py
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -13,7 +13,7 @@
+ from ssl import Purpose, SSLContext, create_default_context
+ from traceback import format_exc
+ from typing import Any, Dict, Optional, Type, Union
+-from urllib.parse import urlencode, urlunparse
++from urllib.parse import urlencode, urlunparse
+
+ from sanic import reloader_helpers
+ from sanic.asgi import ASGIApp
+@@ -326,14 +326,25 @@
+
+         # _method is only a placeholder now, don't know how to support it
+         kwargs.pop("_method", None)
+         anchor = kwargs.pop("_anchor", "")
+         # _external need SERVER_NAME in config or pass _server arg
+-        external = kwargs.pop("_external", False)
++        external = kwargs.pop("_external", False)
+         scheme = kwargs.pop("_scheme", "")
+         if scheme and not external:
+             raise ValueError("When specifying _scheme, _external must be True")
+
+-        netloc = kwargs.pop("_server", Non
++        # ``_server`` explicitly provided, or fall back to config.SERVER_NAME.
++        # It should be of the form ``host`` or ``host:port`` without scheme.
++        netloc = kwargs.pop("_server", None)
++        if external:
++            if netloc is None:
++                netloc = getattr(self.config, "SERVER_NAME", None)
++
++            if netloc is None:
++                raise ValueError(
++                    "When specifying _external, SERVER_NAME must be set or "
++                    "_server must be provided"
++                )
+
+         # find all the parameters we will need to build in the URL
+         matched_params = re.findall(self.router.parameter_pattern, uri)

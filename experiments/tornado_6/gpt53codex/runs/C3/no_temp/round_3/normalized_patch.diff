@@ -1,0 +1,17 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -717,7 +717,12 @@ class PollIOLoop(IOLoop):
+             self.remove_handler(fd)
+             if all_fds:
+                 self.close_fd(fileobj)
+-        self._handlers.clear()
++        # Break reference cycles created by stack contexts captured in handlers.
++        # Clearing only the dict leaves the callbacks referenced by the fd map,
++        # which can leak objects until process exit.
++        self._handlers.clear()
++        if hasattr(self, "_fd_to_handler"):
++            self._fd_to_handler.clear()
+         self._events = {}
+         self._callbacks = []
+         self._timeouts = []

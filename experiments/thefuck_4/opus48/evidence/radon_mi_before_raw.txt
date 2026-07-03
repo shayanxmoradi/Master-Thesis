@@ -1,0 +1,4 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+{"thefuck/shells/fish.py": {"mi": 47.43963485507914, "rank": "A"}}
+
+EXIT_CODE=0

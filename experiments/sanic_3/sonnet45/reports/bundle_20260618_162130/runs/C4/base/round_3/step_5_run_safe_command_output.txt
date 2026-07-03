@@ -1,0 +1,53 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+167:        host=None,
+177:        :param host:
+219:                    host=host,
+231:        self, uri, host=None, strict_slashes=None, version=None, name=None
+237:        :param host: Host IP or FQDN for the service to use
+247:            host=host,
+256:        host=None,
+266:        :param host: Host IP or FQDN for the service to use
+276:            host=host,
+286:        host=None,
+296:        :param host: Host IP or FQDN for the service to use
+306:            host=host,
+314:        self, uri, host=None, strict_slashes=None, version=None, name=None
+319:            host=host,
+326:        self, uri, host=None, strict_slashes=None, version=None, name=None
+332:        :param host: Host IP or FQDN for the service to use
+342:            host=host,
+351:        host=None,
+361:        :param host: Host IP or FQDN for the service to use
+371:            host=host,
+379:        self, uri, host=None, strict_slashes=None, version=None, name=None
+385:        :param host: Host IP or FQDN for the service to use
+395:            host=host,
+406:        host=None,
+420:        :param host:
+452:            host=host,
+462:        self, uri, host=None, strict_slashes=None, subprotocols=None, name=None
+468:        :param host: Host IP or FQDN details
+539:                    host=host,
+552:        host=None,
+562:        :param host: Host IP or FQDN details
+579:            host=host,
+601:    def remove_route(self, uri, clean_cache=True, host=None):
+613:        :param host: IP address or FQDN specific to the host
+622:        self.router.remove(uri, clean_cache, host)
+712:        host=None,
+735:        :param host: Host IP or FQDN for the service to use
+750:            host,
+1080:        host: Optional[str] = None,
+1096:        :param host: Address to host on
+1097:        :type host: str
+1098:        :param port: Port to host on
+1140:            host, port = host or "127.0.0.1", port or 8000
+1158:            host=host,
+1202:        host: Optional[str] = None,
+1225:        :param host: Address to host on
+1226:        :type host: str
+1227:        :param port: Port to host on
+1257:            host, port = host or "127.0.0.1", port or 8000
+1275:            host=host,
+
+EXIT_CODE=0

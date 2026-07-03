@@ -1,0 +1,22 @@
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -39,6 +39,7 @@
+ import atexit
+ import datetime
+ import json
++import calendar
+ import logging
+ import os
+ import signal
+@@ -236,9 +236,9 @@ def from_utc(utcTime, fmt=None):
+         try:
+             time_struct = datetime.datetime.strptime(utcTime, fmt)
+         except ValueError:
+             pass
+         else:
+-            date = int(time.mktime(time_struct.timetuple()))
++            date = int(calendar.timegm(time_struct.timetuple()))
+             return date
+     else:
+         raise ValueError("No UTC format matches {}".format(utcTime))

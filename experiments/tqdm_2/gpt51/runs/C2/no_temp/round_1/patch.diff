@@ -1,0 +1,27 @@
+diff --git a/tqdm/std.py b/tqdm/std.py
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -246,9 +246,12 @@
+             l_bar += '{0:3.0f}%|'.format(percentage)
+ 
+             if ncols == 0:
+-                return l_bar[:-1] + r_bar[1:]
+-
+-            format_dict.update(l_bar=l_bar)
++                # when ncols == 0, skip the visual bar but keep l_bar/r_bar
++                # ensure placeholders are updated before returning
++                format_dict.update(l_bar=l_bar)
++                full_bar = FormatReplace()
++                return (bar_format or "{l_bar}{bar}{r_bar}").format(
++                    bar=full_bar, **format_dict).replace('{bar}', '')
+             if bar_format:
+                 format_dict.update(percentage=percentage)
+ 
+@@ -259,6 +262,7 @@
+             else:
+                 bar_format = "{l_bar}{bar}{r_bar}"
+ 
++            format_dict.update(l_bar=l_bar)
+             full_bar = FormatReplace()
+             try:
+                 nobar = bar_format.format(bar=full_bar, **format_dict)

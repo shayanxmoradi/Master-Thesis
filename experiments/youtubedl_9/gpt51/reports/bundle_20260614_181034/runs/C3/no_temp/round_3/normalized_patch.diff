@@ -1,0 +1,34 @@
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -690,7 +690,7 @@
+         """
+         if req_format is None:
+             req_format = self.params.get('format', 'bestvideo+bestaudio/best')
+-        if not (isinstance(req_format, compat_basestring) and req_format.strip()):
++        if not isinstance(req_format, compat_basestring):
+             raise ValueError('Invalid format specification')
+
+         format_spec = req_format.strip()
+@@ -725,6 +725,9 @@
+                 return formats_selector
+             elif selector in ('best', 'worst'):
+                 return formats_filter(fps='inf') if selector == 'best' else formats_filter(fps=0)
++            elif selector == 'all':
++                # select all available formats, keep original sorting
++                return lambda formats: list(formats)
+             else:
+                 raise ValueError('Invalid format specifier "%s"' % selector)
+
+@@ -739,6 +742,10 @@
+                 audio_ext = 'm4a' if 'mp4' in audio_exts else audio_exts[0]
+                 BEST_VIDEO = 'bestvideo[ext=mp4]+bestaudio[ext=%s]/bestvideo+bestaudio' % audio_ext
+                 req_format = BEST_VIDEO + '/' + req_format if req_format else BEST_VIDEO
++            # if format is falsy (e.g. empty string) after handling default,
++            # treat it as requesting all formats
++            if not req_format:
++                req_format = 'all'
+
+         return parse_format_spec(req_format)
+-
++

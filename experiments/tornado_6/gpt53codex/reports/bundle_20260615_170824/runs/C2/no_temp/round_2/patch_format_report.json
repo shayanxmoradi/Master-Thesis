@@ -1,0 +1,20 @@
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "tornado/ioloop.py"
+  ],
+  "hunks": 4,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 4,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "no_anchor_match:tornado/ioloop.py:@@ -925,6 +925,7 @@ class PeriodicCallback(object):",
+      "no_anchor_match:tornado/ioloop.py:@@ -942,10 +947,14 @@ class PeriodicCallback(object):",
+      "no_anchor_match:tornado/ioloop.py:@@ -963,7 +975,8 @@ class PeriodicCallback(object):",
+      "no_anchor_match:tornado/ioloop.py:@@ -995,4 +1008,6 @@ class PeriodicCallback(object):"
+    ]
+  }
+}

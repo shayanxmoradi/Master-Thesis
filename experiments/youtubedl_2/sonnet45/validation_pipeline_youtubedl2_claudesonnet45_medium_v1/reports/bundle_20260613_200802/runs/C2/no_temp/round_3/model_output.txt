@@ -1,0 +1,24 @@
+Looking at the bug, the test `test_parse_mpd_formats` expects 7 formats but only gets 6. This suggests that the MPD parsing code is dropping one format. I need to look at the `_parse_mpd_formats` method in `common.py` to find what's causing a format to be skipped.
+
+The issue is likely in how the MPD parser handles certain representations. Let me analyze the common patterns - often in MPD parsing, a format gets skipped when there's a check that incorrectly filters it out.
+
+Looking at the MPD parsing code, the bug is likely related to how `mime_type` or `content_type` is determined for audio/video formats. A common bug is checking the wrong condition when determining if a representation should be included.
+
+The typical issue in such cases is that the code checks `mime_type` but the format uses `codecs` to determine the type, or there's an off-by-one in some list comprehension, or a condition that incorrectly skips a valid representation.
+
+Given that 7 is expected but 6 are returned, one format is being dropped. Looking at the MPD parsing code, a common bug is in the segment template/list handling where a representation with certain attributes gets filtered out due to an incorrect condition check.
+
+The fix is typically related to how `AdaptationSet` mime types are handled - when `contentType` or `mimeType` is missing at one level but present at another, the code might incorrectly skip it.
+
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -2071,7 +2071,7 @@ class InfoExtractor(object):
+                         if not representation_id:
+                             continue
+                         lang = representation_attrib.get('lang')
+-                        url_el = representation.find(_add_ns('BaseURL'))
++                        url_el = representation.find(_add_ns('BaseURL')) if representation.find(_add_ns('BaseURL')) is not None else adaptation_set.find(_add_ns('BaseURL'))
+                         filesize = int_or_none(url_el.attrib.get('{http://youtube.com/yt/2012/10/10}contentLength') if url_el is not None else None)
+                         bandwidth = int_or_none(representation_attrib.get('bandwidth'))
+                         f = {

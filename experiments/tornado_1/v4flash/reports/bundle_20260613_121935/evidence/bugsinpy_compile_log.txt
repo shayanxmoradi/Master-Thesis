@@ -1,0 +1,28 @@
+dos2unix: converting file /home/workspace/validation_case/validation_pipeline_tornado1_deepseekv4flash_medium_v1/tornado/bugsinpy_requirements.txt to Unix format...
+pip install unittest
+pip install python-gettext
+Collecting tornado==6.0.4
+  Using cached tornado-6.0.4-cp38-cp38-linux_x86_64.whl
+Installing collected packages: tornado
+Successfully installed tornado-6.0.4
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+ERROR: Could not find a version that satisfies the requirement unittest (from versions: none)
+ERROR: No matching distribution found for unittest
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting python-gettext
+  Using cached python_gettext-5.0-py3-none-any.whl (13 kB)
+Installing collected packages: python-gettext
+Successfully installed python-gettext-5.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: tornado==6.0.4 in ./env/lib/python3.8/site-packages (6.0.4)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+
+EXIT_CODE=0

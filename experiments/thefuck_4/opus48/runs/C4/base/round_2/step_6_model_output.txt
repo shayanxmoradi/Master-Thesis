@@ -1,0 +1,15 @@
+Looking at the test, `test_get_overridden_aliases` expects `{'cd', 'cut', 'git', 'grep', 'ls', 'man', 'open', 'sed'}`. Current code uses a `set` literal and adds. That should work...
+
+Let me check `test_from_shell`: `('fuck', 'fish -ic "fuck"')`. The functions include 'fuck', so binary 'fuck' is in aliases with value 'fuck' (same), so it goes to elif and returns `fish -ic "fuck"`. That works.
+
+`('g', 'git')` - alias 'g' maps to 'git', different so returns replacement. Good.
+
+Let me look at `_get_functions` - it splits all lines but fish `functions` output may include a header. The test mock returns plain function names so it should be fine.
+
+Let me check `test_get_aliases` - it expects functions WITHOUT `cd`, `grep`, `ls`, `man`. The mock returns `cd\nfish_config\nfuck\n...grep\n...ls\nman\n...`. Overridden default = {cd,grep,ls,man,open}. So those get filtered. Result matches. Good.
+
+The likely bug: `_get_overridden_aliases` - when env value has newlines like `'\ncut,\n\ngit,\tsed\r'`, splitting on `,` gives `'\ncut'`, `'\n\ngit'`, `'\tsed\r'`. `.strip()` handles that. So that works too.
+
+Let me check the cache decorator more carefully.
+
+{"action": "tool", "tool": "read_project_file", "arguments": {"path": "thefuck/shells/fish.py"}}

@@ -1,0 +1,33 @@
+diff --git a/sanic/app.py b/sanic/app.py
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -37,7 +37,7 @@
+ from sanic.views import CompositionView
+ from sanic.websocket import ConnectionClosed, WebSocketProtocol
+
+-
++_server_name_regex = re.compile(r"^https?://")
+ class Sanic:
+     def __init__(
+         self,
+@@ -552,7 +552,16 @@
+         external = kwargs.pop("_external", False)
+         scheme = kwargs.pop("_scheme", "")
+         if scheme and not external:
+-            raise ValueError("When specifying _scheme, _external must be True")
+-
+-        netloc = kwargs.pop("_server", Non
+-...[truncated]
++            raise ValueError("When specifying _scheme, _external must be True")
++
++        netloc = kwargs.pop("_server", None)
++        if external:
++            if not netloc:
++                netloc = self.config.get("SERVER_NAME", "")
++
++            # SERVER_NAME may be given as full URL, extract only netloc
++            if netloc and _server_name_regex.match(netloc):
++                netloc = netloc.split("://", 1)[1]
++
++        path = urlencode(kwargs, doseq=True)
++        return urlunparse((scheme, netloc, out, "", path, anchor))

@@ -1,0 +1,9 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -624,6 +624,7 @@ def close(self, all_fds=False):
+         self.remove_handler(self._waker.read_fd)
+         self._waker.close()
+         self._impl.close()
++        self.clear_current()
+         self._instance = None

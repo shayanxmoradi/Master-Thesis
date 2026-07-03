@@ -1,0 +1,5 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./test/contrib/postgres_with_server_test.py
+./test/server_test.py
+
+EXIT_CODE=0

@@ -1,0 +1,24 @@
+Looking at the error "Black inserted empty lines before the first line", I need to find where this bug is. The `_maybe_empty_lines` function is the key area.
+
+Looking at the code flow in `_maybe_empty_lines`:
+
+1. It computes `before` from the first leaf's prefix newlines
+2. Then calls `_maybe_empty_lines_for_class_or_def` when the line is a decorator/def/class
+
+In `_maybe_empty_lines_for_class_or_def`, when `self.previous_line is None`, it returns `(0, 0)`, which is correct - no empty lines before the first line.
+
+But the issue is in `maybe_empty_lines`:
+```python
+before, after = self._maybe_empty_lines(current_line)
+before -= self.previous_after
+```
+
+When `_maybe_empty_lines_for_class_or_def` returns `(0, 0)`, the `before` is `0`. But the problem happens with the `_maybe_empty_lines` function - when processing the first line, `before` is computed from the prefix newlines, and then that value might be passed to `_maybe_empty_lines_for_class_or_def` which returns `0, 0`, but the general path through `_maybe_empty_lines` (the final `return before, 0`) would still use the non-zero `before`.
+
+Wait, let me re-read. For the first line that's NOT a decorator/def/class, `_maybe_empty_lines` returns `before, 0` where `before` might be non-zero based on prefix newlines. But `previous_line` is None so we shouldn't add empty lines before.
+
+The fix should be: when `self.previous_line is None`, we should return `0, 0` from `_maybe_empty_lines` to avoid inserting empty lines before the first line.
+
+Let me check the exact location - line 1488 in `_maybe_empty_lines`:
+
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/black.py b/black.py\n--- a/black.py\n+++ b/black.py\n@@ -1488,6 +1488,9 @@ class EmptyLineTracker:\n     def _maybe_empty_lines(self, current_line: Line) -> Tuple[int, int]:\n         max_allowed = 1\n         if current_line.depth == 0:\n             max_allowed = 1 if self.is_pyi else 2\n+        if self.previous_line is None:\n+            before = 0\n+            return before, 0\n         if current_line.leaves:\n             # Consume the first leaf's extra newlines.\n             first_leaf = current_line.leaves[0]\n"}}

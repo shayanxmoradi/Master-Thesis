@@ -1,0 +1,17 @@
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "tornado/ioloop.py"
+  ],
+  "hunks": 1,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 1,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "no_anchor_match:tornado/ioloop.py:@@ -483,5 +483,6 @@ class PollIOLoop(IOLoop):"
+    ]
+  }
+}

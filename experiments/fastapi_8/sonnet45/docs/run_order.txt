@@ -1,0 +1,5 @@
+1. open server window and run scripts/start_server.ps1 through the provided PowerShell block
+2. open run window
+3. run prepare_session, check_server, test_model
+4. if model test is OK, run run_all.ps1
+5. collect reports/bundle_*.zip

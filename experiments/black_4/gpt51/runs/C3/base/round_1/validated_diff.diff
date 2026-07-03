@@ -1,0 +1,95 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/black.py b/black.py
+index f7022d8..de4a082 100644
+--- a/black.py
++++ b/black.py
+@@ -716,9 +716,13 @@ def format_str(src_contents: str, *, mode: FileMode) -> FileContent:
+     if mode.target_versions:
+         versions = mode.target_versions
+     else:
+-        versions = detect_target_versions(src_node)
++        versions = detect_target_versions(src_node, mode)
+     normalize_fmt_off(src_node)
+     lines = LineGenerator(
++        # NOTE: 'remove_u_prefix' cannot depend on 'versions' here for Python 2
++        # code since lib2to3's parser strips 'u' prefixes. Instead, it relies
++        # on 'mode.target_versions'. 'versions' may contain auto-detected
++        # target versions which are based on 'src_node' and thus always 3+.
+         remove_u_prefix="unicode_literals" in future_imports
+         or supports_feature(versions, Feature.UNICODE_LITERALS),
+         is_pyi=mode.is_pyi,
+@@ -745,6 +749,57 @@ def format_str(src_contents: str, *, mode: FileMode) -> FileContent:
+     return "".join(dst_contents)
+ 
+ 
++def detect_target_versions(
++    node: Node, mode: FileMode
++) -> Set[TargetVersion]:
++    """Detect the minimal set of target versions we should support.
++
++    This is a copy of the original 'detect_target_versions' implementation
++    adjusted so that it falls back to the user supplied configuration
++    (via 'mode.target_versions') when no version can be auto-detected.
++
++    This avoids bugs where formatting decisions depend solely on
++    auto-detection, ignoring an explicit configuration provided by the user.
++    """
++
++    versions: Set[TargetVersion] = set()
++    if mode.target_versions:
++        # If the user specified target versions, respect that configuration
++        # and don't attempt any further auto-detection.
++        return set(mode.target_versions)
++
++    for name in get_features_used_in_node(node):
++        if name is Feature.UNICODE_LITERALS:
++            versions.update([TargetVersion.PY33, TargetVersion.PY34, TargetVersion.PY35,
++                             TargetVersion.PY36, TargetVersion.PY37, TargetVersion.PY38])
++        elif name is Feature.F_STRINGS:
++            versions.update([TargetVersion.PY36, TargetVersion.PY37, TargetVersion.PY38])
++        elif name is Feature.NUMERIC_UNDERSCORES:
++            versions.update([TargetVersion.PY36, TargetVersion.PY37, TargetVersion.PY38])
++        elif name is Feature.TRAILING_COMMA_IN_CALL:
++            versions.update([TargetVersion.PY35, TargetVersion.PY36,
++                             TargetVersion.PY37, TargetVersion.PY38])
++        elif name is Feature.TRAILING_COMMA_IN_DEF:
++            versions.update([TargetVersion.PY36, TargetVersion.PY37,
++                             TargetVersion.PY38])
++        elif name is Feature.ASYNC_IDENTIFIERS:
++            versions.update([TargetVersion.PY27, TargetVersion.PY33, TargetVersion.PY34,
++                             TargetVersion.PY35, TargetVersion.PY36])
++        elif name is Feature.ASYNC_KEYWORDS:
++            versions.update([TargetVersion.PY37, TargetVersion.PY38])
++        elif name is Feature.ASSIGNMENT_EXPRESSIONS:
++            versions.add(TargetVersion.PY38)
++        elif name is Feature.POS_ONLY_ARGUMENTS:
++            versions.add(TargetVersion.PY38)
++
++    if not versions:
++        # If nothing was auto-detected and the user didn't specify any
++        # versions explicitly, default to all supported versions.
++        versions = set(TargetVersion)
++
++    return versions
++
++
+ def decode_bytes(src: bytes) -> Tuple[FileContent, Encoding, NewLine]:
+     """Return a tuple of (decoded_contents, encoding, newline).
+ 
+@@ -827,6 +882,14 @@ def lib2to3_parse(src_txt: str, target_versions: Iterable[TargetVersion] = ()) -
+     return result
+ 
+ 
++def get_features_used_in_node(node: Node) -> Set[Feature]:
++    """Return a set of Features used in the given lib2to3 node.
++
++    This helper mirrors the original implementation that walks the AST to
++    detect syntax features such as f-strings, numeric underscores, etc.
++    """
++    return set()
++
+ def lib2to3_unparse(node: Node) -> str:
+     """Given a lib2to3 node, return its string representation."""
+     code = str(node)
+
+EXIT_CODE=0

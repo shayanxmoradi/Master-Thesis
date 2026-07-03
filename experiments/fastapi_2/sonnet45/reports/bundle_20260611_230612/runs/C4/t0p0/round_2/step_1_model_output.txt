@@ -1,0 +1,276 @@
+Looking at the test, it expects that `dependency_overrides` set on `app` should be passed to the WebSocket route handler. The `get_websocket_app` function receives a `dependency_overrides_provider`, but the issue is about how the `dependency_overrides_provider` is passed when including routers.
+
+Let me look at the `add_api_websocket_route` and `include_router` methods to understand the flow.
+
+The test sets `app.dependency_overrides[ws_dependency] = lambda: "Override"` but the WebSocket route was created with the router's `dependency_overrides_provider` (which is `None` since the router doesn't have one set).
+
+Looking at the code, the `APIWebSocketRoute` is created with `dependency_overrides_provider=dependency_overrides_provider`. When `include_router` is called, the `dependency_overrides_provider` should be set to the app.
+
+Let me check the `include_router` method:
+
+{"action":"tool","tool":"read_project_file","arguments":{"path":"fastapi/routing.py"}}
+
+The file is truncated. Let me search for the `include_router` method:
+
+{"action":"tool","tool":"search_project","arguments":{"pattern":"def include_router"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'include_router\\|add_api_websocket\\|dependency_overrides_provider' fastapi/routing.py | head -80"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '400,600p' fastapi/routing.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '500,700p' fastapi/routing.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'def ' fastapi/routing.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"wc -l fastapi/routing.py && sed -n '380,500p' fastapi/routing.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '370,480p' fastapi/routing.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '460,600p' fastapi/routing.py"}}
+
+The key issue: when `include_router` is called on the app, the WebSocket routes need to use `app` as their `dependency_overrides_provider`. Let me check what happens with `APIWebSocketRoute` in `include_router`:
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '580,750p' fastapi/routing.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '740,900p' fastapi/routing.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"tail -200 fastapi/routing.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'APIWebSocketRoute\|websocket_session\|get_websocket_app' fastapi/routing.py"}}
+
+The issue is clear: `APIWebSocketRoute` stores a pre-built `app` (the websocket handler) at creation time with the `dependency_overrides_provider` that was set then. When the router is included in the app, the WebSocket route's handler is not rebuilt with the app as `dependency_overrides_provider`.
+
+Unlike `APIRoute` which has `get_route_handler()` that can be called again during `include_router`, the `APIWebSocketRoute` builds its handler in `__init__` and there's no way to update it.
+
+The fix should be in `get_websocket_app` - the `dependency_overrides_provider` should be resolved dynamically, or `APIWebSocketRoute` needs a method similar to `get_route_handler` that `include_router` can use.
+
+Let me look at how `include_router` handles `APIRoute` vs `APIWebSocketRoute`:
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n -A 5 -B 5 'APIWebSocketRoute\|websocket_route\|add_api_websocket' fastapi/routing.py | head -100"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'isinstance\|current_route\|for route' fastapi/routing.py | head -50"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'dependency_overrides_provider' fastapi/routing.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '1,50p' fastapi/routing.py && echo '---' && grep -c '' fastapi/routing.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+import ast, sys
+with open('fastapi/routing.py') as f:
+    content = f.read()
+print(len(content))
+# Find include_router
+idx = content.find('def include_router')
+print('include_router at:', idx)
+print(content[idx:idx+3000])
+\""}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+with open('fastapi/routing.py') as f:
+    content = f.read()
+idx = content.find('def include_router')
+print(content[idx:idx+4000])
+\""}}
+
+Now I understand the issue. In `include_router`, when handling `APIWebSocketRoute`, it creates a new `APIWebSocketRoute` but the `dependency_overrides_provider` passed is from `self.dependency_overrides_provider` (the router's), not the app's. But actually, let me see the full include_router code:
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+with open('fastapi/routing.py') as f:
+    content = f.read()
+idx = content.find('def include_router')
+print(content[idx:idx+6000])
+\""}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+with open('fastapi/routing.py') as f:
+    lines = f.readlines()
+for i, line in enumerate(lines, 1):
+    if 'include_router' in line or 'APIWebSocketRoute' in line or 'dependency_overrides_provider' in line:
+        print(i, line, end='')
+\""}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+with open('fastapi/routing.py') as f:
+    lines = f.readlines()
+print('Total lines:', len(lines))
+# Print lines 600-800
+for i, line in enumerate(lines[599:799], 600):
+    print(i, line, end='')
+\""}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+with open('fastapi/routing.py') as f:
+    lines = f.readlines()
+# Print lines 450-650
+for i, line in enumerate(lines[449:649], 450):
+    print(i, line, end='')
+\""}}
+
+Now I can see the full picture. Let me look at lines around the `include_router` method:
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+with open('fastapi/routing.py') as f:
+    lines = f.readlines()
+# Find include_router
+for i, line in enumerate(lines, 1):
+    if 'def include_router' in line:
+        print('Found at line', i)
+        for j, l in enumerate(lines[i-1:i+150], i):
+            print(j, l, end='')
+        break
+\""}}
+
+Now I can see the full `include_router`. Let me understand the WebSocket handling:
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+with open('fastapi/routing.py') as f:
+    lines = f.readlines()
+# Find include_router
+for i, line in enumerate(lines, 1):
+    if 'def include_router' in line:
+        for j, l in enumerate(lines[i-1:i+200], i):
+            print(j, l, end='')
+        break
+\""}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+with open('fastapi/routing.py') as f:
+    content = f.read()
+# Find include_router
+start = content.find('def include_router')
+end = content.find('\ndef ', start + 10)
+print(content[start:end])
+\""}}
+
+Now I have the full picture. In `include_router`, for `APIWebSocketRoute`, it creates a new `APIWebSocketRoute` passing `dependency_overrides_provider=self.dependency_overrides_provider`. 
+
+When `app.include_router(router)` is called:
+- `self` is the `app` (FastAPI instance)
+- `self.dependency_overrides_provider` should be the app itself
+
+But wait - the `APIRouter.__init__` sets `self.dependency_overrides_provider = dependency_overrides_provider` which defaults to `None`. When the app includes a router, it should pass itself as `dependency_overrides_provider`.
+
+Looking at the `APIRoute` case - it passes `dependency_overrides_provider=self.dependency_overrides_provider`, and for FastAPI app (which extends APIRouter), `dependency_overrides_provider` would be `None` unless set.
+
+The real question is: what is `self.dependency_overrides_provider` for the `app` (FastAPI)?
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'dependency_overrides_provider' fastapi/applications.py 2>/dev/null | head -20"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+with open('fastapi/applications.py') as f:
+    content = f.read()
+print(content[:3000])
+\""}}
+
+So FastAPI's `__init__` calls `super().__init__(...)` with `dependency_overrides_provider=self`. So `app.dependency_overrides_provider = app`.
+
+Now when `app.include_router(router)` is called, `self.dependency_overrides_provider = app`. So it should pass `app` as `dependency_overrides_provider` to the new `APIWebSocketRoute`.
+
+But the issue is the **existing** route created by the router (before `include_router`) - the route was already created when `@router.websocket(...)` was used, with `dependency_overrides_provider=None` (since the router doesn't have one).
+
+In `include_router`, for `APIRoute`, it creates a new `APIRoute` and calls `get_route_handler()` fresh with the new `dependency_overrides_provider`. But what about `APIWebSocketRoute`?
+
+Let me look more carefully:
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+with open('fastapi/routing.py') as f:
+    content = f.read()
+start = content.find('def include_router')
+print(content[start:start+5000])
+\""}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+with open('fastapi/routing.py') as f:
+    content = f.read()
+# Find all occurrences
+import re
+for m in re.finditer(r'APIWebSocketRoute', content):
+    start = max(0, m.start()-200)
+    end = min(len(content), m.end()+400)
+    print('---')
+    print(content[start:end])
+\""}}
+
+Now I can see the problem! In `include_router`, when creating a new `APIWebSocketRoute` for websocket routes, it passes `dependency_overrides_provider=self.dependency_overrides_provider`. But in the `APIWebSocketRoute.__init__`, the `app` (websocket handler) is built with `get_websocket_app(dependant=self.dependant, dependency_overrides_provider=dependency_overrides_provider)`.
+
+Wait, but actually the include_router **does** create a new `APIWebSocketRoute` with the correct `dependency_overrides_provider`. Let me check whether the issue is that `add_api_websocket_route` is not passing `dependency_overrides_provider` to the route creation:
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+with open('fastapi/routing.py') as f:
+    content = f.read()
+start = content.find('def add_api_websocket_route')
+end = content.find('\n    def ', start + 10)
+print(content[start:end])
+\""}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+with open('fastapi/routing.py') as f:
+    content = f.read()
+start = content.find('def websocket(')
+end = content.find('\n    def ', start + 10)
+print(content[start:end])
+\""}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+with open('fastapi/routing.py') as f:
+    lines = f.readlines()
+for i, line in enumerate(lines, 1):
+    if 'websocket' in line.lower():
+        print(i, line, end='')
+\""}}
+
+Now I need to see the full `add_api_websocket_route` and `websocket` decorator method:
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+with open('fastapi/routing.py') as f:
+    lines = f.readlines()
+for i, line in enumerate(lines, 1):
+    if 'def add_api_websocket_route' in line or 'def websocket' in line:
+        print('Found at line', i)
+        for j, l in enumerate(lines[i-1:i+30], i):
+            print(j, l, end='')
+        print()
+\""}}
+
+Now I see the `add_api_websocket_route` creates `APIWebSocketRoute` with `dependency_overrides_provider=self.dependency_overrides_provider`. When called on the app, this is `app` itself.
+
+But looking at `include_router`, when it processes routes from the included router and encounters a websocket route, what does it do?
+
+Let me check what type the websocket route added via `@router.websocket(...)` is - it would be `APIWebSocketRoute`.
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+with open('fastapi/routing.py') as f:
+    content = f.read()
+# Find include_router section that deals with routes
+start = content.find('def include_router')
+section = content[start:start+8000]
+# Find the part dealing with current_route
+print(section[section.find('for route'):section.find('for route')+4000])
+\""}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+with open('fastapi/routing.py') as f:
+    lines = f.readlines()
+# Print lines 550-750
+for i, line in enumerate(lines[549:749], 550):
+    print(i, line, end='')
+\""}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+with open('fastapi/routing.py') as f:
+    lines = f.readlines()
+# Print lines 700-900
+for i, line in enumerate(lines[699:899], 700):
+    print(i, line, end='')
+\""}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+with open('fastapi/routing.py') as f:
+    lines = f.readlines()
+# Print lines 800-1000
+for i, line in enumerate(lines[799:999], 800):
+    print(i, line, end='')
+\""}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+with open('fastapi/routing

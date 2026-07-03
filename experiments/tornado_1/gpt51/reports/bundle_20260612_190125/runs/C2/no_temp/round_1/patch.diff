@@ -1,0 +1,15 @@
+diff --git a/tornado/websocket.py b/tornado/websocket.py
+--- a/tornado/websocket.py
++++ b/tornado/websocket.py
+@@ -241,7 +241,7 @@
+ 
+         See `.BaseIOStream.set_nodelay` for additional details.
+ 
+-        .. versionadded:: 
++        .. versionadded:: 4.0
+             """
+-        self.stream.set_nodelay(value)
++        if self.ws_connection is None:
++            raise AssertionError("WebSocket connection is not established")
++        assert self.stream is not None
++        self.stream.set_nodelay(value)

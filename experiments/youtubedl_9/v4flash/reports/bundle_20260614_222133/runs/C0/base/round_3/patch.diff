@@ -1,0 +1,12 @@
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -125,7 +125,9 @@
+                 self._output_channel = os.fdopen(master, 'rb')
+             except OSError as ose:
+                 if ose.errno == 2:
+                     self.report_warning('Could not find fribidi executable, ignoring --bidi-workaround . Make sure that  fribidi  is an executable file in one of the directories in your $PATH.')
+                 else:
+                     raise
++            except ImportError:
++                self.report_warning('Could not import pty module, ignoring --bidi-workaround . Make sure that the pty module is available on your system.')

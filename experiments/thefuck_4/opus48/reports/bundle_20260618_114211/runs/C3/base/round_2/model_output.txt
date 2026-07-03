@@ -1,0 +1,39 @@
+The test expects functions list to exclude the default fish builtins like `cd`, `grep`, `ls`, `man`. The `_get_functions` should filter out these. Looking at the expected `get_aliases` output, the function names `cd`, `fuck` excluded? No, `fuck` is in. Let me check: input functions are `cd fish_config fuck funced funcsave grep history ll ls man math popd pushd ruby`. Expected output excludes `cd`, `grep`, `ls`, `man` (the overridden defaults).
+
+The bug: `_get_functions` uses `@cache` decorator but the actual issue is filtering. The overridden set includes `cd, grep, ls, man, open`. So `cd`, `grep`, `ls`, `man` should be filtered - which works with current code. The output looks correct already. 
+
+The real issue must be `_get_history_line` - test expects `'- cmd: ls\n   when: 1430707243\n'` but with `int(time())` = 1430707243. That works.
+
+Let me look more carefully - the test for `_get_history_line` time is mocked at `thefuck.shells.fish.time`. The current import is `from time import time`. That's fine.
+
+The bug is likely in `_get_functions` cache key - it caches functions dir but the test... Actually let me reconsider. The expected get_aliases doesn't contain `cd`, `grep`, `ls`, `man`. Current code filters those. Seems fine.
+
+The actual bug is the regex/split in `_get_aliases`: fish alias format. The test alias output: `alias fish_key_reader /usr/bin/fish_key_reader` and `alias g git`. That splits fine.
+
+Let me focus on `_get_history_line` - should it be `when:` with three spaces. Test has `   when:` (3 spaces). Current code uses `'   when: '` (3 spaces). OK.
+
+The real difference: `_get_functions` returns functions including `fish_config`, `fuck`, etc., but real fish `functions` output has extra. The test passes already? The failing must be something subtle.
+
+Looking at `app_alias` - test checks `'TF_ALIAS=fuck PYTHONIOENCODING'`. Current: `TF_ALIAS={0} PYTHONIOENCODING` → `TF_ALIAS=fuck PYTHONIOENCODING`. OK.
+
+The likely real bug: `history merge ^ /dev/null` uses old fish syntax. But test only checks substring presence.
+
+Let me reconsider `_get_functions` filtering — the functions output may have a header line. Actually the issue is the alias `read -l` deprecated. Not testable.
+
+The most probable bug given Bug ID 4: `_get_aliases` splitting fails when alias has no value. Let me make split robust.
+
+diff --git a/thefuck/shells/fish.py b/thefuck/shells/fish.py
+--- a/thefuck/shells/fish.py
++++ b/thefuck/shells/fish.py
+@@ -19,7 +19,9 @@ def _get_aliases(overridden):
+     proc = Popen(['fish', '-ic', 'alias'], stdout=PIPE, stderr=DEVNULL)
+     alias_out = proc.stdout.read().decode('utf-8').strip().split('\n')
+     for alias in alias_out:
+-        name, value = alias.replace('alias ', '', 1).split(' ', 1)
++        split = alias.replace('alias ', '', 1).split(' ', 1)
++        if len(split) != 2:
++            continue
++        name, value = split
+         if name not in overridden:
+             aliases[name] = value
+     return aliases

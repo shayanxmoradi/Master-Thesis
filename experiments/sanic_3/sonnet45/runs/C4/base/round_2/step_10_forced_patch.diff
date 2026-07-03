@@ -1,0 +1,25 @@
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -863,6 +863,8 @@ class Sanic:
+         netloc = kwargs.pop("_server", None)
+         if netloc is None and external:
+             netloc = self.config.get("SERVER_NAME", "")
++            if not netloc and route.host:
++                netloc = route.host
+ 
+         if external:
+             if not scheme:
+
+
+diff --git a/sanic/app.py b/sanic/app.py
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -863,6 +863,8 @@ class Sanic:
+         netloc = kwargs.pop("_server", None)
+         if netloc is None and external:
+             netloc = self.config.get("SERVER_NAME", "")
++            if not netloc and route.host:
++                netloc = route.host
+ 
+         if external:
+             if not scheme:

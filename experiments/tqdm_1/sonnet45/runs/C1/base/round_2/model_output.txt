@@ -1,0 +1,10 @@
+Looking at the bug in `tqdm/contrib/__init__.py`, I can see that in the `_tzip` function, `tqdm_kwargs` is passed to `tqdm_class` instead of `kwargs` (after popping `tqdm_class` from it). This means the `tqdm_class` key would be passed to the tqdm constructor, causing an error.
+
+diff --git a/tqdm/contrib/__init__.py b/tqdm/contrib/__init__.py
+--- a/tqdm/contrib/__init__.py
++++ b/tqdm/contrib/__init__.py
+@@ -48,7 +48,7 @@ def _tzip(iter1, *iter2plus, **tqdm_kwargs):
+     kwargs = deepcopy(tqdm_kwargs)
+     tqdm_class = kwargs.pop("tqdm_class", tqdm_auto)
+     for i in zip(tqdm_class(iter1, **kwargs), *iter2plus):
+         yield i

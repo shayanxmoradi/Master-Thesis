@@ -1,0 +1,41 @@
+Looking at the test failure (expecting 7 formats but getting 6), and examining the `_parse_mpd_formats` method, I can see a potential issue. Let me look at the test to understand what's expected.
+
+The key issue is in the `extract_multisegment_info` function - specifically around the SegmentTimeline handling where `t` values are used. Let me look at the `s` array handling more carefully.
+
+Looking at line 1789: `'t': int(s.get('t', 0))` - when there's no explicit `t` attribute, it defaults to 0. But in DASH, the `t` should be calculated based on the previous segment's `t + d * (r+1)`. This means if a segment doesn't have an explicit `t`, its time should be computed from the previous segment.
+
+Looking at lines 1924-onwards where fragments are generated from the `s` entries:
+
+```python
+representation_ms_info['fragments'] = [{...}]
+```
+
+The issue is likely in how the `s` entries with `r > 0` are expanded, or in how `t` is tracked across segments.
+
+Let me look at the fragment generation code more carefully:
+
+The `s` entries store `r` (repeat count) but when generating fragments, each repeat needs to be accounted for. The `t` value needs to be accumulated properly.
+
+Looking at the SegmentTimeline parsing at lines 1785-1793, the `'t'` is set to `int(s.get('t', 0))` which doesn't account for accumulated time from previous segments when `t` is not specified.
+
+The fix should track the current time and update it when `t` is not explicitly set.
+
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -1783,11 +1783,16 @@ class InfoExtractor(object):
+                         ms_info['total_number'] = 0
+                         ms_info['s'] = []
+                         for s in s_e:
+                             r = int(s.get('r', 0))
+                             ms_info['total_number'] += 1 + r
+                             ms_info['s'].append({
+-                                't': int(s.get('t', 0)),
++                                't': int(s.get('t', 0)) if s.get('t') is not None else (
++                                    ms_info['s'][-1]['t'] + ms_info['s'][-1]['d'] * (ms_info['s'][-1]['r'] + 1)
++                                    if ms_info['s'] else 0
++                                ),
+                                 # @d is mandatory (see [1, 5.3.9.6.2, Table 17, page 60])
+                                 'd': int(s.attrib['d']),
+                                 'r': r,
+                             })

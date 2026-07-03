@@ -1,0 +1,57 @@
+{
+  "case_id": "validation_pipeline_fastapi_8_gpt51_notemp_full_c4_10_allx3_v1",
+  "condition": "C4",
+  "temperature_label": "no_temp",
+  "round_id": 1,
+  "model_requested": "gpt-5.1",
+  "validation_status": "failed",
+  "failure_type": "failed_tests",
+  "patch_file": "validation_pipeline_fastapi_8_gpt51_notemp_full_c4_10_allx3_v1_C4_no_temp_round1_patch.diff",
+  "normalized_patch_file": "normalized_patch.diff",
+  "patch_bytes": 1704,
+  "normalized_patch_bytes": 1703,
+  "patch_format": {
+    "changed": true,
+    "errors": [],
+    "warnings": [],
+    "files": [
+      "fastapi/routing.py"
+    ],
+    "hunks": 4,
+    "reanchoring": {
+      "changed": true,
+      "hunks_checked": 4,
+      "hunks_reanchored": 4,
+      "warnings": []
+    }
+  },
+  "apply_mode": "default",
+  "apply_exit_code": 0,
+  "before_test_exit_codes": [
+    1,
+    1,
+    1
+  ],
+  "after_test_exit_codes": [
+    1,
+    1,
+    1
+  ],
+  "manual_edit": "none",
+  "code_quality": {
+    "before_pylint_messages": 96,
+    "after_pylint_messages": 96,
+    "before_smell_count": 17,
+    "after_smell_count": 17,
+    "before_cc_max": 19,
+    "after_cc_max": 20,
+    "before_cc_mean": 4.864,
+    "after_cc_mean": 4.909,
+    "before_maintainability_index": 23.753,
+    "after_maintainability_index": 23.89,
+    "before_tests_fail": true,
+    "patch_has_real_code_change": true,
+    "patch_normalized": true,
+    "patch_format_errors": ""
+  }
+}

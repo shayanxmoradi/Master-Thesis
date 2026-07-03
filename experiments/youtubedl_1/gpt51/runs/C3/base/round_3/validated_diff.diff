@@ -1,0 +1,16 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+index 027d12785..2ea6fd72e 100644
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -860,7 +860,7 @@ class XAttrMetadataError(YoutubeDLError):
+         self.msg = msg
+ 
+         # Parsing code and msg
+-        if (self.code in (errno.ENOSPC, errno.EDQUOT) or
++        if (self.code is not None and self.code in (errno.ENOSPC, errno.EDQUOT) or
+                 'No space left' in self.msg or 'Disk quota excedded' in self.msg):
+             self.reason = 'NO_SPACE'
+         elif self.code == errno.E2BIG or 'Argument list too long' in self.msg:
+
+EXIT_CODE=0

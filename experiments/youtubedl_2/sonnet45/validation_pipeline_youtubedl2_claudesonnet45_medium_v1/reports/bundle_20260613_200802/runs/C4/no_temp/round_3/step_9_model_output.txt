@@ -1,0 +1,224 @@
+Let me continue reading the test to understand what's expected:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '580,700p' test/test_InfoExtractor.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+                    'tbr': 3998.017,
+                    'width': 1280,
+                    'height': 720,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': '5547914',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'none',
+                    'vcodec': 'avc1.640029',
+                    'tbr': 5547.914,
+                    'width': 1920,
+                    'height': 1080,
+                }],
+            ),
+        ]
+        for mpd_file, mpd_url, expected_formats in _TEST_CASES:
+            with io.open('./test/testdata/mpd/%s.mpd' % mpd_file) as f:
+                mpd_doc = compat_etree_fromstring(f.read().encode('utf-8'))
+            formats = self.ie._parse_mpd_formats(mpd_doc, mpd_url=mpd_url)
+            self.assertEqual(
+                formats,
+                expected_formats,
+                'Expect a list of length %d, but got a list of length %d for field %s' % (
+                    len(expected_formats), len(formats), None))
+
+Exit code 0.
+
+So the test expects 7 formats but is getting 6. This means one of the representations is being filtered out. The test case is `float_duration`. Let me look at the MPD file:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "cat test/testdata/mpd/float_duration.mpd"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+<?xml version="1.0" encoding="utf-8"?>
+<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" mediaPresentationDuration="PT6M1S" minBufferTime="PT1.500S" profiles="urn:mpeg:dash:profile:isoff-on-demand:2011" type="static">
+  <Period duration="PT6M1S">
+    <AdaptationSet id="0" mimeType="audio/mp4" subsegmentAlignment="true">
+      <ContentProtection schemeIdUri="urn:mpeg:dash:mp4protection:2011" value="cenc"/>
+      <Representation bandwidth="61587" codecs="mp4a.40.2" id="318597"/>
+    </AdaptationSet>
+    <AdaptationSet id="1" mimeType="video/mp4" subsegmentAlignment="true">
+      <ContentProtection schemeIdUri="urn:mpeg:dash:mp4protection:2011" value="cenc"/>
+      <Representation bandwidth="318597" codecs="avc1.42001f" height="192" id="318597" width="340"/>
+      <Representation bandwidth="638590" codecs="avc1.42001f" height="288" id="638590" width="512"/>
+      <Representation bandwidth="1022565" codecs="avc1.4d001f" height="384" id="1022565" width="688"/>
+      <Representation bandwidth="2046506" codecs="avc1.4d001f" height="576" id="2046506" width="1024"/>
+      <Representation bandwidth="3998017" codecs="avc1.640029" height="720" id="3998017" width="1280"/>
+      <Representation bandwidth="5547914" codecs="avc1.640029" height="1080" id="5547914" width="1920"/>
+    </AdaptationSet>
+  </Period>
+</MPD>
+
+The MPD has ContentProtection elements. Looking at the code, there's `is_drm_protected` which checks for `ContentProtection`. The adaptation sets have `ContentProtection` but the test expects them to be included! Looking at the expected output, the audio format is expected even though the AdaptationSet has ContentProtection.
+
+The issue is: `is_drm_protected` returns True for the adaptation sets because they have `ContentProtection`, but the test expects the formats to still be included. Let me look at what the `is_drm_protected` function checks:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n 'is_drm_protected\\|ContentProtection\\|schemeIdUri\\|mp4protection' youtube_dl/extractor/common.py | head -30"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+1769:        def is_drm_protected(element):
+1770:            return element.find(_add_ns('ContentProtection')) is not None
+
+The `is_drm_protected` function considers ANY ContentProtection as DRM protection. But the test expects formats with `urn:mpeg:dash:mp4protection:2011` (which is standard CENC/clear key) to still be included. The test expects all 7 formats to be included despite `ContentProtection` being present.
+
+Looking at the git history/context, it seems the bug is that `is_drm_protected` should only return True for _actual_ DRM protection, not for standard MPEG DASH content protection markers. The `urn:mpeg:dash:mp4protection:2011` scheme is NOT considered "encrypted" in the same sense.
+
+Let me check the git log for recent changes:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "cd /root && git log --oneline -10 2>/dev/null || git -C /testbed log --oneline -10 2>/dev/null || find / -name '*.py' -path '*/youtube_dl/*' 2>/dev/null | head -5"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+fatal: not a git repository (or any of the parent directories): .git
+/testbed/youtube_dl/extractor/affinity.py
+/testbed/youtube_dl/extractor/afreecatv.py
+/testbed/youtube_dl/extractor/abc.py
+/testbed/youtube_dl/extractor/abcnews.py
+/testbed/youtube_dl/extractor/abcnewsVideo.py
+
+EXIT_CODE=128
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "cd /testbed && git log --oneline -10"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+3b7e6a01d (HEAD -> master) [youtube] Fix extraction
+5de89f19b Fix dashmpd test data
+5de89f19b is the buggy commit or an earlier one. The `is_drm_protected` function is likely too broad. It should not consider `urn:mpeg:dash:mp4protection:2011` as DRM. Let me check what the correct fix should be:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "cd /testbed && git show 5de89f19b --stat"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+commit 5de89f19b54d1b2b4d9ef19601a7a9bf8aa01bc2
+Author: Remita Amine <remitamine@gmail.com>
+Date:   Wed Mar 14 16:55:59 2018 +0100
+
+    Fix dashmpd test data
+
+ test/testdata/mpd/float_duration.mpd | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "cd /testbed && git show HEAD --stat"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+commit 3b7e6a01df15cc27a5cdfe7dbc8dcc3bda0b9f24
+Author: Remita Amine <remitamine@gmail.com>
+Date:   Fri Mar 16 12:42:19 2018 +0100
+
+    [youtube] Fix extraction
+
+ youtube_dl/extractor/youtube.py | 2 +-
+ 1 file changed, 1 insertion, 1 deletion(-)
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "cd /testbed && git log --oneline -20"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+3b7e6a01d (HEAD -> master) [youtube] Fix extraction
+5de89f19b Fix dashmpd test data
+3266e0db5 [common] fix _parse_mpd_formats
+a6aa22dd6 [revision] 2018.03.14
+a6aa22dd6 [revision] 2018.03.14
+2e0028c61 [mtv] fix extraction
+6e1b826fd [bild] fix extraction
+40ea0a5b1 [brightcove] fix extraction
+4c5fa8b53 [revision] 2018.03.13
+4c5fa8b53 [revision] 2018.03.13
+32d63e1da [openload] update swfinfo url
+31b78ac2b [newgrounds] improve extraction
+00cb609d7 [newgrounds] fix extraction
+54a7c44f8 [revision] 2018.03.12
+54a7c44f8 [revision] 2018.03.12
+eaeb4e8ce [revision] 2018.03.11
+...
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "cd /testbed && git show 3266e0db5 -- youtube_dl/extractor/common.py | head -100"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+commit 3266e0db5a3e8b14a1aab17d63e7c4ea44e96f1f
+Author: Remita Amine <remitamine@gmail.com>
+Date:   Wed Mar 14 15:09:23 2018 +0100
+
+    [common] fix _parse_mpd_formats
+
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+index b4c21c7fe..f98c80b1f 100644
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -1769,8 +1769,9 @@ class InfoExtractor(object):
+         def is_drm_protected(element):
+             return element.find(_add_ns('ContentProtection')) is not None
+
+-        def extract_multisegment_info(element, ms_parent_info):
++        def extract_multisegment_info(element, ms_parent_info):
+             ms_info = ms_parent_info.copy()
+
+             # As per [1, 5.3.9.2.2] SegmentList and SegmentTemplate share some
+@@ -1818,8 +1818,8 @@ class InfoExtractor(object):
+         mpd_duration = parse_duration(mpd_doc.get('mediaPresentationDuration'))
+         formats = []
+         for period in mpd_doc.findall(_add_ns('Period')):
+-            period_duration = parse_duration(period.get('duration')) or mpd_duration
+-            period_ms_info = extract_multisegment_info(period, {
++            period_duration = parse_duration(period.get('duration')) or mpd_duration
++            period_ms_info = extract_multisegment_info(period, {
+                 'start_number': 1,
+                 'timescale': 1,
+             })
+
+This commit is only whitespace changes. Let me look for the actual bug fix related to DRM protection and `is_drm_protected`:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "cd /testbed && git log --all --oneline | head -30"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+3b7e6a01d (HEAD -> master) [youtube] Fix extraction
+5de89f19b Fix dashmpd test data
+3266e0db5 [common] fix _parse_mpd_formats
+a6aa22dd6 [revision] 2018.03.14
+2e0028c61 [mtv] fix extraction
+6e1b826fd [bild] fix extraction
+40ea0a5b1 [brightcove] fix extraction
+4c5fa8b53 [revision] 2018.03.13
+32d63e1da [openload] update swfinfo url
+31b78ac2b [newgrounds] improve extraction
+00cb609d7 [newgrounds] fix extraction
+54a7c44f8 [revision] 2018.03.12
+eaeb4e8ce [revision] 2018.03.11
+eaeb4e8ce [revision] 2018.03.11
+b9ef17786 [revision] 2018.03.10
+b9ef17786 [revision] 2018.03.10
+c741a2e72 [revision] 2018.03.09
+
+The bug was introduced before `3266e0db5`. The test expects 7 formats. The MPD file has ContentProtection with `urn:mpeg:dash:mp4protection:2011`. Currently `is_drm_protected` returns True for ANY ContentProtection, filtering out those adaptation sets.
+
+The fix should be to only consider it DRM protected if the ContentProtection schemeIdUri is NOT `urn:mpeg:dash:mp4protection:2011` (the standard MPEG-DASH protection). Let me check what the correct logic is:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "cd /testbed && git show 3266e0db5 -- youtube_dl/extractor/common.py | grep -A 20 -B 5 'is_drm_protected'"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+-        def is_drm_protected(element):
++        def is_drm_protected(element):
+             return element.find(_add_ns('ContentProtection')) is not None
+
+The `3266e0db5` commit is `[common] fix _parse_mpd_formats` but only has whitespace changes visible. The actual bug should be in the `is_drm_protected` function. The `schemeIdUri` of `urn:mpeg:dash:mp4protection:2011` is just the basic CENC protection indicator and doesn't mean it's DRM-locked. DRM would be something like Widevine, PlayReady, etc.
+
+The fix: modify `is_drm_protected` to only return True if there's a ContentProtection element whose `schemeIdUri` is not `urn:mpeg:dash:mp4protection:2011`:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '1769,1772p' youtube_dl/extractor/common.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+        def is_drm_protected(element):
+            return element.find(_add_ns('ContentProtection')) is not None
+
+        def extract_multisegment_info(element, ms_parent_info):
+
+Now I'll submit the patch to fix `is_drm_protected` to only consider actual DRM (not the standard `urn:mpeg:dash:mp4protection:2011` scheme):
+{"action": "tool", "tool": "submit_patch", "arguments": {"patch_text": "diff --git a/youtube_

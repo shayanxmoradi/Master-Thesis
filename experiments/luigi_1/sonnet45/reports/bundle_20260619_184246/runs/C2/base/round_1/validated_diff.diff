@@ -1,0 +1,25 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/luigi/server.py b/luigi/server.py
+index 3cb77ed..7861adf 100644
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -122,7 +122,7 @@ class RPCHandler(tornado.web.RequestHandler):
+             if self._cors_config.enabled:
+                 self._handle_cors()
+ 
+-            self.write({"response": result})  # wrap all json response in a dictionary
++            self.write({"response": result})  # wrap all json response in a dictionary  # noqa: E501
+         else:
+             self.send_error(404)
+ 
+@@ -299,7 +299,7 @@ def app(scheduler):
+         (r'/history/by_name/(.*?)', ByNameHandler, {'scheduler': scheduler}),
+         (r'/history/by_id/(.*?)', ByIdHandler, {'scheduler': scheduler}),
+         (r'/history/by_params/(.*?)', ByParamsHandler, {'scheduler': scheduler}),
+-        (r'/metrics', MetricsHandler, {'scheduler': scheduler})
++        (r'/metrics', MetricsHandler, {'scheduler': scheduler}),
+     ]
+     api_app = tornado.web.Application(handlers, **settings)
+     return api_app
+
+EXIT_CODE=0

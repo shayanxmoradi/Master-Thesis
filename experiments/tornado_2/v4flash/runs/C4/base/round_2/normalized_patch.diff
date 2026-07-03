@@ -1,0 +1,27 @@
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -389,11 +389,10 @@
+             # Client requests with a non-empty body must have either a
+             # Content-Length or a Transfer-Encoding.
+             self._chunking_output = (
+                 start_line.method in ("POST", "PUT", "PATCH")
+                 and "Content-Length" not in headers
+-                and "Transfer-Encoding" not in headers
+             )
+         else:
+             assert isinstance(start_line, httputil.ResponseStartLine)
+             assert self._request_start_line is not None
+             assert self._request_headers is not None
+@@ -425,10 +425,10 @@
+             if (
+                 self._request_start_line.version == "HTTP/1.0"
+                 and self._request_headers.get("Connection", "").lower() == "keep-alive"
+             ):
+                 headers["Connection"] = "Keep-Alive"
+-        if self._chunking_output:
++        if self._chunking_output and "Transfer-Encoding" not in headers:
+             headers["Transfer-Encoding"] = "chunked"
+         if not self.is_client and (
+             self._request_start_line.method == "HEAD"
+             or cast(httputil.ResponseStartLine, start_line).code == 304

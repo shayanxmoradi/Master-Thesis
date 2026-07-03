@@ -1,0 +1,5 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+492:    def test_parse_mpd_formats(self):
+664:                formats = self.ie._parse_mpd_formats(
+
+EXIT_CODE=0

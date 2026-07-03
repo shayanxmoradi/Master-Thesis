@@ -1,0 +1,12 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -2060,7 +2060,7 @@ class InfoExtractor(object):
+                         representation_attrib = adaptation_set_ms_info.copy()
+                         representation_attrib.update(dict(representation.attrib))
+                     else:
+-                        representation_attrib = dict(adaptation_set.attrib)
++                        representation_attrib = dict(adaptation_set_ms_info)
+                         representation_attrib.update(dict(representation.attrib))
+                     mime_type = representation_attrib.get('mimeType')
+                     content_type = mime_type.split('/')[0] if mime_type else representation_attrib.get('contentType')

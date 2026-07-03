@@ -1,0 +1,13 @@
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1
+@@ -200,7 +200,7 @@
+             self._chunking_output = (
+                 start_line.method in ("POST", "PUT", "PATCH")
+                 and "Content-Length" not in headers
+                 and "Transfer-Encoding" not in headers
+             )
+         else:
+             assert isinstance(start_line, httputil.ResponseStartLine)
+             assert self._request_start_line is not None
+             assert self._request_headers is not None

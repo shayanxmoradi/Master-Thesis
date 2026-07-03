@@ -1,0 +1,11 @@
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -35,6 +35,7 @@
+     compat_xpath,
+ )
+
++from .update import ytdl_is_updateable
+ from .socks import (
+     ProxyType,
+     sockssocket,

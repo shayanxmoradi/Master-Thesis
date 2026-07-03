@@ -1,0 +1,14 @@
+diff --git a/sanic/log.py b/sanic/log.py
+index cb8ca524..4e41fd51 100644
+--- a/sanic/log.py
++++ b/sanic/log.py
+@@ -53,6 +53,6 @@ LOGGING_CONFIG_DEFAULTS = dict(
+ )
+ 
+ 
+-logger = logging.getLogger("sanic.root")
++logger = logging.getLogger("root")
+ error_logger = logging.getLogger("sanic.error")
+ access_logger = logging.getLogger("sanic.access")
+
+EXIT_CODE=0

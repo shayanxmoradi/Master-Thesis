@@ -1,0 +1,20 @@
+Looking at the bug, I need to identify what's wrong. The `_read_chunked_body` method reads chunk length with `int(chunk_len_str.strip(), 16)`, but chunk extensions (like `; name=value`) can appear after the chunk size. However, looking more carefully at the code...
+
+The real issue I see is in `_read_message`: when `skip_body` is False and we're on the client side, the code references `resp_start_line` which is only defined in the `if self.is_client:` branch. If `is_client` is False, `resp_start_line` would be undefined. But that code path seems to work since it uses `0` for non-client.
+
+Looking more carefully at the truncated file and the `_read_chunked_body` - the chunk length parsing with `int(chunk_len_str.strip(), 16)` doesn't handle chunk extensions. If a chunk extension like `1a; ext` is sent, it would fail.
+
+But the most likely bug based on the code is in `_read_chunked_body` where chunk size parsing doesn't strip extensions. Let me fix that by splitting on `;` before parsing the hex length.
+
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -527,7 +527,7 @@ class HTTP1Connection(httputil.HTTPConnection):
+         total_size = 0
+         while True:
+             chunk_len_str = await self.stream.read_until(b"\r\n", max_bytes=64)
+-            chunk_len = int(chunk_len_str.strip(), 16)
++            chunk_len = int(chunk_len_str.split(b";", 1)[0].strip(), 16)
+             if chunk_len == 0:
+                 crlf = await self.stream.read_bytes(2)
+                 if crlf != b"\r\n":

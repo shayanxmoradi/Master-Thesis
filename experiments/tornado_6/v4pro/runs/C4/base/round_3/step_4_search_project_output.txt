@@ -1,0 +1,6 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./bugsinpy_run_test.sh:1:python -m unittest -q tornado.test.asyncio_test.LeakTest.test_ioloop_close_leak
+./maint/test/appengine/py27/tornado/test/asyncio_test.py:139:    def test_ioloop_close_leak(self):
+./tornado/test/asyncio_test.py:139:    def test_ioloop_close_leak(self):
+
+EXIT_CODE=0

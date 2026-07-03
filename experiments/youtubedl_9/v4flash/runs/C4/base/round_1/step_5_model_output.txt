@@ -1,0 +1,8 @@
+We need to look at what the test expects and how `_sort_formats` is used. Let's examine the test more closely and the `_sort_formats` method.
+
+The test `test_youtube_format_selection` is in the test file but we only see part of it. Let's search for the full method and also look at how formats are sorted in the `YoutubeIE` class.
+
+Let me check the relevant format selection logic and look for the specific test failure:
+
+Tool call:
+{"action": "tool", "tool": "search_project", "arguments": {"pattern": "def test_youtube_format_selection"}}

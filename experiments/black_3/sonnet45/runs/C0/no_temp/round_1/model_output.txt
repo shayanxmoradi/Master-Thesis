@@ -1,0 +1,44 @@
+Looking at the bug, I need to identify what's wrong. The source is truncated, but based on the context of "black" formatter bug #3, I need to examine the code carefully.
+
+Looking at the `reformat_one` function:
+
+```python
+if write_back != WriteBack.DIFF:
+    cache = read_cache(mode)
+```
+
+The issue is that when `write_back` is `WriteBack.CHECK`, the cache is also read (since it's not DIFF), but the condition for writing to cache might be wrong. Let me look more carefully.
+
+The condition for writing cache in `reformat_one`:
+```python
+if (write_back is WriteBack.YES and changed is not Changed.CACHED) or (
+    write_back is WriteBack.CHECK and changed is Changed.NO
+):
+    write_cache(cache, [src], mode)
+```
+
+But in `schedule_formatting`, the cache read condition is:
+```python
+if write_back != WriteBack.DIFF:
+    cache = read_cache(mode)
+```
+
+The bug appears to be that `WriteBack.NO` should not read/write cache, but it does. Or perhaps `WriteBack.CHECK` shouldn't read the cache to avoid skipping files.
+
+Actually, looking at the `reformat_one` function again - when `write_back` is `WriteBack.NO`, it reads the cache but never writes to it. The real bug for black issue #3 is likely that the cache is read when `write_back` is `WriteBack.CHECK`, meaning files that were previously formatted are shown as unchanged (CACHED) and don't get checked. The fix should make the cache read only for `WriteBack.YES`.
+
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -422,7 +422,7 @@ def reformat_one(
+         changed = Changed.NO
+         if not src.is_file() and str(src) == "-":
+             if format_stdin_to_stdout(fast=fast, write_back=write_back, mode=mode):
+                 changed = Changed.YES
+         else:
+             cache: Cache = {}
+-            if write_back != WriteBack.DIFF:
++            if write_back not in {WriteBack.DIFF, WriteBack.CHECK}:
+                 cache = read_cache(mode)
+                 res_src = src.resolve()
+                 if res_src in cache and cache[res_src] == get_cache_info(res_src):

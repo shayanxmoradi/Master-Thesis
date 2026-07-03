@@ -1,0 +1,14 @@
+The test creates an `EmptyLineTracker` and calls `maybe_empty_lines` on the first line. When `previous_line is None`, the result from `_maybe_empty_lines_for_class_or_def` returns `(0, 0)` correctly. However, the issue is that for non-def/class/decorator lines (like the simple `x` name token in the test), `_maybe_empty_lines` doesn't check if `previous_line is None` before returning `before`.
+
+In the test:
+- `leaf.prefix = "\n\n"` → `before = 2`, then `min(2, max_allowed)` = `min(2, 2)` = 2 at depth 0
+- `previous_line is None` (first line), but the code returns `before, 0` = `(2, 0)`
+- In `maybe_empty_lines`: `before -= self.previous_after` = `2 - 0` = `2`
+
+The fix should be: when `previous_line is None`, return `0, 0` (don't insert empty lines before the first line in the file).
+
+Looking at `_maybe_empty_lines_for_class_or_def`, it already does this check. But `_maybe_empty_lines` doesn't. We need to add a check for `previous_line is None` to return `0, 0` early (or at least `0` for `before`).
+
+The fix: after computing `before` but before returning, if `self.previous_line is None`, we should return `0, 0`.
+
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/black.py b/black.py\n--- a/black.py\n+++ b/black.py\n@@ -1494,6 +1494,9 @@ class EmptyLineTracker:\n             before = first_leaf.prefix.count(\"\\n\")\n             before = min(before, max_allowed)\n             first_leaf.prefix = \"\"\n+            if self.previous_line is None:\n+                before = 0\n         else:\n             before = 0\n         depth = current_line.depth\n"}}

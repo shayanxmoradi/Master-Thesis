@@ -1,0 +1,38 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -157,7 +157,7 @@
+     ctx: click.Context, param: click.Parameter, value: Union[str, int, bool, None]
+ ) -> Optional[str]:
+     """Inject Black configuration from "pyproject.toml" into defaults in `ctx`.
+-
++    
+     Returns the path to a successfully found and read configuration file, None
+     otherwise.
+     """
+@@ -166,11 +166,16 @@
+         value = find_pyproject_toml(ctx.params.get("src", ()))
+         if value is None:
+             return None
+-
+-    try:
+-        config = parse_pyproject_toml(value)
+-    except (toml.TomlDecodeError, OSError) as e:
+-        raise click.FileError(
++    # If the user explicitly specified a config path (even if it doesn't
++    # exist), Click should handle the error and exit with status code 2
++    # without leaking internal exceptions through FileError. This matches
++    # how other path-based options behave and what the tests expect.
++    if not os.path.exists(value):
++        raise click.BadParameter(
++            f"Configuration file '{value}' does not exist.", param=param
++        )
++    try:
++        config = parse_pyproject_toml(value)
++    except toml.TomlDecodeError as e:
++        raise click.BadParameter(
+             filename=value, hint=f"Error reading configuration file: {e}"
+         )
+-
+     if not config:
+         return None

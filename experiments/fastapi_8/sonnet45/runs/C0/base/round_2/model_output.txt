@@ -1,0 +1,23 @@
+Looking at the bug, I need to identify what's wrong. The issue appears to be related to how `response_model_exclude` and other mutable default arguments are handled. Using `set()` as a default argument value is a common Python bug because the same set object is shared across all calls.
+
+Looking more carefully at the code, I can see that in `serialize_response` and other places, `exclude: Union[SetIntStr, DictIntStrAny] = set()` uses a mutable default. But more importantly, looking at the `get_app` function and how responses are handled, there seems to be an issue with the `response_model_exclude` default being a mutable `set()`.
+
+However, the most likely bug based on common FastAPI issues is that when `response_model_exclude` defaults to `set()`, it's shared across instances. But let me look at what bug #8 likely is - it's probably about the `response_model_include` not being passed or `exclude_unset` (formerly `skip_defaults`) behavior.
+
+Looking at the `serialize_response` function, when `skip_defaults` is True and response is a BaseModel, it calls `response.dict(skip_defaults=skip_defaults)` but then still validates with the field. The issue is that after converting to dict, the field validation might fail or the skip_defaults isn't applied to `jsonable_encoder` properly.
+
+Actually, the bug is likely that `response.dict(skip_defaults=skip_defaults)` converts the model to a dict, but then `field.validate()` is called on that dict, and the result `value` is a model again, but `skip_defaults` in `jsonable_encoder` would work on the model. The problem is that converting to dict first loses the "skip_defaults" information for nested models.
+
+The fix should be to not pre-convert to dict and instead let `jsonable_encoder` handle it with `skip_defaults`:
+
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -42,8 +42,6 @@ def serialize_response(
+     if field:
+         errors = []
+-        if skip_defaults and isinstance(response, BaseModel):
+-            response = response.dict(skip_defaults=skip_defaults)
+         value, errors_ = field.validate(response, {}, loc=("response",))
+         if isinstance(errors_, ErrorWrapper):
+             errors.append(errors_)

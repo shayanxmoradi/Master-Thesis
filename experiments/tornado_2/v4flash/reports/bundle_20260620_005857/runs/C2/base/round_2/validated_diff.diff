@@ -1,0 +1,15 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+index 30f2a172..9f4965d7 100644
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -391,6 +391,7 @@ class HTTP1Connection(httputil.HTTPConnection):
+                 start_line.method in ("POST", "PUT", "PATCH")
+                 and "Content-Length" not in headers
+                 and "Transfer-Encoding" not in headers
++                and start_line.version == "HTTP/1.1"
+             )
+         else:
+             assert isinstance(start_line, httputil.ResponseStartLine)
+
+EXIT_CODE=0

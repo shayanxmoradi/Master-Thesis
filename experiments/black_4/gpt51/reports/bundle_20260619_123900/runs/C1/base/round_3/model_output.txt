@@ -1,0 +1,18 @@
+diff --git a/black.py b/black.py
+index 573d250..6c5db9e 100755
+--- a/black.py
++++ b/black.py
+@@ -401,7 +401,12 @@ def lib2to3_parse(src_txt: str, target_versions: Iterable[TargetVersion] = ()) -
+     for grammar in get_grammars(set(target_versions)):
+         drv = driver.Driver(grammar, pytree.convert)
+         try:
+-            result = drv.parse_string(src_txt, True)
++            # NOTE: The second argument to `parse_string()` used to be called
++            # `debug`, but was repurposed in newer versions of lib2to3 to mean
++            # `verbose`.  Passing a truthy value here breaks on those versions
++            # by printing debug output to stderr and potentially raising
++            # AssertionError.  We always want non-verbose operation.
++            result = drv.parse_string(src_txt)
+             break
+ 
+         except ParseError as pe:

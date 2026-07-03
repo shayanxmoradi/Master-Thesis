@@ -1,0 +1,10 @@
+{
+  "case_id": "validation_pipeline_thefuck16_deepseekv4pro_complex_v2",
+  "condition": "C2",
+  "temperature_label": "base",
+  "round_id": 3,
+  "model_requested": "deepseek-v4-pro",
+  "patch_file": "validation_pipeline_thefuck16_deepseekv4pro_complex_v2_C2_base_round3_patch.diff",
+  "patch_bytes": 1292,
+  "manual_edit": "none"
+}

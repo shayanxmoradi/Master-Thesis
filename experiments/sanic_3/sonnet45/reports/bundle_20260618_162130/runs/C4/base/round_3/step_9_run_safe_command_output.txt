@@ -1,0 +1,35 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+38:class RouteExists(Exception):
+42:class RouteDoesNotExist(Exception):
+50:class Router:
+89:        self.hosts = set()
+126:        host=None,
+148:        routes.append(self._add(uri, methods, handler, host, name))
+153:        if not isinstance(host, str) and host is not None:
+155:            # host was originally a list. By now, we've processed the strict
+156:            # slashes logic on the leaf nodes (the individual host strings in
+157:            # the list of host)
+180:            routes.append(self._add(uri + "/", methods, handler, host, name))
+183:            routes.append(self._add(uri[:-1], methods, handler, host, name))
+187:    def _add(self, uri, methods, handler, host=None, name=None):
+198:        if host is not None:
+199:            if isinstance(host, str):
+200:                uri = host + uri
+201:                self.hosts.add(host)
+204:                if not isinstance(host, Iterable):
+207:                        "host strings, not {!r}".format(host)
+210:                for host_ in host:
+211:                    self.add(uri, methods, handler, host_, name)
+355:    def remove(self, uri, clean_cache=True, host=None):
+356:        if host is not None:
+357:            uri = host + uri
+409:        # No virtual hosts specified; default behavior
+410:        if not self.hosts:
+412:        # virtual hosts specified; try to match route to the host header
+418:        # try default hosts
+423:        """Get a list of supported methods for a url and optional host.
+425:        :param url: URL string (including host)
+433:    def _get(self, url, method, host):
+441:        url = unquote(host + url)
+
+EXIT_CODE=0

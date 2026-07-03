@@ -1,0 +1,17 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+index 027d12785..df18b3780 100644
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -631,7 +631,8 @@ def encodeFilename(s, for_subprocess=False):
+     @param s The name of the file
+     """
+ 
+-    assert type(s) == compat_str
++    if not isinstance(s, compat_str):
++        s = s.decode('utf-8', 'replace')
+ 
+     # Python 3 has a Unicode API
+     if sys.version_info >= (3, 0):
+
+EXIT_CODE=0

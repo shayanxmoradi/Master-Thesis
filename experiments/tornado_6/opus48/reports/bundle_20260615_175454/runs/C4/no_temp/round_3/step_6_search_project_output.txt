@@ -1,0 +1,11 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./maint/test/appengine/py27/tornado/ioloop.py:255:    def current(instance=True):
+./maint/test/appengine/py27/tornado/web.py:1152:    def current_user(self):
+./maint/test/appengine/py27/tornado/web.py:1188:    def current_user(self, value):
+./maint/test/appengine/py27/tornado/web.py:2969:    def current_user(self):
+./tornado/ioloop.py:255:    def current(instance=True):
+./tornado/web.py:1152:    def current_user(self):
+./tornado/web.py:1188:    def current_user(self, value):
+./tornado/web.py:2969:    def current_user(self):
+
+EXIT_CODE=0

@@ -1,0 +1,39 @@
+I need to analyze the bug in black.py. Let me look at the truncated source to understand what's happening.
+
+The bug ID is 1 for the black project. Looking at the code, I need to identify what bug #1 is. Based on common knowledge of black's bug tracker, bug #1 relates to the handling of empty lines or the `reformat_one` function where there's a condition check for `WriteBack.DIFF` vs `WriteBack.CHECK` and `WriteBack.COLOR_DIFF`.
+
+Looking at the `reformat_one` function:
+
+```python
+if write_back != WriteBack.DIFF:
+    cache = read_cache(mode)
+```
+
+This doesn't handle `WriteBack.COLOR_DIFF`. The cache should not be read/written when `write_back` is `WriteBack.DIFF` or `WriteBack.COLOR_DIFF`.
+
+Also in the condition:
+```python
+if (write_back is WriteBack.YES and changed is not Changed.CACHED) or (
+    write_back is WriteBack.CHECK and changed is Changed.NO
+):
+```
+
+This should also handle `WriteBack.COLOR_DIFF` similar to `WriteBack.DIFF`.
+
+Let me look more carefully. The issue is that `WriteBack.COLOR_DIFF` should be treated the same as `WriteBack.DIFF` in caching logic.
+
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -449,7 +449,7 @@ def reformat_one(
+         changed = Changed.NO
+         if not src.is_file() and str(src) == "-":
+             if format_stdin_to_stdout(fast=fast, write_back=write_back, mode=mode):
+                 changed = Changed.YES
+         else:
+             cache: Cache = {}
+-            if write_back != WriteBack.DIFF:
++            if write_back not in {WriteBack.DIFF, WriteBack.COLOR_DIFF}:
+                 cache = read_cache(mode)
+                 res_src = src.resolve()
+                 if res_src in cache and cache[res_src] == get_cache_info(res_src):

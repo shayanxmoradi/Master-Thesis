@@ -1,0 +1,194 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+{
+  "count": 28,
+  "items": [
+    {
+      "type": "many_branches",
+      "line": 276,
+      "name": "__init__",
+      "value": 14,
+      "limit": 12
+    },
+    {
+      "type": "many_returns",
+      "line": 583,
+      "name": "_match_entry",
+      "value": 9,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 583,
+      "name": "_match_entry",
+      "value": 17,
+      "limit": 12
+    },
+    {
+      "type": "many_arguments",
+      "line": 631,
+      "name": "extract_info",
+      "value": 7,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 631,
+      "name": "extract_info",
+      "value": 14,
+      "limit": 12
+    },
+    {
+      "type": "long_function",
+      "line": 692,
+      "name": "process_ie_result",
+      "value": 163,
+      "limit": 80
+    },
+    {
+      "type": "many_returns",
+      "line": 692,
+      "name": "process_ie_result",
+      "value": 7,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 692,
+      "name": "process_ie_result",
+      "value": 28,
+      "limit": 12
+    },
+    {
+      "type": "long_function",
+      "line": 913,
+      "name": "build_format_selector",
+      "value": 212,
+      "limit": 80
+    },
+    {
+      "type": "many_returns",
+      "line": 913,
+      "name": "build_format_selector",
+      "value": 13,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 913,
+      "name": "build_format_selector",
+      "value": 50,
+      "limit": 12
+    },
+    {
+      "type": "long_function",
+      "line": 1144,
+      "name": "process_video_result",
+      "value": 139,
+      "limit": 80
+    },
+    {
+      "type": "many_branches",
+      "line": 1144,
+      "name": "process_video_result",
+      "value": 44,
+      "limit": 12
+    },
+    {
+      "type": "many_branches",
+      "line": 1284,
+      "name": "process_subtitles",
+      "value": 17,
+      "limit": 12
+    },
+    {
+      "type": "long_function",
+      "line": 1333,
+      "name": "process_info",
+      "value": 263,
+      "limit": 80
+    },
+    {
+      "type": "many_returns",
+      "line": 1333,
+      "name": "process_info",
+      "value": 14,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 1333,
+      "name": "process_info",
+      "value": 89,
+      "limit": 12
+    },
+    {
+      "type": "many_branches",
+      "line": 1722,
+      "name": "_format_note",
+      "value": 24,
+      "limit": 12
+    },
+    {
+      "type": "many_branches",
+      "line": 934,
+      "name": "_parse_format_selection",
+      "value": 15,
+      "limit": 12
+    },
+    {
+      "type": "long_function",
+      "line": 980,
+      "name": "_build_selector_function",
+      "value": 116,
+      "limit": 80
+    },
+    {
+      "type": "many_returns",
+      "line": 980,
+      "name": "_build_selector_function",
+      "value": 7,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 980,
+      "name": "_build_selector_function",
+      "value": 29,
+      "limit": 12
+    },
+    {
+      "type": "broad_except",
+      "line": 1868,
+      "detail": "Exception"
+    },
+    {
+      "type": "broad_except",
+      "line": 675,
+      "detail": "Exception"
+    },
+    {
+      "type": "broad_except",
+      "line": 1871,
+      "detail": "Exception"
+    },
+    {
+      "type": "many_branches",
+      "line": 1003,
+      "name": "selector_function",
+      "value": 17,
+      "limit": 12
+    },
+    {
+      "type": "todo_fixme",
+      "line": 1242,
+      "detail": "# TODO Central sorting goes here"
+    },
+    {
+      "type": "todo_fixme",
+      "line": 1509,
+      "detail": "# TODO: Check acodec/vcodec"
+    }
+  ]
+}
+
+EXIT_CODE=0

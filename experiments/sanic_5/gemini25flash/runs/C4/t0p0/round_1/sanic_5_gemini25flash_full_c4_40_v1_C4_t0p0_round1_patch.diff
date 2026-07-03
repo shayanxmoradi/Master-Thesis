@@ -1,0 +1,15 @@
+--- a/sanic/log.py
++++ b/sanic/log.py
+@@ -10,6 +10,12 @@
+             "propagate": True,
+             "qualname": "sanic.error",
+         },
++        "sanic.root": {
++            "level": "INFO",
++            "handlers": ["console"],
++            "propagate": True,
++            "qualname": "sanic.root",
++        },
+         "sanic.access": {
+             "level": "INFO",
+             "handlers": ["access_console"],

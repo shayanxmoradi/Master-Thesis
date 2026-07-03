@@ -1,0 +1,17 @@
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "thefuck/shells/fish.py"
+  ],
+  "hunks": 1,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 1,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "no_anchor_match:thefuck/shells/fish.py:@@ -11,9 +11,10 @@"
+    ]
+  }
+}

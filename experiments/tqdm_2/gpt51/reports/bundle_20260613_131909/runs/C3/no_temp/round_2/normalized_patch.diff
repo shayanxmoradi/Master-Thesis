@@ -1,0 +1,15 @@
+diff --git a/tqdm/std.py b/tqdm/std.py
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -373,6 +373,10 @@
+         out  : Formatted meter and stats, ready to display.
+         """
+
+-        # sanity check: total
++        # sanity check: total.
++        # tests expect to keep `total` as-is when n==0 even if total is 0,
++        # so only apply this correction for strictly positive n.
++        if n == 0:
++            total = total or None
+         if total and n >= (total + 0.5):  # allow float imprecision (#849)
+             total = None

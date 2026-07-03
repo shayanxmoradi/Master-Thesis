@@ -1,0 +1,25 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -330,6 +330,10 @@
+ def main(
+     ctx: click.Context,
+     code: Optional[str],
++    line_length: int,
++    target_version: List[TargetVersion],
++    check: bool,
++    diff: bool,
+     color: bool,
+     fast: bool,
+     pyi: bool,
+@@ -338,10 +342,6 @@
+     quiet: bool,
+     verbose: bool,
+     include: str,
+-    line_length: int,
+-    target_version: List[TargetVersion],
+-    check: bool,
+-    diff: bool,
+     exclude: str,
+     src: Tuple[str, ...],
+     config: Optional[str],

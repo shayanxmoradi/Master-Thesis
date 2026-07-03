@@ -1,0 +1,21 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -2010,7 +2010,8 @@ class InfoExtractor(object):
+                     representation_attrib = adaptation_set.attrib.copy()
+                     representation_attrib.update(representation.attrib)
+
+-                    # Disregard representations with unsupported mimeTypes
++                    # Extract mime type, preferring representation's own mime type
++                    # but falling back to the adaptation set's mime type
+                     mime_type = representation_attrib.get('mimeType', '')
+                     content_type = mime_type.split('/')[0]
+                     if content_type in ('video', 'audio'):
+@@ -2018,5 +2019,7 @@ class InfoExtractor(object):
+                     elif content_type == 'text':
+                         base_url_e = mpd_base_url
+                     else:
++                        if mime_type == '':
++                            continue
+                         self.report_warning('%s: Unknown MIME type %s in DASH manifest' % (video_id, mime_type))
+                         continue

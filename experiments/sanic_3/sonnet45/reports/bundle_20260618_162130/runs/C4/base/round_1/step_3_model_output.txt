@@ -1,0 +1,194 @@
+Looking at the error: `'http:///example.com/hello' == 'http://example.com/hello'`
+
+The issue is that `netloc` is empty/None when it should be set to the server name. Let me look at the relevant section of `app.py`:
+
+From the evidence, lines 863-875:
+```python
+netloc = kwargs.pop("_server", None)
+if netloc is None and external:
+    netloc = self.config.get("SERVER_NAME", "")
+```
+
+The bug is that when `netloc` is `None` and `external` is `False`, `netloc` remains `None`, which then gets passed to `urlunparse` as `None` instead of `""`. But the actual error shows `http:///example.com/hello` - the netloc is empty, suggesting `netloc` is being set to `""` but the scheme is being extracted from it incorrectly, OR the `netloc` is `""` when `_server` is passed as `"example.com"`.
+
+Wait, looking more carefully - the test expects `http://example.com/hello`. The actual result is `http:///example.com/hello`. This means `netloc` is empty string `""` and `out` (path) starts with `/example.com/hello` - OR `netloc` is empty and the path is `example.com/hello`.
+
+Actually with `urlunparse(('http', '', '/example.com/hello', '', '', ''))` you'd get `http:///example.com/hello`. So `netloc` is empty string.
+
+The bug is likely at line 863: `netloc = kwargs.pop("_server", None)` - if `_server` is passed as `"example.com"`, then `netloc` should be `"example.com"`. But looking at the SERVER_NAME config path...
+
+The issue is `netloc = self.config.get("SERVER_NAME", "")` - when SERVER_NAME is set to `"example.com"`, it should work. But if the condition `netloc is None and external` - if `external` is `False`, netloc stays `None`.
+
+Then `urlunparse` with `netloc=None` would give... let me check: the issue is `netloc` remains `None` which becomes empty string in urlunparse, but the path `out` contains `/example.com/hello`.
+
+Wait - could the SERVER_NAME have `://` in it? Like `"http://example.com"` - then line 875 strips the scheme. But if external is False...
+
+Let me look at the full url_for function more carefully.
+
+{"action": "tool", "tool": "search_project", "arguments": {"pattern": "SERVER_NAME"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./sanic/app.py:865:            netloc = self.config.get("SERVER_NAME", "")
+./sanic/app.py:869:                if ":" in netloc[:8]:
+./sanic/app.py:870:                    scheme = netloc[:8].split(":", 1)[0]
+./sanic/app.py:874:            if "://" in netloc[:8]:
+./sanic/app.py:875:                netloc = netloc.split("://", 1)[-1]
+./tests/test_url_building.py:16:    app.config.SERVER_NAME = "example.com"
+./tests/test_url_building.py:26:    app.config.SERVER_NAME = "http://example.com"
+./tests/test_url_building.py:34:    app.config.SERVER_NAME = "example.com"
+./tests/test_url_building.py:44:    app.config.SERVER_NAME = "example.com"
+./tests/test_url_building.py:44:    app.config.SERVER_NAME = "example.com"
+./tests/test_url_building.py:54:    app.config.SERVER_NAME = "example.com"
+./tests/test_url_building.py:64:    app.config.SERVER_NAME = "example.com"
+./tests/test_url_building.py:64:    app.config.SERVER_NAME = "example.com"
+./tests/test_url_building.py:74:    app.config.SERVER_NAME = "example.com"
+./tests/test_url_building.py:74:    app.config.SERVER_NAME = "example.com"
+./tests/test_url_building.py:93:    app.config.SERVER_NAME = "example.com"
+./tests/test_url_building.py:101:    app.config.SERVER_NAME = "example.com"
+./tests/test_url_building.py:101:    app.url_for("static", name="test_static", filename="test.file", _external=True)
+./tests/test_url_building.py:103:    assert "http://example.com/static/test.file" == built_url
+./tests/test_url_building.py:111:    app.config.SERVER_NAME = "example.com"
+./tests/test_url_building.py:111:    app.config.HERE = "example.com"
+./tests/test_url_building.py:115:    assert "http://example.com/hello" == built_url
+./tests/test_url_building.py:118:    app.config.SERVER_NAME = "example.com"
+./tests/test_url_building.py:118:    app.config.HERE = "example.com"
+./tests/test_url_building.py:120:    assert "http://example.com/hello" == built_url
+./tests/test_url_building.py:123:    app.config.SERVER_NAME = "example.com"
+./tests/test_url_building.py:123:    app.config.HERE = "example.com"
+./tests/test_url_building.py:131:    app.config.SERVER_NAME = "example.com"
+./tests/test_url_building.py:131:    app.config.HERE = "example.com"
+./tests/test_url_building test.py:133:    assert "http://example.com/hello" == built_url
+./tests/test_url_building.py:137:    app.config.SERVER_NAME = "example.com"
+./tests/test_url_building.py:138:    app.config.HERE = "example.com"
+./test_url_building.py:141:    assert "http://example.com/hello" == built_url
+./tests/test_url_building.py:144:    app.config.SERVER_NAME = "example.com"
+./tests/test_url_building.py:145:    app.config.HERE = "example.com"
+./tests/test_url_building.py:148:    assert "http://example.com/hello" == built_url
+./tests/test_url_building.py:152:    app.config.SERVER_NAME = "example.com"
+./tests/test_url_building.py:153:    app.config.HERE = "example.com"
+./tests/test_url_building.py:157:    assert "http://example.com/hello" == built_url
+./tests/test_url_building.py:160:    app.config.SERVER_NAME = "example.com"
+./tests/test_url_building.py:161:    app.config.HERE = "example.com"
+./tests/test_url_building.py:164:    assert "http://example.com/hello" == built_url
+./tests/test_url_building.py:168:    app.config.SERVER_NAME = "example.com"
+./tests/test_url_building.py:169:    app.config.HERE = "example.com"
+./tests/test_url_building.py:173:    assert "http://example.com/hello" == built_url
+./tests/test_url_building.py:176:    app.config.SERVER_NAME = "example.com"
+./tests/test_url_building.py:177:    app.config.HERE = "example.com"
+./tests/test_url_building.py:181:    assert "http://example.com/hello" == built_url
+./tests/test_url_building.py:185:    app.config.SERVER_2NAME = "example.com"
+./tests/test_url_building.py:188:    assert "http://example.com/hello" == built_url
+./tests/test_url_building.py:193:    assert "http://example.com/hello" == built_url
+./tests/test_url_building.py:197:    app.config.SERVER_NAME = "example.com"
+./tests/test_url_building.py:198:    app.config.HERE = "example.com"
+./tests/test_url_building.py:201:    assert "http://example.com/hello" == built_url
+./tests/test_url_building.py:205:    app.config.SERVER_NAME = "example.com"
+./tests/test_url_building.py:206:    app.config.HERE = "example.com"
+./tests/test_url_building.py:209:    assert "http://example.com/hello" == built_url
+./tests/test_url_building.py:213:    app.config.SERVER_NAME = "example.com"
+./test_url_building.py:214:    app.config.HERE = "example.com"
+./tests/test_url_building.py:217:    assert "http://example.com/hello" == built_url
+./tests/test_url_building.py:221:    app.config.SERVER_NAME = "example.com"
+./tests/test_url_building.py:222:    app.config.HERE = "example.com"
+./tests/test_url_building.py:225:    assert "http://example.com/hello" == built_url
+./tests/test_url_building.py:229:    app.config.SERVER_NAME = "example.com"
+./tests/test_url_building.py:230:    app.config.HERE = "example.com"
+./tests/test_url_building.py:234:    assert "http://example.com/hello" == built_url
+./tests/test_url_building.py:237:    app.config.SERVER_NAME = "example.com"
+./tests/test_url_building.py:238:    app.config.HERE = "example.com"
+./tests/test_url_building.py:241:    assert "http://example.com/hello" == built_url
+./tests/test_url_building.py:245:    app.config.SERVER_NAME = "example.com"
+./tests/test_url_building.py:246:    app.config.HERE = "example.com"
+./tests/test_url_building.py:250:    assert "http://example.com/hello" == built_url
+./tests/test_url_building.py:254:    app.config.SERVER_NAME = "example.com"
+./tests/test_url_building.py:255:    app.config.HERE = "example.com"
+./tests/test_url_building.py:259:    assert "http://example.com/hello" == built_url
+./tests/test_url_building.py:263:    app.config.SERVER_NAME = "example.com"
+./test_url_building.py:264:    app.config.HERE = "example.com"
+./tests/test_url_building.py:267:    assert "http://example.com/hello" == 
+./tests/test_url_building.py:271:    app.config.SERVER_NAME = "example.com"
+./tests/test_url_building.py:272:    app.config.HERE = "example.com"
+./tests/test_url_building.py:276:    assert "http://example.com/hello" == built_url
+./tests/test_url_building.py:279:    app.config.SERVER_NAME = "example.com"
+./test_url_building.py:280:    app.config.HERE = "example.com"
+./tests/test_url_building.py:283:    assert "http://example.com/hello" == built_url
+./tests/test_url_building.py:287:    app.config.SERVER_NAME = "example.com"
+./tests/test_url_building.py:288:    app.config.HERE = "example.com"
+./tests/test_url_building.py:292:    assert "http://example.com/hello" == built_url
+./tests/test_url_building.py:295:    app.config.SERVER_NAME = "example.com"
+./tests/test_url_building.py:296:    app.config.HERE = "example.com"
+./tests/test_url_building.py:299:    assert "http://example.com/hello" == built_url
+./tests/test_url_building.py:303:    app.config.SERVER_NAME = "example.com"
+./tests/test_url_building.py:304:    app.config.HERE = "example.com"
+./tests/test_url_building.py:308:    assert "http://example.com/hello" == built_url
+./tests/test_url_building.py:311:    app.config.SERVER_NAME = "example.py"
+./tests/test_url_building.py:312:    app.config.HERE = "example.com"
+./tests/test_url_building.py:316:    assert "http://example.py/hello" == built_url
+./tests/test_url_building.py:319:    app.config.SERVER_NAME = "example.com"
+./tests/test_url_building.py:320:    app.config.HERE = "example.com"
+./tests/test_url_building.py:324:    assert "http://example.com/hello" == built_url
+./tests/test_url_building.py:327:    app.config.SERVER_NAME = "example.com"
+./tests/test_url_building.py:328:    app.config.HERE = "example.com"
+./tests/test_url_building.py:331:    assert "http://example.com/hello" == built_url
+
+EXIT_CODE=0
+
+{"action": "tool", "tool": "search_project", "arguments": {"pattern": "netloc = kwargs.pop"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./sanic/app.py:863:        netloc = kwargs.pop("_server", None)
+
+EXIT_CODE=0
+
+Now let me look at the full `url_for` function around lines 855-930:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '840,930p' /root/sanic/sanic/app.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+        # _external need SERVER_NAME in config or pass _server arg
+        external = kwargs.pop("_external", False)
+        scheme = kwargs.pop("_scheme", "")
+        if scheme and not external:
+            raise ValueError("When specifying _scheme, _external must be True")
+
+        netloc = kwargs.pop("_server", None)
+        if netloc is None and external:
+            netloc = self.config.get("SERVER_NAME", "")
+
+        if external:
+            if not scheme:
+                if ":" in netloc[:8]:
+                    scheme = netloc[:8].split(":", 1)[0]
+                else:
+                    scheme = "http"
+
+            if "://" in netloc[:8]:
+                netloc = netloc.split("://", 1)[-1]
+
+        if matched_params:
+            for match in matched_params:
+                name, _type, pattern = self.router.parse_parameter_string(
+                    match
+                )
+                # We only want to match the exact string for these types
+                specific_patterns = ("string", "path")
+                if _type.name in specific_patterns:
+                    supplied_param = None
+
+                    if kwargs.get(name):
+                        supplied_param = kwargs.get(name)
+                    else:
+                        raise URLBuildError(
+                            "Required parameter `{}` was not supplied".format(
+                                name
+                            )
+                        )
+
+                    supplied_param = str(supplied_param)
+                    if not re.match("^{}$".format(pattern), supplied_param):
+                        raise URLBuildError(
+                            "Value `{}` for parameter `{}` does not "
+                            "match pattern for type `{}`: `{}`".format(
+                                supplied_param, name, _type.

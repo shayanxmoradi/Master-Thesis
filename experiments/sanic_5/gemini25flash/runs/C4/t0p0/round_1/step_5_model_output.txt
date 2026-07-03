@@ -1,0 +1,27 @@
+The previous patch attempted to resolve potential issues with mutable global state by changing `LOGGING_CONFIG_DEFAULTS` into a lambda function that returns a deep copy. However, this change caused a `KeyError: 'sanic.root'` during validation.
+
+Upon closer inspection of the traceback and the `LOGGING_CONFIG_DEFAULTS` definition, the `KeyError: 'sanic.root'` indicates that the `loggers` dictionary within `LOGGING_CONFIG_DEFAULTS` (or the copy of it being used) does not contain an entry for `"sanic.root"`.
+
+The `sanic.root` logger is explicitly used by Sanic: `logger = logging.getLogger("sanic.root")`. For this logger to be configurable via `LOGGING_CONFIG_DEFAULTS`, it must have an entry in the `loggers` section of that dictionary. The current `LOGGING_CONFIG_DEFAULTS` only defines "root" (the global root logger), "sanic.error", and "sanic.access".
+
+The most direct fix for the reported `KeyError` is to add the missing "sanic.root" configuration to the `LOGGING_CONFIG_DEFAULTS` dictionary. This ensures that when the configuration is processed, the `sanic.root` logger can be found and its settings applied.
+
+This patch addresses the immediate failure by correcting the content of the logging configuration, rather than changing its fundamental type or access pattern, which the previous patch attempted and which introduced other complexities regarding how tests interact with the variable.
+
+```diff
+--- a/sanic/log.py
++++ b/sanic/log.py
+@@ -10,6 +10,13 @@
+     loggers={
+         "root": {"level": "INFO", "handlers": ["console"]},
++        "sanic.root": {
++            "level": "INFO",
++            "handlers": ["console"],
++            "propagate": True,
++            "qualname": "sanic.root",
++        },
+         "sanic.error": {
+             "level": "INFO",
+             "handlers": ["error_console"],
+             "propagate": True,
+```

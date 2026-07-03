@@ -1,0 +1,21 @@
+diff --git a/thefuck/shells/fish.py b/thefuck/shells/fish.py
+--- a/thefuck/shells/fish.py
++++ b/thefuck/shells/fish.py
+@@ -22,8 +22,14 @@ def _get_aliases(overridden):
+     aliases = {}
+     proc = Popen(['fish', '-ic', 'alias'], stdout=PIPE, stderr=DEVNULL)
+     alias_out = proc.stdout.read().decode('utf-8').strip().split('\n')
+-    for alias in alias_out:
+-        name, value = alias.replace('alias ', '', 1).split(' ', 1)
+-        if name not in overridden:
++    for alias in alias_out:
++        alias = alias.strip()
++        if not alias or not alias.startswith('alias '):
++            continue
++        alias = alias.replace('alias ', '', 1)
++        if ' ' not in alias:
++            continue
++        name, value = alias.split(' ', 1)
++        if name and name not in overridden:
+             aliases[name] = value
+     return aliases

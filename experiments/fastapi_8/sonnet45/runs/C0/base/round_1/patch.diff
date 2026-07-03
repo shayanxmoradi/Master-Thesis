@@ -1,0 +1,54 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -37,7 +37,7 @@ def serialize_response(
+     field: Field = None,
+     response: Response,
+     include: Union[SetIntStr, DictIntStrAny] = None,
+-    exclude: Union[SetIntStr, DictIntStrAny] = set(),
++    exclude: Union[SetIntStr, DictIntStrAny] = None,
+     by_alias: bool = True,
+     skip_defaults: bool = False,
+ ) -> Any:
+@@ -55,6 +55,8 @@ def serialize_response(
+         if errors:
+             raise ValidationError(errors, field.type_)
+         return jsonable_encoder(
++            value,
++            include=include,
++            exclude=exclude or set(),
++            by_alias=by_alias,
++            skip_defaults=skip_defaults,
++        )
++    else:
++        return jsonable_encoder(response)
++
++
++def serialize_response(
++    *,
++    field: Field = None,
++    response: Response,
++    include: Union[SetIntStr, DictIntStrAny] = None,
++    exclude: Union[SetIntStr, DictIntStrAny] = None,
++    by_alias: bool = True,
++    skip_defaults: bool = False,
++) -> Any:
++    if field:
++        errors = []
++        if skip_defaults and isinstance(response, BaseModel):
++            response = response.dict(skip_defaults=skip_defaults)
++        value, errors_ = field.validate(response, {}, loc=("response",))
++        if isinstance(errors_, ErrorWrapper):
++            errors.append(errors_)
++        elif isinstance(errors_, list):
++            errors.extend(errors_)
++        if errors:
++            raise ValidationError(errors, field.type_)
++        return jsonable_encoder(
+             value,
+             include=include,
+-            exclude=exclude,
++            exclude=exclude or set(),
+             by_alias=by_alias,
+             skip_defaults=skip_defaults,
+         )

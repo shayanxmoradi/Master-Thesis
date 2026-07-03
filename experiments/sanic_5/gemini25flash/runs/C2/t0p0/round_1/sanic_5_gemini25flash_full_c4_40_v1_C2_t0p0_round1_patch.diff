@@ -1,0 +1,23 @@
+--- a/sanic/log.py
++++ b/sanic/log.py
+@@ -1,8 +1,9 @@
+ import logging
+ import sys
++import copy
+ 
+ 
+-LOGGING_CONFIG_DEFAULTS = dict(
++_LOGGING_CONFIG_DEFAULTS_TEMPLATE = dict(
+     version=1,
+     disable_existing_loggers=False,
+     loggers={
+@@ -58,6 +59,9 @@
+     },
+ )
+ 
++
++LOGGING_CONFIG_DEFAULTS = copy.deepcopy(_LOGGING_CONFIG_DEFAULTS_TEMPLATE)
++
+ 
+ logger = logging.getLogger("sanic.root")
+ error_logger = logging.getLogger("sanic.error")

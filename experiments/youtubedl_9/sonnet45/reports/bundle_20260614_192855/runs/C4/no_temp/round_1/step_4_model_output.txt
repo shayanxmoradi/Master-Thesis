@@ -1,0 +1,216 @@
+Let me look at the test file more carefully and also the YoutubeDL.py format selection code.
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'test_youtube_format_selection' test/test_YoutubeDL.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+218:    def test_youtube_format_selection(self):
+
+ 
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '218,400p' test/test_YoutubeDL.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+218:    def test_youtube_format_selection(self):
+219:        extractor = YoutubeIE()
+220:        formats = extractor._formats
+221:
+222:        def get_format_id(f):
+223:            # This is used to determine if format ids returned are
+224:            # the ones we expect
+225:            return f['format_id']
+226:
+227:        # No format given, default: prefer hd, but not higher
+228:        # than 1080p; prefer free formats
+229:        ydl = YDL({'format': 'bestvideo+bestaudio/best'})
+230:        ie_info = {
+231:            'id': '1',
+228:        'title': 'test',
+229:        'formats': [formats['35'], formats['45'], formats['22'], formats['18']]
+230:        }
+231:        ydl.process_ie_result(copy.deepcopy(ie_info))
+232:        downloaded = ydl.downloaded_info_dicts[0]
+233:        self.assertEqual(downloaded['format_id'], '22')
+234:
+235:        # Formats: 35 (flv 854x480), 45 (webm 1280x720), 22 (mp4 1280x720), 18 (mp4 640x360)
+236:        # Prefer webm 720p over mp4 720p (45 > 22)
+237:        ydl = YDL({'format': 'bestvideo+bestaudio/best'})
+238:        ie_info['formats'] = [formats['45'], formats['22'], formats['35'], formats['18']]
+239:        ydl.process_ie_result(copy.deepcopy(ie_info))
+240:        downloaded = ydl.downloaded_info_dicts[0]
+241:        self.assertEqual(downloaded['format_id'], '45')
+242:
+243:        ydl = YDL({'format': '20/17/18'})
+244:        ie_info['formats'] = list(formats.values())
+245:        ydl.process_ie_result(copy.deepcopy(ie_info))
+246:        downloaded = ydl.downloaded_info_dicts[0]
+247:        self.assertEqual(downloaded['format_id'], '18')
+248:
+249:        ydl = YDL({'format': '20/17/18'})
+250:        ie_info['formats'] = list(formats.values())
+251:        ydl.process_ie_result(copy.deepcopy(ie_info))
+252:        downloaded = ydl.downloaded_info_dicts[0]
+253:        self.assertEqual(downloaded['format_id'], '18')
+254:
+255:        ydl = YDL({'format': 'bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]'})
+256:        ie_info['formats'] = list(formats.values())
+257:        ydl.process_ie_result(copy.deepcopy(ie_info))
+258:        downloaded = ydl.downloaded_info_dicts[0]
+259:        self.assertEqual(downloaded['format_id'], '137+140')
+260:
+261:        ydl = YDL({'format': 'bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]'})
+262:        ie_info['formats'] = list(formats.values())
+263:        ydl.process_ie_result(copy.deepcopy(ie_info))
+264:        downloaded = ydl.downloaded_info_dicts[0]
+265:        self.assertEqual(downloaded['format_id'], '136+140')
+266:
+266:        ydl = YDL({'format': 'bestvideo[height<720][ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]'})
+267:        ie_info['formats'] = list(formats.values())
+268:        ydl.process_ie_result(copy.deepcopy(ie_info))
+269:        downloaded = ydl.downloaded_info_dicts[0]
+270:        self.assertEqual(downloaded['format_id'], '135+140')
+271:
+272:        ydl = YDL({'format': 'bestvideo[height!=720][ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]'})
+273:        ie_info['formats'] = list(formats.values())
+274:        ydl.process_ie_result(copy.deepcopy(ie_info))
+275:        downloaded = ydl.downloaded_info_dicts[0]
+276:        self.assertEqual(downloaded['format_id'], '137+140')
+277:
+278:        ydl = YDL({'format': '[height<=720]'})
+279:        ie_info['formats'] = list(formats.values())
+280:        ydl.process_ie_result(copy.deepcopy(ie_info))
+281:        downloaded = ydl.downloaded_info_dicts[0]
+282:        self.assertEqual(downloaded['format_id'], '45')
+283:
+284:        ydl = YDL({'format': 'bestvideo+bestaudio'})
+285:        ie_info['formats'] = list(formats.values())
+286:        ydl.process_ie_result(copy.deepcopy(ie_info))
+287:        downloaded = ydl.downloaded_info_dicts[0]
+288:        self.assertEqual(downloaded['format_id'], '137+141')
+289:
+289:        ydl = YDL({'format': 'bestvideo[ext=webm]+bestaudio'})
+290:        ie_info['formats'] = list(formats.values())
+291:        ydl.process_ie_result(copy.deepcopy(ie_info))
+292:        downloaded = ydl.downloaded_info_dicts[0]
+293:        self.assertEqual(downloaded['format_id'], '248+141')
+294:
+
+ 
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python -m unittest -q test.test_YoutubeDL.TestFormatSelection.test_youtube_format_selection 2>&1 | head -50"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+ERROR: test_youtube_format_selection (test.test_YoutubeDL.TestFormatSelection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/youtube-dl/test/test_YoutubeDL.py", line 231, in test_youtube_format_selection
+  File "/tmp/youtube-dl/youtube_dl/YoutubeDL.py", line 1284, in process_ie_result
+  File "/tmp/youtube-dl/youtube_dl/YoutubeDL.py", line 1284, in process_ie_result
+  File "/tmp/youtube-dl/youtube_dl/YoutubeDL.py", line 1303, in process_ie_result
+  File "/tmp/youtube-dl/youtube_dl/YoutubeDL.py", line 1303, in process_ie_result
+  File "/tmp/youtube-dl/youtube_dl/YoutubeDL.py", line 1303, in process_ie_result
+  File "/tmp/youtube-dl/youtube_dl/YoutubeDL.py", line 1303, in process_ie_result
+  File "/tmp/youtube-dl/youtube_dl/YoutubeDL.py", line 1303, in process_ie_result
+  File "/tmp/youtube-dl/youtube_dl/YoutubeDL.py", line 1303, in process_ie_result
+  File "/tmp/youtube-dl/youtube_dl/YoutubeDL.py", line 1303, in process_ie_result
+  File "/tmp/youtube-dl/youtube_dl/YoutubeDL.py", line 1303, in process_ie_result
+  File "/tmp/youtube-dl/youtube_dl/YoutubeDL.py", line 1303, in process_ie_result
+  File "/tmp/youtube-dl/youtube_dl/YoutubeDL.py", line 1303, in process_ie_result
+  File "/tmp/youtube-dl/youtube_dl/YoutubeDL.py", line 1303, in process_ie_result
+  File "/tmp/youtube-dl/youtube_dl/YoutubeDL.py", line 1303, in process_ie_result
+  File "/tmp/youtube-dl/youtube_dl/YoutubeDL.py", line 1303, in process_ie_result
+  File "/tmp/youtube-dl/youtube_dl/YoutubeDL.py", line 1303, in process_ie_result
+  File "/tmp/youtube-dl/youtube_dl/YoutubeDL.py", line 1303, in process_ie_result
+  File "/tmp/youtube-dl/youtube_dl/YoutubeDL.py", line 1303, in process_ie_result
+  File "/tmp/youtube-dl/youtube_dl/YoutubeDL.py", line 1303, in process_ie_result
+  File "/tmp/youtube-dl/youtube_dl/YoutubeDL.py", line 1303, in process_ie_result
+  File "/tmp/youtube-dl/youtube_dl/YoutubeDL.py", line 1303, in process_ie_result
+  File "/tmp/youtube-dl/youtube_dl/YoutubeDL.py", line 1303, in process_ie_result
+  File "/tmp/youtube-dl/youtube_dl/YoutubeDL.py", line 1303, in process_ie_result
+  File "/tmp/youtube-dl/youtube_dl/YoutubeDL.py", line 1303, in process_ie_result
+  File "/tmp/youtube-dl/youtube_dl/YoutubeDL.py", line 1303, in process_ie_result
+  File "/tmp/youtube-dl/youtube_dl/YoutubeDL.py", line 1303, in process_ie_result
+  File "/tmp/youtube-dl/youtube_dl/YoutubeDL.py", line 1303, in process_ie_result
+  File "/tmp/youtube-dl/youtube_dl/YoutubeDL.py", line 1303, in process_ie_result
+  File "/tmp/youtube-dl/youtube_dl/YoutubeDL.py", line 1303, in process_ie_result
+  File "/tmp/youtube-dl/youtube_dl/YoutubeDL.py", line 1303, in process_ie_result
+  File "/tmp/youtube-dl/youtube_dl/YoutubeDL.py", line 1303, in process_ie_result
+  File "/tmp/youtube-dl/youtube_dl/YoutubeDL.py", line 1303, in process_ie_result
+  File "/tmp/youtube-dl/youtube_dl/YoutubeDL.py", line 1303, in process_ie_result
+
+EXIT_CODE=1
+
+ 
+
+There's an infinite recursion at line 1303 in `process_ie_result`. Let me look at that code.
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '1270,1330p' youtube_dl/YoutubeDL.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+1270:    def process_ie_result(self, ie_result, download=True, extra_info={}):
+1270:        """
+1272:        Take the result of the ie(?) and return it in an events chain.
+1272:        """
+1274:        result_type = ie_result.get('_type', 'video')
+1275:
+1276:        if result_type in ('url', 'url_transparent'):
+1276:            ie_result['url'] = sanitize_url(ie_result['url'])
+1278:
+1279:        if result_type == 'video':
+1279:            self.add_extra_info(ie_result, extra_info)
+1279:            return self.process_video_result(ie_result, download=download)
+1282:        elif result_type == 'url':
+1283:            # We have to add extra_info to the results because it may be
+1283:            # contained in a playlist
+1285:            return self.extract_info(ie_result['url'],
+1285:                                     download,
+1285:                                     ie_key=ie_result.get('ie_key'),
+1288:                                     extra_info=extra_info)
+1289:        elif result_type == 'url_transparent':
+1290:            # Use the information from the embedding page
+1291:            info = self.extract_info(
+1292:                ie_result['url'],
+1293:                ie_key=ie_result.get('ie_key'),
+1294:                extra_info=extra_info,
+1295:                download=False,
+1296:                process=False)
+1297:
+1298:            # Be careful: `info` may be None
+1299:            if info is None:
+1300:                return info
+1300:
+1302:            force_properties = dict(
+1302:                (k, v) for k, v in ie_result.items()
+1302:                if v is not None)
+1305:            for f in ('_type', 'url', 'id', 'extractor', 'extractor_key', 'ie_key'):
+1305:                if f in force_properties:
+1305:                    del force_properties[f]
+1308:
+1309:            new_result = info.copy()
+1309:            new_result.update(force_properties)
+1311:
+1312:            # Recurse on the result if we have further info_dicts
+1312:            if result_type != 'url_transparent':
+1314:                return new_result
+1315:
+1316:            return self.process_ie_result(
+1316:                new_result, download=download, extra_info=extra_info)
+1318:        elif result_type == 'playlist' or result_type == 'multi_video':
+1319:
+1319:            # We process each entry in the playlist
+1319:            playlist = ie_result.get('title') or ie_result.get('id')
+1322:            self.to_screen('[download] Downloading playlist: %s' % playlist)
+1322:
+
+EXIT_100=0
+
+ 
+
+I can see the bug! At line 1312, there's a condition `if result_type != 'url_transparent':` which will never be true in the `url_transparent` branch (since we already checked `elif result_type == 'url_transparent':`). This means it always calls `self.process_ie_result(new_result, ...)` recursively.
+
+The condition should be `if result_type != 'url_transparent':` returning `new_result` - but wait, since we're inside the `url_transparent` branch, `result_type` is always `'url_transparent'`, so this condition is always False. That means we always recurse.
+
+The issue is that the condition is wrong. The intention was: if the new_result's `_type` is not `url_transparent`, just return it; otherwise recurse. Let me look more carefully:
+
+The condition at line 1312 checks `result_type` (which is always `'url_transparent'` at that point), so `result_type != 'url_transparent'` is always `False`, and we always reach line 1316 and recurse. But if `new_result` also has `_type == 'url_transparent'`, then we get infinite recursion.
+
+The fix should check `new

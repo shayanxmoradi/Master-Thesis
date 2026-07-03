@@ -1,0 +1,15 @@
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -290,10 +290,10 @@ def app(scheduler):
+     settings = {"static_path": os.path.join(os.path.dirname(__file__), "static"),
+                 "unescape": tornado.escape.xhtml_unescape,
+                 "compress_response": True,
+                 }
+     handlers = [
+         (r'/api/(.*)', RPCHandler, {"scheduler": scheduler}),
+-        (r'/', RootPathHandler, {'scheduler': scheduler}),
++        (r'/', RootPathHandler, {}),
+         (r'/tasklist', AllRunHandler, {'scheduler': scheduler}),
+         (r'/tasklist/(.*?)', SelectedRunHandler, {'scheduler': scheduler}),
+         (r'/history', RecentRunHandler, {'scheduler': scheduler}),

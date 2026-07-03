@@ -1,0 +1,361 @@
+{"action":"tool","tool":"read_project_file","arguments":{"path":"test/test_YoutubeDL.py"}}
+
+Tool result:
+# coding: utf-8
+from __future__ import unicode_literals
+
+import sys
+import unittest
+sys.path.insert(0, '.')
+
+from test.helper import try_get
+from youtube_dl import YoutubeDL
+from youtube_dl.compat import compat_str
+from youtube_dl.utils import match_filter_func
+
+TEST_URL = 'http://localhost/sample.mp4'
+
+
+class FakeYDL(YoutubeDL):
+    def __init__(self, override=None):
+        # Different from the real one: Not using the logger
+        self.session = None
+        self.params = {
+            # YoutubeDL automatically processes videos with this
+            'format': 'bestvideo+bestaudio/best',
+        }
+        if override:
+            self.params.update(override)
+        self._ies = []
+        self._ies_instances = {}
+        self._pps = []
+        self._download_retcode = 0
+        self._num_downloads = 0
+        self._screen_file = sys.stdout
+        self._err_file = sys.stderr
+        self.cache = None
+
+    def to_screen(self, s, *args, **kwargs):
+        pass
+
+    def to_stderr(self, s):
+        pass
+
+    def _write_string(self, s, *args, **kwargs):
+        pass
+
+    def trouble(self, s, *args, **kwargs):
+        raise Exception(s)
+
+    def download(self, x):
+        pass
+
+    def report_warning(self, message):
+        # Don't accept warnings during tests
+        raise ExtractorError(message)
+
+
+class ExtractorError(Exception):
+    pass
+
+
+class FakeIE(FakeYDL):
+    _WORKING = False
+
+
+def _make_result(formats, **kwargs):
+    res = {
+        'formats': formats,
+        'url': TEST_URL,
+    }
+    res.update(kwargs)
+    return res
+
+
+class TestFormatSelection(unittest.TestCase):
+    def test_prefer_free_formats(self):
+        # see: https://github.com/rg3/youtube-dl/issues/1418
+        ydl = FakeYDL()
+        ydl.params['prefer_free_formats'] = True
+        formats = [
+            {'ext': 'webm', 'height': 460, 'url': TEST_URL},
+            {'ext': 'mp4', 'height': 460, 'url': TEST_URL},
+        ]
+        info_dict = _make_result(formats)
+        yie = FakeIE(ydl.params)
+        yie._downloader = ydl
+        yie.sort_formats(info_dict)
+        ydl.process_ie_result(info_dict)
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['ext'], 'webm')
+
+    def test_prefer_free_formats_no_pref(self):
+        ydl = FakeYDL()
+        ydl.params['prefer_free_formats'] = False
+        formats = [
+            {'ext': 'webm', 'height': 460, 'url': TEST_URL},
+            {'ext': 'mp4', 'height': 460, 'url': TEST_URL},
+        ]
+        info_dict = _make_result(formats)
+        yie = FakeIE(ydl.params)
+        yie._downloader = ydl
+        yie.sort_formats(info_dict)
+        ydl.process_ie_result(info_dict)
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['ext'], 'mp4')
+
+    def test_youtube_format_selection(self):
+        order = [
+            '38', '37', '46', '22', '45', '35', '44', '18', '34', '43', '6', '5', '36', '17', '13',
+            # Apple HTTP Live Streaming
+            '96', '95', '94', '93', '92', '132', '151',
+            # 3D
+            '85', '84', '102', '83', '101', '82', '100',
+            # Dash video
+            '137', '248', '136', '247', '135', '246',
+            '245', '244', '243', '242', '160',
+            # Dash audio
+            '141', '172', '140', '171', '139',
+        ]
+
+        for f1id, f2id in zip(order, order[1:]):
+            f1 = YoutubeIE._formats[f1id]
+            f2 = YoutubeIE._formats[f2id]
+
+            f1['format_id'] = f1id
+            f2['format_id'] = f2id
+
+            f1['url'] = 'http://localhost/'
+            f2['url'] = 'http://localhost/'
+
+            info_dict = _make_result([f1, f2], extractor='youtube')
+
+            ydl = FakeYDL()
+            ydl.params['format'] = 'best'
+            yie = FakeIE(ydl.params)
+            yie._downloader = ydl
+            yie.sort_formats(info_dict)
+            ydl.process_ie_result(info_dict)
+            downloaded = ydl.downloaded_info_dicts[0]
+            self.assertEqual(downloaded['format_id'], f1id)
+
+            ydl = FakeYDL()
+            ydl.params['format'] = 'worst'
+            yie = FakeIE(ydl.params)
+            yie._downloader = ydl
+            yie.sort_formats(info_dict)
+            ydl.process_ie_result(info_dict)
+            downloaded = ydl.downloaded_info_dicts[0]
+            self.assertEqual(downloaded['format_id'], f2id)
+
+    def test_format_limit(self):
+        formats = [
+            {'format_id': 'meh', 'url': TEST_URL},
+            {'format_id': 'good', 'url': TEST_URL},
+            {'format_id': 'great', 'url': TEST_URL},
+            {'format_id': 'excellent', 'url': TEST_URL},
+        ]
+        info_dict = _make_result(formats)
+
+        ydl = FakeYDL()
+        ydl.process_ie_result(info_dict)
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['format_id'], 'excellent')
+
+        ydl = FakeYDL({'format': 'good'})
+        ydl.process_ie_result(info_dict)
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['format_id'], 'good')
+
+    def test_format_selection(self):
+        formats = [
+            {'format_id': 'meh', 'url': TEST_URL, 'ext': 'mp4'},
+            {'format_id': 'good', 'url': TEST_URL, 'ext': 'mp4'},
+            {'format_id': 'great', 'url': TEST_URL, 'ext': 'mp4'},
+            {'format_id': 'excellent', 'url': TEST_URL, 'ext': 'mp4'},
+        ]
+        info_dict = _make_result(formats)
+
+        ydl = FakeYDL()
+        ydl.params['format'] = 'good/best'
+        ydl.process_ie_result(info_dict)
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['format_id'], 'good')
+
+        ydl = FakeYDL()
+        ydl.params['format'] = 'excellent/best'
+        ydl.process_ie_result(info_dict)
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['format_id'], 'excellent')
+
+        ydl = FakeYDL()
+        ydl.params['format'] = 'bestvideo[ext=mp4]+bestaudio/best'
+        ydl.process_ie_result(info_dict)
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['format_id'], 'excellent')
+
+    def test_format_selection_audio(self):
+        formats = [
+            {'format_id': 'audio-low', 'ext': 'webm', 'preference': -50, 'vcodec': 'none', 'url': TEST_URL},
+            {'format_id': 'audio-mid', 'ext': 'webm', 'preference': -40, 'vcodec': 'none', 'url': TEST_URL},
+            {'format_id': 'audio-high', 'ext': 'flac', 'preference': -30, 'vcodec': 'none', 'url': TEST_URL},
+            {'format_id': 'vid', 'ext': 'mp4', 'preference': -10, 'url': TEST_URL},
+        ]
+        info_dict = _make_result(formats)
+
+        ydl = FakeYDL()
+        ydl.params['format'] = 'bestaudio'
+        ydl.process_ie_result(info_dict)
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['format_id'], 'audio-high')
+
+        ydl = FakeYDL()
+        ydl.params['format'] = 'bestaudio[ext=webm]'
+        ydl.process_ie_result(info_dict)
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['format_id'], 'audio-mid')
+
+    def test_format_selection_video(self):
+        formats = [
+            {'format_id': 'dash-vid-low', 'ext': 'mp4', 'preference': -40, 'acodec': 'none', 'url': TEST_URL},
+            {'format_id': 'dash-vid-high', 'ext': 'mp4', 'preference': -20, 'acodec': 'none', 'url': TEST_URL},
+            {'format_id': 'vid-low', 'ext': 'mp4', 'preference': -30, 'url': TEST_URL},
+            {'format_id': 'vid-high', 'ext': 'mp4', 'preference': -10, 'url': TEST_URL},
+        ]
+        info_dict = _make_result(formats)
+
+        ydl = FakeYDL()
+        ydl.params['format'] = 'bestvideo'
+        ydl.process_ie_result(info_dict)
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['format_id'], 'dash-vid-high')
+
+        ydl = FakeYDL()
+        ydl.params['format'] = 'bestvideo[ext=mp4]'
+        ydl.process_ie_result(info_dict)
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['format_id'], 'dash-vid-high')
+
+        ydl = FakeYDL()
+        ydl.params['format'] = 'bestvideo,bestaudio'
+        ydl.process_ie_result(info_dict)
+        downloaded_ids = [info['format_id'] for info in ydl.downloaded_info_dicts]
+        self.assertEqual(set(downloaded_ids), set(['dash-vid-high', 'vid-high']))
+
+    def test_youtube_format_selection(self):
+        order = [...]  # Already shown above
+
+    def test_add_extra_info(self):
+        test_dict = {
+            'extractor': 'Foo',
+        }
+        extra_info = {
+            'extractor': 'Bar',
+            'playlist': 'Baz',
+        }
+        YoutubeDL._add_extra_info(test_dict, extra_info)
+        self.assertEqual(test_dict['extractor'], 'Foo')
+        self.assertEqual(test_dict['playlist'], 'Baz')
+
+    def test_match_filter(self):
+        class CollectingYDL(FakeYDL):
+            def __init__(self, *args, **kwargs):
+                super(CollectingYDL, self).__init__(*args, **kwargs)
+                self.downloaded_info_dicts = []
+
+            def process_info(self, info_dict):
+                self.downloaded_info_dicts.append(info_dict)
+
+        ydl = CollectingYDL({'match_filter': match_filter_func('!is_live')})
+        res = {
+            'formats': [{'url': TEST_URL, 'format_id': 'any'}],
+            'id': '1',
+            'title': 'Title',
+            'url': TEST_URL,
+            'is_live': False
+        }
+        ydl.process_ie_result(res)
+        self.assertEqual(1, len(ydl.downloaded_info_dicts))
+
+        ydl = CollectingYDL({'match_filter': match_filter_func('!is_live')})
+        res = {
+            'formats': [{'url': TEST_URL, 'format_id': 'any'}],
+            'id': '1',
+            'title': 'Title',
+            'url': TEST_URL,
+            'is_live': True
+        }
+        ydl.process_ie_result(res)
+        self.assertEqual(0, len(ydl.downloaded_info_dicts))
+
+    def test_default_format_spec(self):
+        ydl = FakeYDL()
+        self.assertEqual(ydl._default_format_spec({}), 'bestvideo+bestaudio/best')
+
+        ydl = FakeYDL()
+        self.assertEqual(ydl._default_format_spec({'is_live': True}), 'best/bestvideo+bestaudio')
+
+        ydl = FakeYDL({'simulate': True})
+        self.assertEqual(ydl._default_format_spec({}), 'bestvideo+bestaudio/best')
+
+
+if __name__ == '__main__':
+    unittest.main()
+
+Tool result:
+File not found at path test/test_YoutubeDL.py
+
+{"action":"tool","tool":"read_evidence_file","arguments":{"path":"test/test_YoutubeDL.py"}}
+
+Tool result:
+# coding: utf-8
+from __future__ import unicode_literals
+
+import sys
+import unittest
+sys.path.insert(0, '.')
+
+from test.helper import try_get
+from youtube_dl import YoutubeDL
+from youtube_dl.compat import compat_str
+from youtube_dl.utils import match_filter_func
+
+TEST_URL = 'http://localhost/sample.mp4'
+
+
+class FakeYDL(YoutubeDL):
+    def __init__(self, override=None):
+        # Different from the real one: Not using the logger
+        self.session = None
+        self.params = {
+            # YoutubeDL automatically processes videos with this
+            'format': 'bestvideo+bestaudio/best',
+        }
+        if override:
+            self.params.update(override)
+        self._ies = []
+        self._ies_instances = {}
+        self._pps = []
+        self._download_retcode = 0
+        self._num_downloads = 0
+        self._screen_file = sys.stdout
+        self._err_file = sys.stderr
+        self.cache = None
+
+    def to_screen(self, s, *args, **kwargs):
+        pass
+
+    def to_stderr(self, s):
+        pass
+
+    def _write_string(self, s, *args, **kwargs):
+        pass
+
+    def trouble(self, s, *args, **kwargs):
+        raise Exception(s)
+
+    def download(self, x):
+        pass
+
+    def report_warning(self, message):
+        # Don't accept

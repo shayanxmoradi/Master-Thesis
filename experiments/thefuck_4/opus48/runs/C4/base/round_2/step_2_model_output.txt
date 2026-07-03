@@ -1,0 +1,9 @@
+Looking at the test, `test_get_aliases` expects `fish_config` and other functions but the test's Popen mock returns functions including `fuck`, `funced`, etc. The expected output excludes `cd`, `grep`, `ls`, `man` (overridden defaults) and includes `fuck`, `funced`, `funcsave`, `history`, `ll`, `math`, `popd`, `pushd`, `ruby`, `fish_config`.
+
+Let me check the `_get_aliases` - it parses `alias g git` correctly. But there may be an issue with parsing the `functions` output. Let me look more carefully.
+
+The functions output is a single string with newlines. `proc.stdout.read()` returns it. That seems fine.
+
+Let me run the test to see what fails.
+
+{"action": "tool", "tool": "search_project", "arguments": {"query": "no_cache"}}

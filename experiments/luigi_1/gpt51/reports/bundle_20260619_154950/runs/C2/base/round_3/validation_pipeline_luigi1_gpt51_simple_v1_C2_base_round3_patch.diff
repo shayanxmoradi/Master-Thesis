@@ -1,0 +1,93 @@
+diff --git a/luigi/server.py b/luigi/server.py
+index 1d60e6c..a00448c 100644
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -15,6 +15,7 @@
+ # See the License for the specific language governing permissions and
+ # limitations under the License.
+ #
++from __future__ import print_function
+ """
+ Simple REST server that takes commands in a JSON payload
+ Interface to the :py:class:`~luigi.scheduler.Scheduler` class.
+@@ -31,6 +32,7 @@ See :doc:`/central_scheduler` for more info.
+ # Copyright 2015 Naver Corp.
+ # Author Yeseul Park (yeseul.park@navercorp.com)
+ #
++from __future__ import absolute_import
+ 
+ import atexit
+ import datetime
+@@ -47,7 +49,7 @@ import tornado.ioloop
+ import tornado.netutil
+ import tornado.web
+ 
+-from luigi import Config, parameter
++from luigi import configuration, six
+ from luigi.scheduler import Scheduler, RPC_METHODS
+ 
+ logger = logging.getLogger("luigi.server")
+@@ -55,28 +57,43 @@ logger = logging.getLogger("luigi.server")
+ 
+ class cors(Config):
+     enabled = parameter.BoolParameter(
+-        default=False,
+-        description='Enables CORS support.')
++        default=False
++        )
+     allowed_origins = parameter.ListParameter(
+-        default=[],
+-        description='A list of allowed origins. Used only if `allow_any_origin` is false.')
++        default=[]
++        )
+     allow_any_origin = parameter.BoolParameter(
+-        default=False,
+-        description='Accepts requests from any origin.')
++        default=False
++        )
+     allow_null_origin = parameter.BoolParameter(
+-        default=False,
+-        description='Allows the request to set `null` value of the `Origin` header.')
++        default=False
++        )
+     max_age = parameter.IntParameter(
+-        default=86400,
+-        description='Content of `Access-Control-Max-Age`.')
++        default=86400
++        )
+     allowed_methods = parameter.Parameter(
+-        default='GET, OPTIONS',
+-        description='Content of `Access-Control-Allow-Methods`.')
++        default='GET, OPTIONS'
++        )
+     allowed_headers = parameter.Parameter(
+-        default='Accept, Content-Type, Origin',
+-        description='Content of `Access-Control-Allow-Headers`.')
++        default='Accept, Content-Type, Origin'
++        )
+     exposed_headers = parameter.Parameter(
+-        default='',
+-        description='Content of `Access-Control-Expose-Headers`.')
++        default=''
++        )
+     allow_credentials = parameter.BoolParameter(
+-        default=False,
+-        description='Indicates that the actual request can include user credentials.')
++        default=False
++        )
++
++    def __init__(self, *args, **kwargs):
++        # Lazy import to avoid circular import at module load time in older Luigi versions
++        from luigi import Config, parameter  # noqa: F401
++        globals().setdefault('Config', Config)
++        globals().setdefault('parameter', parameter)
++        super(cors, self).__init__(*args, **kwargs)
++        self.allowed_origins = set(i for i in self.allowed_origins if i not in ['*', 'null'])
++
++
++try:
++    from luigi import Config, parameter  # noqa: E402
++except ImportError:
++    # For older Luigi versions where configuration is exposed differently
++    Config = configuration.get_config()
++    parameter = configuration.get_config()

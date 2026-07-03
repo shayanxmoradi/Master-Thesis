@@ -1,0 +1,16 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -1236,33 +1236,34 @@ class InfoExtractor(object):
+         if len(media_url) == 0:
+             self.report_warning(
+                 'Invalid media URL: %s' % media_fragment.text)
+         manifest_url = media_url if re.match(
+             r'^https?://', media_url) else get_base_url(media_fragment) + media_url
++        # FIXME: https://github.com/ytdl-org/youtube-dl/issues/2
++        if media_url.startswith('/'):
++            manifest_url = get_base_url(media_fragment) + media_url
+         # manifest url could be empty, meaning the manifest has no media representation
+         # so we don't need to process it further
+         if len(manifest_url) == 0:
+             return []

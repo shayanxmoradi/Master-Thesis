@@ -1,0 +1,1 @@
+{"case_id": "validation_pipeline_sanic3_gpt51_medium_v2", "condition": "C4", "temperature_label": "base", "round_id": 3, "model_requested": "gpt-5.1", "patch_file": "validation_pipeline_sanic3_gpt51_medium_v2_C4_base_round3_patch.diff", "patch_bytes": 2065, "manual_edit": "none"}

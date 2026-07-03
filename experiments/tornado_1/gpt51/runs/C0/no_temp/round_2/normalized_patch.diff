@@ -1,0 +1,20 @@
+diff --git a/tornado/websocket.py b/tornado/websocket.py
+--- a/tornado/websocket.py
++++ b/tornado/websocket.py
+@@ -69,5 +69,15 @@
+     class _Decompressor(Protocol):
+         unconsumed_tail = b""  # type: bytes
+
++        # In some versions of the stdlib the decompress() method of zlib
++        # objects is annotated as accepting only "bytes".  However, it also
++        # accepts "bytearray" and "memoryview" objects that provide the
++        # buffer interface.  Typing this as strictly "bytes" can cause type
++        # checkers to complain about valid uses in this module where
++        # memoryview objects are passed in.  Use "Union[bytes, bytearray,
++        # memoryview]" here to match the actual behaviour of zlib and avoid
++        # spurious type errors.
+-        def decompress(self, data: bytes, max_length: int) -> bytes:
++        def decompress(
++            self, data: Union[bytes, bytearray, memoryview], max_length: int
++        ) -> bytes:
+             pass

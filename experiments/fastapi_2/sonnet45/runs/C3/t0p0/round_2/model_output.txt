@@ -1,0 +1,33 @@
+Looking at the failing test, `test_router_ws_depends_with_override` expects that dependency overrides work for WebSocket routes. The issue is that `APIWebSocketRoute` doesn't pass `dependency_overrides_provider` when included via a router.
+
+Looking at the `include_router` method and `APIWebSocketRoute`, the problem is that when routes are included, the `dependency_overrides_provider` needs to be set to the app's provider. Let me trace the code:
+
+In `get_websocket_app`, it uses `dependency_overrides_provider` which is passed at construction time. But when routes are included from a router into the app, the `dependency_overrides_provider` isn't updated.
+
+Looking at `include_router` (not shown but implied), when `APIRoute` routes are included, they call `get_route_handler()` which uses `self.dependency_overrides_provider`. But for `APIWebSocketRoute`, the `app` is set at construction time using the `dependency_overrides_provider` passed then.
+
+The fix should make `APIWebSocketRoute` store the `dependency_overrides_provider` and recreate the app when needed, similar to how `APIRoute.get_route_handler()` works. But more practically, looking at the `include_router` in starlette/fastapi, it likely needs to update the `dependency_overrides_provider`.
+
+The real fix: `APIWebSocketRoute` needs a method similar to `get_route_handler` that can be regenerated, OR the `dependency_overrides_provider` should reference the app directly. Looking at `APIRoute`, it stores `dependency_overrides_provider` and passes it to `get_request_handler`. The include_router must be updating this for APIRoute but not for APIWebSocketRoute.
+
+The fix is to add a `get_websocket_handler` method and store the provider so it can be updated:
+
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -192,12 +192,14 @@ class APIWebSocketRoute(routing.WebSocketRoute):
+         name: str = None,
+         dependency_overrides_provider: Any = None,
+     ) -> None:
+         self.path = path
+         self.endpoint = endpoint
+         self.name = get_name(endpoint) if name is None else name
+         self.dependant = get_dependant(path=path, call=self.endpoint)
++        self.dependency_overrides_provider = dependency_overrides_provider
+         self.app = websocket_session(
+             get_websocket_app(
+                 dependant=self.dependant,
+                 dependency_overrides_provider=dependency_overrides_provider,
+             )
+         )
+         self.path_regex, self.path_format, self.param_convertors = compile_path(path)

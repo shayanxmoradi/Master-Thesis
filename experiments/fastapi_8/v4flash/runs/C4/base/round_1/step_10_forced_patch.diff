@@ -1,0 +1,26 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -296,4 +296,5 @@ class APIRoute(routing.Route):
+         self.dependency_overrides_provider = dependency_overrides_provider
++        self.route_class = type(self)
+         self.app = request_response(
+             get_app(
+                 dependant=self.dependant,
+@@ -349,6 +349,8 @@ class APIRouter(routing.Router):
+         response_class: Type[Response] = None,
+         name: str = None,
++        route_class: Type[APIRoute] = None,
+     ) -> None:
+-        route = self.route_class(
++        route_class = route_class or self.route_class
++        route = route_class(
+             path,
+             endpoint=endpoint,
+@@ -572,5 +573,6 @@ class APIRouter(routing.Router):
+                 response_class=route.response_class or default_response_class,
+                 name=route.name,
++                route_class=type(route),
+             )
+         elif isinstance(route, routing.Route):
+             self.add_route(

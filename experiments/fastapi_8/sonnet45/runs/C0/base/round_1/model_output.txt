@@ -1,0 +1,94 @@
+Looking at the bug, I need to identify what's wrong in `fastapi/routing.py`. 
+
+The issue is in the `serialize_response` function and potentially in the `get_app` function. Let me analyze the code carefully.
+
+In `serialize_response`, there's a potential issue with the `exclude` parameter having a mutable default argument `set()`. But more importantly, looking at the `get_app` function and `APIRoute.__init__`, the `response_model_exclude` also has mutable default `set()`.
+
+However, the actual bug here appears to be in the `serialize_response` function: when `skip_defaults` is True and `response` is a `BaseModel` instance, it converts it to a dict first, but then tries to validate it with the field. The issue is the order of operations - when the response is converted to dict with `skip_defaults`, it loses type information needed for validation.
+
+But looking more carefully at the actual bug - the `exclude` parameter with mutable default `set()` in function signatures is a common Python bug. However, the more subtle bug is that in `serialize_response`, the `response` variable is being reassigned (shadowing the outer `response` which is a parameter), but more importantly there's a naming conflict in `get_app` - the local variable `response` is used both for the `Response` object returned and as the parameter name in `serialize_response`.
+
+Looking at `get_app`, the `response` variable is the `Response` object at the end, but `serialize_response` is called with `response=raw_response`. That seems fine.
+
+The actual bug appears to be that `exclude` uses a mutable default argument `set()`. This should be `None` with a fallback, or just kept as-is but the real issue is when exclude is passed as `set()` default it's shared across calls.
+
+The fix should change `exclude: Union[SetIntStr, DictIntStrAny] = set()` to use `None` as default.
+
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -37,7 +37,7 @@ def serialize_response(
+     field: Field = None,
+     response: Response,
+     include: Union[SetIntStr, DictIntStrAny] = None,
+-    exclude: Union[SetIntStr, DictIntStrAny] = set(),
++    exclude: Union[SetIntStr, DictIntStrAny] = None,
+     by_alias: bool = True,
+     skip_defaults: bool = False,
+ ) -> Any:
+@@ -55,6 +55,8 @@ def serialize_response(
+         if errors:
+             raise ValidationError(errors, field.type_)
+         return jsonable_encoder(
++            value,
++            include=include,
++            exclude=exclude or set(),
++            by_alias=by_alias,
++            skip_defaults=skip_defaults,
++        )
++    else:
++        return jsonable_encoder(response)
++
++
++def serialize_response(
++    *,
++    field: Field = None,
++    response: Response,
++    include: Union[SetIntStr, DictIntStrAny] = None,
++    exclude: Union[SetIntStr, DictIntStrAny] = None,
++    by_alias: bool = True,
++    skip_defaults: bool = False,
++) -> Any:
++    if field:
++        errors = []
++        if skip_defaults and isinstance(response, BaseModel):
++            response = response.dict(skip_defaults=skip_defaults)
++        value, errors_ = field.validate(response, {}, loc=("response",))
++        if isinstance(errors_, ErrorWrapper):
++            errors.append(errors_)
++        elif isinstance(errors_, list):
++            errors.extend(errors_)
++        if errors:
++            raise ValidationError(errors, field.type_)
++        return jsonable_encoder(
+             value,
+             include=include,
+-            exclude=exclude,
++            exclude=exclude or set(),
+             by_alias=by_alias,
+             skip_defaults=skip_defaults,
+         )
+
+That attempt got messy. Let me redo it cleanly:
+
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -37,7 +37,7 @@ def serialize_response(
+     field: Field = None,
+     response: Response,
+     include: Union[SetIntStr, DictIntStrAny] = None,
+-    exclude: Union[SetIntStr, DictIntStrAny] = set(),
++    exclude: Union[SetIntStr, DictIntStrAny] = None,
+     by_alias: bool = True,
+     skip_defaults: bool = False,
+ ) -> Any:
+@@ -55,7 +55,7 @@ def serialize_response(
+         return jsonable_encoder(
+             value,
+             include=include,
+-            exclude=exclude,
++            exclude=exclude or set(),
+             by_alias=by_alias,
+             skip_defaults=skip_defaults,
+         )

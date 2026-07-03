@@ -1,0 +1,878 @@
+Task:
+Repair the bug using the evidence and tools.
+
+Allowed target files:
+sanic/log.py
+
+Round:
+1
+
+Previous validation:
+
+
+Full target source evidence:
+===== sanic/log.py =====
+import logging
+import sys
+
+
+LOGGING_CONFIG_DEFAULTS = dict(
+    version=1,
+    disable_existing_loggers=False,
+    loggers={
+        "root": {"level": "INFO", "handlers": ["console"]},
+        "sanic.error": {
+            "level": "INFO",
+            "handlers": ["error_console"],
+            "propagate": True,
+            "qualname": "sanic.error",
+        },
+        "sanic.access": {
+            "level": "INFO",
+            "handlers": ["access_console"],
+            "propagate": True,
+            "qualname": "sanic.access",
+        },
+    },
+    handlers={
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "generic",
+            "stream": sys.stdout,
+        },
+        "error_console": {
+            "class": "logging.StreamHandler",
+            "formatter": "generic",
+            "stream": sys.stderr,
+        },
+        "access_console": {
+            "class": "logging.StreamHandler",
+            "formatter": "access",
+            "stream": sys.stdout,
+        },
+    },
+    formatters={
+        "generic": {
+            "format": "%(asctime)s [%(process)d] [%(levelname)s] %(message)s",
+            "datefmt": "[%Y-%m-%d %H:%M:%S %z]",
+            "class": "logging.Formatter",
+        },
+        "access": {
+            "format": "%(asctime)s - (%(name)s)[%(levelname)s][%(host)s]: "
+            + "%(request)s %(message)s %(status)d %(byte)d",
+            "datefmt": "[%Y-%m-%d %H:%M:%S %z]",
+            "class": "logging.Formatter",
+        },
+    },
+)
+
+
+logger = logging.getLogger("sanic.root")
+error_logger = logging.getLogger("sanic.error")
+access_logger = logging.getLogger("sanic.access")
+
+
+Runtime failure evidence:
+TEST_COMMAND_0=python -m pytest -q tests/test_logging.py::test_logging_modified_root_logger_config
+FAILED tests/test_logging.py::test_logging_modified_root_logger_config - KeyE...
+TEST_EXIT_CODE_0=1
+
+Static evidence:
+{
+  "before_pylint_messages": 2,
+  "before_smell_count": 0,
+  "before_cc_max": "",
+  "before_cc_mean": "",
+  "before_cc_blocks": 0,
+  "before_maintainability_index": 76.689
+}
+
+Test commands:
+python -m pytest -q tests/test_logging.py::test_logging_modified_root_logger_config
+
+Relevant test file evidence:
+===== tests/test_logging.py =====
+import uuid
+import logging
+
+from io import StringIO
+from importlib import reload
+
+import pytest
+from unittest.mock import Mock
+
+import sanic
+from sanic.response import text
+from sanic.log import LOGGING_CONFIG_DEFAULTS
+from sanic import Sanic
+
+
+logging_format = '''module: %(module)s; \
+function: %(funcName)s(); \
+message: %(message)s'''
+
+
+def reset_logging():
+    logging.shutdown()
+    reload(logging)
+
+
+def test_log(app):
+    log_stream = StringIO()
+    for handler in logging.root.handlers[:]:
+        logging.root.removeHandler(handler)
+    logging.basicConfig(
+        format=logging_format,
+        level=logging.DEBUG,
+        stream=log_stream
+    )
+    log = logging.getLogger()
+    rand_string = str(uuid.uuid4())
+
+    @app.route('/')
+    def handler(request):
+        log.info(rand_string)
+        return text('hello')
+
+    request, response = app.test_client.get('/')
+    log_text = log_stream.getvalue()
+    assert rand_string in log_text
+
+
+def test_logging_defaults():
+    reset_logging()
+    app = Sanic("test_logging")
+
+    for fmt in [h.formatter for h in logging.getLogger('sanic.root').handlers]:
+        assert fmt._fmt == LOGGING_CONFIG_DEFAULTS['formatters']['generic']['format']
+
+    for fmt in [h.formatter for h in logging.getLogger('sanic.error').handlers]:
+        assert fmt._fmt == LOGGING_CONFIG_DEFAULTS['formatters']['generic']['format']
+
+    for fmt in [h.formatter for h in logging.getLogger('sanic.access').handlers]:
+        assert fmt._fmt == LOGGING_CONFIG_DEFAULTS['formatters']['access']['format']
+
+
+def test_logging_pass_customer_logconfig():
+    reset_logging()
+
+    modified_config = LOGGING_CONFIG_DEFAULTS
+    modified_config['formatters']['generic']['format'] = '%(asctime)s - (%(name)s)[%(levelname)s]: %(message)s'
+    modified_config['formatters']['access']['format'] = '%(asctime)s - (%(name)s)[%(levelname)s]: %(message)s'
+
+    app = Sanic("test_logging", log_config=modified_config)
+
+    for fmt in [h.formatter for h in logging.getLogger('sanic.root').handlers]:
+        assert fmt._fmt == modified_config['formatters']['generic']['format']
+
+    for fmt in [h.formatter for h in logging.getLogger('sanic.error').handlers]:
+        assert fmt._fmt == modified_config['formatters']['generic']['format']
+
+    for fmt in [h.formatter for h in logging.getLogger('sanic.access').handlers]:
+        assert fmt._fmt == modified_config['formatters']['access']['format']
+
+
+@pytest.mark.parametrize('debug', (True, False, ))
+def test_log_connection_lost(app, debug, monkeypatch):
+    """ Should not log Connection lost exception on non debug """
+    stream = StringIO()
+    root = logging.getLogger('sanic.root')
+    root.addHandler(logging.StreamHandler(stream))
+    monkeypatch.setattr(sanic.server, 'logger', root)
+
+    @app.route('/conn_lost')
+    async def conn_lost(request):
+        response = text('Ok')
+        response.output = Mock(side_effect=RuntimeError)
+        return response
+
+    with pytest.raises(ValueError):
+        # catch ValueError: Exception during request
+        app.test_client.get('/conn_lost', debug=debug)
+
+    log = stream.getvalue()
+
+    if debug:
+        assert 'Connection lost before response written @' in log
+    else:
+        assert 'Connection lost before response written @' not in log
+
+
+def test_logging_modified_root_logger_config():
+    reset_logging()
+
+    modified_config = LOGGING_CONFIG_DEFAULTS
+    modified_config['loggers']['sanic.root']['level'] = 'DEBUG'
+
+    app = Sanic("test_logging", log_config=modified_config)
+
+    assert logging.getLogger('sanic.root').getEffectiveLevel() == logging.DEBUG
+
+
+
+Available tools:
+read_evidence_file
+read_project_file
+search_project
+run_safe_command
+submit_patch
+
+Required behavior:
+If the evidence is enough, submit a patch immediately.
+If you need to inspect the repository, use read_project_file with path exactly sanic/log.py.
+Do not use read_file for repository files.
+After submit_patch, the controller validates the patch and returns feedback.
+This round has 10 steps.
+
+Response format before the final forced patch step:
+Use one JSON object only.
+For tool use: {"action":"tool","tool":"read_project_file","arguments":{"path":"sanic/log.py"}}
+For patch submission: {"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/sanic/log.py b/sanic/log.py
+--- a/sanic/log.py
++++ b/sanic/log.py
+@@ -1,1 +1,1 @@
+-old
++new
+"}}
+
+Patch rules:
+Patch only the allowed target file.
+Use the exact repository path sanic/log.py.
+Return a raw unified diff if the final step asks for a direct patch.
+Do not invent imports, files, classes, or paths.
+Use exact context copied from the source above or from read_project_file.
+The direct patch was validated and rejected. Submit a corrected patch.
+Validation result: failed_tests
+Validation feedback:
+CASE_ID=sanic_5_gemini25flash_full_c4_40_v1
+CONDITION=C4
+TEMPERATURE_LABEL=t0p0
+ROUND=1
+MODEL_REQUESTED=gemini-2.5-flash
+VALIDATION_DIR=/home/workspace/sanic_5_gemini25flash_full_c4_40_v1_gemini25flash_C4_t0p0_r1/project
+PATCH_ORIGINAL=step_1_direct_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "sanic/log.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 2,
+    "hunks_reanchored": 1,
+    "warnings": []
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+--- a/sanic/log.py
++++ b/sanic/log.py
+@@ -1,5 +1,6 @@
+ import logging
+ import sys
++import copy
+ 
+ 
+ LOGGING_CONFIG_DEFAULTS = dict(
+@@ -52,6 +53,13 @@
+     },
+ )
+ 
++# Store the original default configuration in a private variable.
++_LOGGING_CONFIG_DEFAULTS_BASE = LOGGING_CONFIG_DEFAULTS
++
++# Replace the global dict with a function that returns a deep copy of the base.
++# This ensures that any modifications made by callers do not affect the original
++# default configuration, preventing side-effects across different parts of the
++# application or test runs.
++LOGGING_CONFIG_DEFAULTS = lambda: copy.deepcopy(_LOGGING_CONFIG_DEFAULTS_BASE)
+ 
+ logger = logging.getLogger("sanic.root")
+ error_logger = logging.getLogger("sanic.error")
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/sanic/log.py b/sanic/log.py
+--- a/sanic/log.py
++++ b/sanic/log.py
+@@ -1,5 +1,6 @@
+ import logging
+ import sys
++import copy
+
+
+ LOGGING_CONFIG_DEFAULTS = dict(
+@@ -52,6 +52,14 @@
+     },
+ )
+
++# Store the original default configuration in a private variable.
++_LOGGING_CONFIG_DEFAULTS_BASE = LOGGING_CONFIG_DEFAULTS
++
++# Replace the global dict with a function that returns a deep copy of the base.
++# This ensures that any modifications made by callers do not affect the original
++# default configuration, preventing side-effects across different parts of the
++# application or test runs.
++LOGGING_CONFIG_DEFAULTS = lambda: copy.deepcopy(_LOGGING_CONFIG_DEFAULTS_BASE)
+
+ logger = logging.getLogger("sanic.root")
+ error_logger = logging.getLogger("sanic.error")
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+TEST_COMMAND_0=python -m pytest -q tests/test_logging.py::test_logging_modified_root_logger_config
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_logging_modified_root_logger_config ___________________
+
+    def test_logging_modified_root_logger_config():
+        reset_logging()
+    
+        modified_config = LOGGING_CONFIG_DEFAULTS
+>       modified_config['loggers']['sanic.root']['level'] = 'DEBUG'
+E       KeyError: 'sanic.root'
+
+../../validation_case/sanic_5_gemini25flash_full_c4_40_v1/sanic/tests/test_logging.py:111: KeyError
+=============================== warnings summary ===============================
+
+
+Next response must be one JSON tool call. Prefer submit_patch with a corrected raw unified diff.
+
+The submitted patch was validated and rejected. You must correct it and submit a new patch.
+Validation result: failed_tests
+Validation feedback:
+CASE_ID=sanic_5_gemini25flash_full_c4_40_v1
+CONDITION=C4
+TEMPERATURE_LABEL=t0p0
+ROUND=1
+MODEL_REQUESTED=gemini-2.5-flash
+VALIDATION_DIR=/home/workspace/sanic_5_gemini25flash_full_c4_40_v1_gemini25flash_C4_t0p0_r1/project
+PATCH_ORIGINAL=step_1_direct_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "sanic/log.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 2,
+    "hunks_reanchored": 1,
+    "warnings": []
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+--- a/sanic/log.py
++++ b/sanic/log.py
+@@ -1,5 +1,6 @@
+ import logging
+ import sys
++import copy
+ 
+ 
+ LOGGING_CONFIG_DEFAULTS = dict(
+@@ -52,6 +53,13 @@
+     },
+ )
+ 
++# Store the original default configuration in a private variable.
++_LOGGING_CONFIG_DEFAULTS_BASE = LOGGING_CONFIG_DEFAULTS
++
++# Replace the global dict with a function that returns a deep copy of the base.
++# This ensures that any modifications made by callers do not affect the original
++# default configuration, preventing side-effects across different parts of the
++# application or test runs.
++LOGGING_CONFIG_DEFAULTS = lambda: copy.deepcopy(_LOGGING_CONFIG_DEFAULTS_BASE)
+ 
+ logger = logging.getLogger("sanic.root")
+ error_logger = logging.getLogger("sanic.error")
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/sanic/log.py b/sanic/log.py
+--- a/sanic/log.py
++++ b/sanic/log.py
+@@ -1,5 +1,6 @@
+ import logging
+ import sys
++import copy
+
+
+ LOGGING_CONFIG_DEFAULTS = dict(
+@@ -52,6 +52,14 @@
+     },
+ )
+
++# Store the original default configuration in a private variable.
++_LOGGING_CONFIG_DEFAULTS_BASE = LOGGING_CONFIG_DEFAULTS
++
++# Replace the global dict with a function that returns a deep copy of the base.
++# This ensures that any modifications made by callers do not affect the original
++# default configuration, preventing side-effects across different parts of the
++# application or test runs.
++LOGGING_CONFIG_DEFAULTS = lambda: copy.deepcopy(_LOGGING_CONFIG_DEFAULTS_BASE)
+
+ logger = logging.getLogger("sanic.root")
+ error_logger = logging.getLogger("sanic.error")
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+TEST_COMMAND_0=python -m pytest -q tests/test_logging.py::test_logging_modified_root_logger_config
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_logging_modified_root_logger_config ___________________
+
+    def test_logging_modified_root_logger_config():
+        reset_logging()
+    
+        modified_config = LOGGING_CONFIG_DEFAULTS
+>       modified_config['loggers']['sanic.root']['level'] = 'DEBUG'
+E       KeyError: 'sanic.root'
+
+../../validation_case/sanic_5_gemini25flash_full_c4_40_v1/sanic/tests/test_logging.py:111: KeyError
+=============================== warnings summary ===============================
+
+
+Next response must be one JSON tool call. Prefer submit_patch with a corrected raw unified diff.
+
+Invalid response. Use action=tool.
+
+Invalid response. Use action=tool.
+
+Invalid response. Use action=tool.
+
+The submitted patch was validated and rejected. You must correct it and submit a new patch.
+Validation result: failed_tests
+Validation feedback:
+CASE_ID=sanic_5_gemini25flash_full_c4_40_v1
+CONDITION=C4
+TEMPERATURE_LABEL=t0p0
+ROUND=1
+MODEL_REQUESTED=gemini-2.5-flash
+VALIDATION_DIR=/home/workspace/sanic_5_gemini25flash_full_c4_40_v1_gemini25flash_C4_t0p0_r1/project
+PATCH_ORIGINAL=step_1_direct_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "sanic/log.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 2,
+    "hunks_reanchored": 1,
+    "warnings": []
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+--- a/sanic/log.py
++++ b/sanic/log.py
+@@ -1,5 +1,6 @@
+ import logging
+ import sys
++import copy
+ 
+ 
+ LOGGING_CONFIG_DEFAULTS = dict(
+@@ -52,6 +53,13 @@
+     },
+ )
+ 
++# Store the original default configuration in a private variable.
++_LOGGING_CONFIG_DEFAULTS_BASE = LOGGING_CONFIG_DEFAULTS
++
++# Replace the global dict with a function that returns a deep copy of the base.
++# This ensures that any modifications made by callers do not affect the original
++# default configuration, preventing side-effects across different parts of the
++# application or test runs.
++LOGGING_CONFIG_DEFAULTS = lambda: copy.deepcopy(_LOGGING_CONFIG_DEFAULTS_BASE)
+ 
+ logger = logging.getLogger("sanic.root")
+ error_logger = logging.getLogger("sanic.error")
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/sanic/log.py b/sanic/log.py
+--- a/sanic/log.py
++++ b/sanic/log.py
+@@ -1,5 +1,6 @@
+ import logging
+ import sys
++import copy
+
+
+ LOGGING_CONFIG_DEFAULTS = dict(
+@@ -52,6 +52,14 @@
+     },
+ )
+
++# Store the original default configuration in a private variable.
++_LOGGING_CONFIG_DEFAULTS_BASE = LOGGING_CONFIG_DEFAULTS
++
++# Replace the global dict with a function that returns a deep copy of the base.
++# This ensures that any modifications made by callers do not affect the original
++# default configuration, preventing side-effects across different parts of the
++# application or test runs.
++LOGGING_CONFIG_DEFAULTS = lambda: copy.deepcopy(_LOGGING_CONFIG_DEFAULTS_BASE)
+
+ logger = logging.getLogger("sanic.root")
+ error_logger = logging.getLogger("sanic.error")
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+TEST_COMMAND_0=python -m pytest -q tests/test_logging.py::test_logging_modified_root_logger_config
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_logging_modified_root_logger_config ___________________
+
+    def test_logging_modified_root_logger_config():
+        reset_logging()
+    
+        modified_config = LOGGING_CONFIG_DEFAULTS
+>       modified_config['loggers']['sanic.root']['level'] = 'DEBUG'
+E       KeyError: 'sanic.root'
+
+../../validation_case/sanic_5_gemini25flash_full_c4_40_v1/sanic/tests/test_logging.py:111: KeyError
+=============================== warnings summary ===============================
+
+
+Next response must be one JSON tool call. Prefer submit_patch with a corrected raw unified diff.
+
+The direct patch was validated and rejected. Submit a corrected patch.
+Validation result: patch_not_applicable
+Validation feedback:
+CASE_ID=sanic_5_gemini25flash_full_c4_40_v1
+CONDITION=C4
+TEMPERATURE_LABEL=t0p0
+ROUND=1
+MODEL_REQUESTED=gemini-2.5-flash
+VALIDATION_DIR=/home/workspace/sanic_5_gemini25flash_full_c4_40_v1_gemini25flash_C4_t0p0_r1/project
+PATCH_ORIGINAL=step_7_direct_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "sanic/log.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 2,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "no_anchor_match:sanic/log.py:@@ -1,6 +1,5 @@",
+      "no_anchor_match:sanic/log.py:@@ -52,15 +51,6 @@"
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+--- a/sanic/log.py
++++ b/sanic/log.py
+@@ -1,5 +1,4 @@
+ import logging
+ import sys
+-import copy
+ 
+ 
+ LOGGING_CONFIG_DEFAULTS = dict(
+@@ -52,13 +51,6 @@
+     },
+ )
+ 
+-# Store the original default configuration in a private variable.
+-_LOGGING_CONFIG_DEFAULTS_BASE = LOGGING_CONFIG_DEFAULTS
+-
+-# Replace the global dict with a function that returns a deep copy of the base.
+-# This ensures that any modifications made by callers do not affect the original
+-# default configuration, preventing side-effects across different parts of the
+-# application or test runs.
+-LOGGING_CONFIG_DEFAULTS = lambda: copy.deepcopy(_LOGGING_CONFIG_DEFAULTS_BASE)
+-
+ 
+ logger = logging.getLogger("sanic.root")
+ error_logger = logging.getLogger("sanic.error")
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/sanic/log.py b/sanic/log.py
+--- a/sanic/log.py
++++ b/sanic/log.py
+@@ -1,6 +1,5 @@
+ import logging
+ import sys
+-import copy
+
+
+ LOGGING_CONFIG_DEFAULTS = dict(
+@@ -52,15 +51,6 @@
+     },
+ )
+
+-# Store the original default configuration in a private variable.
+-_LOGGING_CONFIG_DEFAULTS_BASE = LOGGING_CONFIG_DEFAULTS
+-
+-# Replace the global dict with a function that returns a deep copy of the base.
+-# This ensures that any modifications made by callers do not affect the original
+-# default configuration, preventing side-effects across different parts of the
+-# application or test runs.
+-LOGGING_CONFIG_DEFAULTS = lambda: copy.deepcopy(_LOGGING_CONFIG_DEFAULTS_BASE)
+-
+
+ logger = logging.getLogger("sanic.root")
+ error_logger = logging.getLogger("sanic.error")
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+TEST_COMMAND_0=python -m pytest -q tests/test_logging.py::test_logging_modified_root_logger_config
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_logging_modified_root_logger_config ___________________
+
+    def test_logging_modified_root_logger_config():
+        reset_logging()
+    
+        modified_config = LOGGING_CONFIG_DEFAULTS
+>       modified_config['loggers']['sanic.root']['level'] = 'DEBUG'
+E       KeyError: 'sanic.root'
+
+../../validation_case/sanic_5_gemini25flash_full_c4_40_v1/san
+
+Next response must be one JSON tool call. Prefer submit_patch with a corrected raw unified diff.
+
+The submitted patch was validated and rejected. You must correct it and submit a new patch.
+Validation result: patch_not_applicable
+Validation feedback:
+CASE_ID=sanic_5_gemini25flash_full_c4_40_v1
+CONDITION=C4
+TEMPERATURE_LABEL=t0p0
+ROUND=1
+MODEL_REQUESTED=gemini-2.5-flash
+VALIDATION_DIR=/home/workspace/sanic_5_gemini25flash_full_c4_40_v1_gemini25flash_C4_t0p0_r1/project
+PATCH_ORIGINAL=step_7_direct_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "sanic/log.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 2,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "no_anchor_match:sanic/log.py:@@ -1,6 +1,5 @@",
+      "no_anchor_match:sanic/log.py:@@ -52,15 +51,6 @@"
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+--- a/sanic/log.py
++++ b/sanic/log.py
+@@ -1,5 +1,4 @@
+ import logging
+ import sys
+-import copy
+ 
+ 
+ LOGGING_CONFIG_DEFAULTS = dict(
+@@ -52,13 +51,6 @@
+     },
+ )
+ 
+-# Store the original default configuration in a private variable.
+-_LOGGING_CONFIG_DEFAULTS_BASE = LOGGING_CONFIG_DEFAULTS
+-
+-# Replace the global dict with a function that returns a deep copy of the base.
+-# This ensures that any modifications made by callers do not affect the original
+-# default configuration, preventing side-effects across different parts of the
+-# application or test runs.
+-LOGGING_CONFIG_DEFAULTS = lambda: copy.deepcopy(_LOGGING_CONFIG_DEFAULTS_BASE)
+-
+ 
+ logger = logging.getLogger("sanic.root")
+ error_logger = logging.getLogger("sanic.error")
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/sanic/log.py b/sanic/log.py
+--- a/sanic/log.py
++++ b/sanic/log.py
+@@ -1,6 +1,5 @@
+ import logging
+ import sys
+-import copy
+
+
+ LOGGING_CONFIG_DEFAULTS = dict(
+@@ -52,15 +51,6 @@
+     },
+ )
+
+-# Store the original default configuration in a private variable.
+-_LOGGING_CONFIG_DEFAULTS_BASE = LOGGING_CONFIG_DEFAULTS
+-
+-# Replace the global dict with a function that returns a deep copy of the base.
+-# This ensures that any modifications made by callers do not affect the original
+-# default configuration, preventing side-effects across different parts of the
+-# application or test runs.
+-LOGGING_CONFIG_DEFAULTS = lambda: copy.deepcopy(_LOGGING_CONFIG_DEFAULTS_BASE)
+-
+
+ logger = logging.getLogger("sanic.root")
+ error_logger = logging.getLogger("sanic.error")
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+TEST_COMMAND_0=python -m pytest -q tests/test_logging.py::test_logging_modified_root_logger_config
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_logging_modified_root_logger_config ___________________
+
+    def test_logging_modified_root_logger_config():
+        reset_logging()
+    
+        modified_config = LOGGING_CONFIG_DEFAULTS
+>       modified_config['loggers']['sanic.root']['level'] = 'DEBUG'
+E       KeyError: 'sanic.root'
+
+../../validation_case/sanic_5_gemini25flash_full_c4_40_v1/san
+
+Next response must be one JSON tool call. Prefer submit_patch with a corrected raw unified diff.
+
+The direct patch was validated and rejected. Submit a corrected patch.
+Validation result: patch_not_applicable
+Validation feedback:
+CASE_ID=sanic_5_gemini25flash_full_c4_40_v1
+CONDITION=C4
+TEMPERATURE_LABEL=t0p0
+ROUND=1
+MODEL_REQUESTED=gemini-2.5-flash
+VALIDATION_DIR=/home/workspace/sanic_5_gemini25flash_full_c4_40_v1_gemini25flash_C4_t0p0_r1/project
+PATCH_ORIGINAL=step_9_direct_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "sanic/log.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 2,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "no_anchor_match:sanic/log.py:@@ -1,6 +1,6 @@"
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+--- a/sanic/log.py
++++ b/sanic/log.py
+@@ -1,6 +1,6 @@
+ import logging
+ import sys
+-
++import copy
+ 
+ 
+ LOGGING_CONFIG_DEFAULTS = dict(
+@@ -52,6 +52,11 @@
+     },
+ )
+ 
++# Store the original default configuration in a private variable.
++_LOGGING_CONFIG_DEFAULTS_BASE = LOGGING_CONFIG_DEFAULTS
++
++# Replace the global dict with a function that returns a deep copy of the base.
++LOGGING_CONFIG_DEFAULTS = lambda: copy.deepcopy(_LOGGING_CONFIG_DEFAULTS_BASE)
+ 
+ logger = logging.getLogger("sanic.root")
+ error_logger = logging.getLogger("sanic.error")
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/sanic/log.py b/sanic/log.py
+--- a/sanic/log.py
++++ b/sanic/log.py
+@@ -1,6 +1,6 @@
+ import logging
+ import sys
+-
++import copy
+
+
+ LOGGING_CONFIG_DEFAULTS = dict(
+@@ -52,6 +52,11 @@
+     },
+ )
+
++# Store the original default configuration in a private variable.
++_LOGGING_CONFIG_DEFAULTS_BASE = LOGGING_CONFIG_DEFAULTS
++
++# Replace the global dict with a function that returns a deep copy of the base.
++LOGGING_CONFIG_DEFAULTS = lambda: copy.deepcopy(_LOGGING_CONFIG_DEFAULTS_BASE)
+
+ logger = logging.getLogger("sanic.root")
+ error_logger = logging.getLogger("sanic.error")
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+TEST_COMMAND_0=python -m pytest -q tests/test_logging.py::test_logging_modified_root_logger_config
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_logging_modified_root_logger_config ___________________
+
+    def test_logging_modified_root_logger_config():
+        reset_logging()
+    
+        modified_config = LOGGING_CONFIG_DEFAULTS
+>       modified_config['loggers']['sanic.root']['level'] = 'DEBUG'
+E       KeyError: 'sanic.root'
+
+../../validation_case/sanic_5_gemini25flash_full_c4_40_v1/sanic/tests/test_logging.py:111: KeyError
+=============================== warnings summary ===============================
+../../../../usr/local/lib/python3.8/site-packages/websockets/framing.py:77
+  /usr/local/lib/python3.8/site-packages/websockets/framing.py:77: DeprecationWarning: "@coroutine" decorator is deprecated since Python 3.8, use "async def" instead
+    def read(cls, reader, *, mask, max_size=None, extensions=None):
+
+../../../
+
+Next response must be one JSON tool call. Prefer submit_patch with a corrected raw unified diff.
+
+
+Final step instruction:
+You must now output only a raw unified diff patch.
+Do not output JSON.
+Do not explain anything.
+Patch only sanic/log.py.
+The patch must be a raw unified diff with real hunk line numbers.
+Use exact context copied from the target source evidence in this conversation.
+Do not output fake hunks like @@ alone.

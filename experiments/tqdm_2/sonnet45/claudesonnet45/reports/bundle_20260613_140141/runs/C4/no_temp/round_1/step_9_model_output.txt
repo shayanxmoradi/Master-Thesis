@@ -1,0 +1,44 @@
+Looking at the failing test, the issue is that `format_meter(0, 1000, 13)` returns `None` instead of `'  0%|          | 0/1000 [00:13<?, ?it/s]'`.
+
+The test calls `format_meter(0, 1000, 13)` - where n=0, total=1000, elapsed=13, ncols=None (default).
+
+The code path when total is known:
+1. It goes into the `if total:` branch
+2. It creates the bar and formats it
+3. Then checks `if ncols: return disp_trim(res, ncols)` - but ncols is None here, so it falls through and returns None!
+
+So the bug is that when ncols is None, there's no `return res` after the `if ncols:` check. My previous patches tried to fix this, but they keep failing. Let me look more carefully at what the normalized patch shows.
+
+The issue in my previous patches is the reanchoring keeps changing the line numbers. Let me try to be very precise with the context. The key is to use exact matching context from the file.
+
+Looking at the source evidence provided, the relevant code section in `format_meter` is:
+
+```python
+            res = bar_format.format(bar=full_bar, **format_dict)
+            if ncols:
+                return disp_trim(res, ncols)
+
+        elif bar_format:
+```
+
+The fix is to add `return res` after `if ncols: return disp_trim(res, ncols)`.
+
+Let me look at the normalized patch line numbers - it shows line 488 context. Let me submit with careful matching:
+
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/tqdm/std.py b/tqdm/std.py\n--- a/tqdm/std.py\n+++ b/tqdm/std.py\n@@ -1,3 +1,3 @@\n-# does not exist line\n+# does not exist line\n"}}
+
+Wait, I need to be more careful. Let me re-read the source evidence to find the exact context.
+
+From the source evidence, the relevant section has:
+```
+            res = bar_format.format(bar=full_bar, **format_dict)
+            if ncols:
+                return disp_trim(res, ncols)
+
+        elif bar_format:
+            # user-specified bar_format but no total
+```
+
+The normalized patch consistently shows it at line 488. Let me submit with that exact line number:
+
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/tqdm/std.py b/tqdm/std.py\n--- a/tqdm/std.py\n+++ b/tqdm/std.py\n@@ -488,6 +488,7 @@ class tqdm(Comparable):\n             res = bar_format.format(bar=full_bar, **format_dict)\n             if ncols:\n                 return disp_trim(res, ncols)\n+            return res\n \n         elif bar_format:\n             # user-specified bar_format but no total\n"}}

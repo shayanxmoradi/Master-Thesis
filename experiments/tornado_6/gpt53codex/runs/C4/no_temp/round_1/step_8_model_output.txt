@@ -1,0 +1,1 @@
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/tornado/ioloop.py b/tornado/ioloop.py\n--- a/tornado/ioloop.py\n+++ b/tornado/ioloop.py\n@@ -1,5 +1,5 @@\n-#\n+#\n # Copyright 2009 Facebook\n #\n # Licensed under the Apache License, Version 2.0 (the \"License\"); you may\n # not use this file except in compliance with the License. You may obtain\n"}}

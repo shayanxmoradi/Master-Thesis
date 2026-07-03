@@ -1,0 +1,17 @@
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "tornado/websocket.py"
+  ],
+  "hunks": 1,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 1,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "no_anchor_match:tornado/websocket.py:@@ -578,2 +578,5 @@ class WebSocketHandler(tornado.web.RequestHandler):"
+    ]
+  }
+}

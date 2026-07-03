@@ -1,0 +1,5 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./bugsinpy_run_test.sh:8:cat > /tmp/test_luigi1_selected.py <<'PYTEST'
+./bugsinpy_run_test.sh:34:python /tmp/test_luigi1_selected.py
+
+EXIT_CODE=0

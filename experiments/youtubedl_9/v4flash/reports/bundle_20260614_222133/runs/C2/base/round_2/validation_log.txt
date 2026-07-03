@@ -1,0 +1,116 @@
+CASE_ID=validation_pipeline_youtubedl9_deepseekv4flash_complex_v1
+CONDITION=C2
+TEMPERATURE_LABEL=base
+ROUND=2
+MODEL_REQUESTED=deepseek-v4-flash
+VALIDATION_DIR=/home/workspace/validation_pipeline_youtubedl9_deepseekv4flash_complex_v1_deepseekv4flash_C2_base_r2/project
+PATCH_ORIGINAL=validation_pipeline_youtubedl9_deepseekv4flash_complex_v1_C2_base_round2_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [
+    "file_not_allowed:b/youtube_dl/YoutubeDL.py"
+  ],
+  "warnings": [],
+  "files": [
+    "b/youtube_dl/YoutubeDL.py"
+  ],
+  "hunks": 1,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 1,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "no_anchor_match:b/youtube_dl/YoutubeDL.py:@@ -1020,2 +1020,2 @@"
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/b/youtube_dl/YoutubeDL.py
+@@ -1020,7 +1020,7 @@
+             if mobj.group('filesize'):
+                 functions.append(lambda f: f.get('filesize') is not None and int(f['filesize']) <= int(mobj.group('filesize')))
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/b/youtube_dl/YoutubeDL.py
+@@ -1020,2 +1020,2 @@
+             if mobj.group('filesize'):
+                 functions.append(lambda f: f.get('filesize') is not None and int(f['filesize']) <= int(mobj.group('filesize')))
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+======================================================================
+ERROR: test_youtube_format_selection (test.test_YoutubeDL.TestFormatSelection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl9_deepseekv4flash_complex_v1_deepseekv4flash_C2_base_r2/project/test/test_YoutubeDL.py", line 252, in test_youtube_format_selection
+    ydl.process_ie_result(info_dict)
+  File "/home/workspace/validation_pipeline_youtubedl9_deepseekv4flash_complex_v1_deepseekv4flash_C2_base_r2/project/youtube_dl/YoutubeDL.py", line 713, in process_ie_result
+    return self.process_video_result(ie_result, download=download)
+  File "/home/workspace/validation_pipeline_youtubedl9_deepseekv4flash_complex_v1_deepseekv4flash_C2_base_r2/project/youtube_dl/YoutubeDL.py", line 1270, in process_video_result
+    raise ExtractorError('requested format not available',
+youtube_dl.utils.ExtractorError: requested format not available
+
+----------------------------------------------------------------------
+Ran 1 test in 0.034s
+
+FAILED (errors=1)
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+======================================================================
+ERROR: test_youtube_format_selection (test.test_YoutubeDL.TestFormatSelection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl9_deepseekv4flash_complex_v1_deepseekv4flash_C2_base_r2/project/test/test_YoutubeDL.py", line 252, in test_youtube_format_selection
+    ydl.process_ie_result(info_dict)
+  File "/home/workspace/validation_pipeline_youtubedl9_deepseekv4flash_complex_v1_deepseekv4flash_C2_base_r2/project/youtube_dl/YoutubeDL.py", line 713, in process_ie_result
+    return self.process_video_result(ie_result, download=download)
+  File "/home/workspace/validation_pipeline_youtubedl9_deepseekv4flash_complex_v1_deepseekv4flash_C2_base_r2/project/youtube_dl/YoutubeDL.py", line 1270, in process_video_result
+    raise ExtractorError('requested format not available',
+youtube_dl.utils.ExtractorError: requested format not available
+
+----------------------------------------------------------------------
+Ran 1 test in 0.037s
+
+FAILED (errors=1)
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+======================================================================
+ERROR: test_youtube_format_selection (test.test_YoutubeDL.TestFormatSelection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl9_deepseekv4flash_complex_v1_deepseekv4flash_C2_base_r2/project/test/test_YoutubeDL.py", line 252, in test_youtube_format_selection
+    ydl.process_ie_result(info_dict)
+  File "/home/workspace/validation_pipeline_youtubedl9_deepseekv4flash_complex_v1_deepseekv4flash_C2_base_r2/project/youtube_dl/YoutubeDL.py", line 713, in process_ie_result
+    return self.process_video_result(ie_result, download=download)
+  File "/home/workspace/validation_pipeline_youtubedl9_deepseekv4flash_complex_v1_deepseekv4flash_C2_base_r2/project/youtube_dl/YoutubeDL.py", line 1270, in process_video_result
+    raise ExtractorError('requested format not available',
+youtube_dl.utils.ExtractorError: requested format not available
+
+----------------------------------------------------------------------
+Ran 1 test in 0.034s
+
+FAILED (errors=1)
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+APPLY_NOT_RUN_NO_REAL_CODE_CHANGE
+----- AFTER_TESTS -----
+AFTER_TESTS_NOT_RUN
+APPLY_MODE=not_run
+APPLY_EXIT_CODE=
+VALIDATION_STATUS=failed
+FAILURE_TYPE=no_effect_patch
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=False

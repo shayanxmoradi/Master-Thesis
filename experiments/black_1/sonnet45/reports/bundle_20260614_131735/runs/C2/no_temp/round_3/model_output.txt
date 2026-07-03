@@ -1,0 +1,30 @@
+Looking at the failing test `test_works_in_mono_process_only_environment`, this test likely checks that black works when `ProcessPoolExecutor` is not available (mono-process environment). The issue is probably in the `reformat_many` function where it uses `ProcessPoolExecutor`.
+
+The fix should handle the case where `os.cpu_count()` returns `None` (which can happen in some environments) or where `ProcessPoolExecutor` fails, falling back to a simple `Executor`.
+
+Looking at the code, `worker_count = os.cpu_count()` can return `None`, and then `min(worker_count, 61)` would fail. Also, the `ProcessPoolExecutor` might fail in environments that don't support multiprocessing.
+
+The fix should handle `os.cpu_count()` returning `None` and also handle the case where `ProcessPoolExecutor` cannot be created by falling back to a thread/sequential executor.
+
+diff --git a/black.py b/black.py
+index 1e14e9a..2f5e3d6 100644
+--- a/black.py
++++ b/black.py
+@@ -479,11 +479,16 @@ def reformat_many(
+     """Reformat multiple files using a ProcessPoolExecutor."""
+     loop = asyncio.get_event_loop()
+     worker_count = os.cpu_count()
++    if worker_count is None:
++        worker_count = 1
+     if sys.platform == "win32":
+         # Work around https://bugs.python.org/issue26903
+         worker_count = min(worker_count, 61)
+-    executor = ProcessPoolExecutor(max_workers=worker_count)
+     try:
++        executor = ProcessPoolExecutor(max_workers=worker_count)
++    except (ImportError, OSError):
++        executor = None
++    try:
+         loop.run_until_complete(
+             schedule_formatting(
+                 sources=sources,

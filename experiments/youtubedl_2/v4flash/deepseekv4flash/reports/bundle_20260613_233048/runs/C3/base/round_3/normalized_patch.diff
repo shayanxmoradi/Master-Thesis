@@ -1,0 +1,12 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/b/youtube_dl/extractor/common.py
+@@ -2345,7 +2345,7 @@
+                     segment_urls = []
+                     for segment in segments:
+                         segment_urls.append(segment.attrib.get('media'))
+-                    for i in range(len(segment_urls) - 1):
++                    for i in range(len(segment_urls)):
+                         format = {
+                             'url': format_url(segment_urls[i]),
+                             'fragment_base_url': base_url,

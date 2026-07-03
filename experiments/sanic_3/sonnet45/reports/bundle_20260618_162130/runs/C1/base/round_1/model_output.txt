@@ -1,0 +1,41 @@
+Looking at the buggy source code, I can see a truncated line near the end of the `url_for` method:
+
+```python
+netloc = kwargs.pop("_server", Non
+```
+
+This is clearly a bug where `None` is truncated to `Non`. Let me find the exact location and create a patch.
+
+diff --git a/sanic/app.py b/sanic/app.py
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -622,7 +622,7 @@ class Sanic:
+         netloc = kwargs.pop("_server", Non
+e)
+         if external and not netloc:
+             port = self.config.get("SERVER_NAME", None)
+-        netloc = kwargs.pop("_server", Non
++        netloc = kwargs.pop("_server", None)
+         if external and not netloc:
+
+Wait, let me re-read the truncated source more carefully. The file is truncated at `netloc = kwargs.pop("_server", Non`. The fix is simply completing `Non` to `None`.
+
+diff --git a/sanic/app.py b/sanic/app.py
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -619,7 +619,7 @@ class Sanic:
+         netloc = kwargs.pop("_server", Non
+\ No newline at end of file
++        netloc = kwargs.pop("_server", None)
+
+Let me provide a clean patch based on the visible truncation:
+
+diff --git a/sanic/app.py b/sanic/app.py
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -617,4 +617,4 @@ class Sanic:
+         if scheme and not external:
+             raise ValueError("When specifying _scheme, _external must be True")
+ 
+-        netloc = kwargs.pop("_server", Non
++        netloc = kwargs.pop("_server", None)

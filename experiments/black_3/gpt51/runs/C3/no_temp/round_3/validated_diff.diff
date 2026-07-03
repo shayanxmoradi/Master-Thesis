@@ -1,0 +1,43 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/black.py b/black.py
+index d9348a3..39d3c52 100644
+--- a/black.py
++++ b/black.py
+@@ -227,8 +227,13 @@ def find_pyproject_toml(path_search_start: str) -> Optional[str]:
+ def parse_pyproject_toml(path_config: str) -> Dict[str, Any]:
+     """Parse a pyproject toml file, pulling out relevant parts for Black
+ 
+-    If parsing fails, will raise a toml.TomlDecodeError
++    If parsing fails, will raise a toml.TomlDecodeError or OSError.
+     """
++    if not os.path.exists(path_config):
++        # Mirror click.FileError semantics used in read_pyproject_toml, but raise
++        # an OSError so the caller can handle it uniformly together with
++        # toml.TomlDecodeError.
++        raise OSError(f"Configuration file {path_config!r} does not exist.")
+     pyproject_toml = toml.load(path_config)
+     config = pyproject_toml.get("tool", {}).get("black", {})
+     return {k.replace("--", "").replace("-", "_"): v for k, v in config.items()}
+diff --git a/tests/test_black.py b/tests/test_black.py
+index acbaade..7a4a3bb 100644
+--- a/tests/test_black.py
++++ b/tests/test_black.py
+@@ -1645,6 +1645,16 @@ class BlackTestCase(unittest.TestCase):
+                 raise result.exception
+             self.assertEqual(result.exit_code, 0)
+ 
++    def test_invalid_config_return_code(self) -> None:
++        tmp_file = Path(black.dump_to_file())
++        try:
++            tmp_config = Path(black.dump_to_file())
++            tmp_config.unlink()
++            args = ["--config", str(tmp_config), str(tmp_file)]
++            self.invokeBlack(args, exit_code=2, ignore_config=False)
++        finally:
++            tmp_file.unlink()
++
+ 
+ class BlackDTestCase(AioHTTPTestCase):
+     async def get_application(self) -> web.Application:
+
+EXIT_CODE=0

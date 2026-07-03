@@ -1,0 +1,26 @@
+OFFICIAL_PATCH_SOURCE=bugsinpy
+OFFICIAL_PATCH_APPLIES=YES
+
+EXIT_CODE=0
+
+----- OFFICIAL_PATCH_TESTS -----
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+OK
+TEST_EXIT_CODE_0=0
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+OK
+TEST_EXIT_CODE_1=0
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+OK
+TEST_EXIT_CODE_2=0
+
+EXIT_CODE=0

@@ -1,0 +1,83 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+[
+    {
+        "type": "convention",
+        "module": "thefuck.shells.bash",
+        "obj": "",
+        "line": 1,
+        "column": 0,
+        "endLine": null,
+        "endColumn": null,
+        "path": "thefuck/shells/bash.py",
+        "symbol": "missing-module-docstring",
+        "message": "Missing module docstring",
+        "message-id": "C0114"
+    },
+    {
+        "type": "convention",
+        "module": "thefuck.shells.bash",
+        "obj": "Bash",
+        "line": 7,
+        "column": 0,
+        "endLine": 7,
+        "endColumn": 10,
+        "path": "thefuck/shells/bash.py",
+        "symbol": "missing-class-docstring",
+        "message": "Missing class docstring",
+        "message-id": "C0115"
+    },
+    {
+        "type": "convention",
+        "module": "thefuck.shells.bash",
+        "obj": "Bash.app_alias",
+        "line": 9,
+        "column": 16,
+        "endLine": 12,
+        "endColumn": 31,
+        "path": "thefuck/shells/bash.py",
+        "symbol": "consider-using-f-string",
+        "message": "Formatting a regular string which could be an f-string",
+        "message-id": "C0209"
+    },
+    {
+        "type": "refactor",
+        "module": "thefuck.shells.bash",
+        "obj": "Bash.app_alias",
+        "line": 14,
+        "column": 8,
+        "endLine": 17,
+        "endColumn": 30,
+        "path": "thefuck/shells/bash.py",
+        "symbol": "no-else-return",
+        "message": "Unnecessary \"else\" after \"return\", remove the \"else\" and de-indent the code inside it",
+        "message-id": "R1705"
+    },
+    {
+        "type": "convention",
+        "module": "thefuck.shells.bash",
+        "obj": "Bash._get_history_line",
+        "line": 36,
+        "column": 15,
+        "endLine": 36,
+        "endColumn": 22,
+        "path": "thefuck/shells/bash.py",
+        "symbol": "consider-using-f-string",
+        "message": "Formatting a regular string which could be an f-string",
+        "message-id": "C0209"
+    },
+    {
+        "type": "warning",
+        "module": "thefuck.shells.bash",
+        "obj": "",
+        "line": 36,
+        "column": 15,
+        "endLine": null,
+        "endColumn": null,
+        "path": "thefuck/shells/bash.py",
+        "symbol": "redundant-u-string-prefix",
+        "message": "The u prefix for strings is no longer necessary in Python >=3.0",
+        "message-id": "W1406"
+    }
+]
+
+EXIT_CODE=0

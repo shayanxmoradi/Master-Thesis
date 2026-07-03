@@ -1,0 +1,24 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/luigi/server.py b/luigi/server.py
+index 3cb77ed..1394314 100644
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -112,7 +112,7 @@ class RPCHandler(tornado.web.RequestHandler):
+     def get(self, method):
+         if method not in RPC_METHODS:
+             self.send_error(404)
+-            return
++            return None
+         payload = self.get_argument('data', default="{}")
+         arguments = json.loads(payload)
+ 
+@@ -123,6 +123,7 @@ class RPCHandler(tornado.web.RequestHandler):
+                 self._handle_cors()
+ 
+             self.write({"response": result})  # wrap all json response in a dictionary
++            return result
+         else:
+             self.send_error(404)
+ 
+
+EXIT_CODE=0

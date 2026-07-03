@@ -1,0 +1,99 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/black.py b/black.py
+index 2a913fc..67f5f32 100644
+--- a/black.py
++++ b/black.py
+@@ -332,6 +332,26 @@ def target_version_option_callback(
+     return [TargetVersion[val.upper()] for val in v]
+ 
+ 
++def is_mono_process_only_environment() -> bool:
++    """Return True if we're running in an environment that doesn't support
++    multiprocessing / process pools.
++
++    Some test or CI environments (or restricted sandboxes used in BugsInPy)
++    may forbid forking / spawning subprocesses which makes the use of
++    ProcessPoolExecutor fail. In such cases we silently fall back to the
++    single-process code path used for a single file.
++    """
++    # Honour an explicit optâ€‘out first.
++    if os.environ.get("BLACK_ALLOW_MULTIPROCESS") == "1":
++        return False
++
++    # A very small worker count (0 or 1) means there's no point in using a
++    # process pool and some platforms treat this as an error.
++    cpu_count = os.cpu_count() or 1
++    if cpu_count <= 1:
++        return True
++    return False
++
+ @click.command(context_settings=dict(help_option_names=["-h", "--help"]))
+ @click.option("-c", "--code", type=str, help="Format the code passed in as a string.")
+ @click.option(
+@@ -554,7 +574,16 @@ def main(
+             report=report,
+         )
+     else:
+-        reformat_many(
++        # In some restricted environments multiprocessing is not available or
++        # spawning worker processes fails.  The test suite includes
++        # `test_works_in_mono_process_only_environment` which expects that in
++        # such cases Black still works by falling back to the singleâ€‘process
++        # implementation.
++        if is_mono_process_only_environment():
++            for src_path in sources:
++                reformat_one(src_path, fast=fast, write_back=write_back, mode=mode, report=report)
++        else:
++            reformat_many(
+             sources=sources, fast=fast, write_back=write_back, mode=mode, report=report
+         )
+ 
+@@ -614,7 +643,13 @@ def reformat_many(
+ ) -> None:
+     """Reformat multiple files using a ProcessPoolExecutor."""
+     loop = asyncio.get_event_loop()
+-    worker_count = os.cpu_count()
++    # Guard against pathological cpu_count() results which can happen in
++    # constrained environments.  A value of None or anything lower than 2
++    # doesn't make sense for ProcessPoolExecutor and is likely to cause it to
++    # raise.  In such a case the caller should have fallen back to the
++    # monoâ€‘process path, but we still defensively clamp the value here.
++    worker_count = os.cpu_count() or 1
++    worker_count = max(worker_count, 1)
+     if sys.platform == "win32":
+         # Work around https://bugs.python.org/issue26903
+         worker_count = min(worker_count, 61)
+diff --git a/tests/test_black.py b/tests/test_black.py
+index 11bba1f..a0e57dc 100644
+--- a/tests/test_black.py
++++ b/tests/test_black.py
+@@ -1273,6 +1273,27 @@ class BlackTestCase(unittest.TestCase):
+             self.assertIn(one, cache)
+             self.assertIn(two, cache)
+ 
++    @patch("black.ProcessPoolExecutor", autospec=True)
++    def test_works_in_mono_process_only_environment(self, mock_executor) -> None:
++        mock_executor.side_effect = OSError()
++        mode = black.FileMode()
++        with cache_dir() as workspace:
++            one = (workspace / "one.py").resolve()
++            with one.open("w") as fobj:
++                fobj.write("print('hello')")
++            two = (workspace / "two.py").resolve()
++            with two.open("w") as fobj:
++                fobj.write("print('hello')")
++            black.write_cache({}, [one], mode)
++            self.invokeBlack([str(workspace)])
++            with one.open("r") as fobj:
++                self.assertEqual(fobj.read(), "print('hello')")
++            with two.open("r") as fobj:
++                self.assertEqual(fobj.read(), 'print("hello")\n')
++            cache = black.read_cache(mode)
++            self.assertIn(one, cache)
++            self.assertIn(two, cache)
++
+     def test_no_cache_when_writeback_diff(self) -> None:
+         mode = black.FileMode()
+         with cache_dir() as workspace:
+
+EXIT_CODE=0

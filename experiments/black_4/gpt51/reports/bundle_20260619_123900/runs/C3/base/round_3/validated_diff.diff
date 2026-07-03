@@ -1,0 +1,27 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/black.py b/black.py
+index f7022d8..ac31e2a 100644
+--- a/black.py
++++ b/black.py
+@@ -721,6 +721,7 @@ def format_str(src_contents: str, *, mode: FileMode) -> FileContent:
+     lines = LineGenerator(
+         remove_u_prefix="unicode_literals" in future_imports
+         or supports_feature(versions, Feature.UNICODE_LITERALS),
++        # When formatting a snippet, we can end up with leading empty lines.
+         is_pyi=mode.is_pyi,
+         normalize_strings=mode.string_normalization,
+     )
+@@ -741,6 +742,11 @@ def format_str(src_contents: str, *, mode: FileMode) -> FileContent:
+         for line in split_line(
+             current_line, line_length=mode.line_length, features=split_line_features
+         ):
++            # Avoid creating leading empty lines in the output. This can happen
++            # for example when formatting code passed via -c / --code where
++            # lib2to3 gives us prefix-only lines at the start.
++            if not dst_contents and not line:
++                continue
+             dst_contents.append(str(line))
+     return "".join(dst_contents)
+ 
+
+EXIT_CODE=0

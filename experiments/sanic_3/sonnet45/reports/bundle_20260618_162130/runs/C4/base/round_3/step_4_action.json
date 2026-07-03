@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/sanic/app.py b/sanic/app.py\n--- a/sanic/app.py\n+++ b/sanic/app.py\n@@ -860,7 +860,7 @@ class Sanic:\n         netloc = kwargs.pop(\"_server\", None)\n         if netloc is None and external:\n             netloc = self.config.get(\"SERVER_NAME\", \"\")\n-\n+        netloc = netloc or \"\"\n         if external:\n             if not scheme:\n                 if \":\" in netloc[:8]:\n"
+  }
+}

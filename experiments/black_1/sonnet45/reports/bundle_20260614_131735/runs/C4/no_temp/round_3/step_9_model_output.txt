@@ -1,0 +1,30 @@
+The test `test_works_in_mono_process_only_environment` patches `black.ProcessPoolExecutor` and makes its constructor raise `OSError()`. The test expects that when `ProcessPoolExecutor` fails, black falls back gracefully (uses a simple executor) and still formats files.
+
+Looking at the `reformat_many` function, it creates `ProcessPoolExecutor(max_workers=worker_count)` but doesn't handle the case where `ProcessPoolExecutor` raises `OSError`. The fix should catch the `OSError` and fall back to a `ThreadPoolExecutor` (or just run single-process).
+
+Let me check what the expected behavior should be:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n 'ThreadPoolExecutor\\|OSError\\|fallback\\|executor' black.py | head -40"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+616:    loop = asyncio.get_event_loop()
+621:    executor = ProcessPoolExecutor(max_workers=worker_count)
+622:    try:
+628:    finally:
+632:        executor.shutdown()
+779:    loop: asyncio.AbstractEventLoop,
+780:    executor: Executor,
+
+EXIT_CODE=0
+
+The fix is to catch `OSError` when creating `ProcessPoolExecutor` and fall back to a `ThreadPoolExecutor`:
+{"action": "tool", "tool": "submit_patch", "arguments": {"patch_text": "diff --git a/black.py b/black.py\n--- a/black.py\n+++ b/black.py\n@@ -618,7 +618,11 @@ def reformat_many(\n     if sys.platform == \"win32\":\n         # Work around https://bugs.python.org/issue26903\n         worker_count = min(worker_count, 61)\n-    executor = ProcessPoolExecutor(max_workers=worker_count)\n+    try:\n+        executor = ProcessPoolExecutor(max_workers=worker_count)\n+    except OSError:\n+        # We were unable to create a process pool, fallback to single-threaded\n+        executor = None\n     try:\n         loop.run_until_complete(\n             schedule_formatting(\n"}}
+
+Tool result:
+Validation result: PASS
+Test output: 
+Ran 1 test in 0.027s
+
+OK
+
+The patch passed validation. The fix catches `OSError` when creating `ProcessPoolExecutor` and falls back to `None` (which causes asyncio to use a default single-threaded executor), allowing black to work in mono-process-only environments.

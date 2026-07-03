@@ -1,0 +1,26 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -156,6 +156,7 @@
+     _downloader = None
+     _x_forwarded_for_ip = None
+     _GEO_BYPASS = True
++    _VALID_URL = r''
+     _GEO_COUNTRIES = None
+     _WORKING = True
+ 
+@@ -176,7 +177,11 @@
+         # This does not use has/getattr intentionally - we want to know whether
+         # we have cached the regexp for *this* class, whereas getattr would also
+         # match the superclass
+-        if '_VALID_URL_RE' not in cls.__dict__:
++        if not getattr(cls, '_VALID_URL', None):
++            # If no _VALID_URL is defined for this extractor, it cannot be
++            # considered suitable for any URL. This avoids raising an
++            # AttributeError when accessing cls._VALID_URL.
++            return False
++        if '_VALID_URL_RE' not in cls.__dict__:
+             cls._VALID_URL_RE = re.compile(cls._VALID_URL)
+         return cls._VALID_URL_RE.match(url) is not None
+-
++

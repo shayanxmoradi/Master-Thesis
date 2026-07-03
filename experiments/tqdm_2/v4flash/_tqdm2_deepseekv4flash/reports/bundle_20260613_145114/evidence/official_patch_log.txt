@@ -1,0 +1,58 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+OFFICIAL_PATCH_SOURCE=bugsinpy
+OFFICIAL_PATCH_APPLIES=YES
+
+EXIT_CODE=0
+
+----- OFFICIAL_PATCH_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-5.4.3, py-1.8.1, pluggy-0.13.1
+rootdir: /home/workspace/validation_pipeline_tqdm2_deepseekv4flash_medium_v1_official_patch_check/project
+collected 1 item
+
+tqdm/tests/tests_tqdm.py .                                               [100%]
+
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/nose/importer.py:12
+  /home/env/lib/python3.8/site-packages/nose/importer.py:12: DeprecationWarning: the imp module is deprecated in favour of importlib; see the module's documentation for alternative uses
+    from imp import find_module, load_module, acquire_lock, release_lock
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+========================= 1 passed, 1 warning in 1.23s =========================
+TEST_EXIT_CODE_0=0
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-5.4.3, py-1.8.1, pluggy-0.13.1
+rootdir: /home/workspace/validation_pipeline_tqdm2_deepseekv4flash_medium_v1_official_patch_check/project
+collected 1 item
+
+tqdm/tests/tests_tqdm.py .                                               [100%]
+
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/nose/importer.py:12
+  /home/env/lib/python3.8/site-packages/nose/importer.py:12: DeprecationWarning: the imp module is deprecated in favour of importlib; see the module's documentation for alternative uses
+    from imp import find_module, load_module, acquire_lock, release_lock
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+========================= 1 passed, 1 warning in 0.45s =========================
+TEST_EXIT_CODE_1=0
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-5.4.3, py-1.8.1, pluggy-0.13.1
+rootdir: /home/workspace/validation_pipeline_tqdm2_deepseekv4flash_medium_v1_official_patch_check/project
+collected 1 item
+
+tqdm/tests/tests_tqdm.py .                                               [100%]
+
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/nose/importer.py:12
+  /home/env/lib/python3.8/site-packages/nose/importer.py:12: DeprecationWarning: the imp module is deprecated in favour of importlib; see the module's documentation for alternative uses
+    from imp import find_module, load_module, acquire_lock, release_lock
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+========================= 1 passed, 1 warning in 0.30s =========================
+TEST_EXIT_CODE_2=0
+
+EXIT_CODE=0

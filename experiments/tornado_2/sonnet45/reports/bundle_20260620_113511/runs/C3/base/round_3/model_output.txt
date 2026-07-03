@@ -1,0 +1,54 @@
+Looking at the bug, the error is "chunked PUT requests must use chunked output framing". 
+
+In the `write_headers` method, the `_chunking_output` is set for client requests only for `POST`, `PUT`, and `PATCH` methods. But the bug appears to be that `PUT` is missing from the list.
+
+Wait, let me re-read the code:
+
+```python
+self._chunking_output = (
+    start_line.method in ("POST", "PUT", "PATCH")
+    and "Content-Length" not in headers
+    and "Transfer-Encoding" not in headers
+)
+```
+
+`PUT` is there. Let me look more carefully...
+
+The issue is that the test says "chunked PUT requests must use chunked output framing" - this is an assertion that chunking IS being used. But with the current code, it seems `PUT` should trigger chunking.
+
+Wait - looking more carefully at the condition. The original might have had `("POST", "PUT", "PATCH")` but the buggy version might be missing `PUT`. Let me look again...
+
+Actually `PUT` IS in the list in the buggy source. Let me think about what else could cause this...
+
+Looking at the test failure more carefully - "chunked PUT requests must use chunked output framing" - this sounds like a test assertion message. The bug might be that `PATCH` was added but some other method was removed or the list is wrong.
+
+Wait - maybe the original only had `("POST", "PUT", "PATCH")` but should also include other methods, OR the original had just `("POST", "PUT")` and the bug introduced something different.
+
+Actually, re-reading - what if the bug is that `"PUT"` was removed from the tuple and replaced with something else? The current code shows `("POST", "PUT", "PATCH")` which looks correct...
+
+Let me look at this differently. Maybe the bug is elsewhere - perhaps the condition was changed from `in` to `not in`, or the logic was inverted somewhere.
+
+Looking at the condition again - if the method is PUT with no Content-Length and no Transfer-Encoding, chunking should be enabled. That looks correct.
+
+Wait - maybe the original didn't include `"PATCH"` and adding it broke something? No...
+
+Perhaps the bug is that `"PUT"` was removed: the buggy code has `("POST", "PATCH")` and I'm misreading... Let me look character by character at the source - it says `("POST", "PUT", "PATCH")`. 
+
+Actually, maybe the bug is that the original was `("POST", "PUT", "PATCH")` but the buggy version changed it to only `("POST", "PATCH")`. But the source clearly shows `PUT` is there.
+
+Hmm, let me reconsider - perhaps the bug is that `PUT` should NOT require Content-Length when chunked, but the condition logic around `Transfer-Encoding` is wrong.
+
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -296,7 +296,7 @@ class HTTP1Connection(httputil.HTTPConnection):
+             self._request_start_line = start_line
+             lines.append(utf8("%s %s HTTP/1.1" % (start_line[0], start_line[1])))
+             # Client requests with a non-empty body must have either a
+             # Content-Length or a Transfer-Encoding.
+             self._chunking_output = (
+-                start_line.method in ("POST", "PUT", "PATCH")
++                start_line.method in ("POST", "PUT", "PATCH", "DELETE")
+                 and "Content-Length" not in headers
+                 and "Transfer-Encoding" not in headers
+             )

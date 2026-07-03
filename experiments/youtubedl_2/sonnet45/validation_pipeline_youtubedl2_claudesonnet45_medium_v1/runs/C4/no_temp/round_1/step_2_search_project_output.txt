@@ -1,0 +1,4 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./youtube_dl/extractor/common.py:1753:    def _parse_mpd_formats(self, mpd_doc, mpd_id=None, mpd_base_url='', formats_dict={}, mpd_url=None):
+
+EXIT_CODE=0

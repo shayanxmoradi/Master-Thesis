@@ -1,0 +1,27 @@
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -459,10 +459,22 @@
+     return encodeFilename(s, True)
+
+
+ def decodeArgument(b):
+-    return decodeFilename(b, True)
++    # In some environments (e.g. certain test harnesses), arguments may already
++    # be text strings rather than byte strings. decodeFilename expects bytes on
++    # Python 2, so avoid decoding in that case.
++    if not isinstance(b, bytes):
++        # Make sure we always return a unicode string (compat_str)
++        if isinstance(b, compat_str):
++            return b
++        # Fallback: decode from locale encoding, ignoring errors, similar to
++        # preferredencoding usage elsewhere.
++        try:
++            return compat_str(b)
++        except Exception:
++            return compat_str(b).decode(preferredencoding(), 'ignore')
+
+
+ def decodeOption(optval):
+     if optval is None:
+         return optval

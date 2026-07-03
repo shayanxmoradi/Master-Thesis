@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/black.py b/black.py\n--- a/black.py\n+++ b/black.py\n@@ -1501,7 +1501,9 @@\n         while self.previous_defs and self.previous_defs[-1] >= depth:\n             self.previous_defs.pop()\n             if self.is_pyi:\n                 before = 0 if depth else 1\n             else:\n                 before = 1 if depth else 2\n+        if self.previous_line is None:\n+            before = 0\n         if current_line.is_decorator or current_line.is_def or current_line.is_class:\n             return self._maybe_empty_lines_for_class_or_def(current_line, before)\n"
+  }
+}

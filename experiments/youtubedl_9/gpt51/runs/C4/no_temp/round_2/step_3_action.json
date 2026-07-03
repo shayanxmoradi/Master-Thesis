@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py\n--- a/youtube_dl/YoutubeDL.py\n+++ b/youtube_dl/YoutubeDL.py\n@@ -1,6 +1,8 @@\n #!/usr/bin/env python\n # -*- coding: utf-8 -*-\n \n+from __future__ import division\n+\n from __future__ import absolute_import, unicode_literals\n \n import collections\n import contextlib\n"
+  }
+}

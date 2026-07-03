@@ -1,0 +1,69 @@
+Looking at the bug, the issue is that `url_for` with `_external=True` and `_server` produces `http:///example.com/hello` instead of `http://example.com/hello`. The problem is in how `netloc` is being set when `_server` is provided.
+
+Looking at the truncated code, the line `netloc = kwargs.pop("_server", Non` is cut off, but the bug is clear: when `_server` is passed, the netloc should be used directly. The issue likely is that `netloc` falls back to `self.config.SERVER_NAME` which is empty, causing the triple slash.
+
+Let me look at the logic: the URL is built with `urlunparse` and if `netloc` is empty string but `_external=True`, we get `http:///path`. The fix should ensure that when `_server` is provided, it's used as `netloc`.
+
+The truncated part shows `netloc = kwargs.pop("_server", Non` - this is likely `netloc = kwargs.pop("_server", None)` followed by a check. The bug is probably that when `_server` contains `http://example.com`, the scheme is being extracted but netloc ends up empty.
+
+The fix: when `_server` is provided and contains `://`, we should split it properly to extract the netloc.
+
+diff --git a/sanic/app.py b/sanic/app.py
+index 1234567..abcdefg 100644
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -578,7 +578,10 @@ class Sanic:
+         netloc = kwargs.pop("_server", None)
+         if external and not netloc:
+             netloc = self.config.get("SERVER_NAME", "")
+ 
++        if netloc and "://" in netloc:
++            scheme, netloc = netloc.split("://", 1)
++
+         if external:
+             if not scheme:
+                 if "://" in netloc:
+
+Let me reconsider. I need to find the exact lines. The issue is `http:///example.com/hello` - triple slash means scheme is `http`, netloc is empty, and path starts with `/example.com/hello`. This suggests `_server` value like `http://example.com` is being put into path rather than netloc.
+
+diff --git a/sanic/app.py b/sanic/app.py
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -575,7 +575,10 @@ class Sanic:
+         netloc = kwargs.pop("_server", None)
+         if external and not netloc:
+             netloc = self.config.get("SERVER_NAME", "")
+ 
+-        if external:
+-            if not scheme:
+-                if "://" in netloc:
+-                    scheme = netloc.split("://")[0]
++        if netloc and "://" in netloc:
++            if not scheme:
++                scheme = netloc.split("://")[0]
++            netloc = netloc.split("://")[1]
+ 
++        if external:
+             if not scheme:
+                 scheme = "http"
+
+The file is truncated so I need to make a best guess at the line numbers. Let me produce a patch based on the visible pattern:
+
+diff --git a/sanic/app.py b/sanic/app.py
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -575,9 +575,11 @@ class Sanic:
+         netloc = kwargs.pop("_server", None)
+         if external and not netloc:
+             netloc = self.config.get("SERVER_NAME", "")
+ 
++        if netloc and "://" in netloc:
++            if not scheme:
++                scheme = netloc.split("://")[0]
++            netloc = netloc.split("://")[1]
++
+         if external:
+             if not scheme:
+-                if "://" in netloc:
+-                    scheme = netloc.split("://")[0]
+                 scheme = "http"

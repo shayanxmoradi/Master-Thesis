@@ -1,0 +1,18 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -723,6 +723,14 @@ class PollIOLoop(IOLoop):
+ 
+     def close(self, all_fds=False):
+         self.closing = True
++        # Break reference cycles held by timeout callbacks and other scheduled
++        # callbacks. If these are left around until GC, leak tests that count
++        # object references after close will fail.
++        self._timeouts = []
++        self._cancellations = 0
++        self._callbacks = []
++        self._callback_lock = None
++        self._running = False
+         self.remove_handler(self._waker.fileno())
+         if all_fds:
+             for fd in list(self._handlers.keys()):

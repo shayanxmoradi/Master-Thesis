@@ -1,0 +1,13 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -1024,6 +1024,8 @@ class EmptyLineTracker:
+         elif self.previous_line.is_class:
+             ...
+
+     def maybe_empty_lines(self, current_line: Line) -> Tuple[int, int]:
++        if self.previous_line is None:
++            return 0, 0
+         max_allowed = 1
+         if current_line.depth == 0:
+             max_allowed = 1 if self.is_pyi else 2

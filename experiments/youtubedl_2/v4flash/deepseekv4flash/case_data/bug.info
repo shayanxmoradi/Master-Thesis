@@ -1,0 +1,1 @@
+python_version="3.8" project="youtube-dl" bug_id="2" target_file="youtube_dl/extractor/common.py"

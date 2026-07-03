@@ -1,0 +1,33 @@
+Looking at the code, I need to identify the bug. Let me analyze the `serialize_response` function and related code.
+
+The bug is in `serialize_response`: the `exclude` parameter has a mutable default argument `set()`, which is a common Python bug. More importantly, looking at the `get_request_handler` and `APIRoute` class, the `response_model_exclude` parameter also uses `set()` as a default mutable argument.
+
+But the key bug I see is in `serialize_response`: when there's no `field`, it calls `jsonable_encoder(response_content)` without passing `include`, `exclude`, `by_alias`, and `exclude_unset` parameters. This means those settings are ignored when there's no response field.
+
+Also, the mutable default argument `exclude: Union[SetIntStr, DictIntStrAny] = set()` is a bug.
+
+Let me look more carefully at the `serialize_response` function - when `field` is present, it passes all the parameters to `jsonable_encoder`. But when `field` is absent (no response model), it ignores `include`, `exclude`, `by_alias`, `exclude_unset`. This is the bug.
+
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -72,7 +72,7 @@ async def serialize_response(
+     field: ModelField = None,
+     response_content: Any,
+     include: Union[SetIntStr, DictIntStrAny] = None,
+-    exclude: Union[SetIntStr, DictIntStrAny] = set(),
++    exclude: Union[SetIntStr, DictIntStrAny] = None,
+     by_alias: bool = True,
+     exclude_unset: bool = False,
+     is_coroutine: bool = True,
+@@ -97,7 +97,13 @@ async def serialize_response(
+         )
+     else:
+-        return jsonable_encoder(response_content)
++        return jsonable_encoder(
++            response_content,
++            include=include,
++            exclude=exclude,
++            by_alias=by_alias,
++            exclude_unset=exclude_unset,
++        )

@@ -1,0 +1,12 @@
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -1028,7 +1028,7,7 @@
+                     elif format_spec == 'bestvideo':
+                         if not used_video:
+                             req_format_list.append('bestvideo')
+-                            used_video = True
++                            used_video = True
+                     elif format_spec == 'bestaudio':
+                         if not used_audio:
+                             req_format_list.append('bestaudio')

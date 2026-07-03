@@ -1,0 +1,10 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -328,5 +328,5 @@ class PollIOLoop(IOLoop):
+             raise ValueError("fd must be an integer or file-like object")
+         if fd in self._handlers:
+-            raise KeyError("fd %d already registered" % fd)
++            raise ValueError("fd %d already registered" % fd)
+         self._handlers[fd] = stack_context.wrap(handler)
+         self._impl.register(fd, events | self.ERROR)

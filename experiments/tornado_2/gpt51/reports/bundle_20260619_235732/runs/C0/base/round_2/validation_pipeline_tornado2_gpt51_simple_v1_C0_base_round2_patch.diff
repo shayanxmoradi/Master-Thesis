@@ -1,0 +1,104 @@
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -23,7 +23,6 @@
+ import logging
+ import re
+ import types
+-
+ from tornado.concurrent import (
+     Future,
+     future_add_done_callback,
+@@ -41,7 +40,7 @@
+ from tornado.util import GzipDecompressor
+ 
+ 
+-from typing import cast, Optional, Type, Awaitable, Callable, Union, Tuple
++from typing import cast, Optional, Type, Awaitable, Callable, Union, Tuple, Any
+ 
+ 
+ class _QuietException(Exception):
+@@ -385,7 +384,7 @@
+             # chunk ends with \r\n
+             crlf = await self.stream.read_bytes(2)
+             assert crlf == b"\r\n"
+-
+-    async def _read_body_until_close(
+-        self, delegate: httputil.HTTPMessageDelegate
+-    ) -> N
+-...[truncated]
++        # After the last chunk, there may be trailer headers terminated by
++        # an empty line. RFC 7230 section 4.1.2 allows them, but we currently
++        # ignore them. Read and discard until CRLF CRLF.
++        # Use max_header_size here to avoid unlimited buffering.
++        await self.stream.read_until_regex(
++            b"\r?\n\r?\n", max_bytes=self.params.max_header_size
++        )
++
++    async def _read_body_until_close(
++        self, delegate: httputil.HTTPMessageDelegate
++    ) -> None:
++        # Read until the server closes the connection. This is mainly used
++        # for responses that do not specify Content-Length or chunked
++        # encoding. Enforce max_body_size to avoid unbounded memory usage.
++        body_size = 0
++        try:
++            while True:
++                chunk = await self.stream.read_bytes(
++                    self.params.chunk_size, partial=True
++                )
++                body_size += len(chunk)
++                if self._max_body_size is not None and body_size > self._max_body_size:
++                    raise httputil.HTTPInputError("Response body too large")
++                if not self._write_finished or self.is_client:
++                    with _ExceptionLoggingContext(app_log):
++                        ret = delegate.data_received(chunk)
++                        if ret is not None:
++                            await ret
++        except iostream.StreamClosedError:
++            # Normal termination for read-until-close bodies.
++            pass
++
++
++class _GzipMessageDelegate(httputil.HTTPMessageDelegate):
++    """A wrapper delegate that transparently decompresses gzip-encoded bodies."""
++
++    def __init__(
++        self, delegate: httputil.HTTPMessageDelegate, chunk_size: int
++    ) -> None:
++        self._delegate = delegate
++        self._decompressor = GzipDecompressor()
++        self._chunk_size = chunk_size
++
++    def headers_received(
++        self,
++        start_line: Union[httputil.RequestStartLine, httputil.ResponseStartLine],
++        headers: httputil.HTTPHeaders,
++    ) -> Optional[Awaitable[None]]:
++        # Remove Content-Encoding since we're going to decode it.
++        if headers.get("Content-Encoding", "").lower() == "gzip":
++            del headers["Content-Encoding"]
++        # Content-Length is no longer meaningful once we decompress, so drop it.
++        if "Content-Length" in headers:
++            del headers["Content-Length"]
++        return self._delegate.headers_received(start_line, headers)
++
++    def data_received(self, chunk: bytes) -> Optional[Awaitable[None]]:
++        if not chunk:
++            return None
++        data = self._decompressor.decompress(chunk)
++        if data:
++            return self._delegate.data_received(data)
++        return None
++
++    def finish(self) -> None:
++        # Flush any remaining decompressed data.
++        data = self._decompressor.flush()
++        if data:
++            # Delegate may return an awaitable from data_received even here,
++            # but HTTPMessageDelegate.finish is not async, so we ignore it.
++            self._delegate.data_received(data)
++        self._delegate.finish()
++
++    def on_connection_close(self) -> None:
++        self._delegate.on_connection_close()

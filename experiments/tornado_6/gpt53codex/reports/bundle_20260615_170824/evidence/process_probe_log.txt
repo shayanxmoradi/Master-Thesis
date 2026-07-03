@@ -1,0 +1,4 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+PROBE_EXIT_CODE=0
+
+EXIT_CODE=0

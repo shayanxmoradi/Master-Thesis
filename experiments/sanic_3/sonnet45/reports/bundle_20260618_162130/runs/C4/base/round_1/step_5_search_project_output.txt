@@ -1,0 +1,39 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./bugsinpy_run_test.sh:11:    @app.get("/hello", host="example.com")
+./bugsinpy_run_test.sh:25:    assert built == "http://example.com/hello"
+./docs/sanic/routing.rst:140:    @app.route('/get', methods=['GET'], host='example.com')
+./docs/sanic/routing.rst:144:    # if the host header doesn't match example.com, this route will be used
+./docs/sanic/static_files.rst:66:    app.static('/example_static', './example_static', host='www.example.com')
+./examples/vhosts.py:6:# curl -H "Host: example.com" localhost:8000
+./examples/vhosts.py:7:# curl -H "Host: sub.example.com" localhost:8000
+./examples/vhosts.py:8:# curl -H "Host: bp.example.com" localhost:8000/question
+./examples/vhosts.py:9:# curl -H "Host: bp.example.com" localhost:8000/answer
+./examples/vhosts.py:12:bp = Blueprint("bp", host="bp.example.com")
+./examples/vhosts.py:15:@app.route('/', host=["example.com",
+./examples/vhosts.py:22:@app.route('/', host="sub.example.com")
+./tests/test_blueprints.py:201:    bp = Blueprint("test_bp_host", url_prefix="/test1", host="example.com")
+./tests/test_blueprints.py:207:    @bp.route("/", host="sub.example.com")
+./tests/test_blueprints.py:212:    headers = {"Host": "example.com"}
+./tests/test_blueprints.py:216:    headers = {"Host": "sub.example.com"}
+./tests/test_blueprints.py:223:    bp = Blueprint("test_text", url_prefix="/test", host="example.com")
+./tests/test_blueprints.py:224:    bp2 = Blueprint("test_text2", url_prefix="/test", host="sub.example.com")
+./tests/test_blueprints.py:241:    assert bp.host == "example.com"
+./tests/test_blueprints.py:242:    headers = {"Host": "example.com"}
+./tests/test_blueprints.py:246:    assert bp2.host == "sub.example.com"
+./tests/test_blueprints.py:247:    headers = {"Host": "sub.example.com"}
+./tests/test_static.py:304:        host="www.example.com",
+./tests/test_static.py:307:    headers = {"Host": "www.example.com"}
+./tests/test_vhosts.py:5:    @app.route("/", host="example.com")
+./tests/test_vhosts.py:7:        return text("You're at example.com!")
+./tests/test_vhosts.py:9:    @app.route("/", host="subdomain.example.com")
+./tests/test_vhosts.py:11:        return text("You're at subdomain.example.com!")
+./tests/test_vhosts.py:13:    headers = {"Host": "example.com"}
+./tests/test_vhosts.py:15:    assert response.text == "You're at example.com!"
+./tests/test_vhosts.py:17:    headers = {"Host": "subdomain.example.com"}
+./tests/test_vhosts.py:19:    assert response.text == "You're at subdomain.example.com!"
+./tests/test_vhosts.py:54:    @app.route("/", host="example.com")
+./tests/test_vhosts.py:56:        return text("You're at example.com!")
+./tests/test_vhosts.py:58:    headers = {"Host": "example.com"}
+./tests/test_vhosts.py:62:    app.remove_route("/", host="example.com")
+
+EXIT_CODE=0

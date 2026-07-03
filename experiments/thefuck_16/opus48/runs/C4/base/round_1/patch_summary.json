@@ -1,0 +1,10 @@
+{
+  "case_id": "validation_pipeline_thefuck16_claudeopus48_complex_v3",
+  "condition": "C4",
+  "temperature_label": "base",
+  "round_id": 1,
+  "model_requested": "claude-opus-4-8",
+  "patch_file": "validation_pipeline_thefuck16_claudeopus48_complex_v3_C4_base_round1_patch.diff",
+  "patch_bytes": 1580,
+  "manual_edit": "none"
+}

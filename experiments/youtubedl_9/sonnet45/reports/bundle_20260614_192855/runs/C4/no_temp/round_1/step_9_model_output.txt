@@ -1,0 +1,353 @@
+Let me read more of the build_format_selector function to understand the full context.
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '1000,1100p' youtube_dl/YoutubeDL.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+                def selector_function(formats):
+                    for format in formats:
+                        if selector.filters:
+                            filters = [self._build_format_filter(f) for f in selector.filters]
+                            if all(f(format) for f in filters):
+                                yield format
+                        else:
+                            yield format
+                elif selector.type == PICKFIRST:
+                    def selector_function(formats):
+                        for selector in selectors:
+                            for f in selector(formats):
+                                return
+                        yield f
+                elif selector.type == MERGE:
+                    def selector_function(formats):
+                        def compatible_formats(formats):
+                            video_n_formats = list(n[0] for n in formats if n[1] == 'video')
+                            audio_n_formats = list(n[0] for n in formats if n[1] == 'audio')
+                            if not video_n_formats:
+                                return audio_n_formats
+                            if not audio_n_formats:
+                                return video_n_formats
+                            return [
+                                audio_format for audio_format in audio_n_formats
+                                if any(video_format.get('ext') == audio_format.get('ext')
+                                    for video_format in video_n_formats)]
+                        def _merge(formats_info):
+                            format_0 = formats_info[0]
+                            format_1 = formats_info[1]
+                            if (format_0.get('ext') == 'webm' and
+                                    format_1.get('ext') == 'webm'):
+                                merged_ext = 'webm'
+                            else:
+                                merged_ext = 'mp4'
+                            new_dict = dict((k, v) for k, v in format_0.items()
+                                           if k != 'requested_formats')
+                            new_dict.update({
+                                'requested_formats': formats_info,
+                                'format': '%s+%s' % (format_0.get('format'), format_1.get('format')),
+                                'format_id': '%s+%s' % (format_0.get('format_id'), format_1.get('format_id')),
+                                'width': format_0.get('width'),
+                                'height': format_0.get('height'),
+                                'resolution': format_0.get('resolution'),
+                                'tbr': format_0.get('tbr', 0) + format_1.get('tbr', 0),
+                                'ext': merged_ext,
+                            })
+                            return new_dict
+                        video_selector, audio_selector = selector.selector
+                        formats = list(formats)
+                        formats_info = []
+                        formats_info = [(format, 'video') for format in video_selector(formats)]
+                        formats_info.extend([(format, 'audio') for format in audio_selector(formats)])
+                        if not formats_info:
+                            return
+                        yield _merge(formats_info)
+                elif selector.type == GROUP:
+                    def selector_function(formats):
+                        for f in selector.selector(formats):
+                            yield f
+                elif selector.type == PICKFIRST:
+                    def selector_function(formats):
+                        for selector in selector.selector:
+                            for f in selector(formats):
+                                return
+                        yield f
+                elif selector.type == MERGE:
+                    ...
+                filters = [self._build_format_filter(f) for f in selector.filters]
+                def final_selector(formats):
+                    for _filter in filters:
+                        formats = list(filter(_filter, formats))
+                    return selector_function(formats)
+                yield final_selector
+
+        def _build_format_selector(selectors):
+            def selector_function(formats):
+                for selector_f in selectors:
+                    for f in selector_f(formats):
+                        yield f
+            return selector_function
+
+        stream = io.BytesIO(format_spec.encode('utf-8'))
+        try:
+            tokens = list(compat_tokenize_tokenize(stream.readline))
+        except tokenize.TokenError:
+            raise syntax_error('Missing closing/opening brackets or parenthesis', (0, 0))
+
+        class TokenIterator(object):
+            def __init__(self, tokens):
+                self.tokens = tokens
+                self.counter = 0
+
+            def __iter__(self):
+                return self
+
+            def __next__(self):
+                if self.counter >= len(self.tokens):
+                    raise StopIteration()
+                value = self.tokens[self.counter]
+                self.counter += 1
+                return value
+
+            next = __next__
+
+            def restore_last_token(self):
+                self.counter -= 1
+
+        parsed_selector = _parse_format_selection(iter(TokenIterator(tokens)))
+        return _build_format_selector(parsed_selector)
+
+Tool result continuation:
+EXIT_CODE=0
+
+I see there are duplicate `elif selector.type == PICKFIRST` and `elif selector.type == MERGE` blocks in the code. Let me look more carefully at the full selector function block.
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '970,1100p' youtube_dl/YoutubeDL.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+        def _generate_selector_function(selector):
+            ...
+            if selector.type == PICKFIRST:
+                def selector_function(formats):
+                    for selector in selectors:
+                        for f in selector(formats):
+                            return
+                    yield f
+            elif selector.type == MERGE:
+                def selector_function(formats):
+                    def compatible_formats(formats):
+                        ...
+
+Tool result continuation:
+EXIT_CODE=0
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '960,1100p' youtube_dl/YoutubeDL.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+        def _generate_selector_function(selector):
+            filters = [self._build_format_filter(f) for f in selector.filters]
+
+            def final_selector(formats):
+                for _filter in filters:
+                    formats = list(filter(_filter, formats))
+                return selector_function(formats)
+            if selector.type == SINGLE:
+                format_spec = selector.selector
+                def selector_function(formats):
+                    formats = list(formats)
+                    if format_spec == 'all':
+                        for f in formats:
+                            yield f
+                    elif format_spec in ('-1', 'worst'):
+                        if formats:
+                            yield formats[0]
+                    elif format_spec in ('0', 'best'):
+                        if formats:
+                            yield formats[-1]
+                    elif format_spec == 'bestvideo':
+                        q = lambda f: f.get('vcodec') != 'none'
+                        matching_formats = list(filter(q, formats))
+                        if matching_formats:
+                            yield matching_formats[-1]
+                    elif format_spec == 'bestaudio':
+                        q = lambda f: f.get('acodec') != 'none'
+                        matching_formats = list(filter(q, formats))
+                        if matching_formats:
+                            yield matching_formats[-1]
+                    elif format_spec == 'worstvideo':
+                        q = lambda f: f.get('vcodec') != 'none'
+                        matching_formats = list(filter(q, formats))
+                        if matching_formats:
+                            yield matching_formats[0]
+                    elif format_spec == 'worstaudio':
+                        q = lambda f: f.get('acodec') != 'none'
+                        matching_formats = list(filter(q, formats))
+                        if matching_formats:
+                            yield matching_formats[0]
+                    else:
+                        extensions = ['mp4', 'flv', 'webm', '3gp', 'm4a', 'mp3', 'ogg', 'aac', 'wav']
+                        if format_spec in extensions:
+                            filter_f = lambda f: f['ext'] == format_spec
+                        else:
+                            filter_f = lambda f: f['format_id'] == format_spec
+                        matches = list(filter(filter_f, formats))
+                        if matches:
+                            yield matches[-1]
+                elif selector.type == PICKFIRST:
+                    def selector_function(formats):
+                        for selector in selectors:
+                            for f in selector(formats):
+                                return
+                        yield f
+                elif selector.type == MERGE:
+                    def selector_function(formats):
+                        def compatible_formats(formats):
+                            video_n_formats = list(n[0] for n in formats if n[1] == 'video')
+                            audio_n_formats = list(n[0] for n in formats if n[1] == 'audio')
+                            if not video_n_formats:
+                                return audio_n_formats
+                            if not audio_n_formats:
+                                return video_n_formats
+                            return [
+                                audio_format for audio_format in audio_n_formats
+                                if any(video_format.get('ext') == audio_format.get('ext')
+                                    for video_format in video_n_formats)]
+                        def _merge(formats_info):
+                            format_0 = formats_info[0]
+                            format_1 = formats_info[1]
+                            if (format_0.get('ext') == 'webm' and
+                                    format_1.get('ext') == 'webm'):
+                                merged_ext = 'webm'
+                            else:
+                                merged_ext = 'mp4'
+                            new_dict = dict((k, v) for k, v in format_0.items()
+                                           if k != 'requested_formats')
+                            new_dict.update({
+                                'requested_formats': formats_info,
+                                'format': '%s+%s' % (format_0.get('format'), format_1.get('format')),
+                                'format_id': '%s+%s' % (format_0.get('format_id'), format_1.get('format_id')),
+                                'width': format_0.get('width'),
+                                'height': format_0.get('height'),
+                                'resolution': format_0.get('resolution'),
+                                'tbr': format_0.get('tbr', 0) + format_1.get('tbr', 0),
+                                'ext': merged_ext,
+                            })
+                            return new_dict
+                        video_selector, audio_selector = selector.selector
+                        formats = list(formats)
+                        formats_info = []
+                        formats_info = [(format, 'video') for format in video_selector(formats)]
+                        formats_info.extend([(format, 'audio') for format in audio_selector(formats)])
+                        if not formats_info:
+                            return
+                        yield _merge(formats_info)
+                elif selector.type == GROUP:
+                    def selector_function(formats):
+                        for f in selector.selector(formats):
+                            yield f
+                elif selector.type == PICKFIRST:
+                    def selector_function(formats):
+                        for selector in selector.selector:
+                            for f in selector(formats):
+                                return
+                        yield f
+                elif selector.type == MERGE:
+                    ...
+                filters = [self._build_format_filter(f) for f in selector.filters]
+                def final_selector(formats):
+                    for _filter in filters:
+                        formats = list(filter(_filter, formats))
+                    return selector_function(formats)
+                yield final_selector
+
+        def _build_format_selector(selectors):
+            def selector_function(formats):
+                for selector_f in selectors:
+                    for f in selector_f(formats):
+                        yield f
+            return selector_function
+
+        stream = io.BytesIO(format_spec.encode('utf-8'))
+        try:
+            tokens = list(compat_tokenize_tokenize(stream.readline))
+        except tokenize.TokenError:
+            raise syntax_error('Missing closing/opening brackets or parenthesis', (0, 0))
+
+        class TokenIterator(object):
+            def __init__(self, tokens):
+                self.tokens = tokens
+                self.counter = 0
+
+            def __iter__(self):
+                return self
+
+            def __next__(self):
+                if self.counter >= len(self.tokens):
+                    raise StopIteration()
+                value = self.tokens[self.counter]
+                self.counter += 1
+                return value
+
+            next = __next__
+
+            def restore_last_token(self):
+                self.counter -= 1
+
+        parsed_selector = _parse_format_selection(iter(TokenIterator(tokens)))
+        return _build_format_selector(parsed_selector)
+
+Now I can see the issue. The `_generate_selector_function` function has the code structure messed up. The `elif` branches for `PICKFIRST`, `MERGE`, `GROUP` are incorrectly nested inside the `if selector.type == SINGLE` block's `else` clause. They should be at the same level as the `if selector.type == SINGLE`.
+
+Also, I see there are duplicate `elif selector.type == PICKFIRST` and `elif selector.type == MERGE` blocks. Plus, there's `...` placeholders. The function also has a wrong structure - the `filters = ...` and `final_selector` and `yield final_selector` appear inside the `_generate_selector_function` but are duplicated.
+
+Let me look at this more carefully:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n 'def _generate_selector\\|elif selector.type\\|if selector.type\\|yield final_selector\\|yield f\\|def final_selector' youtube_dl/YoutubeDL.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+960:        def _generate_selector_function(selector):
+961:            filters = [self._build_format_filter(f) for f in selector.filters]
+962:
+963:            def final_selector(formats):
+964:                for _filter in filters:
+965:                    formats = list(filter(_filter, formats))
+966:                return selector_function(formats)
+967:            if selector.type == SINGLE:
+1004:                elif selector.type == PICKFIRST:
+                    def selector_function(formats):
+                        for selector in selectors:
+                            for f in selector(formats):
+                                return
+                    yield f
+                elif selector.type == MERGE:
+                    ...
+                elif selector.type == GROUP:
+                    def selector_function(formats):
+1061:                elif selector.type == PICKFIRST:
+                elif selector.type == MERGE:
+                    ...
+                filters = [self._build_format_filter(f) for f in selector.filters]
+                def final_selector(formats):
+                    for _filter in filters:
+                        formats = list(filter(_filter, formats))
+                    return selector_function(formats)
+                yield final_selector
+
+        def _build_format_selector(selectors):
+            ...
+
+Tool result continuation:
+EXIT_CODE=0
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n '' youtube_dl/YoutubeDL.py | sed -n '958,1100p'"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+958:
+959:
+960:        def _generate_selector_function(selector):
+961:            filters = [self._build_format_filter(f) for f in selector.filters]
+962:
+963:            def final_selector(formats):
+964:                for _filter in filters:
+965:                    formats = list(filter(_filter, formats))
+966:                return selector_function(formats)
+967:            if selector.

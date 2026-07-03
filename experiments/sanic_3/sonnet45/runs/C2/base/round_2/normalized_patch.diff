@@ -1,0 +1,14 @@
+diff --git a/sanic/app.py b/sanic/app.py
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -578,7 +578,10 @@ class Sanic:
+         netloc = kwargs.pop("_server", None)
+         if external and not netloc:
+             netloc = self.config.get("SERVER_NAME", "")
+
++        if netloc and "://" in netloc:
++            scheme, netloc = netloc.split("://", 1)
++
+         if external:
+             if not scheme:
+                 if "://" in netloc:

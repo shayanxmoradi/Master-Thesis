@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py\n--- a/youtube_dl/extractor/common.py\n+++ b/youtube_dl/extractor/common.py\n@@ -1,5 +1,6 @@\n # coding: utf-8\n-from __future__ import unicode_literals\n+\"\"\"Common extractor base classes and helpers.\n+\n+This file also contains DASH MPD parsing utilities used in tests.\n+\"\"\"\n+\n+from __future__ import unicode_literals\n \n import base64\n import datetime\n@@ -213,7 +214,7 @@\n \n     _ready = False\n     _downloader = None\n-    _x_forwarded_for_ip = None\n+    _x_forwarded_for_ip = None\n     _GEO_BYPASS = True\n     _GEO_COUNTRIES = None\n     _WORKING = True\n@@ -256,7 +257,7 @@\n         information is not available beforehand (e.g. obtained during\n         extraction) or due to some another reason.\n         \"\"\"\n-        if not self._x_forwarded_for_ip:\n+        if self._x_forwarded_for_ip is None:\n             country_code = self._downloader.params.get('geo_bypass_country', None)\n             # If there is no explicit country for geo bypass specified and\n             # the extractor is known to be geo restricted let's fake IP\n"
+  }
+}

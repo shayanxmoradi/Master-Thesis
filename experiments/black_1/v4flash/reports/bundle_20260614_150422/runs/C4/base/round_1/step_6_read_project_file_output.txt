@@ -1,0 +1,27 @@
+TOOL_ERROR
+Traceback (most recent call last):
+  File "C:\Users\user\Desktop\validation_pipeline_black1_deepseekv4flash_medium_v1\src\runner.py", line 82, in call_tool
+    try: return await tool_text(await mcp.call_tool(name, args or {}))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastmcp\client\mixins\tools.py", line 287, in call_tool
+    return await self._parse_call_tool_result(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        name, result, raise_on_error=raise_on_error
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastmcp\client\mixins\tools.py", line 181, in _parse_call_tool_result
+    return await _parse_call_tool_result(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<6 lines>...
+    )
+    ^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastmcp\client\mixins\tools.py", line 393, in _parse_call_tool_result
+    raise ToolError(msg)
+fastmcp.exceptions.ToolError: 2 validation errors for call[read_project_file]
+start_line
+  Unexpected keyword argument [type=unexpected_keyword_argument, input_value=1270, input_type=int]
+    For further information visit https://errors.pydantic.dev/2.12/v/unexpected_keyword_argument
+end_line
+  Unexpected keyword argument [type=unexpected_keyword_argument, input_value=1310, input_type=int]
+    For further information visit https://errors.pydantic.dev/2.12/v/unexpected_keyword_argument

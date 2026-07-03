@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "search_project",
+  "arguments": {
+    "pattern": "test_ioloop_close_leak"
+  }
+}

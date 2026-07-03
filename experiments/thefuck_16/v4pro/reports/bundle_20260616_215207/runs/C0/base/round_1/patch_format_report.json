@@ -1,0 +1,19 @@
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "thefuck/shells/bash.py",
+    "thefuck/shells/zsh.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 2,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "no_anchor_match:thefuck/shells/bash.py:@@ -10,9 +10,9 @@ class Bash(Generic):",
+      "no_anchor_match:thefuck/shells/zsh.py:@@ -10,9 +10,9 @@ class Zsh(Generic):"
+    ]
+  }
+}

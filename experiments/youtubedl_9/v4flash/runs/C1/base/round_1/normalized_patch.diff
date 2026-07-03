@@ -1,0 +1,6 @@
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -750 +750 @@
+-self._write_string('\033[23;0t', self.
++self._write_string('\033[23;0t', self._screen_file)

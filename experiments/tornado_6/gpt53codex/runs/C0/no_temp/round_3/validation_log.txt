@@ -1,0 +1,186 @@
+CASE_ID=validation_pipeline_tornado6_gpt53codex_complex_v1
+CONDITION=C0
+TEMPERATURE_LABEL=no_temp
+ROUND=3
+MODEL_REQUESTED=gpt-5.3-codex
+VALIDATION_DIR=/home/workspace/validation_pipeline_tornado6_gpt53codex_complex_v1_gpt53codex_C0_no_temp_r3/project
+PATCH_ORIGINAL=validation_pipeline_tornado6_gpt53codex_complex_v1_C0_no_temp_round3_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "tornado/ioloop.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 2,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "no_anchor_match:tornado/ioloop.py:@@ -1142,7 +1142,7 @@ class PeriodicCallback(object):",
+      "no_anchor_match:tornado/ioloop.py:@@ -1201,7 +1201,10 @@ class PeriodicCallback(object):"
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -1142,7 +1142,7 @@ class PeriodicCallback(object):
+         else:
+             callback_time_sec *= 1 + (self.jitter * (random.random() - 0.5))
+         if callback_time_sec <= 0:
+-            raise ValueError("Periodic callback must have a positive callback_time")
++            raise ValueError("Periodic callback must have a positive callback_time")
+         self.callback_time = callback_time_sec
+         self.io_loop = io_loop
+         self._running = False
+@@ -1201,7 +1201,10 @@ class PeriodicCallback(object):
+         if self._running:
+             return
+         self._running = True
+-        self._next_timeout = self.io_loop.time()
++        # Use _update_next to initialize the first timeout so the first
++        # callback is not run immediately on start() but after callback_time.
++        self._next_timeout = self.io_loop.time()
++        self._update_next(self._next_timeout)
+         self._schedule_next()
+ 
+     def stop(self):
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -1142,7 +1142,7 @@ class PeriodicCallback(object):
+         else:
+             callback_time_sec *= 1 + (self.jitter * (random.random() - 0.5))
+         if callback_time_sec <= 0:
+-            raise ValueError("Periodic callback must have a positive callback_time")
++            raise ValueError("Periodic callback must have a positive callback_time")
+         self.callback_time = callback_time_sec
+         self.io_loop = io_loop
+         self._running = False
+@@ -1201,7 +1201,10 @@ class PeriodicCallback(object):
+         if self._running:
+             return
+         self._running = True
+-        self._next_timeout = self.io_loop.time()
++        # Use _update_next to initialize the first timeout so the first
++        # callback is not run immediately on start() but after callback_time.
++        self._next_timeout = self.io_loop.time()
++        self._update_next(self._next_timeout)
+         self._schedule_next()
+
+     def stop(self):
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_ioloop_close_leak (tornado.test.asyncio_test.LeakTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado6_gpt53codex_complex_v1_gpt53codex_C0_no_temp_r3/project/tornado/test/asyncio_test.py", line 146, in test_ioloop_close_leak
+    self.assertEqual(new_count, 0)
+AssertionError: 10 != 0
+
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+FAILED (failures=1)
+======================================================================
+FAIL: test_asyncio_close_leak (tornado.test.asyncio_test.LeakTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado6_gpt53codex_complex_v1_gpt53codex_C0_no_temp_r3/project/tornado/test/asyncio_test.py", line 160, in test_asyncio_close_leak
+    self.assertEqual(new_count, 1)
+AssertionError: 10 != 1
+
+----------------------------------------------------------------------
+Ran 1 test in 0.005s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_ioloop_close_leak (tornado.test.asyncio_test.LeakTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado6_gpt53codex_complex_v1_gpt53codex_C0_no_temp_r3/project/tornado/test/asyncio_test.py", line 146, in test_ioloop_close_leak
+    self.assertEqual(new_count, 0)
+AssertionError: 10 != 0
+
+----------------------------------------------------------------------
+Ran 1 test in 0.009s
+
+FAILED (failures=1)
+======================================================================
+FAIL: test_asyncio_close_leak (tornado.test.asyncio_test.LeakTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado6_gpt53codex_complex_v1_gpt53codex_C0_no_temp_r3/project/tornado/test/asyncio_test.py", line 160, in test_asyncio_close_leak
+    self.assertEqual(new_count, 1)
+AssertionError: 10 != 1
+
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_ioloop_close_leak (tornado.test.asyncio_test.LeakTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado6_gpt53codex_complex_v1_gpt53codex_C0_no_temp_r3/project/tornado/test/asyncio_test.py", line 146, in test_ioloop_close_leak
+    self.assertEqual(new_count, 0)
+AssertionError: 10 != 0
+
+----------------------------------------------------------------------
+Ran 1 test in 0.006s
+
+FAILED (failures=1)
+======================================================================
+FAIL: test_asyncio_close_leak (tornado.test.asyncio_test.LeakTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado6_gpt53codex_complex_v1_gpt53codex_C0_no_temp_r3/project/tornado/test/asyncio_test.py", line 160, in test_asyncio_close_leak
+    self.assertEqual(new_count, 1)
+AssertionError: 10 != 1
+
+----------------------------------------------------------------------
+Ran 1 test in 0.005s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: patch failed: tornado/ioloop.py:1142
+error: tornado/ioloop.py: patch does not apply
+
+EXIT_CODE=1
+
+----- CHECK_P0 -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: a/tornado/ioloop.py: No such file or directory
+
+EXIT_CODE=1
+
+----- AFTER_TESTS -----
+AFTER_TESTS_NOT_RUN
+APPLY_MODE=none
+APPLY_EXIT_CODE=1
+VALIDATION_STATUS=failed
+FAILURE_TYPE=patch_not_applicable
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

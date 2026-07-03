@@ -1,0 +1,10 @@
+{
+  "model_requested": "gpt-5.1",
+  "temperature_requested": null,
+  "temperature_sent": false,
+  "attempt": 1,
+  "elapsed_seconds": 13.734,
+  "input_tokens": 7791,
+  "output_tokens": 383,
+  "total_tokens": 8174
+}

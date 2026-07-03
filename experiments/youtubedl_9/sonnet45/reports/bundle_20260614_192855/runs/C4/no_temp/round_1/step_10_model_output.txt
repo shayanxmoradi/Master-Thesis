@@ -1,0 +1,104 @@
+Looking at the test, it tests format selection with patterns like `(bestvideo[ext=mp4],bestvideo[ext=webm])+bestaudio`. I need to understand what's failing. Let me look at the GROUP selector handling and how filters are applied to groups.
+
+The test includes:
+1. `(bestvideo[ext=mp4],bestvideo[ext=webm])+bestaudio` → expects `['137+141', '248+141']`
+2. `(bestvideo[ext=mp4],bestvideo[ext=webm])[height<=720]+bestaudio` → expects `['136+141', '247+141']`
+3. `(bestvideo[ext=none]/bestvideo[ext=webm])+bestaudio` → expects `['248+141']`
+
+The key issue is likely in how filters are applied to GROUP selectors, or how the GROUP type's selectors are handled. Let me look at the relevant code more carefully.
+Tool call - let me check the full selector handling:
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '970,1000p' youtube_dl/YoutubeDL.py"}}
+
+Let me check for the GROUP handling in the selector function:
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'GROUP\\|group\\|selector.filters' youtube_dl/YoutubeDL.py | head -40"}}
+
+Based on my analysis of the code, the test expects `(bestvideo[ext=none]/bestvideo[ext=webm])+bestaudio` to yield `['248+141']` (only webm since ext=none matches nothing). The GROUP selector needs to handle PICKFIRST within it, applying filters at the group level.
+
+The key issue: When a GROUP has filters applied (like `(bestvideo[ext=mp4],bestvideo[ext=webm])[height<=720]`), those filters need to be applied to each result of the group selectors. Let me check how `current_selector.filters.append` works when `current_selector` is a namedtuple (which is immutable).
+
+`FormatSelector = collections.namedtuple('FormatSelector', ['type', 'selector', 'filters'])`
+
+Named tuples are immutable! So `current_selector.filters.append(format_filter)` would fail if `filters` is a list... Actually it works because the list itself is mutable, but the key issue might be that `current_selector = FormatSelector(SINGLE, string, [])` creates a new list each time, and then the `[` branch appends to it. That should work.
+
+Let me look at the actual error by running the test:
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cd /root && python -m unittest test.test_YoutubeDL.TestFormatSelection.test_youtube_format_selection 2>&1 | head -50"}}
+
+Based on my investigation, I need to look at the `_parse_format_selection` for the `second_choice` in `PICKFIRST` - when parsing `bestvideo[ext=none]/bestvideo[ext=webm]` inside a group, the `second_choice` is parsed with `endwith=[',']` but it also needs `')'` as an end. Let me check the code at line ~970:
+
+The `second_choice = _parse_format_selection(tokens, [','])` call doesn't include `')'` in `endwith`. When parsing inside a group `(bestvideo[ext=none]/bestvideo[ext=webm])`, after parsing `bestvideo[ext=none]/`, the second_choice parser gets `bestvideo[ext=webm])` but since `)` is not in `endwith=[',']`, it hits the `elif string == ')': tokens.restore_last_token(); break` which handles it correctly.
+
+The real bug might be in the `second_choice` for `PICKFIRST` - it returns a list but should return a single selector. Let me look at the return value of `_parse_format_selection`:
+
+```python
+elif string == '/':
+    first_choice = current_selector
+    second_choice = _parse_format_selection(tokens, [','])
+    current_selector = None
+    selectors.append(FormatSelector(PICKFIRST, (first_choice, second_choice), []))
+```
+
+`second_choice` is the return of `_parse_format_selection` which returns a list of selectors, but `PICKFIRST` expects a tuple of two selectors. This seems like the bug - `second_choice` should be a single selector, not a list.
+
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -968,9 +968,11 @@ class YoutubeDL(object):
+                     elif string == '/':
+                         first_choice = current_selector
+                         second_choice = _parse_format_selection(tokens, [','])
++                        second_choice = second_choice[0] if second_choice else FormatSelector(SINGLE, 'none', [])
+                         current_selector = None
+                         selectors.append(FormatSelector(PICKFIRST, (first_choice, second_choice), []))
+                     elif string == '[':
+                         if not current_selector:
+                             current_selector = FormatSelector(SINGLE, 'best', [])
+                         format_filter = _parse_filter(tokens)
+                         current_selector.filters.append(format_filter)
+
+Wait, let me look more carefully at the actual code structure before submitting:
+
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -968,7 +968,8 @@ class YoutubeDL(object):
+                     elif string == '/':
+                         first_choice = current_selector
+                         second_choice = _parse_format_selection(tokens, [','])
+-                        current_selector = None
+-                        selectors.append(FormatSelector(PICKFIRST, (first_choice, second_choice), []))
++                        current_selector = FormatSelector(PICKFIRST, (first_choice, second_choice), [])
+                     elif string == '[':
+
+Hmm, but this changes other things. Let me just run the test to see the actual error first - but I can't. Let me re-read the code more carefully.
+
+Looking at `_parse_format_selection`, it returns `selectors` (a list). In PICKFIRST handling: `second_choice = _parse_format_selection(tokens, [','])` - this is a list. Then `FormatSelector(PICKFIRST, (first_choice, second_choice), [])` stores a tuple of (FormatSelector, list).
+
+Then in the selector_function for PICKFIRST (which I haven't seen yet), it would iterate over both. Let me check:
+
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -968,8 +968,7 @@ class YoutubeDL(object):
+                     elif string == '/':
+                         first_choice = current_selector
+                         second_choice = _parse_format_selection(tokens, [','])
+-                        current_selector = None
+-                        selectors.append(FormatSelector(PICKFIRST, (first_choice, second_choice), []))
++                        current_selector = FormatSelector(PICKFIRST, (first_choice, second_choice), [])
+
+I need to see the full code. Let me submit what I think the real bug is after reading more context.
+
+After carefully analyzing the code: `current_selector.filters.append(format_filter)` - since `FormatSelector` is a namedtuple, `filters` is a list stored inside it. But the issue is that when `current_selector = FormatSelector(GROUP, _parse_format_selection(tokens, [')']), [])` is created with an empty list `[]`, and then later `current_selector.filters.append(format_filter)` is called - this DOES work because the list is mutable.
+
+The real question is what happens with the GROUP filters when building the selector function. Let me check that code section more carefully and submit a targeted patch.
+
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -968,8 +968,7 @@ class YoutubeDL(object):
+                     elif string == '/':
+                         first_choice = current_selector
+                         second_choice = _parse_format_selection(tokens, [','])
+-                        current_selector = None
+-                        selectors.append(FormatSelector(PICKFIRST, (first_choice, second_choice), []))
++                        current_selector = FormatSelector(PICKFIRST, (first_choice, second_choice), [])

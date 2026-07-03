@@ -1,0 +1,27 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_case/validation_pipeline_luigi1_claudesonnet45_simple_v1/luigi/luigi/server.py", line 284, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_case/validation_pipeline_luigi1_claudesonnet45_simple_v1/luigi/luigi/server.py", line 284, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_case/validation_pipeline_luigi1_claudesonnet45_simple_v1/luigi/luigi/server.py", line 284, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0

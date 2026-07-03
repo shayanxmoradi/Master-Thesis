@@ -1,0 +1,290 @@
+Looking at the error "Black inserted empty lines before the first line", I need to find the bug in the `EmptyLineTracker` or related code that handles empty lines before the first line of a file.
+
+The issue is in the `format_str` function or `EmptyLineTracker`. Let me look at the relevant section more carefully.
+
+In `format_str`, I can see:
+```python
+for current_line in lines.visit(src_node):
+    for _ in range(after):
+        dst_contents.append(str(empty_line))
+    before, after = elt.maybe_empty_lines(current_line)
+    for _ in range(before):
+        dst_contents.append(str(empty_line))
+```
+
+The `after` variable starts at 0, and `before` comes from `elt.maybe_empty_lines()`. The issue must be in `EmptyLineTracker.maybe_empty_lines()`. Let me read the full file to find that method.
+{"action":"tool","tool":"search_project","arguments":{"pattern":"maybe_empty_lines"}}
+
+{"action":"tool","tool":"read_project_file","arguments":{"path":"black.py"}}
+
+The file is too large. Let me search for the specific method.
+{"action":"tool","tool":"search_project","arguments":{"pattern":"def maybe_empty_lines"}}
+
+{"action":"tool","tool":"search_project","arguments":{"pattern":"EmptyLineTracker"}}
+
+Let me try reading the file and focusing on the `EmptyLineTracker` class:
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'EmptyLineTracker\\|maybe_empty_lines\\|_maybe_empty_lines\\|previous_after\\|is_decorator\\|previous_defs' black.py | head -100"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'def maybe_empty' black.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '1900,2100p' black.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'class EmptyLineTracker' black.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"awk '/class EmptyLineTracker/,/^class [A-Z]/' black.py | head -150"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n '.' black.py | grep -A2 -B2 'before_comment\\|newlines\\|max_allowed\\|previous_indent' | head -100"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+import ast
+with open('black.py', 'r') as f:
+    content = f.read()
+# Find EmptyLineTracker class
+start = content.find('class EmptyLineTracker')
+end = content.find('\nclass ', start+1)
+print(content[start:end])
+\""}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 << 'EOF'
+with open('black.py', 'r') as f:
+    content = f.read()
+start = content.find('class EmptyLineTracker')
+end = content.find('\nclass ', start+1)
+print(content[start:end])
+EOF"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c 'f=open(\"black.py\");c=f.read();f.close();s=c.find(\"class EmptyLineTracker\");e=c.find(\"\\nclass \",s+1);print(c[s:e])'  2>&1 | head -200"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'class EmptyLine\|def maybe_empty\|def _maybe_empty\|newlines\|max_allowed\|previous_after\|is_pyi\|previous_defs\|previous_indent_level' black.py | head -60"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"awk 'NR>=2000 && NR<=2200' black.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"awk 'NR>=2200 && NR<=2400' black.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"awk 'NR>=2400 && NR<=2600' black.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"awk 'NR>=2600 && NR<=2800' black.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"awk 'NR>=2800 && NR<=3000' black.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"awk 'NR>=3000 && NR<=3200' black.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"awk 'NR>=3200 && NR<=3400' black.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"awk 'NR>=3400 && NR<=3600' black.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"awk 'NR>=3600 && NR<=3800' black.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"awk 'NR>=3800 && NR<=4000' black.py"}}
+
+I found the `EmptyLineTracker` class. Let me get more details around the `maybe_empty_lines` method:
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"awk 'NR>=3800 && NR<=4100' black.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"awk 'NR>=4000 && NR<=4200' black.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"awk 'NR>=4100 && NR<=4300' black.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"wc -l black.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'class EmptyLine' black.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'def maybe_empty\|def _maybe_empty\|newlines\|max_allowed\|previous_after\|previous_defs\|class EmptyLine' black.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"awk 'NR>=1,NR==5000' black.py | grep -n 'class EmptyLine' "}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cat -n black.py | grep 'class EmptyLine'"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cat -n black.py | grep -E 'EmptyLine|maybe_empty'"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cat black.py | head -5000 | tail -1000 | head -200"}}
+
+Let me try a different approach to find the relevant section:
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -c '' black.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+lines = open('black.py').readlines()
+for i, line in enumerate(lines):
+    if 'EmptyLineTracker' in line or 'maybe_empty' in line:
+        print(i+1, line.rstrip())
+\""}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+lines = open('black.py').readlines()
+for i in range(3170-1, 3350):
+    print(i+1, lines[i].rstrip())
+\""}}
+
+Now I can see the `EmptyLineTracker` class. Let me see the `_maybe_empty_lines` method more closely:
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+lines = open('black.py').readlines()
+for i in range(3350-1, 3500):
+    print(i+1, lines[i].rstrip())
+\""}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+lines = open('black.py').readlines()
+for i in range(3500-1, 3650):
+    print(i+1, lines[i].rstrip())
+\""}}
+
+Now I can see the issue! In `_maybe_empty_lines` around line 3547, there's:
+
+```python
+if self.previous_indent_level is None:
+    return 0, 0
+```
+
+But wait - let me look at `maybe_empty_lines` to see how `before` is returned when there's no previous line:
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+lines = open('black.py').readlines()
+for i in range(3180-1, 3200):
+    print(i+1, lines[i].rstrip())
+\""}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+lines = open('black.py').readlines()
+for i in range(3195-1, 3350):
+    print(i+1, lines[i].rstrip())
+\""}}
+
+Now I have the full picture. Let me look at the `maybe_empty_lines` method to understand the issue. The key is around line 3240-3260 where the method returns `before` for the first line.
+
+Let me look at the specific test that's failing:
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+lines = open('black.py').readlines()
+for i in range(3240-1, 3300):
+    print(i+1, lines[i].rstrip())
+\""}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+lines = open('black.py').readlines()
+for i in range(3220-1, 3260):
+    print(i+1, lines[i].rstrip())
+\""}}
+
+Now I can see the issue. The `maybe_empty_lines` method has:
+
+```python
+before = (
+    # Black special comment to request no empty lines
+    0
+    if is_decorator or is_def or is_class or is_stub_class or is_flow_control or is_import
+    else before
+)
+```
+
+But the real issue is about what happens at the very first line. Let me look more carefully:
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+lines = open('black.py').readlines()
+for i in range(3200-1, 3280):
+    print(i+1, lines[i].rstrip())
+\""}}
+
+Now I see the full `maybe_empty_lines` method. Looking at the `_maybe_empty_lines`:
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+lines = open('black.py').readlines()
+for i in range(3280-1, 3400):
+    print(i+1, lines[i].rstrip())
+\""}}
+
+Now let me see the `_maybe_empty_lines` method itself:
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+lines = open('black.py').readlines()
+for i in range(3400-1, 3560):
+    print(i+1, lines[i].rstrip())
+\""}}
+
+Now I can see the issue. Let me look at `maybe_empty_lines` again carefully:
+
+```python
+def maybe_empty_lines(self, current_line: Line) -> Tuple[int, int]:
+    ...
+    before, after = self._maybe_empty_lines(current_line)
+    before = (
+        # Black special comment...
+        0
+        if self.previous_indent_level is None
+        else before - self.previous_after
+    )
+    self.previous_after = after
+    self.previous_indent_level = current_line.depth
+    return before, after
+```
+
+Wait, let me actually see this code:
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+lines = open('black.py').readlines()
+for i in range(3230-1, 3250):
+    print(i+1, lines[i].rstrip())
+\""}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+lines = open('black.py').readlines()
+# Find maybe_empty_lines
+for i, l in enumerate(lines):
+    if 'def maybe_empty_lines' in l:
+        for j in range(i, i+50):
+            print(j+1, lines[j].rstrip())
+        break
+\""}}
+
+Now I see the `maybe_empty_lines` method. Let me look at the logic more carefully:
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+lines = open('black.py').readlines()
+for i, l in enumerate(lines):
+    if 'def _maybe_empty_lines' in l:
+        for j in range(i, i+120):
+            print(j+1, lines[j].rstrip())
+        break
+\""}}
+
+Now I can see the `_maybe_empty_lines` method in detail. The key issue: at line where `self.previous_indent_level is None` (first line), the `maybe_empty_lines` should return `0` for `before`. Let me see what the actual check looks like:
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+lines = open('black.py').readlines()
+for i, l in enumerate(lines):
+    if 'def maybe_empty_lines' in l and '_maybe' not in l:
+        for j in range(i, i+30):
+            print(j+1, lines[j].rstrip())
+        break
+\""}}
+
+Now I see the code. The issue seems to be in the `_maybe_empty_lines` method. Looking at what was shown earlier (lines 3400-3560), the `_maybe_empty_lines` could return a positive `before` for the first decorated class/function.
+
+Let me search for how `newlines` is set when encountering decorators:
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+lines = open('black.py').readlines()
+for i, l in enumerate(lines):
+    if 'def _maybe_empty_lines' in l:
+        start = i
+        break
+for j in range(start, start+150):
+    print(j+1, lines[j].rstrip())
+\""}}
+
+Now I can see the full `_maybe_empty_lines` method. I can see the issue now. Looking at the `maybe_empty_lines` wrapper:
+
+```python
+before = (
+    0
+    if self.previous_indent_level is None
+    else before - self.previous_after
+)
+```
+
+This correctly returns 0 for the first line. But wait - the test says "Black inserted empty lines before the first line". Let me check if there's something in `format_str` that could cause this.
+
+Looking at the `format_str` function again:
+
+```python
+after = 0
+for current_line in lines.visit(src_node):
+    for _ in range(after):
+        dst_contents.append(str(empty_line))
+    before, after = elt.maybe_empty_lines(current_line)
+    for _ in range(before):
+        dst_contents.append(str(empty_line))
+    for line in split_line(...):
+        dst_contents.append(str(line))
+```
+
+The `after` from the *previous* line is output before the *current* line. For the very first

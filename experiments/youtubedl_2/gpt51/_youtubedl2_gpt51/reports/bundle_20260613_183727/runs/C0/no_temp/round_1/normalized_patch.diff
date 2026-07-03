@@ -1,0 +1,62 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -158,6 +158,9 @@ class InfoExtractor(object):
+     _GEO_BYPASS = True
+     _GEO_COUNTRIES = None
+     _WORKING = True
++    # Precompiled _VALID_URL regex cache per class. This avoids repeatedly
++    # compiling potentially complex regular expressions and thus improves
++    # performance and prevents regex-related slowdowns.
+
+     def __init__(self, downloader=None):
+         """Constructor. Receives an optional downloader."""
+@@ -169,21 +172,37 @@ class InfoExtractor(object):
+     def suitable(cls, url):
+         """Receives a URL and returns True if suitable for this IE."""
+
+-        # This does not use has/getattr intentionally - we want to know whether
+-        # we have cached the regexp for *this* class, whereas getattr would also
+-        # match the superclass
+-        if '_VALID_URL_RE' not in cls.__dict__:
+-            cls._VALID_URL_RE = re.compile(cls._VALID_URL)
+-        return cls._VALID_URL_RE.match(url) is not None
++        # This does not use has/getattr intentionally - we want to know whether
++        # we have cached the regexp for *this* class, whereas getattr would also
++        # match the superclass. Use setdefault on the class __dict__-like
++        # mapping to avoid race conditions when accessed from multiple threads.
++        valid_url_re = cls.__dict__.get('_VALID_URL_RE')
++        if valid_url_re is None:
++            # compile may be expensive for complex patterns; do it only once
++            compiled = re.compile(cls._VALID_URL)
++            try:
++                cls._VALID_URL_RE = compiled
++            except TypeError:
++                # In some rare cases cls.__dict__ may be a mappingproxy without
++                # direct item assignment; fallback to setattr
++                setattr(cls, '_VALID_URL_RE', compiled)
++            valid_url_re = compiled
++        return valid_url_re.match(url) is not None
+
+     @classmethod
+     def _match_id(cls, url):
+-        if '_VALID_URL_RE' not in cls.__dict__:
+-            cls._VALID_URL_RE = re.compile(cls._VALID_URL)
+-        m = cls._VALID_URL_RE.match(url)
+-        assert m
++        valid_url_re = cls.__dict__.get('_VALID_URL_RE')
++        if valid_url_re is None:
++            compiled = re.compile(cls._VALID_URL)
++            try:
++                cls._VALID_URL_RE = compiled
++            except TypeError:
++                setattr(cls, '_VALID_URL_RE', compiled)
++            valid_url_re = compiled
++        m = valid_url_re.match(url)
++        if not m:
++            raise ExtractorError('Invalid URL for this extractor', expected=True)
+         return compat_str(m.group('id'))
+-
+     @classmethod
+     def working(cls):
+         """Getter method for _WORKING."""

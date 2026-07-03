@@ -1,0 +1,12 @@
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -700,7 +700,7 @@
+
+
+ def handle_youtubedl_headers(headers):
+-    filtered_headers = headers
++    filtered_headers = dict(headers or {})
+
+     if 'Youtubedl-no-compression' in filtered_headers:
+         filtered_headers = dict((k, v) for k, v in filtered_headers.items() if k.lower() != 'accept-encoding')

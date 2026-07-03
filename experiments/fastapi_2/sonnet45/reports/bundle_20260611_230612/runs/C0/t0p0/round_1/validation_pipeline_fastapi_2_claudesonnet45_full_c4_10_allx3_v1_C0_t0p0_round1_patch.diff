@@ -1,0 +1,36 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+index 1234567..abcdefg 100644
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -388,7 +388,10 @@ class APIRouter(routing.Router):
+                 route.response_model_exclude_unset
+                 or response_model_exclude_unset
+             )
+-            self.add_api_route(
++            current_tags = list(tags or [])
++            if route.tags:
++                current_tags.extend(route.tags)
++            current_dependencies = list(dependencies or [])
++            if route.dependencies:
++                current_dependencies.extend(route.dependencies)
++            current_callbacks = list(callbacks or [])
++            if route.callbacks:
++                current_callbacks.extend(route.callbacks)
++            self.add_api_route(
+                 prefix + route.path,
+                 route.endpoint,
+                 response_model=route.response_model,
+@@ -396,13 +399,13 @@ class APIRouter(routing.Router):
+                 status_code=route.status_code,
+-                tags=list(tags or []) + list(route.tags or []),
+-                dependencies=list(dependencies or []) + list(route.dependencies or []),
++                tags=current_tags,
++                dependencies=current_dependencies,
+                 summary=route.summary,
+                 description=route.description,
+                 response_description=route.response_description,
+-                responses=dict(route.responses or {}, **(responses or {})),
++                responses=dict(responses or {}, **(route.responses or {})),
+                 deprecated=route.deprecated,
+                 methods=route.methods,
+                 operation_id=route.operation_id,

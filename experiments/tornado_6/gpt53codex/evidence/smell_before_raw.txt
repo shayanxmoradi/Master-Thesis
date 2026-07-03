@@ -1,0 +1,52 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+{
+  "count": 8,
+  "items": [
+    {
+      "type": "long_function",
+      "line": 927,
+      "name": "start",
+      "value": 160,
+      "limit": 80
+    },
+    {
+      "type": "many_branches",
+      "line": 927,
+      "name": "start",
+      "value": 37,
+      "limit": 12
+    },
+    {
+      "type": "broad_except",
+      "line": 776,
+      "detail": "Exception"
+    },
+    {
+      "type": "broad_except",
+      "line": 914,
+      "detail": "Exception"
+    },
+    {
+      "type": "broad_except",
+      "line": 1210,
+      "detail": "Exception"
+    },
+    {
+      "type": "broad_except",
+      "line": 557,
+      "detail": "Exception"
+    },
+    {
+      "type": "broad_except",
+      "line": 1041,
+      "detail": "Exception"
+    },
+    {
+      "type": "broad_except",
+      "line": 1072,
+      "detail": "Exception"
+    }
+  ]
+}
+
+EXIT_CODE=0

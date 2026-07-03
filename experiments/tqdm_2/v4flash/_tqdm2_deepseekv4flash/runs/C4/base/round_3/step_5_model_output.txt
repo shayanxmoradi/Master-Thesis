@@ -1,0 +1,3 @@
+```json
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '485,510p' tqdm/std.py"}}
+```

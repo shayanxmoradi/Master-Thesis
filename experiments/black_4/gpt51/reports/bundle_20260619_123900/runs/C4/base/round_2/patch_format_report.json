@@ -1,0 +1,20 @@
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "black.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 2,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "read_or_match_failed:black.py:TypeError",
+      "no_anchor_match:black.py:@@ -318,10 +318,10 @@",
+      "read_or_match_failed:black.py:TypeError",
+      "no_anchor_match:black.py:@@ -341,16 +341,27 @@"
+    ]
+  }
+}

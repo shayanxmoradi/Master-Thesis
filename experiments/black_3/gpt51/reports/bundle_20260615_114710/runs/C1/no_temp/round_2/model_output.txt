@@ -1,0 +1,18 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -391,7 +391,12 @@
+     try:
+         dst_contents = format_file_contents(src_contents, fast=fast, mode=mode)
+     except NothingChanged:
+-        return False
++        if write_back == WriteBack.DIFF:
++            # When producing a diff, we still want to emit an (empty) diff header
++            # so callers can see that the file was checked, even if unchanged.
++            if lock is not None:
++                with lock:
++                    _dump_to_stdout("", src, src_contents, dst_contents)
++        return False
+ 
+     if write_back == WriteBack.YES:
+         with open(src, "w", encoding=encoding, newline=new

@@ -1,0 +1,17 @@
+diff --git a/sanic/app.py b/sanic/app.py
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -370,12 +370,11 @@
+         if external:
+             if not netloc:
+                 netloc = self.config.get('SERVER_NAME', '')
+-            out = '/' + netloc + out
+-            url = scheme + '://' + out
++            url = urlunparse((scheme, netloc, out, '', '', ''))
+             if anchor:
+                 url += '#' + anchor
+             return url
+         else:
+             if anchor:
+                 out += '#' + anchor
+             return out

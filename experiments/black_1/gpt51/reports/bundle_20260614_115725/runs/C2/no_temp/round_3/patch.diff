@@ -1,0 +1,22 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -332,7 +332,12 @@
+ ) -> None:
+     """Reformat multiple files using a ProcessPoolExecutor."""
+     loop = asyncio.get_event_loop()
+-    worker_count = os.cpu_count()
++    # In some constrained or mono-process-only environments (like certain CI
++    # containers or build sandboxes), os.cpu_count() may return 1 even though
++    # using multiprocessing is either disallowed or provides no benefit.  In
++    # that case, fall back to the simpler single-process code path.
++    worker_count = os.cpu_count() or 1
++    if worker_count <= 1:
++        for src in sorted(sources):
++            reformat_one(src=src, fast=fast, write_back=write_back, mode=mode, report=report)
++        return
+     if sys.platform == "win32":
+         # Work around https://bugs.python.org/issue26903
+         worker_count = min(worker_count, 61)
+-    executor = ProcessPoolExecutor(max_workers=worker_count)
++    executor = ProcessPoolExecutor(max_workers=worker_count)

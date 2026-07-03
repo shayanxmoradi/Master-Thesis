@@ -1,0 +1,4 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+250:def test_format_meter():
+
+EXIT_CODE=0

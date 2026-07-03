@@ -1,0 +1,10 @@
+{
+  "model_requested": "gpt-4.1-nano",
+  "temperature_requested": 0.7,
+  "temperature_sent": true,
+  "attempt": 1,
+  "elapsed_seconds": 9.773,
+  "input_tokens": 9160,
+  "output_tokens": 1117,
+  "total_tokens": 10277
+}

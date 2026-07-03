@@ -1,0 +1,5 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./youtube_dl/YoutubeDL.py:913:    def build_format_selector(self, format_spec):
+./youtube_dl/YoutubeDL.py:1267:        format_selector = self.build_format_selector(req_format)
+
+EXIT_CODE=0

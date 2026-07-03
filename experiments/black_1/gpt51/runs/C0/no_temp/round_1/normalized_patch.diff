@@ -1,0 +1,19 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -412,7 +412,12 @@ async def schedule_formatting(
+             if task.cancelled():
+                 cancelled.append(task)
+             elif task.exception():
+-                report.failed(src, str(task.exception()))
++                report.failed(src, "".join(traceback.format_exception_only(type(task.exception()), task.exception())).strip())
+             else:
+-                chang
+-...[truncated]
++                changed = Changed.YES if task.result() else Changed.NO
++                if changed is Changed.YES:
++                    sources_to_cache.append(src)
++                report.done(src, changed)
++        pending = tasks.keys()
++    if write_back in (WriteBack.YES, WriteBack.CHECK) and sources_to_cache:
++        write_cache(cache, sources_to_cache, mode)

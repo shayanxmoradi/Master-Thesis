@@ -1,0 +1,19 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+index 8f61ea50..a8bc74c5 100644
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -203,6 +203,12 @@ class APIRoute(routing.Route):
+         response_class: Optional[Type[Response]] = None,
+         dependency_overrides_provider: Any = None,
+     ) -> None:
++        super().__init__(
++            path,
++            endpoint,
++            methods=methods,
++            name=name,
++        )
+         self.path = path
+         self.endpoint = endpoint
+         self.name = get_name(endpoint) if name is None else name
+
+EXIT_CODE=0

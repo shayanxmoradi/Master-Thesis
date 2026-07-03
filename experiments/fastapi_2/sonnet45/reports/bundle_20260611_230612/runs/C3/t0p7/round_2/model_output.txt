@@ -1,0 +1,63 @@
+Looking at the failing test, `test_router_ws_depends_with_override` expects that dependency overrides work for WebSocket routes. The issue is that `APIWebSocketRoute` doesn't pass `dependency_overrides_provider` when it's included via a router.
+
+Looking at the `include_router` method and how routes are added, I need to find where `APIWebSocketRoute` is created without the `dependency_overrides_provider`. The `get_websocket_app` function receives `dependency_overrides_provider`, but when routes are included via `include_router`, the websocket routes need to be recreated with the proper provider.
+
+Let me trace the code - in `add_api_websocket_route` and `include_router`, the `dependency_overrides_provider` needs to be passed through properly to `APIWebSocketRoute`.
+
+Looking at the truncated `include_router` method, the issue is likely that when websocket routes are included, they don't get the `dependency_overrides_provider` from the app. The `APIWebSocketRoute` stores the `dependency_overrides_provider` at construction time, but when included into the app, it should use the app's overrides provider.
+
+The fix is to make `get_websocket_app` use the `dependency_overrides_provider` dynamically, similar to how HTTP routes work - the provider is passed at construction but the actual overrides are looked up at request time via `solve_dependencies`. The real issue is that `APIWebSocketRoute` created in the router has `dependency_overrides_provider=None` (the router's provider), and when included in the app, it's not updated.
+
+Looking more carefully, the websocket route's `app` is created once with a fixed `dependency_overrides_provider`. When `include_router` is called, HTTP routes get recreated via `add_api_route`, but websocket routes added with `websocket()` decorator go through `add_api_websocket_route`. The route's `dependency_overrides_provider` needs to be updated.
+
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -192,6 +192,7 @@ class APIWebSocketRoute(routing.WebSocketRoute):
+         self.path = path
+         self.endpoint = endpoint
+         self.name = get_name(endpoint) if name is None else name
++        self.dependency_overrides_provider = dependency_overrides_provider
+         self.dependant = get_dependant(path=path, call=self.endpoint)
+         self.app = websocket_session(
+             get_websocket_app(
+@@ -486,10 +486,19 @@ class APIRouter(routing.Router):
+             if isinstance(route, APIRoute):
+                 current_tags = list(tags or [])
+                 if route.tags:
+                     current_tags.extend(route.tags)
+                 current_dependencies = list(dependencies or [])
+                 if route.dependencies:
+                     current_dependencies.extend(route.dependencies)
+                 current_callbacks = list(callbacks or [])
+                 if route.callbacks:
+                     current_callbacks.extend(route.callbacks)
++                current_dependencies = list(dependencies or [])
++                if route.dependencies:
++                    current_dependencies.extend(route.dependencies)
+                 self.add_api_route(
+                     prefix + route.path,
+                     route.endpoint,
+@@ -513,6 +522,18 @@ class APIRouter(routing.Router):
+                     callbacks=current_callbacks,
+                 )
+             elif isinstance(route, routing.Route):
++                self.routes.append(
++                    routing.Route(
++                        prefix + route.path,
++                        route.endpoint,
++                        methods=route.methods,
++                        name=route.name,
++                    )
++                )
++            elif isinstance(route, APIWebSocketRoute):
++                self.add_api_websocket_route(
++                    prefix + route.path,
++                    route.endpoint,
++                    name=route.name,
++                    dependency_overrides_provider=self.dependency_overrides_provider,
++                )
++            elif isinstance(route, routing.WebSocketRoute):
+                 self.routes.append(
+                     routing.Route(
+                         prefix + route.path,

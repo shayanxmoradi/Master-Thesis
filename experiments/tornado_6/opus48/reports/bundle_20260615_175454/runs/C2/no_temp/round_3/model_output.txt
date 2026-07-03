@@ -1,0 +1,18 @@
+I need to look at the IOLoop code to understand the leak. The issue is that IOLoop instances are being leaked, likely due to a reference held somewhere in the IOLoop class (such as a counter or registry).
+
+Based on the test names (LeakTest), the bug is that closing an IOLoop doesn't properly clean up references. A common cause is the `_ioloop_for_asyncio` dict keeping references.
+
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -915,6 +915,7 @@ class PeriodicCallback(object):
+     def start(self):
+         """Starts the timer."""
+         # Looking up the IOLoop here allows to first instantiate the
+         # PeriodicCallback in another thread, then start it using
+         # IOLoop.add_callback().
+         self.io_loop = IOLoop.current()
++        self._next_timeout = self.io_loop.time()
+         self._running = True
+-        self._next_timeout = self.io_loop.time()
+         self._schedule_next()

@@ -1,0 +1,12 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -793,7 +793,7 @@ class IOLoop(Configurable):
+         # callback we don't want to rely on garbage collection to call
+         # close() at some undefined point in the future.
+         self._callbacks = collections.deque()  # type: Deque[Union[Callable, functools.partial]]
+-        self._timeouts = []  # type: List[object]
++        self._timeouts = []  # type: List[_Timeout]
+         self._cancellations = 0
+         self._running = False
+         self._stopped = False

@@ -1,0 +1,260 @@
+CASE_ID=validation_pipeline_thefuck16_deepseekv4pro_complex_v2
+CONDITION=C3
+TEMPERATURE_LABEL=base
+ROUND=1
+MODEL_REQUESTED=deepseek-v4-pro
+VALIDATION_DIR=/home/workspace/validation_pipeline_thefuck16_deepseekv4pro_complex_v2_deepseekv4pro_C3_base_r1/project
+PATCH_ORIGINAL=validation_pipeline_thefuck16_deepseekv4pro_complex_v2_C3_base_round1_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "thefuck/shells/bash.py",
+    "thefuck/shells/zsh.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 2,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "no_anchor_match:thefuck/shells/bash.py:@@ -9,6 +9,6 @@",
+      "no_anchor_match:thefuck/shells/zsh.py:@@ -10,6 +10,6 @@"
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/thefuck/shells/bash.py b/thefuck/shells/bash.py
+--- a/thefuck/shells/bash.py
++++ b/thefuck/shells/bash.py
+@@ -9,8 +9,8 @@
+     def app_alias(self, fuck):
+-        alias = "TF_ALIAS={0}" \
+-                " alias {0}='PYTHONIOENCODING=utf-8" \
+-                " TF_CMD=$(TF_SHELL_ALIASES=$(alias) thefuck $(fc -ln -1)) && " \
+-                " eval $TF_CMD'".format(fuck)
++        alias = "alias {0}='TF_CMD=$(TF_ALIAS={0}" \
++                " PYTHONIOENCODING=utf-8" \
++                " TF_SHELL_ALIASES=$(alias) thefuck $(fc -ln -1)) && " \
++                " eval $TF_CMD'".format(fuck)
+
+diff --git a/thefuck/shells/zsh.py b/thefuck/shells/zsh.py
+--- a/thefuck/shells/zsh.py
++++ b/thefuck/shells/zsh.py
+@@ -10,9 +10,9 @@
+     def app_alias(self, alias_name):
+-        alias = "alias {0}='TF_ALIAS={0}" \
+-                " PYTHONIOENCODING=utf-8" \
+-                ' TF_SHELL_ALIASES=$(alias)' \
+-                " TF_CMD=$(thefuck $(fc -ln -1 | tail -n 1)) &&" \
+-                " eval $TF_CMD'".format(alias_name)
++        alias = "alias {0}='TF_CMD=$(TF_ALIAS={0}" \
++                " PYTHONIOENCODING=utf-8" \
++                " TF_SHELL_ALIASES=$(alias)" \
++                " thefuck $(fc -ln -1 | tail -n 1)) &&" \
++                " eval $TF_CMD'".format(alias_name)
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/thefuck/shells/bash.py b/thefuck/shells/bash.py
+--- a/thefuck/shells/bash.py
++++ b/thefuck/shells/bash.py
+@@ -9,6 +9,6 @@
+     def app_alias(self, fuck):
+-        alias = "TF_ALIAS={0}" \
+-                " alias {0}='PYTHONIOENCODING=utf-8" \
+-                " TF_CMD=$(TF_SHELL_ALIASES=$(alias) thefuck $(fc -ln -1)) && " \
+-                " eval $TF_CMD'".format(fuck)
++        alias = "alias {0}='TF_CMD=$(TF_ALIAS={0}" \
++                " PYTHONIOENCODING=utf-8" \
++                " TF_SHELL_ALIASES=$(alias) thefuck $(fc -ln -1)) && " \
++                " eval $TF_CMD'".format(fuck)
+
+diff --git a/thefuck/shells/zsh.py b/thefuck/shells/zsh.py
+--- a/thefuck/shells/zsh.py
++++ b/thefuck/shells/zsh.py
+@@ -10,6 +10,6 @@
+     def app_alias(self, alias_name):
+-        alias = "alias {0}='TF_ALIAS={0}" \
+-                " PYTHONIOENCODING=utf-8" \
+-                ' TF_SHELL_ALIASES=$(alias)' \
+-                " TF_CMD=$(thefuck $(fc -ln -1 | tail -n 1)) &&" \
+-                " eval $TF_CMD'".format(alias_name)
++        alias = "alias {0}='TF_CMD=$(TF_ALIAS={0}" \
++                " PYTHONIOENCODING=utf-8" \
++                " TF_SHELL_ALIASES=$(alias)" \
++                " thefuck $(fc -ln -1 | tail -n 1)) &&" \
++                " eval $TF_CMD'".format(alias_name)
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-3.10.1, py-1.8.1, pluggy-0.13.1
+benchmark: 3.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /home/workspace/validation_pipeline_thefuck16_deepseekv4pro_complex_v2_deepseekv4pro_C3_base_r1/project, inifile:
+plugins: benchmark-3.2.3, mock-3.1.0, docker-pexpect-0.9
+collected 1 item
+
+tests/shells/test_bash.py F                                              [100%]
+
+=================================== FAILURES ===================================
+_______________ TestBash.test_app_alias_variables_correctly_set ________________
+
+self = <tests.shells.test_bash.TestBash object at 0x72cbc9cdc250>
+shell = <thefuck.shells.bash.Bash object at 0x72cbc9d468b0>
+
+    def test_app_alias_variables_correctly_set(self, shell):
+        alias = shell.app_alias('fuck')
+>       assert "alias fuck='TF_CMD=$(TF_ALIAS" in alias
+E       assert "alias fuck='TF_CMD=$(TF_ALIAS" in "TF_ALIAS=fuck alias fuck='PYTHONIOENCODING=utf-8 TF_CMD=$(TF_SHELL_ALIASES=$(alias) thefuck $(fc -ln -1)) &&  eval $TF_CMD && history -s $TF_CMD'"
+
+tests/shells/test_bash.py:51: AssertionError
+=========================== 1 failed in 0.26 seconds ===========================
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-3.10.1, py-1.8.1, pluggy-0.13.1
+benchmark: 3.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /home/workspace/validation_pipeline_thefuck16_deepseekv4pro_complex_v2_deepseekv4pro_C3_base_r1/project, inifile:
+plugins: benchmark-3.2.3, mock-3.1.0, docker-pexpect-0.9
+collected 1 item
+
+tests/shells/test_zsh.py F                                               [100%]
+
+=================================== FAILURES ===================================
+________________ TestZsh.test_app_alias_variables_correctly_set ________________
+
+self = <tests.shells.test_zsh.TestZsh object at 0x7de6ef4a8880>
+shell = <thefuck.shells.zsh.Zsh object at 0x7de6ef4af9a0>
+
+    def test_app_alias_variables_correctly_set(self, shell):
+        alias = shell.app_alias('fuck')
+>       assert "alias fuck='TF_CMD=$(TF_ALIAS" in alias
+E       assert "alias fuck='TF_CMD=$(TF_ALIAS" in "alias fuck='TF_ALIAS=fuck PYTHONIOENCODING=utf-8 TF_SHELL_ALIASES=$(alias) TF_CMD=$(thefuck $(fc -ln -1 | tail -n 1)) && eval $TF_CMD && print -s $TF_CMD'"
+
+tests/shells/test_zsh.py:50: AssertionError
+=========================== 1 failed in 0.12 seconds ===========================
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-3.10.1, py-1.8.1, pluggy-0.13.1
+benchmark: 3.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /home/workspace/validation_pipeline_thefuck16_deepseekv4pro_complex_v2_deepseekv4pro_C3_base_r1/project, inifile:
+plugins: benchmark-3.2.3, mock-3.1.0, docker-pexpect-0.9
+collected 1 item
+
+tests/shells/test_bash.py F                                              [100%]
+
+=================================== FAILURES ===================================
+_______________ TestBash.test_app_alias_variables_correctly_set ________________
+
+self = <tests.shells.test_bash.TestBash object at 0x735059f1e370>
+shell = <thefuck.shells.bash.Bash object at 0x735059e3ea60>
+
+    def test_app_alias_variables_correctly_set(self, shell):
+        alias = shell.app_alias('fuck')
+>       assert "alias fuck='TF_CMD=$(TF_ALIAS" in alias
+E       assert "alias fuck='TF_CMD=$(TF_ALIAS" in "TF_ALIAS=fuck alias fuck='PYTHONIOENCODING=utf-8 TF_CMD=$(TF_SHELL_ALIASES=$(alias) thefuck $(fc -ln -1)) &&  eval $TF_CMD && history -s $TF_CMD'"
+
+tests/shells/test_bash.py:51: AssertionError
+=========================== 1 failed in 0.11 seconds ===========================
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-3.10.1, py-1.8.1, pluggy-0.13.1
+benchmark: 3.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /home/workspace/validation_pipeline_thefuck16_deepseekv4pro_complex_v2_deepseekv4pro_C3_base_r1/project, inifile:
+plugins: benchmark-3.2.3, mock-3.1.0, docker-pexpect-0.9
+collected 1 item
+
+tests/shells/test_zsh.py F                                               [100%]
+
+=================================== FAILURES ===================================
+________________ TestZsh.test_app_alias_variables_correctly_set ________________
+
+self = <tests.shells.test_zsh.TestZsh object at 0x759d7abdf280>
+shell = <thefuck.shells.zsh.Zsh object at 0x759d7aafd970>
+
+    def test_app_alias_variables_correctly_set(self, shell):
+        alias = shell.app_alias('fuck')
+>       assert "alias fuck='TF_CMD=$(TF_ALIAS" in alias
+E       assert "alias fuck='TF_CMD=$(TF_ALIAS" in "alias fuck='TF_ALIAS=fuck PYTHONIOENCODING=utf-8 TF_SHELL_ALIASES=$(alias) TF_CMD=$(thefuck $(fc -ln -1 | tail -n 1)) && eval $TF_CMD && print -s $TF_CMD'"
+
+tests/shells/test_zsh.py:50: AssertionError
+=========================== 1 failed in 0.11 seconds ===========================
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-3.10.1, py-1.8.1, pluggy-0.13.1
+benchmark: 3.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /home/workspace/validation_pipeline_thefuck16_deepseekv4pro_complex_v2_deepseekv4pro_C3_base_r1/project, inifile:
+plugins: benchmark-3.2.3, mock-3.1.0, docker-pexpect-0.9
+collected 1 item
+
+tests/shells/test_bash.py F                                              [100%]
+
+=================================== FAILURES ===================================
+_______________ TestBash.test_app_alias_variables_correctly_set ________________
+
+self = <tests.shells.test_bash.TestBash object at 0x7599ddff5340>
+shell = <thefuck.shells.bash.Bash object at 0x7599ddf15a30>
+
+    def test_app_alias_variables_correctly_set(self, shell):
+        alias = shell.app_alias('fuck')
+>       assert "alias fuck='TF_CMD=$(TF_ALIAS" in alias
+E       assert "alias fuck='TF_CMD=$(TF_ALIAS" in "TF_ALIAS=fuck alias fuck='PYTHONIOENCODING=utf-8 TF_CMD=$(TF_SHELL_ALIASES=$(alias) thefuck $(fc -ln -1)) &&  eval $TF_CMD && history -s $TF_CMD'"
+
+tests/shells/test_bash.py:51: AssertionError
+=========================== 1 failed in 0.15 seconds ===========================
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-3.10.1, py-1.8.1, pluggy-0.13.1
+benchmark: 3.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /home/workspace/validation_pipeline_thefuck16_deepseekv4pro_complex_v2_deepseekv4pro_C3_base_r1/project, inifile:
+plugins: benchmark-3.2.3, mock-3.1.0, docker-pexpect-0.9
+collected 1 item
+
+tests/shells/test_zsh.py F                                               [100%]
+
+=================================== FAILURES ===================================
+________________ TestZsh.test_app_alias_variables_correctly_set ________________
+
+self = <tests.shells.test_zsh.TestZsh object at 0x7cee356ea280>
+shell = <thefuck.shells.zsh.Zsh object at 0x7cee35608970>
+
+    def test_app_alias_variables_correctly_set(self, shell):
+        alias = shell.app_alias('fuck')
+>       assert "alias fuck='TF_CMD=$(TF_ALIAS" in alias
+E       assert "alias fuck='TF_CMD=$(TF_ALIAS" in "alias fuck='TF_ALIAS=fuck PYTHONIOENCODING=utf-8 TF_SHELL_ALIASES=$(alias) TF_CMD=$(thefuck $(fc -ln -1 | tail -n 1)) && eval $TF_CMD && print -s $TF_CMD'"
+
+tests/shells/test_zsh.py:50: AssertionError
+=========================== 1 failed in 0.13 seconds ===========================
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: patch failed: thefuck/shells/bash.py:9
+error: thefuck/shells/bash.py: patch does not apply
+error: patch failed: thefuck/shells/zsh.py:10
+error: thefuck/shells/zsh.py: patch does not apply
+
+EXIT_CODE=1
+
+----- CHECK_P0 -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: a/thefuck/shells/bash.py: No such file or directory
+error: a/thefuck/shells/zsh.py: No such file or directory
+
+EXIT_CODE=1
+
+----- AFTER_TESTS -----
+AFTER_TESTS_NOT_RUN
+APPLY_MODE=none
+APPLY_EXIT_CODE=1
+VALIDATION_STATUS=failed
+FAILURE_TYPE=patch_not_applicable
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

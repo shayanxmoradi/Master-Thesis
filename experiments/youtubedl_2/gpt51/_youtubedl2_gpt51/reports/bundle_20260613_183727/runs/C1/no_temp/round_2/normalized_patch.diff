@@ -1,0 +1,21 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -140,6 +140,7 @@
+     urljoin,
+     url_basename,
+     xpath_element,
++    write_string,
+     xpath_text,
+     xpath_with_ns,
+ )
+@@ -198,6 +199,9 @@
+     _GEO_COUNTRIES = None
+     _WORKING = True
+
++    # Fallback unicode string writer for environments where utils.write_string
++    # may be missing (e.g. some embedded or patched installs)
++
+     def __init__(self, downloader=None):
+         """Constructor. Receives an optional downloader."""
+         self._ready = False

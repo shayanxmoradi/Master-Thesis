@@ -1,0 +1,31 @@
+Looking at the bug, I need to identify what's wrong. The file is truncated, but I can see at the end there's `newline=new` which appears to be a truncation artifact. Let me look at the `format_file_in_place` function more carefully.
+
+The issue is in the `reformat_one` function where it checks `write_back != WriteBack.DIFF` for caching, but should also skip cache for `WriteBack.CHECK` in certain scenarios. 
+
+Actually, looking more carefully at the code, the bug is in `reformat_one`:
+
+```python
+if write_back != WriteBack.DIFF:
+    cache = read_cache(mode)
+```
+
+This reads the cache for `WriteBack.CHECK` mode, but the cache writing condition later is:
+```python
+if (write_back is WriteBack.YES and changed is not Changed.CACHED) or (
+    write_back is WriteBack.CHECK and changed is Changed.NO
+):
+```
+
+This looks correct. Let me look at the `format_file_in_place` truncation - `newline=new` should be `newline=newline`.
+
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -423,7 +423,7 @@ def format_file_in_place(
+ 
+     if write_back == WriteBack.YES:
+         with open(src, "w", encoding=encoding, newline=newline) as f:
+             f.write(dst_contents)
+     elif write_back in (WriteBack.DIFF, WriteBack.CHECK):
+         now = datetime.utcfromtimestamp(src.stat().st_mtime)
+         src_name = f"{src}\t{then} +0000"

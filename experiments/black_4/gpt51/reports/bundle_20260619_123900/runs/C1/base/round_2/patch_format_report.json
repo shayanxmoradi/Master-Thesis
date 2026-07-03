@@ -1,0 +1,20 @@
+{
+  "changed": false,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "black.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 2,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "read_or_match_failed:black.py:TypeError",
+      "no_anchor_match:black.py:@@ -335,7 +335,7 @@ def reformat_many(",
+      "read_or_match_failed:black.py:TypeError",
+      "no_anchor_match:black.py:@@ -390,7 +390,7 @@ async def schedule_formatting("
+    ]
+  }
+}

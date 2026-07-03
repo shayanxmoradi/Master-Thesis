@@ -1,0 +1,12 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -3,5 +3,8 @@
+ from concurrent.futures import Executor, ProcessPoolExecutor
+ from contextlib import contextmanager
++@contextmanager
++def nullcontext():
++    yield
+ from datetime import datetime
+ from enum import Enum
+ from functools import lru_cache, partial, wraps

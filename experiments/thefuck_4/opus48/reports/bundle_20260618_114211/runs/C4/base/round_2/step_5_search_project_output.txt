@@ -1,0 +1,5 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./thefuck/utils.py:251:def cache(*depends_on):
+./thefuck/utils.py:260:    def cache_decorator(fn):
+
+EXIT_CODE=0

@@ -1,0 +1,13 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -642,6 +642,9 @@ class IOLoop(Configurable):
+         """
+         if self._running:
+             raise RuntimeError("Cannot close a running IOLoop")
++        # Ensure pending callbacks/timeouts do not retain references after close.
++        self._callbacks = []
++        self._timeouts = []
+         if all_fds:
+             for fd, obj in list(self._handlers.items()):
+                 self.remove_handler(fd)

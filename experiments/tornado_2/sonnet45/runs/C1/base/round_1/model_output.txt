@@ -1,0 +1,22 @@
+Looking at the code, I can see a bug in the `_read_message` method. When reading a response body, the variable `resp_start_line` is used unconditionally:
+
+```python
+body_future = self._read_body(
+    resp_start_line.code if self.is_client else 0, headers, delegate
+)
+```
+
+However, `resp_start_line` is only defined in the `if self.is_client:` branch. If `self.is_client` is `False` (server mode), `resp_start_line` would be undefined, causing a `NameError`.
+
+The fix is straightforward - use the already-available `start_line` variable instead, which is defined in both branches.
+
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+index 1234567..abcdefg 100644
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -220,7 +220,7 @@ class HTTP1Connection(httputil.HTTPConnection):
+             if not skip_body:
+                 body_future = self._read_body(
+-                    resp_start_line.code if self.is_client else 0, headers, delegate
++                    start_line.code if self.is_client else 0, headers, delegate
+                 )

@@ -1,0 +1,5 @@
+We need to inspect the `url_for` method more closely. Let's search for it.
+
+```json
+{"action":"tool","tool":"search_project","arguments":{"query":"def url_for","path":"sanic/app.py"}}
+```

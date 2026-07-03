@@ -1,0 +1,24 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/thefuck/shells/fish.py b/thefuck/shells/fish.py
+index 471df2a..aff3588 100644
+--- a/thefuck/shells/fish.py
++++ b/thefuck/shells/fish.py
+@@ -13,6 +13,7 @@ from .generic import Generic
+ def _get_functions(overridden):
+     proc = Popen(['fish', '-ic', 'functions'], stdout=PIPE, stderr=DEVNULL)
+     functions = proc.stdout.read().decode('utf-8').strip().split('\n')
++    functions = [func.strip() for func in functions]
+     return {func: func for func in functions if func not in overridden}
+ 
+ 
+@@ -22,6 +23,8 @@ def _get_aliases(overridden):
+     proc = Popen(['fish', '-ic', 'alias'], stdout=PIPE, stderr=DEVNULL)
+     alias_out = proc.stdout.read().decode('utf-8').strip().split('\n')
+     for alias in alias_out:
++        if ' ' not in alias:
++            continue
+         name, value = alias.replace('alias ', '', 1).split(' ', 1)
+         if name not in overridden:
+             aliases[name] = value
+
+EXIT_CODE=0

@@ -1,0 +1,62 @@
+{
+  "case_id": "validation_pipeline_black3_gpt51_simple_v1",
+  "condition": "C4",
+  "temperature_label": "no_temp",
+  "round_id": 3,
+  "model_requested": "gpt-5.1",
+  "validation_status": "failed",
+  "failure_type": "failed_tests",
+  "patch_file": "validation_pipeline_black3_gpt51_simple_v1_C4_no_temp_round3_patch.diff",
+  "normalized_patch_file": "normalized_patch.diff",
+  "patch_bytes": 1814,
+  "normalized_patch_bytes": 1808,
+  "patch_format": {
+    "changed": true,
+    "errors": [],
+    "warnings": [],
+    "files": [
+      "black.py"
+    ],
+    "hunks": 2,
+    "reanchoring": {
+      "changed": false,
+      "hunks_checked": 2,
+      "hunks_reanchored": 0,
+      "warnings": [
+        "read_or_match_failed:black.py:TypeError",
+        "no_anchor_match:black.py:@@ -101,9 +101,16 @@ def parse_pyproject_toml(path_config: str) -> Dict[str, Any]:",
+        "read_or_match_failed:black.py:TypeError",
+        "no_anchor_match:black.py:@@ -130,11 +137,16 @@ def read_pyproject_toml("
+      ]
+    }
+  },
+  "apply_mode": "default",
+  "apply_exit_code": 0,
+  "before_test_exit_codes": [
+    1,
+    1,
+    1
+  ],
+  "after_test_exit_codes": [
+    1,
+    1,
+    1
+  ],
+  "manual_edit": "none",
+  "code_quality": {
+    "before_pylint_messages": "",
+    "after_pylint_messages": "",
+    "before_smell_count": "",
+    "after_smell_count": "",
+    "before_cc_max": "",
+    "after_cc_max": "",
+    "before_cc_mean": "",
+    "after_cc_mean": "",
+    "before_maintainability_index": "",
+    "after_maintainability_index": "",
+    "before_tests_fail": true,
+    "patch_has_real_code_change": true,
+    "patch_normalized": true,
+    "patch_format_errors": ""
+  }
+}

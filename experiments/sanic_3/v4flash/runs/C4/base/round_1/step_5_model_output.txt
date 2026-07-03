@@ -1,0 +1,7 @@
+The test failure shows that `url_for` returns `'http:///example.com/hello'` instead of `'http://example.com/hello'`. This indicates an extra `/` when the netloc is empty or improperly concatenated. The issue is in the construction of the URL using `urlunparse`. The method likely builds the URL by passing an empty netloc, resulting in three slashes. I need to inspect the full `url_for` method to see the exact `urlunparse` call and fix the handling of an empty `netloc`.
+
+Let's get the full method to understand the bug.
+
+```json
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '798,920p' sanic/app.py"}}
+```

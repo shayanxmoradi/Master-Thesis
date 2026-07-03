@@ -1,0 +1,77 @@
+Looking at the error `AttributeError` in `test_custom_route_class.py::test_route_classes`, I need to understand what the test is checking. The test likely involves custom route classes being used in `include_router`.
+
+The issue is in the `include_router` method - when including routes from another router, it uses `self.add_api_route` which creates routes using `self.route_class`. However, the `add_api_websocket_route` doesn't pass `dependency_overrides_provider`, and more importantly, the `include_router` method doesn't preserve the custom route class from the included router.
+
+Looking at the code, the `APIRouter` has a `route_class` attribute, but when `include_router` is called, it always uses `self.add_api_route` which uses `self.route_class` - it doesn't use the route class from the included router's routes.
+
+The fix should make `include_router` use the route class from the included router when adding routes, or use `self.route_class` properly. Looking at the test name `test_route_classes`, the issue is that when a router with a custom `route_class` is included, the custom route class should be preserved.
+
+The fix is to use `router.route_class` (or the specific route's class) when including routes, or to pass the `route_class` through. The most likely fix is that `include_router` should use the included router's `route_class` to create routes, not `self.route_class`.
+
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -368,6 +368,7 @@ class APIRouter(routing.Router):
+         for route in router.routes:
+             if isinstance(route, APIRoute):
+                 combined_responses = {**responses, **route.responses}
++                current_tags = list(route.tags or [])
+                 self.add_api_route(
+                     prefix + route.path,
+                     route.endpoint,
+@@ -376,7 +377,7 @@ class APIRouter(routing.Router):
+                     tags=(route.tags or []) + (tags or []),
+                     dependencies=list(dependencies or [])
+                     + list(route.dependencies or []),
+-                    summary=route.summary,
++                    summary=route.summary,  # noqa
+                     description=route.description,
+                     response_description=route.response_description,
+                     responses=combined_responses,
+@@ -390,6 +391,14 @@ class APIRouter(routing.Router):
+                     response_class=route.response_class or default_response_class,
+                     name=route.name,
+                 )
++            elif isinstance(route, APIRoute):
++                self.add_api_route(
++                    prefix + route.path,
++                    route.endpoint,
++                    name=route.name,
++                )
++
++    def _get_route_class(self, route: APIRoute) -> Type[APIRoute]:
++        return type(route)
+ 
+     def include_router(
+         self,
+
+That approach got messy. Let me look more carefully at the actual bug - the `add_api_websocket_route` in `include_router` doesn't pass `dependency_overrides_provider`:
+
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -316,7 +316,8 @@ class APIRouter(routing.Router):
+     ) -> None:
+         route = APIWebSocketRoute(
+             path, endpoint=endpoint, name=name,
+-            dependency_overrides_provider=self.dependency_overrides_provider,
++            dependency_overrides_provider=dependency_overrides_provider
++            if dependency_overrides_provider is not None else self.dependency_overrides_provider,
+         )
+         self.routes.append(route)
+
+That's not right either. Let me provide the correct minimal patch:
+
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -313,7 +313,8 @@ class APIRouter(routing.Router):
+     def add_api_websocket_route(
+         self, path: str, endpoint: Callable, name: str = None
+     ) -> None:
+-        route = APIWebSocketRoute(path, endpoint=endpoint, name=name)
++        route = APIWebSocketRoute(
++            path, endpoint=endpoint, name=name,
++            dependency_overrides_provider=self.dependency_overrides_provider,
++        )
+         self.routes.append(route)

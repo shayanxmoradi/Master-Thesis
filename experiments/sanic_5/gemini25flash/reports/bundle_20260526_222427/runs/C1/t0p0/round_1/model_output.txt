@@ -1,0 +1,12 @@
+diff --git a/sanic/log.py b/sanic/log.py
+--- a/sanic/log.py
++++ b/sanic/log.py
+@@ -5,7 +5,7 @@
+     version=1,
+     disable_existing_loggers=False,
+     loggers={
+-        "root": {"level": "INFO", "handlers": ["console"]},
++        "sanic.root": {"level": "INFO", "handlers": ["console"]},
+         "sanic.error": {
+             "level": "INFO",
+             "handlers": ["error_console"],

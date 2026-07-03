@@ -1,0 +1,29 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -2060,7 +2060,7 @@ class InfoExtractor(object):
+                         representation_ms_info = extract_multisegment_info(representation, adaptation_set_ms_info)
+
+                         def prepare_template(template_name, identifiers):
+-                            t = representation_ms_info[template_name]
++                            tmpl = representation_ms_info[template_name]
+                             t = re.sub(r'%(?:[\d$]+)?[diouxXeEfFgGcrs%]', '%%', t)
+                             t = t.replace('$RepresentationID$', representation_id)
+                             t = re.sub(r'\$(%s)\$' % '|'.join(identifiers), r'%(\1)s', t)
+@@ -2068,6 +2068,7 @@ class InfoExtractor(object):
+                             return t
+
+                         # @initialization is a regular template like @media one
++                        # but @initialization is optional
+                         if 'initialization' in representation_ms_info:
+                             initialization_template = prepare_template(
+                                 'initialization',
+@@ -2108,7 +2108,7 @@ class InfoExtractor(object):
+                                 segment_duration = (
+                                     float_or_none(representation_ms_info['segment_duration'], representation_ms_info['timescale'])
+                                     if 'segment_duration' in representation_ms_info else None)
+-                                representation_ms_info['fragments'] = [{
++                                fragments = [{
+                                     media_template % {
+                                         'Number': segment_number,
+                                         'Bandwidth': bandwidth_value,

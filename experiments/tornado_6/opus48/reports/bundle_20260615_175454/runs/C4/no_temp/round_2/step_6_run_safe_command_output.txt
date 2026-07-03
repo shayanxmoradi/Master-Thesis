@@ -1,0 +1,55 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+126:class LeakTest(unittest.TestCase):
+127-    def setUp(self):
+128-        # Trigger a cleanup of the mapping so we start with a clean slate.
+129-        AsyncIOLoop().close()
+130-        # If we don't clean up after ourselves other tests may fail on
+131-        # py34.
+132-        self.orig_policy = asyncio.get_event_loop_policy()
+133-        asyncio.set_event_loop_policy(asyncio.DefaultEventLoopPolicy())
+134-
+135-    def tearDown(self):
+136-        asyncio.get_event_loop().close()
+137-        asyncio.set_event_loop_policy(self.orig_policy)
+138-
+139:    def test_ioloop_close_leak(self):
+140:        orig_count = len(IOLoop._ioloop_for_asyncio)
+141-        for i in range(10):
+142-            # Create and close an AsyncIOLoop using Tornado interfaces.
+143-            loop = AsyncIOLoop()
+144-            loop.close()
+145:        new_count = len(IOLoop._ioloop_for_asyncio) - orig_count
+146-        self.assertEqual(new_count, 0)
+147-
+148:    def test_asyncio_close_leak(self):
+149:        orig_count = len(IOLoop._ioloop_for_asyncio)
+150-        for i in range(10):
+151-            # Create and close an AsyncIOMainLoop using asyncio interfaces.
+152-            loop = asyncio.new_event_loop()
+153-            loop.call_soon(IOLoop.current)
+154-            loop.call_soon(loop.stop)
+155-            loop.run_forever()
+156-            loop.close()
+157:        new_count = len(IOLoop._ioloop_for_asyncio) - orig_count
+158-        # Because the cleanup is run on new loop creation, we have one
+159-        # dangling entry in the map (but only one).
+160-        self.assertEqual(new_count, 1)
+161-
+162-
+163-@unittest.skipIf(asyncio is None, "asyncio module not present")
+164-class AnyThreadEventLoopPolicyTest(unittest.TestCase):
+165-    def setUp(self):
+166-        self.orig_policy = asyncio.get_event_loop_policy()
+167-        self.executor = ThreadPoolExecutor(1)
+168-
+169-    def tearDown(self):
+170-        asyncio.set_event_loop_policy(self.orig_policy)
+171-        self.executor.shutdown()
+172-
+173-    def get_event_loop_on_thread(self):
+174-        def get_and_close_event_loop():
+175-            """Get the event loop. Close it if one is returned.
+176-
+177-            Returns the (closed) event loop. This is a silly thing
+
+EXIT_CODE=0

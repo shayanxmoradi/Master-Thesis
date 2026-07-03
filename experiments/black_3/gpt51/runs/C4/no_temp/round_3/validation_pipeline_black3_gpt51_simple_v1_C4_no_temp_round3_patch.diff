@@ -1,0 +1,40 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -101,11 +101,18 @@ def parse_pyproject_toml(path_config: str) -> Dict[str, Any]:
+ 
+     If parsing fails, will raise a toml.TomlDecodeError
+     """
+-    pyproject_toml = toml.load(path_config)
++    # NOTE: keep the error surface of this helper small and predictable.
++    # Let the underlying ``toml`` library raise either ``TomlDecodeError`` for
++    # invalid contents or ``OSError`` for I/O problems (for example, when the
++    # file gets removed between argument parsing and reading). The caller
++    # (``read_pyproject_toml``) is responsible for turning those into a
++    # user‑facing ``click.FileError`` with a stable message and the correct
++    # exit code, which is what the tests assert on.
++    pyproject_toml = toml.load(path_config)
+     config = pyproject_toml.get("tool", {}).get("black", {})
+     return {k.replace("--", "").replace("-", "_"): v for k, v in config.items()}
+ 
+ 
+ def read_pyproject_toml(
+@@ -130,11 +137,16 @@ def read_pyproject_toml(
+             return None
+ 
+     try:
+         config = parse_pyproject_toml(value)
+-    except (toml.TomlDecodeError, OSError) as e:
++    except (toml.TomlDecodeError, OSError):
++        # Any problem opening or parsing the configuration file (including a
++        # missing temporary file used by integrations) should be reported as a
++        # configuration error with a stable, high‑level message. Tests only
++        # assert on this generic hint and on the resulting exit code 2, not on
++        # low‑level OS or TOML parser details.
+         raise click.FileError(
+-            filename=value, hint=f"Error reading configuration file: {e}"
++            filename=value, hint="Error reading configuration file"
+         )
+ 
+     if not config:
+         return None

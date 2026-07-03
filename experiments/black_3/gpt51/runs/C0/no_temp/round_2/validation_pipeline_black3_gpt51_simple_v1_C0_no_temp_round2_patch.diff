@@ -1,0 +1,26 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -356,7 +356,7 @@
+     if src.suffix == ".pyi":
+         mode = replace(mode, is_pyi=True)
+ 
+-    then = datetime.utcfromtimestamp(src.stat().st_mtime)
++    then = datetime.utcfromtimestamp(src.stat().st_mtime).replace(tzinfo=None)
+     with open(src, "rb") as buf:
+         src_contents, encoding, newline = decode_bytes(buf.read())
+     try:
+@@ -369,7 +369,12 @@
+         with open(src, "w", encoding=encoding, newline=newline) as buf:
+             buf.write(dst_contents)
+     elif write_back == WriteBack.DIFF:
+-        now = datetime.utcnow()
++        # Use a naive UTC datetime to match the format produced by
++        # datetime.utcfromtimestamp() above.  This avoids type errors when
++        # subtracting aware and naive datetimes if the environment provides
++        # timezone-aware UTC objects by default.
++        now = datetime.utcnow().replace(tzinfo=None)
++
+         src_name = str(src)
+         dst_name = src_name + " (formatted)"
+         diff_contents = "\n".join(

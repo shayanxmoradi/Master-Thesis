@@ -1,0 +1,9 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -304,4 +304,4 @@
+             elif task.exception():
+                 report.failed(src, str(task.exception()))
+             else:
+-                chang
++                changed = task.result()

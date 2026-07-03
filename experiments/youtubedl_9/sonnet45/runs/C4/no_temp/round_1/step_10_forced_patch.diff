@@ -1,0 +1,15 @@
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -968,9 +968,11 @@ class YoutubeDL(object):
+                     elif string == '/':
+                         first_choice = current_selector
+                         second_choice = _parse_format_selection(tokens, [','])
++                        second_choice = second_choice[0] if second_choice else FormatSelector(SINGLE, 'none', [])
+                         current_selector = None
+                         selectors.append(FormatSelector(PICKFIRST, (first_choice, second_choice), []))
+                     elif string == '[':
+                         if not current_selector:
+                             current_selector = FormatSelector(SINGLE, 'best', [])
+                         format_filter = _parse_filter(tokens)
+                         current_selector.filters.append(format_filter)

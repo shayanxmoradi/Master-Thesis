@@ -1,0 +1,10 @@
+{
+  "case_id": "validation_pipeline_youtubedl1_gpt51_simple_v1",
+  "condition": "C2",
+  "temperature_label": "base",
+  "round_id": 1,
+  "model_requested": "gpt-5.1",
+  "patch_file": "validation_pipeline_youtubedl1_gpt51_simple_v1_C2_base_round1_patch.diff",
+  "patch_bytes": 1593,
+  "manual_edit": "none"
+}

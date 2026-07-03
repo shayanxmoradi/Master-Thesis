@@ -1,0 +1,171 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -3456,11 +3456,13 @@
+ def format_file_in_place(
+     src: Path,
+     fast: bool,
+     mode: Mode,
+     write_back: WriteBack = WriteBack.NO,
+     lock: Any = None,  # multiprocessing.Manager().Lock()
++    ) -> Result[Changed, Exception]:
+    """Format file under `src` path. Return True if changed."""
+    try:
+        return format_file_in_place_impl(src, fast, mode, write_back, lock, write_back)
+    except Exception as exc:
+        return Err(exc)
++
+
+
+
+diff --git a/black.py b/black.py
+--- a/black.py -3468,7 +3477 +3470,3478 @@
+ def format_file_in_place_impl(
+     src: Path,
+     fast: bool,
+     mode: Mode,
+     lock: Any,
+     write_back: WriteBack = WriteBack.NO,
+ ) -> Result[Changed, Exception]:
+    """Format file under `src` path. Return True if changed."""
+    if src.is_file() and not src.exists():
+        report("Source = src.resolve()
+        return Err(Exception(f"cannot find file: {reportSource}"))
+    try:
+        if format_stdin = str(src) == "-"
+        if ifstdin:
+            if format_stdin_to_stdout(fast=fast, write_back=fasts write_back=write_back, mode=mode):
+                return Ok(Changed.YES)
+            return Ok(Changed.NO)
+        else:
+            # We read the file first read the file, then format it, then compare the result.
+            try:
+                src_content = src.read_text()
+            except Exception as e:
+                logger.debug("Error reading file %s: %s", src, e)
+                return Err(e)
+            try:
+                new_content = format_str(src_content, mode=mode)
+            except Exception as e:
+                logger.debug("Error formatting file %s: %s", src, e)
+                return Err(e)
+            if src_content == new_content:
+                return Ok(Changed.NO)
+            # Then we need to write back up the file and write the new content.
+            if write_back is WriteBack.YES:
+                try:
+                    with lock:
+                        src.write_text(new_content)
+                except Exception as e:
+                    logger.debug("Error writing file %s: %s", src, e)
+                    return Err(e)
+            elif write_back is WriteBack.DIFF:
+                try:
+                    with lock:
+                        src.write_text(new_content)
+                except Exception as e:
+                    logger.debug("Error writing file %s: %s", src, e)
+                    return Err(e)
+            return Ok(Changed.YES)
+
+
+
+diff --git a/black.py b/black.py
+--- a/black.py -3503,3510 +3503,3512 @@
+ def format_file_in_place_impl(
+     src: Path,
+     fast: bool,
+     mode: Mode,
+     lock: Any,
+     write_back: WriteBack = WriteBack.NO,
+ ) -> Result[Changed, Exception]:
+    """Format file under `src` path. Return True if changed."""
+    ...
+    if lock:
+        with lock:
+            ...
+    ...
+
+
+
+diff --git a/black.py b/black.py
+--- a/--- a/black.py
++++ b/black.py
+@@ -3510,7 +3512,7 @@
+     ifstdin = str(src) == "-"
+     if ifstdin:
+         ifstdin:
+         if format_stdin_to_stdout(fast=fast s write_back=write_back, mode=mode):
+             return Ok(Changed.YES)
+         return Ok(Changed.NO)
+     else:
+         # We first read the file, then format it, then compare the result.
+         try:
+             src_content = src.read_text()
+         except Exception as e:
+             logger.debug("Error reading file %s: %s", src, e)
+             return Err(e)
+         try:
+             new_content = format_str(src_content, mode=mode)
+         except Exception as e:
+             logger.debug("Error formatting file %s: %s", src, e)
+             return Err(e)
+         if src_content == new_content:
+             return Ok(Changed.NO)
+         # Then we need to back up the file and write the new content.
+         if write_back is WriteBack.YES:
+             try:
+                 with lock:
+                     src.write_text(new_content)
+             except Exception as e:
+                 logger.debug("Error writing file %s: %s", src, e)
+                 return Err(e)
+         elif write_back is WriteBack.DIFF:
+             try:
+                 with lock:
+                     src.write_text(new_content)
+             except Exception as e:
+                 logger.debug("Error writing file %s: %s", src, e)
+                 return Err(e)
+              return Ok(Changed.YES)
+
+
+
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -3520,8 +3522,8 @@
+     ifstdin = str(src) == "-"
+         if format_stdin_to_stdout(fast=fast, write_back=write_back, mode=mode):
+             return Ok(Changed.YES)
+         return Ok(Changed.NO)
+     else:
+         # We first read the file, then format it, then compare the result.
+         try:
+             src_content = src.read_text()
+         except Exception as e:
+             logger.debug("Error reading file %s: %s", src, e)
+             return Err(e)
+         try:
+             new_content = format_str(src_content, mode=mode)
+         except Exception as e:
+             logger.debug("Error formatting file %s: %s", src, e)
+             return Err(e)
+         if src_content == new_content:
+             return Ok(Changed.NO)
+         # Then we need to back up the file and write the new content.
+         if write_back is WriteBack.YES:
+             try:
+                 with lock:
+                     src.write_text(new_content)
+             except Exception as e:
+                 logger.debug("Error writing file %s: %s", src, e)
+                 return Err(e)
+         elif write_back is WriteBack.DIFF:
+             try:
+                 with lock:
+                     src.write_text(new_content)
+             except Exception as e:
+                 logger.debug("Error writing file %s: %s", src, e)
+                 return Err(e)
+              return Ok(Changed.YES)

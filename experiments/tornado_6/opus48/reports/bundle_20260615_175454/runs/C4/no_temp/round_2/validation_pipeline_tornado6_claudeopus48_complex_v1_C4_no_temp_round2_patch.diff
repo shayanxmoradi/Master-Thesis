@@ -1,0 +1,12 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -186,7 +186,7 @@
+     _current = threading.local()
+ 
+     # In Python 3, _ioloop_for_asyncio maps from asyncio loops to IOLoops.
+-    _ioloop_for_asyncio = weakref.WeakKeyDictionary()
++    _ioloop_for_asyncio = dict()
+ 
+     @classmethod
+     def configure(cls, impl, **kwargs):

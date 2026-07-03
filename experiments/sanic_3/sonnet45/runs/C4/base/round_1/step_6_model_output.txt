@@ -1,0 +1,482 @@
+Let me look at the relevant part of `app.py` around the `url_for` method and the netloc handling:
+{"action": "tool", "tool": "search_project", "arguments": {"pattern": "netloc = kwargs.pop"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./sanic/app.py:863:        netloc = kwargs.pop("_server", None)
+./sanic/app.py:864:        if netloc is None and external:
+./sanic/app.py:865:            netloc = self.config.get("SERVER_NAME", "")
+./sanic/app.py:869:                if ":" in netloc[:8]:
+./sanic/app.py:870:                    scheme = netloc[:8].split(":", 1)[0]
+./sanic/app.py:874:            if "://" in netloc[:8]:
+./sanic/app.py:875:            	netloc = netloc.split("://", 1)[-1]
+./sanic/app.py:877:        out = uri
+EXIT_CODE=0
+
+Now let me look at the `bugsinpy_run_test.sh` to understand the test:
+{"action": "tool", "tool": "read_project_file", "arguments": {"path": "sanic/app.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+import logging
+import logging.config
+import os
+import re
+import warnings
+
+from asyncio import CancelledError, Protocol, ensure_future, get_event_loop
+from collections import defaultdict, deque
+from functools import partial
+from inspect import getmodulename, isawaitable, signature, stack
+from socket import socket
+from ssl import Purpose, SSLContext, create_default_context
+from traceback import format_exc
+from typing import Any, Dict, Optional, Type, Union
+from urllib.parse import urlencode, urlunparse
+
+from sanic import reloader_helpers
+from sanic.asgi import ASGIApp
+from sanic.blueprint_group import BlueprintGroup
+from sanic.config import BASE_LOGO, Config
+from sanic.constants import HTTP_METHODS
+from sanic.exceptions import SanicException, ServerError, URLBuildError
+from sanic.handlers import ErrorHandler
+from sanic.log import LOGGING_CONFIG_DEFAULTS, error_logger, logger
+from sanic.response import HTTPResponse, StreamingHTTPResponse
+from sanic.router import Router
+from sanic.server import (
+    AsyncioServer,
+    HttpProtocol,
+    Signal,
+    serve,
+    serve_multiple,
+)
+from sanic.static import register as static_register
+from sanic.testing import SanicASGITestClient, SanicTestClient
+from sanic.views import CompositionView
+from sanic.websocket import ConnectionClosed, WebSocketProtocol
+
+
+class Sanic:
+    def __init__(
+        self,
+        name=None,
+        router=None,
+        error_handler=None,
+        load_env=True,
+        request_class=None,
+        strict_slashes=False,
+        log_config=None,
+        configure_logging=True,
+    ):
+
+        # Get name from previous stack frame
+        if name is None:
+            warnings.warn(
+                "Sanic(name=None) is deprecated and None value support "
+                "for `name` will be removed in the next release. "
+                "Please use Sanic(name='your_application_name') instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            frame_records = stack()[1]
+            name = getmodulename(frame_records[1])
+
+        # logging
+        if configure_logging:
+            logging.config.dictConfig(log_config or LOGGING_DEFAULT)
+
+        self.name = name
+        self.asgi = False
+        self.router = router or Router()
+        self.request_class = request_class
+        self.error_handler = error_handler or ErrorHandler()
+        self.config = Config(load_env=load_env)
+        self.request_middleware = deque()
+        self.response_middleware = deque()
+        self.blueprints = {}
+        self._blueprint_order = []
+        self.configure_logging = configure_logging
+        self.debug = None
+        self.sock = None
+        self.strict_slashes = strict_slashes
+        self.listeners = defaultdict(list)
+        self.is_running = False
+        self.is_request_stream = False
+        self.websocket_enabled = False
+        self.websocket_tasks = set()
+        self.named_request_middleware = {}
+        self.named_response_middleware = {}
+        # Register alternative method names
+        self.go_fast = self.run
+
+    @property
+    def loop(self):
+        """Synonymous with asyncio.get_event_loop().
+
+        Only supported when using the `app.run` method.
+        """
+        if not self.is_running and self.asgi is False:
+            raise SanicException(
+                "Loop can only be retrieved after the app has started "
+                "running. Not supported with `create_server` function"
+            )
+        return get_event_loop()
+
+    # -------------------------------------------------------------------- #
+    # Registration
+    # -------------------------------------------------------------------- #
+
+    def add_task(self, task):
+        """Schedule a task to run later, after the loop has started.
+        Different from asyncio.ensure_future in that it does not
+        also return a future, and the actual ensure_future call
+        is delayed until before server start.
+
+        :param task: future, couroutine or awaitable
+        """
+        try:
+            if callable(task):
+                try:
+                    self.loop.create_task(task(self))
+                except TypeError:
+                    self.loop.create_task(task())
+            else:
+                self.loop.create_task(task)
+        except SanicException:
+
+            @self.listener("before_server_start")
+            def run(app, loop):
+                if callable(task):
+                    try:
+                        loop.create_task(task(self))
+                    except TypeError:
+                        loop.create_task(task())
+                else:
+                    loop.create_task(task)
+
+    # Decorator
+    def listener(self, event):
+        """Create a listener from a decorated function.
+
+        :param event: event to listen to
+        """
+
+        def decorator(listener):
+            self.listeners[event].append(listener)
+            return listener
+
+        return decorator
+
+    def register_listener(self, listener, event):
+        """
+        Register the listener for a given event.
+
+        :param listener: callable i.e. setup_db(app, loop)
+        :param event: when to register listener i.e. 'before_server_start'
+        :return: listener
+        """
+
+        return self.listener(event)(listener)
+
+    # Decorator
+    def route(
+        self,
+        uri,
+        methods=frozenset({"GET"}),
+        host=None,
+        strict_slashes=None,
+        stream=False,
+        version=None,
+        name=None,
+    ):
+        """Decorate a function to be registered as a route
+
+        :param uri: path of the URL
+        :param methods: list or tuple of methods allowed
+        :param host:
+        :param strict_slashes:
+        :param stream:
+        :param version:
+        :param name: user defined route name for url_for
+        :return: tuple of routes, decorated function
+        """
+
+        # Fix case where the user did not prefix the URL with a /
+        # and will probably get confused as to why it's not working
+        if not uri.startswith("/"):
+            uri = "/" + uri
+
+        if stream:
+            self.is_request_stream = True
+
+        if strict_slashes is None:
+            strict_slashes = self.strict_slashes
+
+        def response(handler):
+            if isinstance(handler, tuple):
+                # if a handler fn is already wrapped in a route, the handler
+                # variable will be a tuple of (existing routes, handler fn)
+                routes, handler = handler
+            else:
+                routes = []
+            args = list(signature(handler).parameters.keys())
+
+            if not args:
+                raise ValueError(
+                    "Required parameter `request` missing "
+                    "in the {0}() route?".format(handler.__name__)
+                )
+
+            if stream:
+                handler.is_stream = stream
+
+            routes.extend(
+                self.router.add(
+                    uri=uri,
+                    methods=methods,
+                    handler=handler,
+                    host=host,
+                    strict_slashes=strict_slashes,
+                    version=version,
+                    name=name,
+                )
+            )
+            return routes, handler
+
+        return response
+
+    # Shorthand method decorators
+    def get(
+        self, uri, host=None, strict_slashes=None, version=None, name=None
+    ):
+        """
+        Add an API URL under the **GET** *HTTP* method
+
+        :param uri: URL to be tagged to **GET** method of *HTTP*
+        :param host: Host IP or FQDN for the service to use
+        :param strict_slashes: Instruct :class:`Sanic` to check if the request
+            URLs need to terminate with a */*
+        :param version: API Version
+        :param name: Unique name that can be used to identify the Route
+        :return: Object decorated with :func:`route` method
+        """
+        return self.route(
+            uri,
+            methods=frozenset({"GET"}),
+            host=host,
+            strict_slashes=strict_slashes,
+            version=version,
+            name=name,
+        )
+
+    def post(
+        self,
+        uri,
+        host=None,
+        strict_slashes=None,
+        stream=False,
+        version=None,
+        name=None,
+    ):
+        """
+        Add an API URL under the **POST** *HTTP* method
+
+        :param uri: URL to be tagged to **POST** method of *HTTP*
+        :param host: Host IP or FQDN for the service to use
+        :param strict_slashes: Instruct :class:`Sanic` to check if the request
+            URLs need to terminate with a */*
+        :param version: API Version
+        :param name: Unique name that can be used to identify the Route
+        :return: Object decorated with :func:`route` method
+        """
+        return self.route(
+            uri,
+            methods=frozenset({"POST"}),
+            host=host,
+            strict_slashes=strict_slashes,
+            stream=stream,
+            version=version,
+            name=name,
+        )
+
+    def put(
+        self,
+        uri,
+        host=None,
+        strict_slashes=None,
+        stream=False,
+        version=None,
+        name=None,
+    ):
+        """
+        Add an API URL under the **PUT** *HTTP* method
+
+        :param uri: URL to be tagged to **PUT** method of *HTTP*
+        :param host: Host IP or FQDN for the service to use
+        :param strict_slashes: Instruct :class:`Sanic` to check if the request
+            URLs need to terminate with a */*
+        :param version: API Version
+        :param name: Unique name that can be used to identify the Route
+        :return: Object decorated with :func:`route` method
+        """
+        return self.route(
+            uri,
+            methods=frozenset({"PUT"}),
+            host=host,
+            strict_slashes=strict_slashes,
+            stream=stream,
+            version=version,
+            name=name,
+        )
+
+    def head(
+        self, uri, host=None, strict_slashes=None, version=None, name=None
+    ):
+        return self.route(
+            uri,
+            methods=frozenset({"HEAD"}),
+            host=host,
+            strict_slashes=strict_slashes,
+            version=version,
+            name=name,
+        )
+
+    def options(
+        self, uri, host=None, strict_slashes=None, version=None, name=None
+    ):
+        """
+        Add an API URL under the **OPTIONS** *HTTP* method
+
+        :param uri: URL to be tagged to **OPTIONS** method of *HTTP*
+        :param host: Host IP or FQDN for the service to use
+        :param strict_slashes: Instruct :class:`Sanic` to check if the request
+            URLs need to terminate with a */*
+        :param version: API Version
+        :param name: Unique name that can be used to identify the Route
+        :return: Object decorated with :func:`route` method
+        """
+        return self.route(
+            uri,
+            methods=frozenset({"OPTIONS"}),
+            host=host,
+            strict_slashes=strict_slashes,
+            version=version,
+            name=name,
+        )
+
+    def patch(
+        self,
+        uri,
+        host=None,
+        strict_slashes=None,
+        stream=False,
+        version=None,
+        name=None,
+    ):
+        """
+        Add an API URL under the **PATCH** *HTTP* method
+
+        :param uri: URL to be tagged to **PATCH** method of *HTTP*
+        :param host: Host IP or FQDN for the service to use
+        :param strict_slashes: Instruct :class:`Sanic` to check if the request
+            URLs need to terminate with a */*
+        :param version: API Version
+        :param name: Unique name that can be used to identify the Route
+        :return: Object decorated with :func:`route` method
+        """
+        return self.route(
+            uri,
+            methods=frozenset({"PATCH"}),
+            host=host,
+            strict_slashes=strict_slashes,
+            stream=stream,
+            version=version,
+            name=name,
+        )
+
+    def delete(
+        self, uri, host=None, strict_slashes=None, version=None, name=None
+    ):
+        """
+        Add an API URL under the **DELETE** *HTTP* method
+
+        :param uri: URL to be tagged to **DELETE** method of *HTTP*
+        :param host: Host IP or FQDN for the service to use
+        :param strict_slashes: Instruct :class:`Sanic` to check if the request
+            URLs need to terminate with a */*
+        :param version: API Version
+        :param name: Unique name that can be used to identify the Route
+        :return: Object decorated with :func:`route` method
+        """
+        return self.route(
+            uri,
+            methods=frozenset({"DELETE"}),
+            host=host,
+            strict_slashes=strict_slashes,
+            version=version,
+            name=name,
+        )
+
+    def add_route(
+        self,
+        handler,
+        uri,
+        methods=frozenset({"GET"}),
+        host=None,
+        strict_slashes=None,
+        version=None,
+        name=None,
+        stream=False,
+    ):
+        """A helper method to register class instance or
+        functions as a handler to the application url
+        routes.
+
+        :param handler: function or class instance
+        :param uri: path of the URL
+        :param methods: list or tuple of methods allowed, these are overridden
+                        if using a HTTPMethodView
+        :param host:
+        :param strict_slashes:
+        :param version:
+        :param name: user defined route name for url_for
+        :param stream: boolean specifying if the handler is a stream handler
+        :return: function or class instance
+        """
+        # Handle HTTPMethodView differently
+        if hasattr(handler, "view_class"):
+            methods = set()
+
+            for method in HTTP_METHODS:
+                _handler = getattr(handler.view_class, method.lower(), None)
+                if _handler:
+                    methods.add(method)
+                    if hasattr(_handler, "is_stream"):
+                        stream = True
+
+        # handle composition view differently
+        if isinstance(handler, CompositionView):
+            methods = handler.handlers.keys()
+            for _handler in handler.handlers.values():
+                if hasattr(_handler, "is_stream"):
+                    stream = True
+                    break
+
+        if strict_slashes is None:
+            strict_slashes = self.strict_slashes
+
+        self.route(
+            uri=uri,
+            methods=methods,
+            host=host,
+            strict_slashes=strict_slashes,
+            stream=stream,
+            version=version,
+            name=name,
+        )(handler)
+        return handler
+
+    # Decorator
+    def websocket(
+        self, uri, host=None, strict

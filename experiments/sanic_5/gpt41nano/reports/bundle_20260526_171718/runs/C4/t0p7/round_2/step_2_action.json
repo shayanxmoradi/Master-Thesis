@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "search_project",
+  "arguments": {
+    "query": "def test_logging_modified_root_logger_config"
+  }
+}

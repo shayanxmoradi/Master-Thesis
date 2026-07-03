@@ -1,0 +1,14 @@
+diff --git a/tornado/websocket.py b/tornado/websocket.py
+--- a/tornado/websocket.py
++++ b/tornado/websocket.py
+@@ -444,6 +444,14 @@ class WebSocketHandler(tornado.web.RequestHandler):
+         """
+         pass
+ 
++    def on_ws_connection_close(self, close_code: int = None, close_reason: str = None) -> None:
++        """Called by the WebSocket protocol when the connection is closed.
++
++        Sets the close_code and close_reason attributes and calls on_close.
++        """
++        self.close_code = close_code
++

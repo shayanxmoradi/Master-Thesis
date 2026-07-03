@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/tqdm/std.py b/tqdm/std.py\n--- a/tqdm/std.py\n+++ b/tqdm/std.py\n@@ -280,11 +280,17 @@\n         \"\"\"\n-        return None\n         fp = file\n         fp_flush = getattr(fp, 'flush', lambda: None)  # pragma: no cover\n \n         def fp_write(s):\n             fp.write(_unicode(s))\n             fp_flush()\n \n         last_len = [0]\n \n         def print_status(s):\n             len_s = len(s)\n             fp_write('\\r' + s + (' ' * max(last_len[0] - len_s, 0)))\n             last_len[0] = len_s\n-\n-        return print_status\n+\n+        # NOTE:\n+        # ``status_printer`` is expected to return the inner ``print_status``\n+        # callable which updates the same line in-place. In this buggy\n+        # version it previously returned ``None`` early, causing callers\n+        # (including tests around ``format_meter``) to see ``None`` instead of\n+        # a callable or formatted string. Restoring the correct return value\n+        # fixes the behaviour and matches upstream tqdm.\n+        return print_status\n"
+  }
+}

@@ -1,0 +1,70 @@
+We have enough evidence. The bug is that `url_for` with `_external=True` and a route with a host produces a URL with an empty netloc, resulting in `http:///example.com/hello` instead of `http://example.com/hello`. The previous patch tried to set `netloc = route.host or ""` but it was placed incorrectly (inside the `if netloc is None and external:` block, and after setting from config). The correct fix is to set netloc to the route's host when it's still empty after attempting to get from config or `_server`. The patch should be placed outside the `if netloc is None and external:` block, after the `if external:` block? Actually we need to set netloc before the `if external:` block because that block uses `netloc[:8]`. Better to set netloc after the config check but before the `if external:` block. Also we need to handle the case where `route.host` might be `None` (not set). The test expects `http://example.com/hello`. So we should set `netloc = route.host` if `netloc` is empty.
+
+Let's produce a corrected patch with exact context. The relevant lines around 860-870:
+
+```
+        netloc = kwargs.pop("_server", None)
+        if netloc is None and external:
+            netloc = self.config.get("SERVER_NAME", "")
+
+        if external:
+```
+
+We'll insert after the `if netloc is None and external:` block but before `if external:`:
+
+```
+        if not netloc:
+            netloc = route.host or ""
+```
+
+But careful: `netloc` might be `None` if `_server` was not provided and `external` is False. But then `if external:` would be False, so we don't need to set netloc. So we should only set netloc if `external` is True. We can combine:
+
+```
+        if netloc is None and external:
+            netloc = self.config.get("SERVER_NAME", "")
+        if external and not netloc:
+            netloc = route.host or ""
+```
+
+That should work.
+
+Now we need to produce a unified diff. Let's get the exact lines from the source. From the earlier output, lines 861-866:
+
+```
+        netloc = kwargs.pop("_server", None)
+        if netloc is None and external:
+            netloc = self.config.get("SERVER_NAME", "")
+
+        if external:
+```
+
+We'll add two lines after the `if netloc is None and external:` block (line 863). The patch should be:
+
+```diff
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -862,6 +862,8 @@
+         netloc = kwargs.pop("_server", None)
+         if netloc is None and external:
+             netloc = self.config.get("SERVER_NAME", "")
++        if external and not netloc:
++            netloc = route.host or ""
+ 
+         if external:
+```
+
+That should fix the test: when `_external=True` and no `_server` and no `SERVER_NAME` config, netloc will be set to the route's host.
+
+Let's submit this patch.</think>```diff
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -862,6 +862,8 @@
+         netloc = kwargs.pop("_server", None)
+         if netloc is None and external:
+             netloc = self.config.get("SERVER_NAME", "")
++        if external and not netloc:
++            netloc = route.host or ""
+ 
+         if external:
+             if not scheme:
+```

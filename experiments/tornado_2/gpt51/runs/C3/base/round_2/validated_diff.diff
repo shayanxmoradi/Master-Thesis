@@ -1,0 +1,23 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+index 30f2a172..2abfda08 100644
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -484,6 +484,15 @@ class HTTP1Connection(httputil.HTTPConnection):
+         skip `write_headers` and instead call `write()` with a
+         pre-encoded header block.
+         """
++        # When using chunked output framing, all body data must be sent
++        # through write_headers/finish so that the appropriate framing
++        # (chunk sizes and terminators) can be generated. A direct call
++        # to write() in this state would bypass that logic and corrupt
++        # the stream.
++        assert not self._chunking_output, (
++            "chunked %s requests must use chunked output framing"
++            % (self._request_start_line.method if self._request_start_line else "")
++        )
+         future = None
+         if self.stream.closed():
+             future = self._write_future = Future()
+
+EXIT_CODE=0

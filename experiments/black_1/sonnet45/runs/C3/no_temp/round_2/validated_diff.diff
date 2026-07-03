@@ -1,0 +1,56 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/black.py b/black.py
+index 2a913fc..a86e54d 100644
+--- a/black.py
++++ b/black.py
+@@ -618,7 +618,15 @@ def reformat_many(
+     if sys.platform == "win32":
+         # Work around https://bugs.python.org/issue26903
+         worker_count = min(worker_count, 61)
+-    executor = ProcessPoolExecutor(max_workers=worker_count)
++    try:
++        executor = ProcessPoolExecutor(max_workers=worker_count)
++        # We do a simple check to see if the ProcessPoolExecutor is working,
++        # in case it is not (e.g. on some systems without proper fork support).
++        executor.submit(id, 0).result()
++    except Exception:
++        # We fallback to a single process executor in environments where
++        # multiprocessing is not available.
++        executor = None
+     try:
+         loop.run_until_complete(
+             schedule_formatting(
+diff --git a/tests/test_black.py b/tests/test_black.py
+index 11bba1f..a0e57dc 100644
+--- a/tests/test_black.py
++++ b/tests/test_black.py
+@@ -1273,6 +1273,27 @@ class BlackTestCase(unittest.TestCase):
+             self.assertIn(one, cache)
+             self.assertIn(two, cache)
+ 
++    @patch("black.ProcessPoolExecutor", autospec=True)
++    def test_works_in_mono_process_only_environment(self, mock_executor) -> None:
++        mock_executor.side_effect = OSError()
++        mode = black.FileMode()
++        with cache_dir() as workspace:
++            one = (workspace / "one.py").resolve()
++            with one.open("w") as fobj:
++                fobj.write("print('hello')")
++            two = (workspace / "two.py").resolve()
++            with two.open("w") as fobj:
++                fobj.write("print('hello')")
++            black.write_cache({}, [one], mode)
++            self.invokeBlack([str(workspace)])
++            with one.open("r") as fobj:
++                self.assertEqual(fobj.read(), "print('hello')")
++            with two.open("r") as fobj:
++                self.assertEqual(fobj.read(), 'print("hello")\n')
++            cache = black.read_cache(mode)
++            self.assertIn(one, cache)
++            self.assertIn(two, cache)
++
+     def test_no_cache_when_writeback_diff(self) -> None:
+         mode = black.FileMode()
+         with cache_dir() as workspace:
+
+EXIT_CODE=0

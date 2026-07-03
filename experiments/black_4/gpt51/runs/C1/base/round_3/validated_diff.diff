@@ -1,0 +1,21 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/black.py b/black.py
+index f7022d8..0c59ccf 100644
+--- a/black.py
++++ b/black.py
+@@ -808,7 +808,12 @@ def lib2to3_parse(src_txt: str, target_versions: Iterable[TargetVersion] = ()) -
+     for grammar in get_grammars(set(target_versions)):
+         drv = driver.Driver(grammar, pytree.convert)
+         try:
+-            result = drv.parse_string(src_txt, True)
++            # NOTE: The second argument to `parse_string()` used to be called
++            # `debug`, but was repurposed in newer versions of lib2to3 to mean
++            # `verbose`.  Passing a truthy value here breaks on those versions
++            # by printing debug output to stderr and potentially raising
++            # AssertionError.  We always want non-verbose operation.
++            result = drv.parse_string(src_txt)
+             break
+ 
+         except ParseError as pe:
+
+EXIT_CODE=0

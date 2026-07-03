@@ -1,0 +1,12 @@
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -600,6 +600,8 @@ def sanitize_url(url):
++    if url is None:
++        return url
+     # Prepend protocol-less URLs with `http:` scheme in order to mitigate
+     # the number of unwanted failures due to missing protocol
+     if url.startswith('//'):
+         return 'http:%s' % url
+     # Fix some common typos seen so far
+     COMMON_TYPOS = (

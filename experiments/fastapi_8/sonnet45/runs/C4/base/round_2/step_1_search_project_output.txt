@@ -1,0 +1,6 @@
+./.pytest_cache/v/cache/lastfailed:2:  "tests/test_custom_route_class.py::test_route_classes": true
+./.pytest_cache/v/cache/nodeids:2:  "tests/test_custom_route_class.py::test_route_classes"
+./bugsinpy_run_test.sh:1:pytest tests/test_custom_route_class.py::test_route_classes
+./tests/test_custom_route_class.py:107:def test_route_classes():
+
+EXIT_CODE=0

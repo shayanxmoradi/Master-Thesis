@@ -1,0 +1,10 @@
+{
+  "case_id": "validation_pipeline_thefuck16_gpt53codex_complex_v2",
+  "condition": "C0",
+  "temperature_label": "base",
+  "round_id": 1,
+  "model_requested": "gpt-5.3-codex",
+  "patch_file": "validation_pipeline_thefuck16_gpt53codex_complex_v2_C0_base_round1_patch.diff",
+  "patch_bytes": 797,
+  "manual_edit": "none"
+}

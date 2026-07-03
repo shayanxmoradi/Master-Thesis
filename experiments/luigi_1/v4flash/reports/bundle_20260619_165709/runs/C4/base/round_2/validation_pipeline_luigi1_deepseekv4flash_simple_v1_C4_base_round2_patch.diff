@@ -1,0 +1,30 @@
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -36,7 +36,8 @@
+ #
+ 
+ import atexit
++import calendar
+ import datetime
+ import json
+ import logging
+ import os
+@@ -236,9 +237,9 @@ def from_utc(utcTime, fmt=None):
+         try:
+             time_struct = datetime.datetime.strptime(utcTime, fmt)
+         except ValueError:
+             pass
+         else:
+-            date = int(time.mktime(time_struct.timetuple()))
++            date = calendar.timegm(time_struct.timetuple())
+             return date
+     else:
+         raise ValueError("No UTC format matches {}".format(utcTime))
+@@ -280,7 +281,7 @@ class MetricsHandler(tornado.web.RequestHandler):
+     def get(self):
+         metrics = self._scheduler._state._metrics_collector.generate_latest()
+         if metrics:
+-            metrics.configure_http_handler(self)
++            self._scheduler._state._metrics_collector.configure_http_handler(self)
+             self.write(metrics)

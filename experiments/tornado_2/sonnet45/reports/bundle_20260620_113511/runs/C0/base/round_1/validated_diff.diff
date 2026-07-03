@@ -1,0 +1,16 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+index 30f2a172..7e2b459a 100644
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -660,7 +660,7 @@ class HTTP1Connection(httputil.HTTPConnection):
+         total_size = 0
+         while True:
+             chunk_len_str = await self.stream.read_until(b"\r\n", max_bytes=64)
+-            chunk_len = int(chunk_len_str.strip(), 16)
++            chunk_len = int(chunk_len_str.split(b";", 1)[0].strip(), 16)
+             if chunk_len == 0:
+                 crlf = await self.stream.read_bytes(2)
+                 if crlf != b"\r\n":
+
+EXIT_CODE=0

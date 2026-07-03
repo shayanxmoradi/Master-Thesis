@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/sanic/log.py b/sanic/log.py\n--- a/sanic/log.py\n+++ b/sanic/log.py\n@@ -71,11 +71,15 @@\n-        \"root\": {\"level\": \"INFO\", \"handlers\": [\"console\"]},\n-        \"sanic.error\": {\n-            \"level\": \"INFO\",\n-            \"handlers\": [\"error_console\"],\n-            \"propagate\": True,\n-            \"qualname\": \"sanic.error\",\n-        },\n-        \"sanic.access\": {\n-            \"level\": \"INFO\",\n-            \"handlers\": [\"access_console\"],\n-            \"propagate\": True,\n-            \"qualname\": \"sanic.access\",\n-        },\n-    }\n+        \"root\": {\"level\": \"INFO\", \"handlers\": [\"console\"]},\n+        \"sanic.error\": {\n+            \"level\": \"INFO\",\n+            \"handlers\": [\"error_console\"],\n+            \"propagate\": True,\n+            \"qualname\": \"sanic.error\",\n+        },\n+        \"sanic.access\": {\n+            \"level\": \"INFO\",\n+            \"handlers\": [\"access_console\"],\n+            \"propagate\": True,\n+            \"qualname\": \"sanic.access\",\n+        },\n+    }\n"
+  }
+}

@@ -1,0 +1,85 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+{
+  "count": 13,
+  "items": [
+    {
+      "type": "many_arguments",
+      "line": 75,
+      "name": "__init__",
+      "value": 8,
+      "limit": 6
+    },
+    {
+      "type": "long_function",
+      "line": 180,
+      "name": "_read_message",
+      "value": 121,
+      "limit": 80
+    },
+    {
+      "type": "many_branches",
+      "line": 180,
+      "name": "_read_message",
+      "value": 35,
+      "limit": 12
+    },
+    {
+      "type": "long_function",
+      "line": 376,
+      "name": "write_headers",
+      "value": 87,
+      "limit": 80
+    },
+    {
+      "type": "many_branches",
+      "line": 376,
+      "name": "write_headers",
+      "value": 17,
+      "limit": 12
+    },
+    {
+      "type": "many_branches",
+      "line": 586,
+      "name": "_read_body",
+      "value": 13,
+      "limit": 12
+    },
+    {
+      "type": "broad_except",
+      "line": 792,
+      "detail": "Exception"
+    },
+    {
+      "type": "broad_except",
+      "line": 825,
+      "detail": "Exception"
+    },
+    {
+      "type": "todo_fixme",
+      "line": 205,
+      "detail": "# TODO: this will need to change to support client-side keepalive"
+    },
+    {
+      "type": "todo_fixme",
+      "line": 245,
+      "detail": "# TODO: client delegates will get headers_received twice"
+    },
+    {
+      "type": "todo_fixme",
+      "line": 402,
+      "detail": "# TODO: should this use"
+    },
+    {
+      "type": "todo_fixme",
+      "line": 440,
+      "detail": "# TODO: headers are supposed to be of type str, but we still have some"
+    },
+    {
+      "type": "todo_fixme",
+      "line": 659,
+      "detail": "# TODO: \"chunk extensions\" http://tools.ietf.org/html/rfc2616#section-3.6.1"
+    }
+  ]
+}
+
+EXIT_CODE=0

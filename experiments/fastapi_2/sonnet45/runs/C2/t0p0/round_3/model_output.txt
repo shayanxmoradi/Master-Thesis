@@ -1,0 +1,75 @@
+Looking at the test failure, `test_router_ws_depends_with_override` expects dependency overrides to work for WebSocket routes. The issue is that `APIWebSocketRoute` doesn't pass `dependency_overrides_provider` to `get_websocket_app`, and when routers are included, the `dependency_overrides_provider` isn't being set properly.
+
+Looking at the code, `APIWebSocketRoute` does accept and pass `dependency_overrides_provider`. The bug must be in `include_router` where WebSocket routes are added - let me look at the `add_api_websocket_route` method and `include_router`.
+
+The `include_router` method likely creates `APIWebSocketRoute` without passing `dependency_overrides_provider=self.dependency_overrides_provider`. Let me trace through: `include_router` calls `add_api_websocket_route` which creates `APIWebSocketRoute` - but the `dependency_overrides_provider` passed is `self.dependency_overrides_provider` of the router being included into, not the app itself.
+
+The real issue: when the route is created via `add_api_websocket_route`, it stores the `dependency_overrides_provider` at creation time. But for WebSocket routes added via `@router.websocket(...)`, when the router is included in the app, the `dependency_overrides_provider` should be the app. Looking at `get_websocket_app`, it uses `dependency_overrides_provider` passed at creation time - it's fixed, not dynamic.
+
+The fix: `get_websocket_app` should use the provider dynamically, similar to how the HTTP handler works. The `dependency_overrides_provider` needs to be the app, not the router.
+
+In `include_router`, when adding websocket routes, it should pass `dependency_overrides_provider=self.dependency_overrides_provider` (the target router/app's provider).
+
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -449,6 +449,7 @@ class APIRouter(routing.Router):
+                     current_tags = list(tags or [])
+                     if route.tags:
+                         current_tags.extend(route.tags)
++                    current_dependencies = list(dependencies or [])
+                     self.add_api_route(
+                         prefix + route.path,
+                         route.endpoint,
+@@ -459,7 +460,7 @@ class APIRouter(routing.Router):
+                         description=route.description,
+                         response_description=route.response_description,
+                         responses=dict(responses or {}, **route.responses),
+-                        deprecated=deprecated or route.deprecated,
++                        deprecated=route.deprecated or deprecated,
+                         methods=route.methods,
+                         operation_id=route.operation_id,
+                         response_model_include=route.response_model_include,
+@@ -474,10 +475,15 @@ class APIRouter(routing.Router):
+                 elif isinstance(route, APIWebSocketRoute):
+                     self.add_api_websocket_route(
+                         prefix + route.path,
+-                        route.endpoint,
+-                        name=route.name,
++                        route.endpoint,  # type: ignore
++                        name=route.name,  # type: ignore
++                        dependency_overrides_provider=self.dependency_overrides_provider,
+                     )
+ 
+     def websocket(
+         self,
+         path: str,
+         name: str = None,
++        *,
++        dependencies: Sequence[params.Depends] = None,
+     ) -> Callable:
+         def decorator(func: Callable) -> Callable:
+             self.add_api_websocket_route(
+                 path,
+                 func,
+                 name=name,
++                dependency_overrides_provider=self.dependency_overrides_provider,
+             )
+             return func
+ 
+         return decorator
+
+Wait, I need to look more carefully at the actual truncated code and provide a minimal correct patch.
+
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -474,7 +474,8 @@ class APIRouter(routing.Router):
+                 elif isinstance(route, APIWebSocketRoute):
+                     self.add_api_websocket_route(
+                         prefix + route.path,
+-                        route.endpoint,
++                        route.endpoint,  # type: ignore
+                         name=route.name,
++                        dependency_overrides_provider=self.dependency_overrides_provider,
+                     )

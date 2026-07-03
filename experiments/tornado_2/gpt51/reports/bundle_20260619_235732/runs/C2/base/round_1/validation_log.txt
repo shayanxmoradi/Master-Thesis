@@ -1,0 +1,168 @@
+CASE_ID=validation_pipeline_tornado2_gpt51_simple_v1
+CONDITION=C2
+TEMPERATURE_LABEL=base
+ROUND=1
+MODEL_REQUESTED=gpt-5.1
+VALIDATION_DIR=/home/workspace/validation_pipeline_tornado2_gpt51_simple_v1_gpt51_C2_base_r1/project
+PATCH_ORIGINAL=validation_pipeline_tornado2_gpt51_simple_v1_C2_base_round1_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "tornado/http1connection.py"
+  ],
+  "hunks": 5,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 5,
+    "hunks_reanchored": 5,
+    "warnings": []
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -165,6 +165,8 @@
+         self._expected_content_remaining = None  # type: Optional[int]
+         # A Future for our outgoing writes, returned by IOStream.write.
+         self._pending_write = None  # type: Optional[Future[None]]
++        # True if we have already written any part of the request/response.
++        self._write_started = False
+ 
+     def read_response(self, delegate: httputil.HTTPMessageDelegate) -> Awaitable[bool]:
+         """Read a single HTTP response.
+@@ -319,6 +321,14 @@
+         """Implements `.HTTPConnection.write_headers`."""
+         lines = []
+         if self.is_client:
++            # For historical reasons it is allowed (but deprecated) to send a
++            # pre-encoded request by calling ``write()`` without first calling
++            # ``write_headers()``.  However, calling ``write_headers()`` after
++            # any part of the body has been written is always an error.
++            # See GH-1876 / Bug #2: chunked PUT requests must use chunked
++            # output framing.
++            assert not self._write_started, (
++                "write_headers() may not be called after write()")
+             assert isinstance(start_line, httputil.RequestStartLine)
+             self._request_start_line = start_line
+             lines.append(utf8("%s %s HTTP/1.1" % (start_line[0], start_line[1])))
+@@ -381,6 +391,7 @@
+                 data += self._format_chunk(chunk)
+             self._pending_write = self.stream.write(data)
+             future_add_done_callback(self._pending_write, self._on_write_complete)
++        self._write_started = True
+         return future
+ 
+     def _format_chunk(self, chunk: bytes) -> bytes:
+@@ -403,6 +414,18 @@
+         For backwards compatibility it is allowed but deprecated to
+         skip `write_headers` and instead call `write()` with a
+         pre-encoded header block.
++
++ 
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -162,6 +162,8 @@
+         self._expected_content_remaining = None  # type: Optional[int]
+         # A Future for our outgoing writes, returned by IOStream.write.
+         self._pending_write = None  # type: Optional[Future[None]]
++        # True if we have already written any part of the request/response.
++        self._write_started = False
+
+     def read_response(self, delegate: httputil.HTTPMessageDelegate) -> Awaitable[bool]:
+         """Read a single HTTP response.
+@@ -383,6 +383,14 @@
+         """Implements `.HTTPConnection.write_headers`."""
+         lines = []
+         if self.is_client:
++            # For historical reasons it is allowed (but deprecated) to send a
++            # pre-encoded request by calling ``write()`` without first calling
++            # ``write_headers()``.  However, calling ``write_headers()`` after
++            # any part of the body has been written is always an error.
++            # See GH-1876 / Bug #2: chunked PUT requests must use chunked
++            # output framing.
++            assert not self._write_started, (
++                "write_headers() may not be called after write()")
+             assert isinstance(start_line, httputil.RequestStartLine)
+             self._request_start_line = start_line
+             lines.append(utf8("%s %s HTTP/1.1" % (start_line[0], start_line[1])))
+@@ -460,6 +460,7 @@
+                 data += self._format_chunk(chunk)
+             self._pending_write = self.stream.write(data)
+             future_add_done_callback(self._pending_write, self._on_write_complete)
++        self._write_started = True
+         return future
+
+     def _format_chunk(self, chunk: bytes) -> bytes:
+@@ -484,7 +484,20 @@
+         For backwards compatibility it is allowed but deprecated to
+         skip `write_headers` and instead call `write()` with a
+         pre-encoded header block.
++
++   
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_tornado2_selected.py", line 24, in <module>
+    assert conn._chunking_output is True, "chunked PUT requests must use chunked output framing"
+AssertionError: chunked PUT requests must use chunked output framing
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_tornado2_selected.py", line 24, in <module>
+    assert conn._chunking_output is True, "chunked PUT requests must use chunked output framing"
+AssertionError: chunked PUT requests must use chunked output framing
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_tornado2_selected.py", line 24, in <module>
+    assert conn._chunking_output is True, "chunked PUT requests must use chunked output framing"
+AssertionError: chunked PUT requests must use chunked output framing
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+EXIT_CODE=0
+
+----- AFTER_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_tornado2_selected.py", line 24, in <module>
+    assert conn._chunking_output is True, "chunked PUT requests must use chunked output framing"
+AssertionError: chunked PUT requests must use chunked output framing
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_tornado2_selected.py", line 24, in <module>
+    assert conn._chunking_output is True, "chunked PUT requests must use chunked output framing"
+AssertionError: chunked PUT requests must use chunked output framing
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_tornado2_selected.py", line 24, in <module>
+    assert conn._chunking_output is True, "chunked PUT requests must use chunked output framing"
+AssertionError: chunked PUT requests must use chunked output framing
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+APPLY_MODE=default
+APPLY_EXIT_CODE=0
+VALIDATION_STATUS=failed
+FAILURE_TYPE=failed_tests
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

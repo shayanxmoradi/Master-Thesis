@@ -1,0 +1,37 @@
+Looking at the buggy source, I need to identify the issue. The `include_router` method needs to be examined - let me look at the truncated portion and the visible code.
+
+The key issue I can see is in the `include_router` method (truncated). But looking at the visible code, I notice a bug in the `get_request_handler` function and related areas.
+
+The main bug appears to be in `_prepare_response_content` - when `exclude_unset=True` is passed for a `BaseModel`, the `by_alias` parameter is hardcoded to `True` in the recursive calls for list and dict items, but more importantly, the `by_alias` parameter isn't being passed through in the recursive calls.
+
+Looking more carefully at the code, the actual bug is that in `_prepare_response_content`, the recursive calls for `list` and `dict` don't pass `by_alias`:
+
+```python
+return [
+    _prepare_response_content(item, exclude_unset=exclude_unset) for item in res
+]
+```
+
+This uses the default `by_alias=True` but ignores the passed `by_alias` value.
+
+Also, looking at the `include_router` method which is truncated - the bug is likely there. But since it's truncated, let me focus on what's visible.
+
+The bug in the visible code: in `_prepare_response_content`, the `by_alias` parameter is not forwarded in recursive calls for list and dict types.
+
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -57,10 +57,12 @@ def _prepare_response_content(
+     elif isinstance(res, list):
+         return [
+-            _prepare_response_content(item, exclude_unset=exclude_unset) for item in res
++            _prepare_response_content(item, by_alias=by_alias, exclude_unset=exclude_unset)
++            for item in res
+         ]
+     elif isinstance(res, dict):
+         return {
+-            k: _prepare_response_content(v, exclude_unset=exclude_unset)
++            k: _prepare_response_content(v, by_alias=by_alias, exclude_unset=exclude_unset)
+             for k, v in res.items()
+         }
+     return res

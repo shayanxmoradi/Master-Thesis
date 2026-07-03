@@ -1,0 +1,10 @@
+{
+  "case_id": "validation_pipeline_black1_claudesonnet45_medium_v1",
+  "condition": "C2",
+  "temperature_label": "no_temp",
+  "round_id": 3,
+  "model_requested": "claude-sonnet-4-5-20250929",
+  "patch_file": "validation_pipeline_black1_claudesonnet45_medium_v1_C2_no_temp_round3_patch.diff",
+  "patch_bytes": 774,
+  "manual_edit": "none"
+}

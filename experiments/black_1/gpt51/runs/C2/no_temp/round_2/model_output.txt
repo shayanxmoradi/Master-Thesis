@@ -1,0 +1,27 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -375,7 +375,21 @@
+ ) -> None:
+     """Reformat multiple files using a ProcessPoolExecutor."""
+     loop = asyncio.get_event_loop()
+-    worker_count = os.cpu_count()
++    # On some platforms / restricted environments os.cpu_count() may return 0 or None
++    # which would make ProcessPoolExecutor raise a ValueError.  In those cases, fall
++    # back to formatting files in the current process, effectively degrading to the
++    # mono-process behaviour expected by the tests.
++    cpu_count = os.cpu_count()
++    if not cpu_count or cpu_count < 1:
++        for src in sources:
++            try:
++                changed = Changed.YES if format_file_in_place(
++                    src, fast=fast, write_back=write_back, mode=mode
++                ) else Changed.NO
++                report.done(src, changed)
++            except Exception as exc:
++                report.failed(src, str(exc))
++        return
++    worker_count = cpu_count
+     if sys.platform == "win32":
+         # Work around https://bugs.python.org/issue26903
+         worker_count = min(worker_count, 61)

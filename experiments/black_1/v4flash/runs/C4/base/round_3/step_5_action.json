@@ -1,0 +1,9 @@
+{
+  "action": "tool",
+  "tool": "read_project_file",
+  "arguments": {
+    "path": "tests/test_black.py",
+    "start_line": 1270,
+    "end_line": 1320
+  }
+}

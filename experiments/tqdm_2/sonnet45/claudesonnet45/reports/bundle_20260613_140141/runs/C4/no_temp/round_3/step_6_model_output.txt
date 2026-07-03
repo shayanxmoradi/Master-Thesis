@@ -1,0 +1,26 @@
+Looking at the error, the test expects `format_meter` to return a string but it's returning `None`. The bug is that when `total` is set and `ncols` is falsy (None or 0), the function falls through without returning anything.
+
+The fix is to add `return res` after the `if ncols: return disp_trim(res, ncols)` block, and similarly for the `elif bar_format` branch.
+
+Let me look at the actual file content more carefully from the full source evidence provided at the top:
+
+The relevant section around line 471:
+```python
+            res = bar_format.format(bar=full_bar, **format_dict)
+            if ncols:
+                return disp_trim(res, ncols)
+
+        elif bar_format:
+```
+
+And around line 483:
+```python
+            res = bar_format.format(bar=full_bar, **format_dict)
+            if ncols:
+                return disp_trim(res, ncols)
+        else:
+```
+
+I need to add `return res` after each `if ncols: return disp_trim(res, ncols)` block.
+
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/tqdm/std.py b/tqdm/std.py\n--- a/tqdm/std.py\n+++ b/tqdm/std.py\n@@ -459,7 +459,8 @@ class tqdm(Comparable):\n             if not _is_ascii(full_bar.charset) and _is_ascii(bar_format):\n                 bar_format = _unicode(bar_format)\n             res = bar_format.format(bar=full_bar, **format_dict)\n-            if ncols:\n-                return disp_trim(res, ncols)\n+            if ncols:\n+                return disp_trim(res, ncols)\n+            return res\n \n         elif bar_format:\n             # user-specified bar_format but no total\n@@ -472,7 +473,8 @@ class tqdm(Comparable):\n                 charset=Bar.BLANK)\n             res = bar_format.format(bar=full_bar, **format_dict)\n             if ncols:\n                 return disp_trim(res, ncols)\n+            return res\n         else:\n             # no total: no progressbar, ETA, just progress stats\n             return ((prefix + \": \") if prefix else '') + \\\n"}}

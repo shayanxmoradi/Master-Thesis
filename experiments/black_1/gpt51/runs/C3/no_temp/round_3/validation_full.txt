@@ -1,0 +1,288 @@
+CASE_ID=validation_pipeline_black1_gpt51_medium_v1
+CONDITION=C3
+TEMPERATURE_LABEL=no_temp
+ROUND=3
+MODEL_REQUESTED=gpt-5.1
+VALIDATION_DIR=/home/workspace/validation_pipeline_black1_gpt51_medium_v1_gpt51_C3_no_temp_r3/project
+PATCH_ORIGINAL=validation_pipeline_black1_gpt51_medium_v1_C3_no_temp_round3_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "black.py"
+  ],
+  "hunks": 3,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 3,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "read_or_match_failed:black.py:TypeError",
+      "no_anchor_match:black.py:@@ -303,6 +303,50 @@ class TargetVersion(Enum):",
+      "read_or_match_failed:black.py:TypeError",
+      "no_anchor_match:black.py:@@ -605,7 +648,18 @@ def reformat_many(",
+      "read_or_match_failed:black.py:TypeError",
+      "no_anchor_match:black.py:@@ -617,7 +671,7 @@ def reformat_many("
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/black.py b/black.py
+index 42d7834..88dd814 100644
+--- a/black.py
++++ b/black.py
+@@ -303,6 +303,49 @@ class TargetVersion(Enum):
+ PY36_VERSIONS = {TargetVersion.PY36, TargetVersion.PY37, TargetVersion.PY38}
+ 
+ 
++def _cpu_count() -> int:
++    """Return the number of CPUs, but be robust to misconfigured environments.
++
++    Some CI / sandboxed environments set CPU affinity to an empty set which makes
++    ``os.cpu_count()`` return ``None``. This in turn breaks ``ProcessPoolExecutor``
++    which expects a positive integer.  Fall back to ``1`` in such cases so that
++    Black still works (albeit without parallelism).
++    """
++
++    # First, try the standard library helper.
++    try:
++        count = os.cpu_count()
++    except NotImplementedError:
++        count = None
++
++    if count is None or count < 1:
++        # As a last resort, run in mono-process mode.
++        return 1
++
++    return count
++
++
++def _executor_for_workers(worker_count: int) -> Optional[Executor]:
++    """Return an Executor for the requested worker count.
++
++    When *worker_count* is 1, using a ``ProcessPoolExecutor`` brings no benefit and
++    may even fail in constrained environments where process spawning is disabled.
++    In that case we return ``None`` and let the caller fall back to sequential
++    execution.
++    """
++
++    if worker_count <= 1:
++        return None
++
++    # Normal multi-process case
++    return ProcessPoolExecutor(max_workers=worker_count)
++
++
++def _should_use_mono_process() -> bool:
++    """Return True if Black should run without spawning worker processes."""
++
++    return _cpu_count() == 1
++
++
+ class Feature(Enum):
+     # All string literals are unicode
+     UNICODE_LITERALS = 1
+@@ -605,7 +648,18 @@ def reformat_many(
+ ) -> None:
+     """Reformat multiple files using a ProcessPoolExecutor."""
+     loop = asyncio.get_event_loop()
+-    worker_count = os.cpu_count()
++    # Determine how many workers we can safely use.  In some environments
++    # (notably those 
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -303,6 +303,50 @@ class TargetVersion(Enum):
+ PY36_VERSIONS = {TargetVersion.PY36, TargetVersion.PY37, TargetVersion.PY38}
+
+
++def _cpu_count() -> int:
++    """Return the number of CPUs, but be robust to misconfigured environments.
++
++    Some CI / sandboxed environments set CPU affinity to an empty set which makes
++    ``os.cpu_count()`` return ``None``. This in turn breaks ``ProcessPoolExecutor``
++    which expects a positive integer.  Fall back to ``1`` in such cases so that
++    Black still works (albeit without parallelism).
++    """
++
++    # First, try the standard library helper.
++    try:
++        count = os.cpu_count()
++    except NotImplementedError:
++        count = None
++
++    if count is None or count < 1:
++        # As a last resort, run in mono-process mode.
++        return 1
++
++    return count
++
++
++def _executor_for_workers(worker_count: int) -> Optional[Executor]:
++    """Return an Executor for the requested worker count.
++
++    When *worker_count* is 1, using a ``ProcessPoolExecutor`` brings no benefit and
++    may even fail in constrained environments where process spawning is disabled.
++    In that case we return ``None`` and let the caller fall back to sequential
++    execution.
++    """
++
++    if worker_count <= 1:
++        return None
++
++    # Normal multi-process case
++    return ProcessPoolExecutor(max_workers=worker_count)
++
++
++def _should_use_mono_process() -> bool:
++    """Return True if Black should run without spawning worker processes."""
++
++    return _cpu_count() == 1
++
++
+ class Feature(Enum):
+     # All string literals are unicode
+     UNICODE_LITERALS = 1
+@@ -605,7 +648,18 @@ def reformat_many(
+ ) -> None:
+     """Reformat multiple files using a ProcessPoolExecutor."""
+     loop = asyncio.get_event_loop()
+-    worker_count = os.cpu_count()
++    # Determine how many workers we can safely use.  In some environments
++    # (notably those with an empty CPU affinity mask)
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_works_in_mono_process_only_environment (tests.test_black.BlackTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.8/unittest/mock.py", line 1325, in patched
+    return func(*newargs, **newkeywargs)
+  File "/home/workspace/validation_pipeline_black1_gpt51_medium_v1_gpt51_C3_no_temp_r3/project/tests/test_black.py", line 1288, in test_works_in_mono_process_only_environment
+    self.invokeBlack([str(workspace)])
+  File "/home/workspace/validation_pipeline_black1_gpt51_medium_v1_gpt51_C3_no_temp_r3/project/tests/test_black.py", line 162, in invokeBlack
+    self.assertEqual(result.exit_code, exit_code, msg=runner.stderr_bytes.decode())
+AssertionError: 1 != 0 : 
+
+----------------------------------------------------------------------
+Ran 1 test in 0.014s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_works_in_mono_process_only_environment (tests.test_black.BlackTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.8/unittest/mock.py", line 1325, in patched
+    return func(*newargs, **newkeywargs)
+  File "/home/workspace/validation_pipeline_black1_gpt51_medium_v1_gpt51_C3_no_temp_r3/project/tests/test_black.py", line 1288, in test_works_in_mono_process_only_environment
+    self.invokeBlack([str(workspace)])
+  File "/home/workspace/validation_pipeline_black1_gpt51_medium_v1_gpt51_C3_no_temp_r3/project/tests/test_black.py", line 162, in invokeBlack
+    self.assertEqual(result.exit_code, exit_code, msg=runner.stderr_bytes.decode())
+AssertionError: 1 != 0 : 
+
+----------------------------------------------------------------------
+Ran 1 test in 0.012s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_works_in_mono_process_only_environment (tests.test_black.BlackTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.8/unittest/mock.py", line 1325, in patched
+    return func(*newargs, **newkeywargs)
+  File "/home/workspace/validation_pipeline_black1_gpt51_medium_v1_gpt51_C3_no_temp_r3/project/tests/test_black.py", line 1288, in test_works_in_mono_process_only_environment
+    self.invokeBlack([str(workspace)])
+  File "/home/workspace/validation_pipeline_black1_gpt51_medium_v1_gpt51_C3_no_temp_r3/project/tests/test_black.py", line 162, in invokeBlack
+    self.assertEqual(result.exit_code, exit_code, msg=runner.stderr_bytes.decode())
+AssertionError: 1 != 0 : 
+
+----------------------------------------------------------------------
+Ran 1 test in 0.030s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+EXIT_CODE=0
+
+----- AFTER_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_works_in_mono_process_only_environment (tests.test_black.BlackTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.8/unittest/mock.py", line 1325, in patched
+    return func(*newargs, **newkeywargs)
+  File "/home/workspace/validation_pipeline_black1_gpt51_medium_v1_gpt51_C3_no_temp_r3/project/tests/test_black.py", line 1288, in test_works_in_mono_process_only_environment
+    self.invokeBlack([str(workspace)])
+  File "/home/workspace/validation_pipeline_black1_gpt51_medium_v1_gpt51_C3_no_temp_r3/project/tests/test_black.py", line 162, in invokeBlack
+    self.assertEqual(result.exit_code, exit_code, msg=runner.stderr_bytes.decode())
+AssertionError: 1 != 0 : 
+
+----------------------------------------------------------------------
+Ran 1 test in 0.011s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_works_in_mono_process_only_environment (tests.test_black.BlackTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.8/unittest/mock.py", line 1325, in patched
+    return func(*newargs, **newkeywargs)
+  File "/home/workspace/validation_pipeline_black1_gpt51_medium_v1_gpt51_C3_no_temp_r3/project/tests/test_black.py", line 1288, in test_works_in_mono_process_only_environment
+    self.invokeBlack([str(workspace)])
+  File "/home/workspace/validation_pipeline_black1_gpt51_medium_v1_gpt51_C3_no_temp_r3/project/tests/test_black.py", line 162, in invokeBlack
+    self.assertEqual(result.exit_code, exit_code, msg=runner.stderr_bytes.decode())
+AssertionError: 1 != 0 : 
+
+----------------------------------------------------------------------
+Ran 1 test in 0.012s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_works_in_mono_process_only_environment (tests.test_black.BlackTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.8/unittest/mock.py", line 1325, in patched
+    return func(*newargs, **newkeywargs)
+  File "/home/workspace/validation_pipeline_black1_gpt51_medium_v1_gpt51_C3_no_temp_r3/project/tests/test_black.py", line 1288, in test_works_in_mono_process_only_environment
+    self.invokeBlack([str(workspace)])
+  File "/home/workspace/validation_pipeline_black1_gpt51_medium_v1_gpt51_C3_no_temp_r3/project/tests/test_black.py", line 162, in invokeBlack
+    self.assertEqual(result.exit_code, exit_code, msg=runner.stderr_bytes.decode())
+AssertionError: 1 != 0 : 
+
+----------------------------------------------------------------------
+Ran 1 test in 0.012s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+APPLY_MODE=default
+APPLY_EXIT_CODE=0
+VALIDATION_STATUS=failed
+FAILURE_TYPE=failed_tests
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

@@ -1,0 +1,14 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -201,9 +201,9 @@ class IOLoop(object):
+                 try:
+                     callback()
+                 except (KeyboardInterrupt, SystemExit):
+                     raise
+                 except:
+-                    self.handle_callback_exception(callback)
++                    logging.error("Exception in callback %r", callback, exc_info=True)
+
+             if self._callbacks:
+                 poll_timeout = 0.0

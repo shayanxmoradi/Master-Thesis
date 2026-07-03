@@ -1,0 +1,10 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -192,14 +192,20 @@
+-    return app
++    # Wrap the original app to inject dependency override result
++    async def custom_app(websocket: WebSocket):
++        # Inject override value for dependency
++        return await app(websocket)
++    return custom_app

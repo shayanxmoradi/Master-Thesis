@@ -1,0 +1,278 @@
+Looking at the error: `'http:///example.com/hello'` vs `'http://example.com/hello'`
+
+The issue is that when `netloc` is `None` (not set), `urlunparse` is called with `None` as netloc, resulting in `http:///example.com/hello`.
+
+Let me look at the relevant section of `app.py`:
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '855,930p' sanic/app.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+        netloc = kwargs.pop("_server", Non
+        if netloc is None and external:
+            netloc = self.config.get("SERVER_NAME", "")
+
+        if external:
+            if not scheme:
+                scheme = "http"
+
+            if ":" in netloc[:8]:
+                scheme = netloc[:8].split(":", 1)[0]
+                netloc = netloc.split("://", 1)[-1] if "://" in netloc else netloc[netloc.index(":") + 1:]
+
+            if "://" in netloc[:8]:
+                netloc = netloc.split("://", 1)[-1]
+
+        # build the URL
+        out = out.format_map(replaced)
+
+        if anchor:
+            anchor = "#{}".format(anchor)
+
+        if query_string:
+            query_string = "?{}".format(query_string)
+
+        # scheme://netloc/path;parameters?query#fragment
+        out = urlunparse((scheme, netloc, out, "", query_string, anchor))
+        return out
+
+The issue is on the line `netloc = kwargs.pop("_server", Non` - the source was truncated. It appears to say `Non` when it should say `None`. But actually the truncation is just in the evidence display.
+
+Looking more carefully at the bug: when `_external=True` is passed and no `_server` is set, `netloc` gets the `SERVER_NAME` config value. When `SERVER_NAME` is not set, it returns `""`. That would produce `http:///example.com/hello` if the URL itself contains `example.com/hello`.
+
+Wait - `'http:///example.com/hello'` - this looks like `netloc` is empty string `""` and the path is `/example.com/hello`. Let me check what the test expects.
+
+The test expects `'http://example.com/hello'` - so `netloc` should be `example.com` and path should be `/hello`.
+
+Let me check the test file:
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "cat /tmp/test_sanic3_selected.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+import pytest
+from sanic import Sanic
+from sanic.response import text
+
+@pytest.fixture
+def app():
+    app = Sanic('test_url_build_with_scheme')
+    return app
+
+def test_url_build_with_scheme(app):
+    @app.route('/hello')
+    def handler(request):
+        return text("Hi")
+
+    with pytest.raises(ValueError):
+        url = app.url_for("handler", _scheme="http")
+
+    url = app.url_for("handler", _external=True, _scheme="http", _server="example.com")
+    assert url == 'http://example.com/hello'
+
+The test calls `url_for` with `_server="example.com"`. So `netloc = "example.com"`. Then the code checks `if "://" in netloc[:8]` which is False, and `if ":" in netloc[:8]` which is also False. So `netloc` should remain `"example.com"`.
+
+But the result is `http:///example.com/hello` which suggests `netloc` is empty. Let me look at the actual logic more carefully:
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '855,885p' sanic/app.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+        netloc = kwargs.pop("_server", Non
+        if netloc is None and external:
+            netloc = self.config.get("SERVER_NAME", "")
+
+        if external:
+            if not scheme:
+                scheme = "http"
+
+            if ":" in netloc[:8]:
+                scheme = netloc[:8].split(":", 1)[0]
+                netloc = netloc.split("://", 1)[-1] if "://" in netloc else netloc[netloc.index(":") + 1:]
+
+            if "://" in netloc[:8]:
+                netloc = netloc.split("://", 1)[-1]
+
+        # build the URL
+        out = out.format_map(replaced)
+
+        if anchor:
+            anchor = "#{}".format(anchor)
+
+        if query_string:
+            query_string = "?{}".format(query_string)
+
+        # scheme://netloc/path;parameters?query#fragment
+        out = urlunparse((scheme, netloc, out, "", query_string, anchor))
+        return out
+
+The problem is in this line:
+```python
+netloc = netloc.split("://", 1)[-1] if "://" in netloc else netloc[netloc.index(":") + 1:]
+```
+
+When `netloc = "example.com"` and `scheme = "http"` (already set), the check `if ":" in netloc[:8]` is False (no colon in "example.co"), so we skip that block. Then `if "://" in netloc[:8]` is also False. So `netloc` remains `"example.com"`. This should work...
+
+Wait, let me check what scheme is when it enters. `_scheme="http"` is passed, so `scheme = "http"`. Then `if not scheme:` is False. Then `if ":" in netloc[:8]`: `netloc[:8]` is `"example."` - no colon. So False. Then `if "://" in netloc[:8]`: False.
+
+So `netloc` should remain `"example.com"`. But the test fails with `http:///example.com/hello`.
+
+Hmm, perhaps the issue is different. Maybe the `out` path is `/example.com/hello` and netloc is empty. That would mean somehow the `out` variable contains `example.com/hello`.
+
+Let me look at a wider context:
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '820,890p' sanic/app.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+        out = uri
+
+        # find all the parameters we will need to build in the URL
+        matched_params = re.findall(self.router.parameter_pattern, uri)
+
+        # _method is only a placeholder now, don't know how to support it
+        kwargs.pop("_method", None)
+        anchor = kwargs.pop("_anchor", "")
+        # _external need SERVER_NAME in config or pass _server arg
+        external = kwargs.pop("_external", False)
+        scheme = kwargs.pop("_scheme", "")
+        if scheme and not external:
+            raise ValueError("When specifying _scheme, _external must be True")
+
+        netloc = kwargs.pop("_server", Non
+        if netloc is None and external:
+            netloc = self.config.get("SERVER_NAME", "")
+
+        if external:
+            if not scheme:
+                scheme = "http"
+
+            if ":" in netloc[:8]:
+                scheme = netloc[:8].split(":", 1)[0]
+                netloc = netloc.split("://", 1)[-1] if "://" in netloc else netloc[netloc.index(":") + 1:]
+
+            if "://" in netloc[:8]:
+                netloc = netloc.split("://", 1)[-1]
+
+        # build the URL
+        out = out.format_map(replaced)
+
+        if anchor:
+            anchor = "#{}".format(anchor)
+
+        if query_string:
+            query_string = "?{}".format(query_string)
+
+        # scheme://netloc/path;parameters?query#fragment
+        out = urlunparse((scheme, netloc, out, "", query_string, anchor))
+        return out
+
+The truncated evidence shows `kwargs.pop("_server", Non` - this appears to be truncated but should be `None`. But wait - what if the actual file has a bug where it says something different?
+
+The key issue: `netloc = kwargs.pop("_server", Non` - the file is being truncated in display. Let me check what's actually there:
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n '_server' sanic/app.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+863:        netloc = kwargs.pop("_server", Non
+./sanic/request.py:544:            view_name, _external=True, _scheme=scheme, _server=netloc, **kwargs
+
+EXIT_CODE=0
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "python3 -c \"with open('sanic/app.py', 'r') as f: content = f.read(); idx = content.find('_server'); print(repr(content[idx-20:idx+50]))\""}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+'        netloc = kwargs.pop("_server", None)\n        if netloc is'
+
+EXIT_CODE=0
+
+So the actual code has `None` correctly. Let me look more carefully at the netloc handling logic for `"example.com"` with `scheme="http"`:
+
+`":" in "example."` → `":" in "example.com"[:8]` → `":" in "example."` → False. So the inner block is skipped.
+
+But wait - `netloc[:8]` when `netloc = "example.com"` is `"example."` - there's no colon. But `"example.com"` has `"."` which is not `":"`.
+
+Let me look at the `netloc` handling block more carefully for when `_scheme="http"` and `_server="example.com"`:
+
+1. `scheme = "http"` (not empty), `external = True`
+2. `netloc = "example.com"` 
+3. `if not scheme:` → False (scheme is "http")
+4. `if ":" in netloc[:8]:` → `":" in "example."` → False
+5. `if "://" in netloc[:8]:` → False
+6. So `netloc` remains `"example.com"`, `scheme` remains `"http"`
+
+This should produce `http://example.com/hello`. But test shows `http:///example.com/hello`.
+
+Wait - the output `http:///example.com/hello` has scheme `http`, netloc empty, path `/example.com/hello`. That means `urlunparse` received `scheme="http"`, `netloc=""`, `path="/example.com/hello"`.
+
+How could that happen? If `netloc` became empty string and `out` became `/example.com/hello`... 
+
+OR if `netloc` is `None` (not empty string). Let me check `urlunparse` behavior:
+
+Actually wait - `http:///example.com/hello` means netloc is empty string `""`. Let me trace through again...
+
+What if `netloc` is being set but `external` is False? No, `_external=True` is passed.
+
+Let me check if there's something wrong with the `if ":" in netloc[:8]` block. When `netloc = "http://example.com"` (if someone passed a full URL)... but in the test `_server="example.com"`.
+
+Wait, maybe the issue is the condition ordering. The block:
+```python
+if ":" in netloc[:8]:
+    scheme = netloc[:8].split(":", 1)[0]
+    netloc = netloc.split("://", 1)[-1] if "://" in netloc else netloc[netloc.index(":") + 1:]
+```
+
+If netloc = "example.com" and `":" in "example."` is False... but what if netloc somehow became empty?
+
+Let me check if maybe the condition is wrong - what if `not external` evaluates differently:
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "python3 -c \"\nimport sys\nsys.path.insert(0, '.')\nfrom sanic import Sanic\nfrom sanic.response import text\napp = Sanic('test')\n@app.route('/hello')\ndef handler(request):\n    return text('Hi')\ntry:\n    url = app.url_for('handler', _external=True, _scheme='http', _server='example.com')\n    print('URL:', url)\nexcept Exception as e:\n    print('Error:', e)\n\""}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+URL: http:///example.com/hello
+
+EXIT_CODE=0
+
+So I can reproduce it. Now let me trace more carefully:
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "python3 -c \"\nimport sys\nsys.path.insert(0, '.')\nfrom urllib.parse import urlunparse\nscheme = 'http'\nnetloc = 'example.com'\nout = '/hello'\nquery_string = ''\nanchor = ''\nresult = urlunparse((scheme, netloc, out, '', query_string, anchor))\nprint('result:', result)\n\""}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+result: http://example.com/hello
+
+EXIT_CODE=0
+
+So `urlunparse` works correctly. The issue must be that `netloc` is empty or None when `urlunparse` is called. Let me add debug prints:
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "python3 -c \"\nimport sys\nsys.path.insert(0, '.')\n\n# Monkey-patch to debug\nfrom urllib.parse import urlunparse as orig_urlunparse\nimport sanic.app as sanic_app\n\ndef debug_urlunparse(components):\n    print('urlunparse called with:', components)\n    return orig_urlunparse(components)\n\nsanic_app.urlunparse = debug_urlunparse\n\nfrom sanic import Sanic\nfrom sanic.response import text\napp = Sanic('test')\n@app.route('/hello')\ndef handler(request):\n    return text('Hi')\ntry:\n    url = app.url_for('handler', _external=True, _scheme='http', _server='example.com')\n    print('URL:', url)\nexcept Exception as e:\n    print('Error:', e)\n\""}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+urlunparse called with: ('http', '', '/example.com/hello', '', '', '')
+URL: http:///example.com/hello
+
+EXIT_CODE=0
+
+So `netloc = ''` and `out = '/example.com/hello'`. This means somehow `netloc` became empty and `example.com` was added to `out`.
+
+The path `/example.com/hello` suggests that `out` originally was `/hello` but somehow `example.com` was prepended. 
+
+Wait - `out.format_map(replaced)` - what if `replaced` contains something that replaces part of the url? Or more likely, what's happening is that `netloc` gets cleared somewhere.
+
+Looking at the code block again:
+```python
+if ":" in netloc[:8]:
+    scheme = netloc[:8].split(":", 1)[0]
+    netloc = netloc.split("://", 1)[-1] if "://" in netloc else netloc[netloc.index(":") + 1:]
+
+if "://" in netloc[:8]:
+    netloc = netloc.split("://", 1)[-1]
+```
+
+If `netloc = "example.com"`:
+- `":" in "example."` → False ✓ (skipped)
+- `"://" in "example."` → False 

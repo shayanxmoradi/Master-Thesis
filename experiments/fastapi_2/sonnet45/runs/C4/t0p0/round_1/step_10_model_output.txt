@@ -1,0 +1,42 @@
+Looking at the issue, the test `test_router_ws_depends_with_override` sets `app.dependency_overrides[ws_dependency]` but the WebSocket route doesn't use the app's `dependency_overrides_provider`. 
+
+The `APIWebSocketRoute` is created with `dependency_overrides_provider`, but when routes are included via `add_api_websocket_route`, I need to check that the provider is correctly passed and the app itself is used as the provider.
+
+Let me look at the `add_api_websocket_route` and `include_router` methods in the routing file to understand the flow.
+
+The bug is that when `APIWebSocketRoute` is instantiated, the `dependency_overrides_provider` is passed as a local variable to `get_websocket_app`, but `get_websocket_app` captures this value at creation time. When dependency overrides are added later to `app`, the WebSocket app doesn't see them.
+
+The issue is in `get_websocket_app` - it captures the `dependency_overrides_provider` at the time the route is created. The `dependency_overrides_provider` should be the `app` itself so that overrides set after route creation are still applied.
+
+Looking at the `add_api_websocket_route` method in `APIRouter`, I need to see how the `dependency_overrides_provider` is passed. The provider should be `self.dependency_overrides_provider` (the router's app), but it seems like the override might not be propagating.
+
+The real issue: when websocket routes are created in the router and then included, the `dependency_overrides_provider` is set to the router but should be updated to the app when `include_router` is called.
+
+Looking at `include_router` in the source, I need to check if it passes `dependency_overrides_provider` to websocket routes. Based on the evidence showing the truncated file, let me submit a patch that ensures the websocket route's `app` function correctly uses the provider at call time rather than at creation time.
+
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -158,13 +158,14 @@ def get_websocket_app(
+ class APIWebSocketRoute(routing.WebSocketRoute):
+     def __init__(
+         self,
+         path: str,
+         endpoint: Callable,
+         *,
+         name: str = None,
+         dependency_overrides_provider: Any = None,
+     ) -> None:
+         self.path = path
+         self.endpoint = endpoint
+         self.name = get_name(endpoint) if name is None else name
+         self.dependant = get_dependant(path=path, call=self.endpoint)
++        self.dependency_overrides_provider = dependency_overrides_provider
+         self.app = websocket_session(
+             get_websocket_app(
+                 dependant=self.dependant,
+-                dependency_overrides_provider=dependency_overrides_provider,
++                dependency_overrides_provider=self.dependency_overrides_provider,
+             )
+         )
+         self.path_regex, self.path_format, self.param_convertors = compile_path(path)

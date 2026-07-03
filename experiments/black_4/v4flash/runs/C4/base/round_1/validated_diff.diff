@@ -1,0 +1,17 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/black.py b/black.py
+index f7022d8..bb7d87d 100644
+--- a/black.py
++++ b/black.py
+@@ -1504,6 +1504,9 @@ class EmptyLineTracker:
+                 before = 0 if depth else 1
+             else:
+                 before = 1 if depth else 2
++        if self.previous_line is None:
++            # Don't insert empty lines before the first line in the file.
++            return 0, 0
+         if current_line.is_decorator or current_line.is_def or current_line.is_class:
+             return self._maybe_empty_lines_for_class_or_def(current_line, before)
+ 
+
+EXIT_CODE=0

@@ -1,0 +1,33 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+87:RPC_METHODS = {}
+101:def rpc_method(**request_args):
+102:    def _rpc_method(fn):
+115:        def rpc_func(self, *args, **kwargs):
+124:        RPC_METHODS[fn_name] = rpc_func
+127:    return _rpc_method
+730:    @rpc_method()
+784:    @rpc_method()
+788:    @rpc_method()
+802:    @rpc_method()
+942:    @rpc_method()
+958:    @rpc_method()
+962:    @rpc_method()
+966:    @rpc_method()
+970:    @rpc_method()
+981:    @rpc_method()
+987:    @rpc_method()
+995:    @rpc_method()
+999:    @rpc_method()
+1003:    @rpc_method()
+1008:    @rpc_method()
+1013:    @rpc_method()
+1019:    @rpc_method()
+1082:    @rpc_method()
+1116:    @rpc_method(allow_null=False)
+1266:    @rpc_method(attempts=1)
+1328:    @rpc_method()
+1404:    @rpc_method()
+1411:    @rpc_method()
+1423:    @rpc_method()
+
+EXIT_CODE=0

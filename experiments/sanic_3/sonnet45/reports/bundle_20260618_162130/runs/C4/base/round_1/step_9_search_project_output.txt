@@ -1,0 +1,5 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./sanic/app.py:827:        uri, route = self.router.find_route_by_view_name(view_name, **kw)
+./sanic/router.py:387:    def find_route_by_view_name(self, view_name, name=None):
+
+EXIT_CODE=0

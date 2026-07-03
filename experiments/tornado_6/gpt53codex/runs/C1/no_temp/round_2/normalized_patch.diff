@@ -1,0 +1,12 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -1076,7 +1076,7 @@ class PeriodicCallback(object):
+             callback_time_sec *= 1 + (self.jitter * (random.random() - 0.5))
+         self._next_timeout = self.io_loop.time() + callback_time_sec
+         self._timeout = self.io_loop.add_timeout(self._next_timeout, self._run)
+-        self._running = True
++        self._running = self._timeout is not None
+
+     def stop(self):
+         """Stops the timer."""

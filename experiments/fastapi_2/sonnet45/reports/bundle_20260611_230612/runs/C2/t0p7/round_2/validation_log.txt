@@ -1,0 +1,250 @@
+CASE_ID=validation_pipeline_fastapi_2_claudesonnet45_full_c4_10_allx3_v1
+CONDITION=C2
+TEMPERATURE_LABEL=t0p7
+ROUND=2
+MODEL_REQUESTED=claude-sonnet-4-5
+VALIDATION_DIR=/home/workspace/validation_pipeline_fastapi_2_claudesonnet45_full_c4_10_allx3_v1_claudesonnet45_C2_t0p7_r2/project
+PATCH_ORIGINAL=validation_pipeline_fastapi_2_claudesonnet45_full_c4_10_allx3_v1_C2_t0p7_round2_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "fastapi/routing.py"
+  ],
+  "hunks": 5,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 5,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "no_anchor_match:fastapi/routing.py:@@ -374,6 +374,7 @@ class APIRouter(routing.Router):",
+      "no_anchor_match:fastapi/routing.py:@@ -381,7 +382,7 @@ class APIRouter(routing.Router):",
+      "no_anchor_match:fastapi/routing.py:@@ -389,6 +390,7 @@ class APIRouter(routing.Router):",
+      "no_anchor_match:fastapi/routing.py:@@ -396,6 +398,7 @@ class APIRouter(routing.Router):",
+      "no_anchor_match:fastapi/routing.py:@@ -494,6 +497,15 @@ class APIRouter(routing.Router):"
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -374,6 +374,7 @@ class APIRouter(routing.Router):
+         path: str,
+         endpoint: Callable,
+         *,
++        dependency_overrides_provider: Any = None,
+         name: str = None,
+     ) -> None:
+         self.routes.append(
+@@ -381,7 +382,7 @@ class APIRouter(routing.Router):
+                 path,
+                 endpoint=endpoint,
+                 name=name,
+-                dependency_overrides_provider=self.dependency_overrides_provider,
++                dependency_overrides_provider=dependency_overrides_provider or self.dependency_overrides_provider,
+             )
+         )
+ 
+@@ -389,6 +390,7 @@ class APIRouter(routing.Router):
+         path: str,
+         *,
+         name: str = None,
++        dependency_overrides_provider: Any = None,
+     ) -> Callable:
+         def decorator(func: Callable) -> Callable:
+             self.add_api_websocket_route(
+@@ -396,6 +398,7 @@ class APIRouter(routing.Router):
+                 func,
+                 name=name,
+             )
++            self.routes[-1].dependency_overrides_provider = dependency_overrides_provider or self.dependency_overrides_provider
+             return func
+ 
+         return decorator
+@@ -494,6 +497,14 @@ class APIRouter(routing.Router):
+                 )
+             elif isinstance(route, routing.WebSocketRoute):
+                 current_tags = list(tags or [])
++                use_dependency_overrides_provider = (
++                    dependency_overrides_provider or router.dependency_overrides_provider
++                )
++                self.add_api_websocket_route(
++                    prefix + route.path,
++                    route.endpoint,
++                    name=route.name,
++                    dependency_overrides_provider=use_dependency_overrides_provider,
++                )
+             elif isinstance(route, routing.Route):
+                 methods = list(route.metho
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -374,6 +374,7 @@ class APIRouter(routing.Router):
+         path: str,
+         endpoint: Callable,
+         *,
++        dependency_overrides_provider: Any = None,
+         name: str = None,
+     ) -> None:
+         self.routes.append(
+@@ -381,7 +382,7 @@ class APIRouter(routing.Router):
+                 path,
+                 endpoint=endpoint,
+                 name=name,
+-                dependency_overrides_provider=self.dependency_overrides_provider,
++                dependency_overrides_provider=dependency_overrides_provider or self.dependency_overrides_provider,
+             )
+         )
+
+@@ -389,6 +390,7 @@ class APIRouter(routing.Router):
+         path: str,
+         *,
+         name: str = None,
++        dependency_overrides_provider: Any = None,
+     ) -> Callable:
+         def decorator(func: Callable) -> Callable:
+             self.add_api_websocket_route(
+@@ -396,6 +398,7 @@ class APIRouter(routing.Router):
+                 func,
+                 name=name,
+             )
++            self.routes[-1].dependency_overrides_provider = dependency_overrides_provider or self.dependency_overrides_provider
+             return func
+
+         return decorator
+@@ -494,6 +497,15 @@ class APIRouter(routing.Router):
+                 )
+             elif isinstance(route, routing.WebSocketRoute):
+                 current_tags = list(tags or [])
++                use_dependency_overrides_provider = (
++                    dependency_overrides_provider or router.dependency_overrides_provider
++                )
++                self.add_api_websocket_route(
++                    prefix + route.path,
++                    route.endpoint,
++                    name=route.name,
++                    dependency_overrides_provider=use_dependency_overrides_provider,
++                )
+             elif isinstance(route, routing.Route):
+                 methods = list(route.methods
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_router_ws_depends_with_override _____________________
+
+    def test_router_ws_depends_with_override():
+        client = TestClient(app)
+        app.dependency_overrides[ws_dependency] = lambda: "Override"
+        with client.websocket_connect("/router-ws-depends/") as websocket:
+>           assert websocket.receive_text() == "Override"
+E           AssertionError: assert 'Socket Dependency' == 'Override'
+E             - Override
+E             + Socket Dependency
+
+../../validation_case/validation_pipeline_fastapi_2_claudesonnet45_full_c4_10_allx3_v1/fastapi/tests/test_ws_router.py:92: AssertionError
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+  /home/env/lib/python3.8/site-packages/aiofiles/os.py:10: DeprecationWarning: "@coroutine" decorator is deprecated since Python 3.8, use "async def" instead
+    def run(*args, loop=None, executor=None, **kwargs):
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_ws_router.py::test_router_ws_depends_with_override - Assert...
+1 failed, 6 warnings in 0.32s
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_router_ws_depends_with_override _____________________
+
+    def test_router_ws_depends_with_override():
+        client = TestClient(app)
+        app.dependency_overrides[ws_dependency] = lambda: "Override"
+        with client.websocket_connect("/router-ws-depends/") as websocket:
+>           assert websocket.receive_text() == "Override"
+E           AssertionError: assert 'Socket Dependency' == 'Override'
+E             - Override
+E             + Socket Dependency
+
+../../validation_case/validation_pipeline_fastapi_2_claudesonnet45_full_c4_10_allx3_v1/fastapi/tests/test_ws_router.py:92: AssertionError
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+  /home/env/lib/python3.8/site-packages/aiofiles/os.py:10: DeprecationWarning: "@coroutine" decorator is deprecated since Python 3.8, use "async def" instead
+    def run(*args, loop=None, executor=None, **kwargs):
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_ws_router.py::test_router_ws_depends_with_override - Assert...
+1 failed, 6 warnings in 0.34s
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_router_ws_depends_with_override _____________________
+
+    def test_router_ws_depends_with_override():
+        client = TestClient(app)
+        app.dependency_overrides[ws_dependency] = lambda: "Override"
+        with client.websocket_connect("/router-ws-depends/") as websocket:
+>           assert websocket.receive_text() == "Override"
+E           AssertionError: assert 'Socket Dependency' == 'Override'
+E             - Override
+E             + Socket Dependency
+
+../../validation_case/validation_pipeline_fastapi_2_claudesonnet45_full_c4_10_allx3_v1/fastapi/tests/test_ws_router.py:92: AssertionError
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+  /home/env/lib/python3.8/site-packages/aiofiles/os.py:10: DeprecationWarning: "@coroutine" decorator is deprecated since Python 3.8, use "async def" instead
+    def run(*args, loop=None, executor=None, **kwargs):
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_ws_router.py::test_router_ws_depends_with_override - Assert...
+1 failed, 6 warnings in 0.34s
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+error: patch failed: fastapi/routing.py:374
+error: fastapi/routing.py: patch does not apply
+
+EXIT_CODE=1
+
+----- CHECK_P0 -----
+error: a/fastapi/routing.py: No such file or directory
+
+EXIT_CODE=1
+
+----- AFTER_TESTS -----
+AFTER_TESTS_NOT_RUN
+APPLY_MODE=none
+APPLY_EXIT_CODE=1
+VALIDATION_STATUS=failed
+FAILURE_TYPE=patch_not_applicable
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

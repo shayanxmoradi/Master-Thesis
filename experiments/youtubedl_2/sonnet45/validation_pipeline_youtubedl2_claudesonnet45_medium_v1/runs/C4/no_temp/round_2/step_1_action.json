@@ -1,0 +1,8 @@
+{
+  "action": "tool",
+  "tool": "search_project",
+  "arguments": {
+    "query": "_parse_mpd_formats",
+    "file_pattern": "*.py"
+  }
+}

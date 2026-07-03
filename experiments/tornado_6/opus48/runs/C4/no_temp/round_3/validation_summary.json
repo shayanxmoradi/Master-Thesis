@@ -1,0 +1,57 @@
+{
+  "case_id": "validation_pipeline_tornado6_claudeopus48_complex_v1",
+  "condition": "C4",
+  "temperature_label": "no_temp",
+  "round_id": 3,
+  "model_requested": "claude-opus-4-8",
+  "validation_status": "failed",
+  "failure_type": "failed_tests",
+  "patch_file": "validation_pipeline_tornado6_claudeopus48_complex_v1_C4_no_temp_round3_patch.diff",
+  "normalized_patch_file": "normalized_patch.diff",
+  "patch_bytes": 870,
+  "normalized_patch_bytes": 872,
+  "patch_format": {
+    "changed": true,
+    "errors": [],
+    "warnings": [],
+    "files": [
+      "tornado/ioloop.py"
+    ],
+    "hunks": 1,
+    "reanchoring": {
+      "changed": false,
+      "hunks_checked": 1,
+      "hunks_reanchored": 0,
+      "warnings": []
+    }
+  },
+  "apply_mode": "default",
+  "apply_exit_code": 0,
+  "before_test_exit_codes": [
+    1,
+    1,
+    1
+  ],
+  "after_test_exit_codes": [
+    1,
+    1,
+    1
+  ],
+  "manual_edit": "none",
+  "code_quality": {
+    "before_pylint_messages": "",
+    "after_pylint_messages": "",
+    "before_smell_count": "",
+    "after_smell_count": "",
+    "before_cc_max": "",
+    "after_cc_max": "",
+    "before_cc_mean": "",
+    "after_cc_mean": "",
+    "before_maintainability_index": "",
+    "after_maintainability_index": "",
+    "before_tests_fail": true,
+    "patch_has_real_code_change": true,
+    "patch_normalized": true,
+    "patch_format_errors": ""
+  }
+}

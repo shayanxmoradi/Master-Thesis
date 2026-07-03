@@ -1,0 +1,33 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -466,7 +466,18 @@
+             if isinstance(route, APIRoute):
+                 combined_responses = {**responses, **route.responses}
+                 self.add_api_route(
+-                    prefix + route.path,
++                    # Use the original path format instead of the possibly overridden
++                    # `path` attribute from a custom `route_class`. Custom route
++                    # classes may change or omit `.path`, but FastAPI's include_router
++                    # depends on the original path format used to create the route.
++                    # Starlette's `Route` stores that in `path_format`; fall back to
++                    # `path` for compatibility with older versions or other routes.
++                    prefix
++                    + (
++                        getattr(route, "path_format", None)
++                        if getattr(route, "path_format", None) is not None
++                        else route.path
++                    ),
+                     route.endpoint,
+                     response_model=route.response_model,
+                     status_code=route.status_code,
+@@ -329,6 +341,6 @@
+                     name=route.name,
+                 )
+             elif isinstance(route, routing.Route):
+-                self.add_route(
+-
+-...[truncated]
++                self.add_route(
++                    prefix + route.path, route.endpoint, methods=route.methods
++                )

@@ -1,0 +1,10 @@
+{
+  "model_requested": "gpt-5.3-codex",
+  "temperature_requested": null,
+  "temperature_sent": false,
+  "attempt": 1,
+  "elapsed_seconds": 2.785,
+  "input_tokens": 2699,
+  "output_tokens": 98,
+  "total_tokens": 2797
+}

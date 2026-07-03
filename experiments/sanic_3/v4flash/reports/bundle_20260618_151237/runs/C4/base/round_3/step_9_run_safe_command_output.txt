@@ -1,0 +1,6 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+sanic/router.py:38:class RouteExists(Exception):
+sanic/router.py:42:class RouteDoesNotExist(Exception):
+sanic/router.py:50:class Router:
+
+EXIT_CODE=0

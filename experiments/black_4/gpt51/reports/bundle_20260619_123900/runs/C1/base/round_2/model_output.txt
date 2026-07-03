@@ -1,0 +1,22 @@
+diff --git a/black.py b/black.py
+index 93f8e9a..e6a8ef2 100755
+--- a/black.py
++++ b/black.py
+@@ -335,7 +335,7 @@ def reformat_many(
+                 write_back=write_back,
+                 mode=mode,
+                 report=report,
+-                loop=loop,
++                loop=loop if not loop.is_closed() else asyncio.new_event_loop(),
+                 executor=executor,
+             )
+         )
+@@ -390,7 +390,7 @@ async def schedule_formatting(
+                 executor, format_file_in_place, src, fast, mode, write_back, lock
+             )
+         ): src
+-        for src in sorted(sources)
++        for src in sorted(sources, key=str)
+     }
+     pending: Iterable[asyncio.Future] = tasks.keys()
+     try:

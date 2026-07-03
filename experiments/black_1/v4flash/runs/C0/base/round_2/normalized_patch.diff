@@ -1,0 +1,6 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -1000 +1000 @@
+-                chang
++                changed = task.result()

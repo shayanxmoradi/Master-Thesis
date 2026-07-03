@@ -1,0 +1,16 @@
+Looking at the test failure, `format_meter(0, 1000, 13)` returns `None`. The call has `n=0, total=1000, elapsed=13, ncols=None`.
+
+When `ncols=None` (default), the code path goes into the `if total:` branch. After computing `full_bar` and `res`, it checks `if ncols:` - but `ncols=None` is falsy, so it falls through without returning anything, giving `None`.
+
+The fix needs to add `return res` after `if ncols: return disp_trim(res, ncols)`. Let me look at the actual file to get the right line numbers.
+
+The issue is clear from the evidence. The `format_meter` function when `total` is set:
+1. Computes `res = bar_format.format(bar=full_bar, **format_dict)`
+2. Does `if ncols: return disp_trim(res, ncols)` 
+3. Falls off without returning `res` when `ncols` is None/falsy
+
+My previous patches are correct but the test still fails. Let me reconsider - maybe the issue is different. The test shows `format_meter(0, 1000, 13)` - n=0, total=1000, elapsed=13. With rate=None and elapsed=13... wait, n=0 so `rate = n/elapsed = 0/13 = 0.0`, which is falsy. `inv_rate = 1/rate if rate else None` = None. `remaining = (total - n) / rate if rate and total else 0` = 0. OK so `remaining_str = '?'` since rate is 0.
+
+Maybe the actual bug is that `format_meter` doesn't return in the `total` block when ncols is None. My patches should work. Let me try with explicit `else: return res`.
+
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/tqdm/std.py b/tqdm/std.py\n--- a/tqdm/std.py\n+++ b/tqdm/std.py\n@@ -404,8 +404,10 @@ class tqdm(Comparable):\n             full_bar = Bar(\n                 frac,\n                 max(1, ncols - disp_len(nobar))\n                 if ncols else 10,\n                 charset=Bar.ASCII if ascii is True else ascii or Bar.UTF)\n             if not _is_ascii(full_bar.charset) and _is_ascii(bar_format):\n                 bar_format = _unicode(bar_format)\n             res = bar_format.format(bar=full_bar, **format_dict)\n-            if ncols:\n-                return disp_trim(res, ncols)\n+            if ncols:\n+                return disp_trim(res, ncols)\n+            else:\n+                return res\n \n         elif bar_format:\n"}}

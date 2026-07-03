@@ -1,0 +1,34 @@
+diff --git a/tornado/websocket.py b/tornado/websocket.py
+--- a/tornado/websocket.py
++++ b/tornado/websocket.py
+@@ -158,6 +158,9 @@
+ 
+ class _WebSocketParams(object):
+     def __init__(
++        self,
++        ping_interval: float = None,
++        ping_timeout: float = None,
+         ping_interval: float = None,
+         ping_timeout: float = None,
+         max_message_size: int = _default_max_message_size,
+@@ -166,6 +169,19 @@
+         self.ping_interval = ping_interval
+         self.ping_timeout = ping_timeout
+         self.max_message_size = max_message_size
++
++        # Normalize compression_options: treat any false-y value as disabled.
++        # This avoids unexpected truthiness issues when the application setting
++        # provides something like an empty list/tuple instead of a dict,
++        # which later users of this attribute assume.
++        if not compression_options:
++            self.compression_options = None
++        elif isinstance(compression_options, dict):
++            self.compression_options = compression_options
++        else:
++            # For backward compatibility, coerce other truthy values to a
++            # minimal dict so they still enable compression without breaking
++            # consumers that expect a mapping.
++            self.compression_options = {}
+-        self.compression_options = compression_options
++        # Keep attribute for external users (after normalization above).
++        # self.compression_options is already set.

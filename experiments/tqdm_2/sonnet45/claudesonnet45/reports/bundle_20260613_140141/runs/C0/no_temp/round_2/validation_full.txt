@@ -1,0 +1,493 @@
+CASE_ID=validation_pipeline_tqdm2_claudesonnet45_medium_v1
+CONDITION=C0
+TEMPERATURE_LABEL=no_temp
+ROUND=2
+MODEL_REQUESTED=claude-sonnet-4-5-20250929
+VALIDATION_DIR=/home/workspace/validation_pipeline_tqdm2_claudesonnet45_medium_v1_claudesonnet4520250929_C0_no_temp_r2/project
+PATCH_ORIGINAL=validation_pipeline_tqdm2_claudesonnet45_medium_v1_C0_no_temp_round2_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "tqdm/std.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 2,
+    "hunks_reanchored": 2,
+    "warnings": []
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/tqdm/std.py b/tqdm/std.py
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -557,6 +557,7 @@ class tqdm(Comparable):
+             if not _is_ascii(full_bar.charset) and _is_ascii(bar_format):
+                 bar_format = _unicode(bar_format)
+             res = bar_format.format(bar=full_bar, **format_dict)
++            return disp_trim(res, ncols) if ncols else res
+             if ncols:
+                 return disp_trim(res, ncols)
+ 
+@@ -572,6 +573,7 @@ class tqdm(Comparable):
+             full_bar = Bar(
+                 0,
+                 max(1, ncols - disp_len(nobar))
+                 if ncols else 10,
+                 charset=Bar.BLANK)
+             res = bar_format.format(bar=full_bar, **format_dict)
++            return disp_trim(res, ncols) if ncols else res
+             if ncols:
+                 return disp_trim(res, ncols)
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/tqdm/std.py b/tqdm/std.py
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -486,6 +486,7 @@ class tqdm(Comparable):
+             if not _is_ascii(full_bar.charset) and _is_ascii(bar_format):
+                 bar_format = _unicode(bar_format)
+             res = bar_format.format(bar=full_bar, **format_dict)
++            return disp_trim(res, ncols) if ncols else res
+             if ncols:
+                 return disp_trim(res, ncols)
+
+@@ -500,8 +500,9 @@ class tqdm(Comparable):
+             full_bar = Bar(
+                 0,
+                 max(1, ncols - disp_len(nobar))
+                 if ncols else 10,
+                 charset=Bar.BLANK)
+             res = bar_format.format(bar=full_bar, **format_dict)
++            return disp_trim(res, ncols) if ncols else res
+             if ncols:
+                 return disp_trim(res, ncols)
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-5.4.3, py-1.8.1, pluggy-0.13.1
+rootdir: /home/workspace/validation_pipeline_tqdm2_claudesonnet45_medium_v1_claudesonnet4520250929_C0_no_temp_r2/project
+collected 1 item
+
+tqdm/tests/tests_tqdm.py F                                               [100%]
+
+=================================== FAILURES ===================================
+______________________________ test_format_meter _______________________________
+
+    def test_format_meter():
+        """Test statistics and progress bar formatting"""
+        try:
+            unich = unichr
+        except NameError:
+            unich = chr
+    
+        format_meter = tqdm.format_meter
+    
+>       assert format_meter(0, 1000, 13) == \
+            "  0%|          | 0/1000 [00:13<?, ?it/s]"
+E       AssertionError: assert None == '  0%|          | 0/1000 [00:13<?, ?it/s]'
+E        +  where None = <function tqdm.format_meter at 0x72a736a121f0>(0, 1000, 13)
+
+../../validation_case/validation_pipeline_tqdm2_claudesonnet45_medium_v1/tqdm/tqdm/tests/tests_tqdm.py:259: AssertionError
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/nose/importer.py:12
+  /home/env/lib/python3.8/site-packages/nose/importer.py:12: DeprecationWarning: the imp module is deprecated in favour of importlib; see the module's documentation for alternative uses
+    from imp import find_module, load_module, acquire_lock, release_lock
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ============================
+FAILED tqdm/tests/tests_tqdm.py::test_format_meter - AssertionError: assert N...
+========================= 1 failed, 1 warning in 0.42s =========================
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-5.4.3, py-1.8.1, pluggy-0.13.1
+rootdir: /home/workspace/validation_pipeline_tqdm2_claudesonnet45_medium_v1_claudesonnet4520250929_C0_no_temp_r2/project
+collected 1 item
+
+tqdm/tests/tests_tqdm.py F                                               [100%]
+
+=================================== FAILURES ===================================
+______________________________ test_format_meter _______________________________
+
+    def test_format_meter():
+        """Test statistics and progress bar formatting"""
+        try:
+            unich = unichr
+        except NameError:
+            unich = chr
+    
+        format_meter = tqdm.format_meter
+    
+>       assert format_meter(0, 1000, 13) == \
+            "  0%|          | 0/1000 [00:13<?, ?it/s]"
+E       AssertionError: assert None == '  0%|          | 0/1000 [00:13<?, ?it/s]'
+E        +  where None = <function tqdm.format_meter at 0x7abea05da1f0>(0, 1000, 13)
+
+../../validation_case/validation_pipeline_tqdm2_claudesonnet45_medium_v1/tqdm/tqdm/tests/tests_tqdm.py:259: AssertionError
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/nose/importer.py:12
+  /home/env/lib/python3.8/site-packages/nose/importer.py:12: DeprecationWarning: the imp module is deprecated in favour of importlib; see the module's documentation for alternative uses
+    from imp import find_module, load_module, acquire_lock, release_lock
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ============================
+FAILED tqdm/tests/tests_tqdm.py::test_format_meter - AssertionError: assert N...
+========================= 1 failed, 1 warning in 0.45s =========================
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-5.4.3, py-1.8.1, pluggy-0.13.1
+rootdir: /home/workspace/validation_pipeline_tqdm2_claudesonnet45_medium_v1_claudesonnet4520250929_C0_no_temp_r2/project
+collected 1 item
+
+tqdm/tests/tests_tqdm.py F                                               [100%]
+
+=================================== FAILURES ===================================
+______________________________ test_format_meter _______________________________
+
+    def test_format_meter():
+        """Test statistics and progress bar formatting"""
+        try:
+            unich = unichr
+        except NameError:
+            unich = chr
+    
+        format_meter = tqdm.format_meter
+    
+>       assert format_meter(0, 1000, 13) == \
+            "  0%|          | 0/1000 [00:13<?, ?it/s]"
+E       AssertionError: assert None == '  0%|          | 0/1000 [00:13<?, ?it/s]'
+E        +  where None = <function tqdm.format_meter at 0x712e6f4081f0>(0, 1000, 13)
+
+../../validation_case/validation_pipeline_tqdm2_claudesonnet45_medium_v1/tqdm/tqdm/tests/tests_tqdm.py:259: AssertionError
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/nose/importer.py:12
+  /home/env/lib/python3.8/site-packages/nose/importer.py:12: DeprecationWarning: the imp module is deprecated in favour of importlib; see the module's documentation for alternative uses
+    from imp import find_module, load_module, acquire_lock, release_lock
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ============================
+FAILED tqdm/tests/tests_tqdm.py::test_format_meter - AssertionError: assert N...
+========================= 1 failed, 1 warning in 0.56s =========================
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+EXIT_CODE=0
+
+----- AFTER_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-5.4.3, py-1.8.1, pluggy-0.13.1
+rootdir: /home/workspace/validation_pipeline_tqdm2_claudesonnet45_medium_v1_claudesonnet4520250929_C0_no_temp_r2/project
+collected 1 item
+
+tqdm/tests/tests_tqdm.py F                                               [100%]
+
+=================================== FAILURES ===================================
+______________________________ test_format_meter _______________________________
+
+    def test_format_meter():
+        """Test statistics and progress bar formatting"""
+        try:
+            unich = unichr
+        except NameError:
+            unich = chr
+    
+        format_meter = tqdm.format_meter
+    
+        assert format_meter(0, 1000, 13) == \
+            "  0%|          | 0/1000 [00:13<?, ?it/s]"
+        # If not implementing any changes to _tqdm.py, set prefix='desc'
+        # or else ": : " will be in output, so assertion should change
+        assert format_meter(0, 1000, 13, ncols=68, prefix='desc: ') == \
+            "desc:   0%|                                | 0/1000 [00:13<?, ?it/s]"
+        assert format_meter(231, 1000, 392) == \
+            " 23%|" + unich(0x2588) * 2 + unich(0x258e) + \
+            "       | 231/1000 [06:32<21:44,  1.70s/it]"
+        assert format_meter(10000, 1000, 13) == \
+            "10000it [00:13, 769.23it/s]"
+        assert format_meter(231, 1000, 392, ncols=56, ascii=True) == \
+            " 23%|" + '#' * 3 + '6' + \
+            "            | 231/1000 [06:32<21:44,  1.70s/it]"
+        assert format_meter(100000, 1000, 13, unit_scale=True, unit='iB') == \
+            "100kiB [00:13, 7.69kiB/s]"
+        assert format_meter(100, 1000, 12, ncols=0, rate=7.33) == \
+            " 10% 100/1000 [00:12<02:02,  7.33it/s]"
+        eq_(
+            # ncols is small, l_bar is too large
+            # l_bar gets chopped
+            # no bar
+            # no r_bar
+            format_meter(0, 1000, 13, ncols=10, bar_format="************{bar:10}$$$$$$$$$$"),
+            "**********"  # 10/12 stars since ncols is 10
+        )
+        eq_(
+            # n_cols allows for l_bar and some of bar
+            # l_bar displays
+            # bar gets chopped
+            # no r_bar
+            format_meter(0, 1000, 13, ncols=20, bar_format="************{bar:10}$$$$$$$$$$"),
+            "************        "  # all 12 stars and 8/10 bar parts
+        )
+        eq_(
+            # n_cols allows for l_bar, bar, and some of r_bar
+            # l_bar displays
+            # bar displays
+            # r_bar gets chopped
+            format_meter(0, 1000, 13, ncols=30, bar_format="************{bar:10}$$$$$$$$$$"),
+            "************          $$$$$$$$"  # all 12 stars and 10 bar parts, but only 8/10 dollar signs
+        )
+        eq_(
+            # left bar contains sone ANSI, make sure we trim it properly when escape is before trim zone
+            format_meter(0, 1000, 13, ncols=10, bar_format="*****\033[22m****\033[0m***{bar:10}$$$$$$$$$$"),
+            "*****\033[22m****\033[0m*\033[0m"  # we only know it has ANSI codes, so we append an END code anyway
+        )
+>       eq_(
+            # left bar contains sone ANSI, make sure we trim it properly when escape is at trim zone
+            format_meter(0, 1000, 13, ncols=10, bar_format="*****\033[22m*****\033[0m**{bar:10}$$$$$$$$$$"),
+            "*****\033[22m*****\033[0m"
+        )
+
+../../validation_case/validation_pipeline_tqdm2_claudesonnet45_medium_v1/tqdm/tqdm/tests/tests_tqdm.py:306: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = '*****\x1b[22m*****\x1b[0m\x1b[0m', b = '*****\x1b[22m*****\x1b[0m'
+msg = None
+
+    def eq_(a, b, msg=None):
+        """Shorthand for 'assert a == b, "%r != %r" % (a, b)
+        """
+        if not a == b:
+>           raise AssertionError(msg or "%r != %r" % (a, b))
+E           AssertionError: '*****\x1b[22m*****\x1b[0m\x1b[0m' != '*****\x1b[22m*****\x1b[0m'
+
+/home/env/lib/python3.8/site-packages/nose/tools/trivial.py:29: AssertionError
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/nose/importer.py:12
+  /home/env/lib/python3.8/site-packages/nose/importer.py:12: DeprecationWarning: the imp module is deprecated in favour of importlib; see the module's documentation for alternative uses
+    from imp import find_module, load_module, acquire_lock, release_lock
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ============================
+FAILED tqdm/tests/tests_tqdm.py::test_format_meter - AssertionError: '*****\x...
+========================= 1 failed, 1 warning in 0.29s =========================
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-5.4.3, py-1.8.1, pluggy-0.13.1
+rootdir: /home/workspace/validation_pipeline_tqdm2_claudesonnet45_medium_v1_claudesonnet4520250929_C0_no_temp_r2/project
+collected 1 item
+
+tqdm/tests/tests_tqdm.py F                                               [100%]
+
+=================================== FAILURES ===================================
+______________________________ test_format_meter _______________________________
+
+    def test_format_meter():
+        """Test statistics and progress bar formatting"""
+        try:
+            unich = unichr
+        except NameError:
+            unich = chr
+    
+        format_meter = tqdm.format_meter
+    
+        assert format_meter(0, 1000, 13) == \
+            "  0%|          | 0/1000 [00:13<?, ?it/s]"
+        # If not implementing any changes to _tqdm.py, set prefix='desc'
+        # or else ": : " will be in output, so assertion should change
+        assert format_meter(0, 1000, 13, ncols=68, prefix='desc: ') == \
+            "desc:   0%|                                | 0/1000 [00:13<?, ?it/s]"
+        assert format_meter(231, 1000, 392) == \
+            " 23%|" + unich(0x2588) * 2 + unich(0x258e) + \
+            "       | 231/1000 [06:32<21:44,  1.70s/it]"
+        assert format_meter(10000, 1000, 13) == \
+            "10000it [00:13, 769.23it/s]"
+        assert format_meter(231, 1000, 392, ncols=56, ascii=True) == \
+            " 23%|" + '#' * 3 + '6' + \
+            "            | 231/1000 [06:32<21:44,  1.70s/it]"
+        assert format_meter(100000, 1000, 13, unit_scale=True, unit='iB') == \
+            "100kiB [00:13, 7.69kiB/s]"
+        assert format_meter(100, 1000, 12, ncols=0, rate=7.33) == \
+            " 10% 100/1000 [00:12<02:02,  7.33it/s]"
+        eq_(
+            # ncols is small, l_bar is too large
+            # l_bar gets chopped
+            # no bar
+            # no r_bar
+            format_meter(0, 1000, 13, ncols=10, bar_format="************{bar:10}$$$$$$$$$$"),
+            "**********"  # 10/12 stars since ncols is 10
+        )
+        eq_(
+            # n_cols allows for l_bar and some of bar
+            # l_bar displays
+            # bar gets chopped
+            # no r_bar
+            format_meter(0, 1000, 13, ncols=20, bar_format="************{bar:10}$$$$$$$$$$"),
+            "************        "  # all 12 stars and 8/10 bar parts
+        )
+        eq_(
+            # n_cols allows for l_bar, bar, and some of r_bar
+            # l_bar displays
+            # bar displays
+            # r_bar gets chopped
+            format_meter(0, 1000, 13, ncols=30, bar_format="************{bar:10}$$$$$$$$$$"),
+            "************          $$$$$$$$"  # all 12 stars and 10 bar parts, but only 8/10 dollar signs
+        )
+        eq_(
+            # left bar contains sone ANSI, make sure we trim it properly when escape is before trim zone
+            format_meter(0, 1000, 13, ncols=10, bar_format="*****\033[22m****\033[0m***{bar:10}$$$$$$$$$$"),
+            "*****\033[22m****\033[0m*\033[0m"  # we only know it has ANSI codes, so we append an END code anyway
+        )
+>       eq_(
+            # left bar contains sone ANSI, make sure we trim it properly when escape is at trim zone
+            format_meter(0, 1000, 13, ncols=10, bar_format="*****\033[22m*****\033[0m**{bar:10}$$$$$$$$$$"),
+            "*****\033[22m*****\033[0m"
+        )
+
+../../validation_case/validation_pipeline_tqdm2_claudesonnet45_medium_v1/tqdm/tqdm/tests/tests_tqdm.py:306: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = '*****\x1b[22m*****\x1b[0m\x1b[0m', b = '*****\x1b[22m*****\x1b[0m'
+msg = None
+
+    def eq_(a, b, msg=None):
+        """Shorthand for 'assert a == b, "%r != %r" % (a, b)
+        """
+        if not a == b:
+>           raise AssertionError(msg or "%r != %r" % (a, b))
+E           AssertionError: '*****\x1b[22m*****\x1b[0m\x1b[0m' != '*****\x1b[22m*****\x1b[0m'
+
+/home/env/lib/python3.8/site-packages/nose/tools/trivial.py:29: AssertionError
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/nose/importer.py:12
+  /home/env/lib/python3.8/site-packages/nose/importer.py:12: DeprecationWarning: the imp module is deprecated in favour of importlib; see the module's documentation for alternative uses
+    from imp import find_module, load_module, acquire_lock, release_lock
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ============================
+FAILED tqdm/tests/tests_tqdm.py::test_format_meter - AssertionError: '*****\x...
+========================= 1 failed, 1 warning in 0.30s =========================
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-5.4.3, py-1.8.1, pluggy-0.13.1
+rootdir: /home/workspace/validation_pipeline_tqdm2_claudesonnet45_medium_v1_claudesonnet4520250929_C0_no_temp_r2/project
+collected 1 item
+
+tqdm/tests/tests_tqdm.py F                                               [100%]
+
+=================================== FAILURES ===================================
+______________________________ test_format_meter _______________________________
+
+    def test_format_meter():
+        """Test statistics and progress bar formatting"""
+        try:
+            unich = unichr
+        except NameError:
+            unich = chr
+    
+        format_meter = tqdm.format_meter
+    
+        assert format_meter(0, 1000, 13) == \
+            "  0%|          | 0/1000 [00:13<?, ?it/s]"
+        # If not implementing any changes to _tqdm.py, set prefix='desc'
+        # or else ": : " will be in output, so assertion should change
+        assert format_meter(0, 1000, 13, ncols=68, prefix='desc: ') == \
+            "desc:   0%|                                | 0/1000 [00:13<?, ?it/s]"
+        assert format_meter(231, 1000, 392) == \
+            " 23%|" + unich(0x2588) * 2 + unich(0x258e) + \
+            "       | 231/1000 [06:32<21:44,  1.70s/it]"
+        assert format_meter(10000, 1000, 13) == \
+            "10000it [00:13, 769.23it/s]"
+        assert format_meter(231, 1000, 392, ncols=56, ascii=True) == \
+            " 23%|" + '#' * 3 + '6' + \
+            "            | 231/1000 [06:32<21:44,  1.70s/it]"
+        assert format_meter(100000, 1000, 13, unit_scale=True, unit='iB') == \
+            "100kiB [00:13, 7.69kiB/s]"
+        assert format_meter(100, 1000, 12, ncols=0, rate=7.33) == \
+            " 10% 100/1000 [00:12<02:02,  7.33it/s]"
+        eq_(
+            # ncols is small, l_bar is too large
+            # l_bar gets chopped
+            # no bar
+            # no r_bar
+            format_meter(0, 1000, 13, ncols=10, bar_format="************{bar:10}$$$$$$$$$$"),
+            "**********"  # 10/12 stars since ncols is 10
+        )
+        eq_(
+            # n_cols allows for l_bar and some of bar
+            # l_bar displays
+            # bar gets chopped
+            # no r_bar
+            format_meter(0, 1000, 13, ncols=20, bar_format="************{bar:10}$$$$$$$$$$"),
+            "************        "  # all 12 stars and 8/10 bar parts
+        )
+        eq_(
+            # n_cols allows for l_bar, bar, and some of r_bar
+            # l_bar displays
+            # bar displays
+            # r_bar gets chopped
+            format_meter(0, 1000, 13, ncols=30, bar_format="************{bar:10}$$$$$$$$$$"),
+            "************          $$$$$$$$"  # all 12 stars and 10 bar parts, but only 8/10 dollar signs
+        )
+        eq_(
+            # left bar contains sone ANSI, make sure we trim it properly when escape is before trim zone
+            format_meter(0, 1000, 13, ncols=10, bar_format="*****\033[22m****\033[0m***{bar:10}$$$$$$$$$$"),
+            "*****\033[22m****\033[0m*\033[0m"  # we only know it has ANSI codes, so we append an END code anyway
+        )
+>       eq_(
+            # left bar contains sone ANSI, make sure we trim it properly when escape is at trim zone
+            format_meter(0, 1000, 13, ncols=10, bar_format="*****\033[22m*****\033[0m**{bar:10}$$$$$$$$$$"),
+            "*****\033[22m*****\033[0m"
+        )
+
+../../validation_case/validation_pipeline_tqdm2_claudesonnet45_medium_v1/tqdm/tqdm/tests/tests_tqdm.py:306: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = '*****\x1b[22m*****\x1b[0m\x1b[0m', b = '*****\x1b[22m*****\x1b[0m'
+msg = None
+
+    def eq_(a, b, msg=None):
+        """Shorthand for 'assert a == b, "%r != %r" % (a, b)
+        """
+        if not a == b:
+>           raise AssertionError(msg or "%r != %r" % (a, b))
+E           AssertionError: '*****\x1b[22m*****\x1b[0m\x1b[0m' != '*****\x1b[22m*****\x1b[0m'
+
+/home/env/lib/python3.8/site-packages/nose/tools/trivial.py:29: AssertionError
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/nose/importer.py:12
+  /home/env/lib/python3.8/site-packages/nose/importer.py:12: DeprecationWarning: the imp module is deprecated in favour of importlib; see the module's documentation for alternative uses
+    from imp import find_module, load_module, acquire_lock, release_lock
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ============================
+FAILED tqdm/tests/tests_tqdm.py::test_format_meter - AssertionError: '*****\x...
+========================= 1 failed, 1 warning in 0.27s =========================
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+APPLY_MODE=default
+APPLY_EXIT_CODE=0
+VALIDATION_STATUS=failed
+FAILURE_TYPE=failed_tests
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

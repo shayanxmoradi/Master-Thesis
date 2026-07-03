@@ -1,0 +1,38 @@
+Looking at the buggy code, I need to identify the issue. The bug appears to be in the `include_router` method where routes from another router are added. Let me examine the full file more carefully.
+
+The truncated part likely contains the `include_router` method. Based on common FastAPI bugs, the issue in routing.py bug #2 is typically about the `include_router` not properly handling the `dependency_overrides_provider` when including routes, or about route callbacks not being properly handled.
+
+Looking at the code more carefully, I can see a potential bug in the `_prepare_response_content` function - when handling a `list`, it doesn't pass `by_alias` to the recursive call:
+
+```python
+elif isinstance(res, list):
+    return [
+        _prepare_response_content(item, exclude_unset=exclude_unset) for item in res
+    ]
+elif isinstance(res, dict):
+    return {
+        k: _prepare_response_content(v, exclude_unset=exclude_unset)
+        for k, v in res.items()
+    }
+```
+
+Both the `list` and `dict` cases don't pass `by_alias` to recursive calls, which means `by_alias` defaults to `True` always in recursive calls - but that's actually the default so it's not a bug per se.
+
+The actual bug is that `by_alias` is not being forwarded in recursive calls for list and dict items in `_prepare_response_content`.
+
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -58,10 +58,12 @@ def _prepare_response_content(
+     elif isinstance(res, list):
+         return [
+-            _prepare_response_content(item, exclude_unset=exclude_unset) for item in res
++            _prepare_response_content(item, by_alias=by_alias, exclude_unset=exclude_unset) for item in res
+         ]
+     elif isinstance(res, dict):
+         return {
+-            k: _prepare_response_content(v, exclude_unset=exclude_unset)
++            k: _prepare_response_content(v, by_alias=by_alias, exclude_unset=exclude_unset)
+             for k, v in res.items()
+         }
+     return res

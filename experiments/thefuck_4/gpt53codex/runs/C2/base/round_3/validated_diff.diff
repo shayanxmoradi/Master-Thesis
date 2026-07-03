@@ -1,0 +1,20 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/thefuck/shells/fish.py b/thefuck/shells/fish.py
+index 471df2a..5874740 100644
+--- a/thefuck/shells/fish.py
++++ b/thefuck/shells/fish.py
+@@ -22,7 +22,11 @@ def _get_aliases(overridden):
+     proc = Popen(['fish', '-ic', 'alias'], stdout=PIPE, stderr=DEVNULL)
+     alias_out = proc.stdout.read().decode('utf-8').strip().split('\n')
+     for alias in alias_out:
+-        name, value = alias.replace('alias ', '', 1).split(' ', 1)
++        alias = alias.strip()
++        if not alias or not alias.startswith('alias '):
++            continue
++        parts = alias.replace('alias ', '', 1).split(' ', 1)
++        name, value = parts if len(parts) == 2 else (parts[0], parts[0])
+         if name not in overridden:
+             aliases[name] = value
+     return aliases
+
+EXIT_CODE=0

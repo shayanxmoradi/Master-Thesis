@@ -1,0 +1,20 @@
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "youtube_dl/utils.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 2,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "read_or_match_failed:youtube_dl/utils.py:TypeError",
+      "no_anchor_match:youtube_dl/utils.py:@@ -22,6 +22,7 @@ import email.header",
+      "read_or_match_failed:youtube_dl/utils.py:TypeError",
+      "no_anchor_match:youtube_dl/utils.py:@@ -223,6 +224,23 @@ def write_json_file(obj, fn):"
+    ]
+  }
+}

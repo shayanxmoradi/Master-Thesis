@@ -1,0 +1,202 @@
+CASE_ID=validation_pipeline_fastapi_2_gpt41nano_full_c4_10_allx3_v4
+CONDITION=C0
+TEMPERATURE_LABEL=t0p7
+ROUND=1
+MODEL_REQUESTED=gpt-4.1-nano
+VALIDATION_DIR=/home/workspace/validation_pipeline_fastapi_2_gpt41nano_full_c4_10_allx3_v4_gpt41nano_C0_t0p7_r1/project
+PATCH_ORIGINAL=validation_pipeline_fastapi_2_gpt41nano_full_c4_10_allx3_v4_C0_t0p7_round1_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "fastapi/routing.py"
+  ],
+  "hunks": 1,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 1,
+    "hunks_reanchored": 1,
+    "warnings": []
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -188,7 +188,11 @@
+     def get_route_handler(self) -> Callable:
+-        return get_request_handler(
+-            dependant=self.dependant,
+-            body_field=self.body_field,
+-            status_code=self.status_code,
+-            response_class=self.response_class or JSONResponse,
+-            response_field=self.secure_cloned_response_field,
+-            response_model_include=self.response_model_include,
+-            response_model_exclude=self.response_model_exclude,
+-            response_model_by_alias=self.response_model_by_alias,
+-            response_model_exclude_unset=self.response_model_exclude_unset,
+-            dependency_overrides_provider=self.dependency_overrides_provider,
+-        )
++        return get_request_handler(
++            dependant=self.dependant,
++            body_field=self.body_field,
++            status_code=self.status_code,
++            response_class=self.response_class or JSONResponse,
++            response_field=self.secure_cloned_response_field,
++            response_model_include=self.response_model_include,
++            response_model_exclude=self.response_model_exclude,
++            response_model_by_alias=self.response_model_by_alias,
++            response_model_exclude_unset=self.response_model_exclude_unset,
++            dependency_overrides_provider=self.dependency_overrides_provider,
++        )
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -344,13 +344,13 @@
+     def get_route_handler(self) -> Callable:
+-        return get_request_handler(
+-            dependant=self.dependant,
+-            body_field=self.body_field,
+-            status_code=self.status_code,
+-            response_class=self.response_class or JSONResponse,
+-            response_field=self.secure_cloned_response_field,
+-            response_model_include=self.response_model_include,
+-            response_model_exclude=self.response_model_exclude,
+-            response_model_by_alias=self.response_model_by_alias,
+-            response_model_exclude_unset=self.response_model_exclude_unset,
+-            dependency_overrides_provider=self.dependency_overrides_provider,
+-        )
++        return get_request_handler(
++            dependant=self.dependant,
++            body_field=self.body_field,
++            status_code=self.status_code,
++            response_class=self.response_class or JSONResponse,
++            response_field=self.secure_cloned_response_field,
++            response_model_include=self.response_model_include,
++            response_model_exclude=self.response_model_exclude,
++            response_model_by_alias=self.response_model_by_alias,
++            response_model_exclude_unset=self.response_model_exclude_unset,
++            dependency_overrides_provider=self.dependency_overrides_provider,
++        )
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_router_ws_depends_with_override _____________________
+
+    def test_router_ws_depends_with_override():
+        client = TestClient(app)
+        app.dependency_overrides[ws_dependency] = lambda: "Override"
+        with client.websocket_connect("/router-ws-depends/") as websocket:
+>           assert websocket.receive_text() == "Override"
+E           AssertionError: assert 'Socket Dependency' == 'Override'
+E             - Override
+E             + Socket Dependency
+
+../../validation_case/validation_pipeline_fastapi_2_gpt41nano_full_c4_10_allx3_v4/fastapi/tests/test_ws_router.py:92: AssertionError
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+  /home/env/lib/python3.8/site-packages/aiofiles/os.py:10: DeprecationWarning: "@coroutine" decorator is deprecated since Python 3.8, use "async def" instead
+    def run(*args, loop=None, executor=None, **kwargs):
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_ws_router.py::test_router_ws_depends_with_override - Assert...
+1 failed, 6 warnings in 0.34s
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_router_ws_depends_with_override _____________________
+
+    def test_router_ws_depends_with_override():
+        client = TestClient(app)
+        app.dependency_overrides[ws_dependency] = lambda: "Override"
+        with client.websocket_connect("/router-ws-depends/") as websocket:
+>           assert websocket.receive_text() == "Override"
+E           AssertionError: assert 'Socket Dependency' == 'Override'
+E             - Override
+E             + Socket Dependency
+
+../../validation_case/validation_pipeline_fastapi_2_gpt41nano_full_c4_10_allx3_v4/fastapi/tests/test_ws_router.py:92: AssertionError
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+  /home/env/lib/python3.8/site-packages/aiofiles/os.py:10: DeprecationWarning: "@coroutine" decorator is deprecated since Python 3.8, use "async def" instead
+    def run(*args, loop=None, executor=None, **kwargs):
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_ws_router.py::test_router_ws_depends_with_override - Assert...
+1 failed, 6 warnings in 0.36s
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_router_ws_depends_with_override _____________________
+
+    def test_router_ws_depends_with_override():
+        client = TestClient(app)
+        app.dependency_overrides[ws_dependency] = lambda: "Override"
+        with client.websocket_connect("/router-ws-depends/") as websocket:
+>           assert websocket.receive_text() == "Override"
+E           AssertionError: assert 'Socket Dependency' == 'Override'
+E             - Override
+E             + Socket Dependency
+
+../../validation_case/validation_pipeline_fastapi_2_gpt41nano_full_c4_10_allx3_v4/fastapi/tests/test_ws_router.py:92: AssertionError
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+  /home/env/lib/python3.8/site-packages/aiofiles/os.py:10: DeprecationWarning: "@coroutine" decorator is deprecated since Python 3.8, use "async def" instead
+    def run(*args, loop=None, executor=None, **kwargs):
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_ws_router.py::test_router_ws_depends_with_override - Assert...
+1 failed, 6 warnings in 0.38s
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+error: patch failed: fastapi/routing.py:344
+error: fastapi/routing.py: patch does not apply
+
+EXIT_CODE=1
+
+----- CHECK_P0 -----
+error: a/fastapi/routing.py: No such file or directory
+
+EXIT_CODE=1
+
+----- AFTER_TESTS -----
+AFTER_TESTS_NOT_RUN
+APPLY_MODE=none
+APPLY_EXIT_CODE=1
+VALIDATION_STATUS=failed
+FAILURE_TYPE=patch_not_applicable
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

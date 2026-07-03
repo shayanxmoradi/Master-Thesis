@@ -1,0 +1,65 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/test/test_InfoExtractor.py b/test/test_InfoExtractor.py
+index 8a372d2c9..7b31d5198 100644
+--- a/test/test_InfoExtractor.py
++++ b/test/test_InfoExtractor.py
+@@ -493,9 +493,20 @@ jwplayer("mediaplayer").setup({"abouttext":"Visit Indie DB","aboutlink":"http:\/
+         _TEST_CASES = [
+             (
+                 # https://github.com/rg3/youtube-dl/issues/13919
++                # Also tests duplicate representation ids, see
++                # https://github.com/rg3/youtube-dl/issues/15111
+                 'float_duration',
+                 'http://unknown/manifest.mpd',
+                 [{
++                    'manifest_url': 'http://unknown/manifest.mpd',
++                    'ext': 'm4a',
++                    'format_id': '318597',
++                    'format_note': 'DASH audio',
++                    'protocol': 'http_dash_segments',
++                    'acodec': 'mp4a.40.2',
++                    'vcodec': 'none',
++                    'tbr': 61.587,
++                }, {
+                     'manifest_url': 'http://unknown/manifest.mpd',
+                     'ext': 'mp4',
+                     'format_id': '318597',
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+index 3b79b8cb4..97216fffd 100644
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -68,6 +68,7 @@ from ..utils import (
+     urljoin,
+     url_basename,
+     xpath_element,
++    try_get,
+     xpath_text,
+     xpath_with_ns,
+ )
+@@ -388,6 +389,24 @@ class InfoExtractor(object):
+         """Getter method for _WORKING."""
+         return cls._WORKING
+ 
++    def __getattr__(self, name):
++        """
++        Backwards-compatible attribute access.
++
++        Some older extractors (or external ones) may still expect utility
++        helpers like `geo_verification_header` or `report_warning` to be
++        available as attributes of InfoExtractor. In newer versions these
++        helpers may be moved/renamed, which would raise AttributeError and
++        break such extractors.  To keep them working we provide fallbacks
++        here when possible, or a no-op implementation otherwise.
++        """
++        if name == 'geo_verification_headers':
++            # keep old attribute name working by delegating to method if present
++            return self.geo_verification_headers()
++        if name == 'try_get':
++            return try_get
++        raise AttributeError('%r object has no attribute %r' % (self.__class__.__name__, name))
++
+     def initialize(self):
+         """Initializes an instance (authentication, etc)."""
+         self._initialize_geo_bypass(self._GEO_COUNTRIES)
+
+EXIT_CODE=0

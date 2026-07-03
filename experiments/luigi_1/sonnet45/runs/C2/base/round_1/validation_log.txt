@@ -1,0 +1,182 @@
+CASE_ID=validation_pipeline_luigi1_claudesonnet45_simple_v1
+CONDITION=C2
+TEMPERATURE_LABEL=base
+ROUND=1
+MODEL_REQUESTED=claude-sonnet-4-5-20250929
+VALIDATION_DIR=/home/workspace/validation_pipeline_luigi1_claudesonnet45_simple_v1_claudesonnet4520250929_C2_base_r1/project
+PATCH_ORIGINAL=validation_pipeline_luigi1_claudesonnet45_simple_v1_C2_base_round1_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "luigi/server.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 2,
+    "hunks_reanchored": 2,
+    "warnings": []
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -114,8 +114,8 @@ class RPCHandler(tornado.web.RequestHandler):
+     def get(self, method):
+         if method not in RPC_METHODS:
+             self.send_error(404)
+             return
+         payload = self.get_argument('data', default="{}")
+         arguments = json.loads(payload)
+ 
+         if hasattr(self._scheduler, method):
+             result = getattr(self._scheduler, method)(**arguments)
+ 
+             if self._cors_config.enabled:
+                 self._handle_cors()
+ 
+-            self.write({"response": result})  # wrap all json response in a dictionary
++            self.write({"response": result})  # wrap all json response in a dictionary  # noqa: E501
+         else:
+             self.send_error(404)
+ 
+@@ -252,7 +252,7 @@ def app(scheduler):
+     settings = {"static_path": os.path.join(os.path.dirname(__file__), "static"),
+                 "unescape": tornado.escape.xhtml_unescape,
+                 "compress_response": True,
+                 }
+     handlers = [
+         (r'/api/(.*)', RPCHandler, {"scheduler": scheduler}),
+         (r'/', RootPathHandler, {'scheduler': scheduler}),
+         (r'/tasklist', AllRunHandler, {'scheduler': scheduler}),
+         (r'/tasklist/(.*?)', SelectedRunHandler, {'scheduler': scheduler}),
+         (r'/history', RecentRunHandler, {'scheduler': scheduler}),
+         (r'/history/by_name/(.*?)', ByNameHandler, {'scheduler': scheduler}),
+         (r'/history/by_id/(.*?)', ByIdHandler, {'scheduler': scheduler}),
+         (r'/history/by_params/(.*?)', ByParamsHandler, {'scheduler': scheduler}),
+-        (r'/metrics', MetricsHandler, {'scheduler': scheduler})
++        (r'/metrics', MetricsHandler, {'scheduler': scheduler}),
+     ]
+     api_app = tornado.web.Application(handlers, **settings)
+     return api_app
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -113,17 +113,17 @@ class RPCHandler(tornado.web.RequestHandler):
+     def get(self, method):
+         if method not in RPC_METHODS:
+             self.send_error(404)
+             return
+         payload = self.get_argument('data', default="{}")
+         arguments = json.loads(payload)
+
+         if hasattr(self._scheduler, method):
+             result = getattr(self._scheduler, method)(**arguments)
+
+             if self._cors_config.enabled:
+                 self._handle_cors()
+
+-            self.write({"response": result})  # wrap all json response in a dictionary
++            self.write({"response": result})  # wrap all json response in a dictionary  # noqa: E501
+         else:
+             self.send_error(404)
+
+@@ -290,17 +290,17 @@ def app(scheduler):
+     settings = {"static_path": os.path.join(os.path.dirname(__file__), "static"),
+                 "unescape": tornado.escape.xhtml_unescape,
+                 "compress_response": True,
+                 }
+     handlers = [
+         (r'/api/(.*)', RPCHandler, {"scheduler": scheduler}),
+         (r'/', RootPathHandler, {'scheduler': scheduler}),
+         (r'/tasklist', AllRunHandler, {'scheduler': scheduler}),
+         (r'/tasklist/(.*?)', SelectedRunHandler, {'scheduler': scheduler}),
+         (r'/history', RecentRunHandler, {'scheduler': scheduler}),
+         (r'/history/by_name/(.*?)', ByNameHandler, {'scheduler': scheduler}),
+         (r'/history/by_id/(.*?)', ByIdHandler, {'scheduler': scheduler}),
+         (r'/history/by_params/(.*?)', ByParamsHandler, {'scheduler': scheduler}),
+-        (r'/metrics', MetricsHandler, {'scheduler': scheduler})
++        (r'/metrics', MetricsHandler, {'scheduler': scheduler}),
+     ]
+     api_app = tornado.web.Application(handlers, **settings)
+     return api_app
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_pipeline_luigi1_claudesonnet45_simple_v1_claudesonnet4520250929_C2_base_r1/project/luigi/server.py", line 284, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_pipeline_luigi1_claudesonnet45_simple_v1_claudesonnet4520250929_C2_base_r1/project/luigi/server.py", line 284, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_pipeline_luigi1_claudesonnet45_simple_v1_claudesonnet4520250929_C2_base_r1/project/luigi/server.py", line 284, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+EXIT_CODE=0
+
+----- AFTER_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_pipeline_luigi1_claudesonnet45_simple_v1_claudesonnet4520250929_C2_base_r1/project/luigi/server.py", line 284, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_pipeline_luigi1_claudesonnet45_simple_v1_claudesonnet4520250929_C2_base_r1/project/luigi/server.py", line 284, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_pipeline_luigi1_claudesonnet45_simple_v1_claudesonnet4520250929_C2_base_r1/project/luigi/server.py", line 284, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+APPLY_MODE=default
+APPLY_EXIT_CODE=0
+VALIDATION_STATUS=failed
+FAILURE_TYPE=failed_tests
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

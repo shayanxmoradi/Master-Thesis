@@ -1,0 +1,14 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -706,6 +706,10 @@ class PeriodicCallback(object):
+         self._timeout = None
+ 
+     def stop(self):
++        if self._timeout is not None:
++            self.io_loop.remove_timeout(self._timeout)
++            self._timeout = None
++        self._running = False
+         self._running = False
+ 
+     def is_running(self):

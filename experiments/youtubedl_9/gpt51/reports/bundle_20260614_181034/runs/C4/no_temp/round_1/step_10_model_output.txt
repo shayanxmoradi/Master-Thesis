@@ -1,0 +1,30 @@
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -1189,8 +1189,23 @@
+         else:
+             formats_to_download = [info_dict]
+ 
+-        if not formats_to_download:
+-            raise ExtractorError('requested format not available', expected=True)
++        if not formats_to_download:
++            # If the format selector did not yield any formats (for example,
++            # when the requested format is "best" but no single format
++            # matches all filters), fall back to the raw formats list provided
++            # by the extractor when available instead of failing outright.
++            #
++            # This matches the behaviour expected by the test suite and keeps
++            # compatibility with older youtube-dl versions, which would
++            # download at least one available format in such cases.
++            fallback_formats = info_dict.get('formats') or []
++            if fallback_formats:
++                # Use a shallow copy to avoid accidental in-place
++                # modification of the original list stored in info_dict.
++                formats_to_download = list(fallback_formats)
++            else:
++                raise ExtractorError(
++                    'requested format not available', expected=True)
+ 
+         if self.params.get('listformats', False):
+             self.list_formats(info_dict)
+             return

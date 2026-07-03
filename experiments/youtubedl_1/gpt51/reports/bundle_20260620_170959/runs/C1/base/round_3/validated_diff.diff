@@ -1,0 +1,16 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+index 027d12785..52e1f26f7 100644
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -901,7 +901,7 @@ def _create_http_connection(ydl_handler, http_class, is_https, *args, **kwargs):
+ 
+ 
+ def handle_youtubedl_headers(headers):
+-    filtered_headers = headers
++    filtered_headers = dict(headers or {})
+ 
+     if 'Youtubedl-no-compression' in filtered_headers:
+         filtered_headers = dict((k, v) for k, v in filtered_headers.items() if k.lower() != 'accept-encoding')
+
+EXIT_CODE=0

@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/black.py b/black.py\n--- a/black.py\n+++ b/black.py\n@@ -120,12 +120,14 @@\n def read_pyproject_toml(\n     ctx: click.Context, param: click.Parameter, value: Union[str, int, bool, None]\n ) -> Optional[str]:\n@@\n \n     Returns the path to a successfully found and read configuration file, None\n     otherwise.\n     \"\"\"\n-    assert not isinstance(value, (int, bool)), \"Invalid parameter type passed\"\n-    if not value:\n+    # ``value`` can legitimately be ``False`` here when the ``--config`` option\n+    # is omitted and Click provides its default. Treat any falsy value the same\n+    # and try to auto-discover ``pyproject.toml`` instead of asserting.\n+    if not value:\n         value = find_pyproject_toml(ctx.params.get(\"src\", ()))\n         if value is None:\n             return None\n \n     try:\n"
+  }
+}

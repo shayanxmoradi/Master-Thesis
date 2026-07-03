@@ -1,0 +1,30 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -553,7 +553,7 @@
+             info_dict, ('title', 'id', 'url', 'formats', 'entries', 'url_transparent', 'version'))
+ 
+         if 'url' not in info_dict and 'formats' not in info_dict and 'entries' not in info_dict:
+-            raise ExtractorError('Did not get any videos', video_id=info_dict.get('id'))
++            raise ExtractorError('Did not get any videos', video_id=info_dict.get('id'), expected=True)
+ 
+         if 'entries' in info_dict:
+             if not isinstance(info_dict['entries'], list):
+@@ -907,7 +907,7 @@
+             for mf in mpd_formats:
+                 self._sort_formats(mf['formats'])
+             info_dict['formats'].extend(mpd_formats)
+-        elif not info_dict.get('formats'):
++        elif not info_dict.get('formats') and not info_dict.get('entries'):
+             mpd_formats = self._extract_mpd_formats(
+                 mpd_url, video_id, mpd_id=mpd_id, fatal=fatal, params={'hls': hls_mpd})
+             if mpd_formats:
+@@ -918,7 +918,7 @@
+                 mpd_url, video_id, mpd_id=mpd_id, fatal=fatal,
+                 params={'hls': hls_mpd}, data=data)
+             info_dict['formats'].extend(mpd_formats)
+-        elif not info_dict.get('formats'):
++        elif not info_dict.get('formats') and not info_dict.get('entries'):
+             mpd_formats = self._extract_mpd_formats(
+                 mpd_url, video_id, mpd_id=mpd_id, fatal=fatal,
+                 params={'hls': hls_mpd}, data=data)

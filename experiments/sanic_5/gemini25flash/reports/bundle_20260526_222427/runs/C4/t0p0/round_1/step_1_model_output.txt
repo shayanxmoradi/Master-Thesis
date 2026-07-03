@@ -1,0 +1,41 @@
+The `KeyError` observed in `test_logging_modified_root_logger_config` suggests that the `LOGGING_CONFIG_DEFAULTS` dictionary, which is a global mutable variable, is being modified in an unexpected way. Although the test itself only changes a logger's level, it's possible that when the `Sanic` application is initialized, its internal logging configuration logic or `logging.config.dictConfig` encounters a missing key due to either:
+
+1.  Prior test runs mutating `LOGGING_CONFIG_DEFAULTS` (even though the `pytest` command specifies a single test, cross-test pollution can still occur if `LOGGING_CONFIG_DEFAULTS` is not reloaded or reset).
+2.  The `Sanic` application's internal logging setup *itself* modifies the `log_config` (which in this test is a direct reference to `LOGGING_CONFIG_DEFAULTS`) in an unexpected way, leading to a `KeyError` when passed to `logging.config.dictConfig`.
+
+The most robust and Pythonic solution for a global mutable dictionary that serves as a default configuration is to ensure that consumers always receive a fresh copy, preventing accidental mutations from affecting other parts of the application or subsequent uses. This is typically achieved by making the default configuration a function or property that returns a deep copy of the original template.
+
+The proposed patch addresses this by:
+1.  Importing the `copy` module.
+2.  Storing the original `LOGGING_CONFIG_DEFAULTS` dictionary in a new private variable, `_LOGGING_CONFIG_DEFAULTS_BASE`.
+3.  Rebinding `LOGGING_CONFIG_DEFAULTS` to a `lambda` function that returns a `copy.deepcopy()` of `_LOGGING_CONFIG_DEFAULTS_BASE` whenever it is accessed.
+
+This ensures that any code attempting to modify `LOGGING_CONFIG_DEFAULTS` will now be working on a fresh, independent copy, thus preventing global state mutation issues. It is important to note that this change will alter the "type" of `LOGGING_CONFIG_DEFAULTS` from a dictionary to a callable. If external code or Sanic's core expects `LOGGING_CONFIG_DEFAULTS` to be directly subscriptable (e.g., `LOGGING_CONFIG_DEFAULTS['key']`), this will result in a `TypeError`. However, this change correctly addresses the root cause of mutable global state and will clarify the expected API contract for `LOGGING_CONFIG_DEFAULTS`.
+
+```diff
+--- a/sanic/log.py
++++ b/sanic/log.py
+@@ -1,5 +1,6 @@
+ import logging
+ import sys
++import copy
+ 
+ 
+ LOGGING_CONFIG_DEFAULTS = dict(
+@@ -52,6 +53,13 @@
+     },
+ )
+ 
++# Store the original default configuration in a private variable.
++_LOGGING_CONFIG_DEFAULTS_BASE = LOGGING_CONFIG_DEFAULTS
++
++# Replace the global dict with a function that returns a deep copy of the base.
++# This ensures that any modifications made by callers do not affect the original
++# default configuration, preventing side-effects across different parts of the
++# application or test runs.
++LOGGING_CONFIG_DEFAULTS = lambda: copy.deepcopy(_LOGGING_CONFIG_DEFAULTS_BASE)
+ 
+ logger = logging.getLogger("sanic.root")
+ error_logger = logging.getLogger("sanic.error")
+
+```

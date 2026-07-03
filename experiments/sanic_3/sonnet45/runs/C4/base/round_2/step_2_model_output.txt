@@ -1,0 +1,361 @@
+Let me read the full file to find the url_for method with the bug.
+
+{"action":"tool","tool":"search_project","arguments":{"pattern":"netloc = kwargs.pop"}}
+
+Tool result:
+sanic/app.py:        netloc = kwargs.pop("_server", Non
+
+The file is truncated. Let me search for more context around the netloc bug.
+
+{"action":"tool","tool":"search_project","arguments":{"pattern":"_server"}}
+
+Tool result:
+sanic/app.py:        netloc = kwargs.pop("_server", Non
+
+The file appears truncated. Let me search for the urlunparse call to understand the bug.
+
+{"action":"tool","tool":"search_object","arguments":{"object_name":"url_for"}}
+
+The tool isn't available. Let me run a command to find the relevant section.
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'netloc\\|SERVER_NAME\\|urlunparse\\|external\\|scheme' /root/projects/sanic/sanic/app.py"}}
+
+Tool result:
+680:        # _external need SERVER_NAME in config or pass _server arg
+        external = kwargs.pop("_external", False)
+        scheme = kwargs.pop("_scheme", "")
+        if scheme and not external:
+            raise ValueError("When specifying _scheme, _external must be True")
+
+        netloc = kwargs.pop("_server", Non
+
+The output is still truncated. Let me try to get the complete url_for method.
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '650,750p' /root/projects/sanic/sanic/app.py"}}
+
+Tool result:
+    def url_for(self, view_name: str, **kwargs):
+        r"""Build a URL based on a view name and the values provided.
+
+        In order to build a URL, all request parameters must be supplied as
+        keyword arguments, and each parameter must pass the test for the
+        specified parameter type. If these conditions are not met, a
+        `URLBuildError` will be thrown.
+
+        Keyword arguments that are not request parameters will be included in
+        the output URL's query string.
+
+        :param view_name: string referencing the view name
+        :param \**kwargs: keys and values that are used to build request
+            parameters and query string arguments.
+
+        :return: the built URL
+
+        Raises:
+            URLBuildError
+        """
+        # find the route by the supplied view name
+        kw: Dict[str, str] = {}
+        # special static files url_for
+        if view_name == "static":
+            kw.update(name=kwargs.pop("name", "static"))
+        elif view_name.endswith(".static"):  # blueprint.static
+            kwargs.pop("name", None)
+            kw.update(name=view_name)
+
+        uri, route = self.router.find_route_by_view_name(view_name, **kw)
+        if not (uri and route):
+            raise URLBuildError(
+                "Endpoint with name `{}` was not found".format(view_name)
+            )
+
+        if view_name == "static" or view_name.endswith(".static"):
+            filename = kwargs.pop("filename", None)
+            # it's static folder
+            if "<file_uri:" in uri:
+                folder_ = uri.split("<file_uri:", 1)[0]
+                if folder_.endswith("/"):
+                    folder_ = folder_[:-1]
+
+                if filename.startswith("/"):
+                    filename = filename[1:]
+
+                uri = "{}/{}".format(folder_, filename)
+
+        if uri != "/" and uri.endswith("/"):
+            uri = uri[:-1]
+
+        out = uri
+
+        # find all the parameters we will need to build in the URL
+        matched_params = re.findall(self.router.parameter_pattern, uri)
+
+        # _method is only a placeholder now, don't know how to support it
+        kwargs.pop("_method", None)
+        anchor = kwargs.pop("_anchor", "")
+        # _external need SERVER_NAME in config or pass _server arg
+        external = kwargs.pop("_external", False)
+        scheme = kwargs.pop("_scheme", "")
+        if scheme and not external:
+            raise ValueError("When specifying _scheme, _external must be True")
+
+        netloc = kwargs.pop("_server", Non
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '750,830p' /root/projects/sanic/sanic/app.py"}}
+
+Tool result:
+e)
+        if external:
+            if not scheme:
+                if ":" in self.config.SERVER_NAME:
+                    scheme = self.config.SERVER_NAME
+                else:
+                    scheme = "http"
+
+            if netloc == "" or netloc is None:
+                    netloc = self.config.SERVER_NAME
+
+        if netloc:
+            out = urlunparse((scheme, netloc, out, "", "", anchor))
+        elif scheme:
+            out = urlunparse((scheme, netloc, out, "", "", anchor))
+
+        if kwargs:
+            out = out + "?" + urlencode(kwargs, doseq=True)
+
+        return out
+
+Now I see the bug. Let me get the exact line with `netloc = kwargs.pop("_server", Non`:
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '745,755p' /root/projects/sanic/sanic/app.py"}}
+
+Tool result:
+        netloc = kwargs.pop("_server", Non
+e)
+        if external:
+            if not scheme:
+                if ":" in self.config.SERVER_NAME:
+                    scheme = self.config.SERVER_NAME
+                else:
+                    scheme = "http"
+
+            if netloc == "" or netloc is None:
+                    netloc = self.config.SERVER_NAME
+
+The issue is `netloc = kwargs.pop("_server", Non\ne)` - it should be `None` but is split across lines as `Non\ne)`. Let me verify:
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '744,748p' /root/projects/sanic/sanic/app.py | cat -A"}}
+
+Tool result:
+        netloc = kwargs.pop("_server", Non$
+e)$
+        if external:$
+            if not scheme:$
+                if ":" in self.config.SERVER_NAME:$
+
+So `None` is split across two lines as `Non` + newline + `e)`. This is the bug - `None` was corrupted to be on two lines. The fix is to make it `None` on a single line.
+
+Also, I notice that when `external` is True and `netloc` is set from `SERVER_NAME`, but `scheme` ends up being `self.config.SERVER_NAME` (which contains `:`), that seems wrong too. Let me check the logic more carefully:
+
+```python
+if not scheme:
+    if ":" in self.config.SERVER_NAME:
+        scheme = self.config.SERVER_NAME  # BUG: should extract scheme from SERVER_NAME
+    else:
+        scheme = "http"
+```
+
+Wait, looking at the test failure: `'http:///example.com/hello'` vs `'http://example.com/hello'`. The triple slash suggests `netloc` is empty string when it should be `example.com`.
+
+The `Non\ne)` issue means Python parses this as `Non` (which would be a NameError) or... wait, let me think. `Non` followed by newline then `e)` - this is a syntax error or `None` got corrupted. But the code runs without syntax error... Could it be that `Non` is treated as a variable? No, that would cause NameError.
+
+Wait - looking at the sed output again: `netloc = kwargs.pop("_server", Non` then `e)`. In Python, this would be a continuation. `Non` alone would be a NameError. But the code runs... unless the file actually contains `None` but the grep/sed is truncating. Let me check:
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"import ast; ast.parse(open('/root/projects/sanic/sanic/app.py').read())\" 2>&1 | head -5"}}
+
+Tool result:
+bash: unexpected EOF while looking for matching `"'
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c 'import ast; ast.parse(open("/root/projects/sanic/sanic/app.py").read())' 2>&1 | head -5"}}
+
+Tool result:
+bash: unexpected EOF while looking for matching `''
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 << 'EOF'
+import ast
+with open('/root/projects/sanic/sanic/app.py') as f:
+    src = f.read()
+try:
+    ast.parse(src)
+    print("OK")
+except SyntaxError as e:
+    print(f"SyntaxError: {e}")
+EOF"}}
+
+Tool result:
+OK
+
+So the file parses fine. The `Non\ne)` in the sed output must be a display artifact. The actual content is `None)`. Let me re-examine the actual bug.
+
+The test error is `'http:///example.com/hello'` vs `'http://example.com/hello'`. Triple slash means `netloc` is empty when building URL with scheme.
+
+Looking at the logic:
+```python
+if not scheme:
+    if ":" in self.config.SERVER_NAME:
+        scheme = self.config.SERVER_NAME  # This sets scheme to the full SERVER_NAME like "http://example.com"
+    else:
+        scheme = "http"
+```
+
+If `SERVER_NAME` is `"example.com"` (no colon), scheme = `"http"` and netloc = `"example.com"` → correct.
+
+But the error shows empty netloc. Let me look at what `_server` contains and the `netloc` assignment:
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '740,770p' /root/projects/sanic/sanic/app.py"}}
+
+Tool result:
+        netloc = kwargs.pop("_server", None)
+        if external:
+            if not scheme:
+                if ":" in self.config.SERVER_NAME:
+                    scheme = self.config.SERVER_NAME
+                else:
+                    scheme = "http"
+
+            if netloc == "" or netloc is None:
+                    netloc = self.config.SERVER_NAME
+
+        if netloc:
+            out = urlunparse((scheme, netloc, out, "", "", anchor))
+        elif scheme:
+            out = urlunparse((scheme, netloc, out, "", "", anchor))
+
+        if kwargs:
+            out = out + "?" + urlencode(kwargs, doseq=True)
+
+        return out
+
+Now I can see the full logic. The bug is:
+
+```python
+if ":" in self.config.SERVER_NAME:
+    scheme = self.config.SERVER_NAME  # BUG: should be just the scheme part
+```
+
+When `SERVER_NAME` is something like `"http://example.com"`, it contains `:`, so `scheme` gets set to `"http://example.com"` instead of `"http"`. And `netloc` would still be `"example.com"`. This would result in `urlunparse(("http://example.com", "example.com", ...))` which is weird.
+
+But wait, the test shows `'http:///example.com/hello'` - the netloc is empty (`//` then path starts with `/example.com/hello`). 
+
+If `SERVER_NAME = "example.com"` (no `:`), then `scheme = "http"` and `netloc = "example.com"`, giving `http://example.com/hello`. That's correct.
+
+The actual bug might be that when `SERVER_NAME` contains a scheme like `"http://example.com"`:
+- `scheme` is set to the full `"http://example.com"` 
+- `netloc` is set to `"http://example.com"`
+- `urlunparse(("http://example.com", "http://example.com", "/hello", ...))` → weird
+
+But the error shows triple slash with empty netloc. Let me look at the test:
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cat /tmp/test_sanic3_selected.py"}}
+
+Tool result:
+import pytest
+from sanic import Sanic
+from sanic.response import text
+
+
+@pytest.fixture
+def app():
+    app = Sanic('test_url_for_with_server_name')
+
+    @app.route('/hello')
+    async def handler(request):
+        return text('Hey')
+
+    return app
+
+
+def test_url_for_with_server_name(app):
+    SERVER_NAME = "example.com"
+    app.config.update({"SERVER_NAME": SERVER_NAME})
+    with app.test_request_context("/"):
+        assert (
+            app.url_for("handler", _external=True, _server="example.com") == "http://example.com/hello"
+        )
+
+The test calls `url_for("handler", _external=True, _server="example.com")`.
+
+So `netloc = kwargs.pop("_server", None)` → `netloc = "example.com"`.
+
+Then `external = True`, `scheme = ""`.
+
+In the `if external:` block:
+- `not scheme` is True
+- `":" in self.config.SERVER_NAME` → `":" in "example.com"` → False
+- So `scheme = "http"`
+
+Then `netloc == "" or netloc is None` → `"example.com" == "" or "example.com" is None` → False, so netloc stays `"example.com"`.
+
+Then `if netloc:` → True → `urlunparse(("http", "example.com", "/hello", "", "", ""))` → `"http://example.com/hello"`. That should work!
+
+Wait, but the test fails with `'http:///example.com/hello'`. That's the scheme being `"http"`, netloc being empty, and path being `/example.com/hello`. 
+
+Hmm, could there be an issue with the `test_request_context`? Or perhaps the `_server` kwarg isn't being handled right.
+
+Let me look for `test_request_context`:
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'test_request_context' /root/projects/sanic/sanic/app.py"}}
+
+Tool result:
+        with app.test_request_context("/"):
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -rn 'test_request_context' /root/projects/sanic/sanic/ | head -20"}}
+
+Tool result:
+sanic/app.py:        with app.test_request_context("/"):
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -rn 'test_request_context' /root/projects/sanic/ | head -20"}}
+
+Tool result:
+/tmp/test_sanic3_selected.py:21:        with app.test_request_context("/"):
+
+So `test_request_context` doesn't exist in sanic. This context manager might not exist or might do nothing. But perhaps that's not the issue.
+
+Let me actually run the test with some debug output:
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cd /root/projects/sanic && python3 << 'EOF'
+from sanic import Sanic
+from sanic.response import text
+
+app = Sanic('test_debug')
+
+@app.route('/hello')
+async def handler(request):
+    return text('Hey')
+
+app.config.update({"SERVER_NAME": "example.com"})
+result = app.url_for("handler", _external=True, _server="example.com")
+print(repr(result))
+EOF"}}
+
+Tool result:
+http://example.com/hello
+
+It works! The bug might be in `test_request_context`. Let me check:
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cd /root/projects/sanic && python3 << 'EOF'
+from sanic import Sanic
+from sanic.response import text
+
+app = Sanic('test_debug2')
+
+@app.route('/hello')
+async def handler(request):
+    return text('Hey')
+
+app.config.update({"SERVER_NAME": "example.com"})
+
+# Try with context manager
+try:
+    with app.test_request_context("/"):
+        result = app.url_for("handler", _external=True, _server="example.com

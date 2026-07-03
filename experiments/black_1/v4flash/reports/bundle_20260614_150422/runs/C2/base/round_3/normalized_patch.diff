@@ -1,0 +1,22 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -315,6 +315,7 @@ def reformat_many(
+     Reformat multiple files using a ProcessPoolExecutor.
+     """
+-    loop = asyncio.get_event_loop()
++    loop = asyncio.new_event_loop()
++    asyncio.set_event_loop(loop)
+     worker_count = os.cpu_count()
+     if sys.platform == "win32":
+         # Work around https://bugs.python.org/issue26903
+@@ -349,7 +350,8 @@ def reformat_many(
+     try:
+         loop.run_until_complete(
+             schedule_formatting(...)
+         )
+     finally:
+-        shutdown(loop)
++        loop.stop()
++        loop.close()
+         executor.shutdown()

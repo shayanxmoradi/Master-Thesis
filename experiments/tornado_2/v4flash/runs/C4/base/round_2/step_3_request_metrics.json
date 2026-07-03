@@ -1,0 +1,11 @@
+{
+  "model_requested": "deepseek-v4-flash",
+  "temperature_requested": null,
+  "temperature_sent": false,
+  "attempt": 1,
+  "elapsed_seconds": 96.732,
+  "input_tokens": 9627,
+  "output_tokens": 441,
+  "total_tokens": 10068,
+  "api_call_mode": "chat_completions_messages"
+}

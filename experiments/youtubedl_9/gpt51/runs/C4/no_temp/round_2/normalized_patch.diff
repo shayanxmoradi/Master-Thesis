@@ -1,0 +1,84 @@
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -2,6 +2,5 @@
+ #!/usr/bin/env python
+ # -*- coding: utf-8 -*-
+-
+ from __future__ import absolute_import, unicode_literals
+
+ import collections
+@@ -1186,8 +1185,8 @@
+
+         formats = list(formats)
+         if not formats:
+             raise ExtractorError('No video formats found', expected=True)
+-
++
+         # We check that all the formats have the same video codec or
+         # that they don't have a video codec at all, otherwise we will
+         # end up with problems when merging videos.
+@@ -1202,26 +1201,41 @@
+         # We check that the original formats are really all there
+         assert all(f in new_formats for f in formats)
+
+         formats = new_formats
+-
+-        # Look for the best format
+-        if 'format' in info_dict:
+-            format_spec = info_dict['format']
+-        else:
+-            format_spec = self.params.get('format', None)
+-
+-        if format_spec is None:
+-            format_spec = 'bestvideo+bestaudio/best'
+-
+-        req_format = self.build_format_selector(format_spec)
+-        formats = list(req_format(formats))
+-
+-        if not formats:
+-            raise ExtractorError('requested format not available',
+-                                 expected=True)
+-
+-        if format_spec in ('best', 'worst', 'bestvideo', 'bestaudio'):
+-            return formats[-1]
+-
+-        raise ExtractorError('requested format not available',
+-                             expected=True)
++
++        # Look for the best format
++        if 'format' in info_dict:
++            format_spec = info_dict['format']
++        else:
++            format_spec = self.params.get('format', None)
++
++        # ``format_spec`` may be a slash separated list of format
++        # selectors, e.g. "18/22/best". The format selector built
++        # below already implements the logic of trying each of these
++        # alternatives and yielding the best matching formats. We only
++        # need to detect the case where *no* format matches at all.
++        if format_spec is None:
++            format_spec = 'bestvideo+bestaudio/best'
++
++        req_format = self.build_format_selector(format_spec)
++        selected_formats = list(req_format(formats))
++
++        # If at least one format satisfies the selector we consider
++        # the request successful and let the caller pick from the
++        # returned list. Older buggy code always interpreted any
++        # complex specification that was not one of the special
++        # strings ('best', 'worst', 'bestvideo', 'bestaudio') as an
++        # error, even when some formats were actually selected. This
++        # resulted in spurious "requested format not available"
++        # failures (see test_youtube_format_selection).
++        if not selected_formats:
++            raise ExtractorError('requested format not available',
++                                 expected=True)
++
++        # Preserve the old behaviour for simple aliases to avoid any
++        # behavioural change for existing callers that rely on a
++        # single Format being returned for these specs.
++        if format_spec in ('best', 'worst', 'bestvideo', 'bestaudio'):
++            return selected_formats[-1]
++
++        return selected_formats

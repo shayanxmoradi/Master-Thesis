@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/sanic/log.py b/sanic/log.py\n--- a/sanic/log.py\n+++ b/sanic/log.py\n@@ -1,5 +1,6 @@\n import logging\n import sys\n+import copy\n \n \n-LOGGING_CONFIG_DEFAULTS = dict(\n+LOGGING_CONFIG_DEFAULTS_BASE = dict(\n     version=1,\n     disable_existing_loggers=False,\n     loggers={\n@@ -52,6 +53,10 @@\n     },\n )\n \n+\n+def get_logging_config_defaults():\n+    return copy.deepcopy(LOGGING_CONFIG_DEFAULTS_BASE)\n+\n+LOGGING_CONFIG_DEFAULTS = get_logging_config_defaults\n+\n \n logger = logging.getLogger(\"sanic.root\")\n error_logger = logging.getLogger(\"sanic.error\")\n"
+  }
+}

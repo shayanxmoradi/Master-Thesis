@@ -1,0 +1,95 @@
+CASE_ID=validation_pipeline_black3_deepseekv4flash_simple_v1
+CONDITION=C4
+TEMPERATURE_LABEL=base
+ROUND=3
+MODEL_REQUESTED=deepseek-v4-flash
+VALIDATION_DIR=/home/workspace/validation_pipeline_black3_deepseekv4flash_simple_v1_deepseekv4flash_C4_base_r3/project
+PATCH_ORIGINAL=validation_pipeline_black3_deepseekv4flash_simple_v1_C4_base_round3_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [
+    "no_unified_diff_found"
+  ],
+  "warnings": [],
+  "files": [],
+  "hunks": 0,
+  "reanchoring": {
+    "changed": false
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '245,265p' black.py"}}
+
+----- NORMALIZED_PATCH_HEAD -----
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_invalid_config_return_code (tests.test_black.BlackTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_black3_deepseekv4flash_simple_v1_deepseekv4flash_C4_base_r3/project/tests/test_black.py", line 1654, in test_invalid_config_return_code
+    self.invokeBlack(args, exit_code=2, ignore_config=False)
+  File "/home/workspace/validation_pipeline_black3_deepseekv4flash_simple_v1_deepseekv4flash_C4_base_r3/project/tests/test_black.py", line 162, in invokeBlack
+    self.assertEqual(result.exit_code, exit_code, msg=runner.stderr_bytes.decode())
+AssertionError: 1 != 2 : Error: Could not open file /tmp/blk_l2r2vhl0.log: Error reading configuration file: [Errno 2] No such file or directory: '/tmp/blk_l2r2vhl0.log'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_invalid_config_return_code (tests.test_black.BlackTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_black3_deepseekv4flash_simple_v1_deepseekv4flash_C4_base_r3/project/tests/test_black.py", line 1654, in test_invalid_config_return_code
+    self.invokeBlack(args, exit_code=2, ignore_config=False)
+  File "/home/workspace/validation_pipeline_black3_deepseekv4flash_simple_v1_deepseekv4flash_C4_base_r3/project/tests/test_black.py", line 162, in invokeBlack
+    self.assertEqual(result.exit_code, exit_code, msg=runner.stderr_bytes.decode())
+AssertionError: 1 != 2 : Error: Could not open file /tmp/blk_nrguzok6.log: Error reading configuration file: [Errno 2] No such file or directory: '/tmp/blk_nrguzok6.log'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_invalid_config_return_code (tests.test_black.BlackTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_black3_deepseekv4flash_simple_v1_deepseekv4flash_C4_base_r3/project/tests/test_black.py", line 1654, in test_invalid_config_return_code
+    self.invokeBlack(args, exit_code=2, ignore_config=False)
+  File "/home/workspace/validation_pipeline_black3_deepseekv4flash_simple_v1_deepseekv4flash_C4_base_r3/project/tests/test_black.py", line 162, in invokeBlack
+    self.assertEqual(result.exit_code, exit_code, msg=runner.stderr_bytes.decode())
+AssertionError: 1 != 2 : Error: Could not open file /tmp/blk_bpu9j80a.log: Error reading configuration file: [Errno 2] No such file or directory: '/tmp/blk_bpu9j80a.log'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.010s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+APPLY_NOT_RUN_NO_REAL_CODE_CHANGE
+----- AFTER_TESTS -----
+AFTER_TESTS_NOT_RUN
+APPLY_MODE=not_run
+APPLY_EXIT_CODE=
+VALIDATION_STATUS=failed
+FAILURE_TYPE=no_effect_patch
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=False

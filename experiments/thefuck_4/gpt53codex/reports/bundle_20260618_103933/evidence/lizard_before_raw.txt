@@ -1,0 +1,32 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+================================================
+  NLOC    CCN   token  PARAM  length  location  
+------------------------------------------------
+       4      3     63      1       4 _get_functions@13-16@thefuck/shells/fish.py
+       9      3     92      1       9 _get_aliases@20-28@thefuck/shells/fish.py
+       7      2     61      1       7 _get_overridden_aliases@32-38@thefuck/shells/fish.py
+      15      2     42      2      16 app_alias@40-55@thefuck/shells/fish.py
+       6      1     32      1       6 get_aliases@57-62@thefuck/shells/fish.py
+       9      4     76      2       9 _expand_aliases@64-72@thefuck/shells/fish.py
+       2      1     14      1       2 _get_history_file_name@74-75@thefuck/shells/fish.py
+       2      1     22      2       2 _get_history_line@77-78@thefuck/shells/fish.py
+       5      2     28      2       5 _script_from_history@80-84@thefuck/shells/fish.py
+       2      1     16      2       2 and_@86-87@thefuck/shells/fish.py
+       2      1     16      2       2 or_@89-90@thefuck/shells/fish.py
+       5      1     23      1       5 how_to_configure@92-96@thefuck/shells/fish.py
+       5      2     31      2       5 put_to_history@98-102@thefuck/shells/fish.py
+       9      3     67      2      10 _put_to_history@104-113@thefuck/shells/fish.py
+1 file analyzed.
+==============================================================
+NLOC    Avg.NLOC  AvgCCN  Avg.token  function_cnt    file
+--------------------------------------------------------------
+     94       5.9     1.9       41.6        14     thefuck/shells/fish.py
+
+===============================================================================================================
+No thresholds exceeded (cyclomatic_complexity > 15 or length > 1000 or nloc > 1000000 or parameter_count > 100)
+==========================================================================================
+Total nloc   Avg.NLOC  AvgCCN  Avg.token   Fun Cnt  Warning cnt   Fun Rt   nloc Rt
+------------------------------------------------------------------------------------------
+        94       5.9     1.9       41.6       14            0      0.00    0.00
+
+EXIT_CODE=0

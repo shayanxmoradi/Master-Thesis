@@ -1,0 +1,13 @@
+Looking at the test `test_get_aliases`, the expected aliases don't include `cd`, `grep`, `ls`, `man` (the default overridden ones), and don't include `fuck`... wait, `fuck` IS expected. Let me analyze.
+
+The test functions list: `cd, fish_config, fuck, funced, funcsave, grep, history, ll, ls, man, math, popd, pushd, ruby`. Expected result excludes `cd`, `grep`, `ls`, `man`. The default overridden set is `{'cd', 'grep', 'ls', 'man', 'open'}`. So that works.
+
+Now `test_from_shell`: `('fuck', 'fish -ic "fuck"')` - fuck is in functions and aliases['fuck']=='fuck', so it goes to the elif branch → `fish -ic "fuck"`. Good.
+
+The bug is in `_get_functions`: the `functions` command in real fish lists each function on its own line. But the issue — the test seems consistent. Let me check `test_get_overridden_aliases`: expects splitting on commas with whitespace stripped. The current code does `alias.strip()`. That works.
+
+Let me look closer — the failing might be in `_get_functions` where `fish_key_reader` appears. Actually `_get_aliases` parses `alias fish_key_reader /usr/bin/fish_key_reader`. The `.replace('alias ', '', 1)` gives `fish_key_reader /usr/bin/fish_key_reader`, split → name=`fish_key_reader`, value=`/usr/bin/fish_key_reader`. Good.
+
+The code shown looks correct against the tests. The bug must be subtle. Let me check git blame area — the `functions` decorator caches `'~/.config/fish/functions'`. Let me check the `cache` util signature.
+
+{"action": "tool", "tool": "search_project", "arguments": {"pattern": "def cache"}}

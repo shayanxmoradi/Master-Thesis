@@ -1,0 +1,10 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -483,6 +483,7 @@ class PollIOLoop(IOLoop):
+         self._waker.close()
+         self.clear_current()
++        self._callbacks.clear()
+ 
+     @gen.coroutine
+     def sleep(self, duration):

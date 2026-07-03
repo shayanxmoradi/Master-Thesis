@@ -1,0 +1,150 @@
+Looking at the test, the issue is that `dependency_overrides_provider` is not being passed to `APIWebSocketRoute` when adding websocket routes through the router. Let me check the relevant section of routing.py.
+
+The test `test_router_ws_depends_with_override` sets `app.dependency_overrides[ws_dependency] = lambda: "Override"` but the websocket route is added via `router.websocket("/router-ws-depends/")`, which goes through the router. The `dependency_overrides_provider` should be the `app` (FastAPI instance), but it seems the `APIWebSocketRoute` isn't getting it properly.
+
+Let me look at the `add_api_websocket_route` and `include_router` methods more carefully.
+{"action":"tool","tool":"read_project_file","arguments":{"path":"fastapi/routing.py"}}
+
+The file was truncated earlier. Let me search for specific sections:
+{"action":"tool","tool":"search_project","arguments":{"pattern":"def include_router"}}
+
+{"action":"tool","tool":"search_project","arguments":{"pattern":"dependency_overrides_provider"}}
+
+Let me read the full file by looking at the truncated part:
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'dependency_overrides_provider\\|add_api_websocket_route\\|APIWebSocketRoute\\|include_router' fastapi/routing.py"}}
+
+Tool result:
+10:    get_body_field,
+11:    get_dependant,
+12:    get_parameterless_sub_dependant,
+13:    solve_dependencies,
+14:)
+15:from fastapi.encoders import DictIntStrAny, SetIntStr, jsonable_encoder
+16:from fastapi.exceptions import RequestValidationError, WebSocketRequestValidationError
+17:from fastapi.logger import logger
+18:from fastapi.openapi.constants import STATUS_CODES_WITH_NO_BODY
+19:from fastapi.utils import (
+20:    PYDANTIC_1,
+21:    create_cloned_field,
+22:    create_response_field,
+23:    generate_operation_id_for_path,
+...
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'dependency_overrides_provider\\|add_api_websocket_route\\|APIWebSocketRoute\\|include_router' fastapi/routing.py"}}
+
+Tool result:
+1:import asyncio
+2:import inspect
+3:from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Type, Union
+4:
+5:from fastapi import params
+6:from fastapi.dependencies.models import Dependant
+7:from fastapi.dependencies.utils import (
+8:    get_body_field,
+9:    get_dependant,
+10:    get_parameterless_sub_dependant,
+11:    solve_dependencies,
+12:)
+13:from fastapi.encoders import DictIntStrAny, SetIntStr, jsonable_encoder
+14:from fastapi.exceptions import RequestValidationError, WebSocketRequestValidationError
+15:from fastapi.logger import logger
+16:from fastapi.openapi.constants import STATUS_CODES_WITH_NO_BODY
+17:from fastapi.utils import (
+18:    PYDANTIC_1,
+19:    create_cloned_field,
+20:    create_response_field,
+21:    generate_operation_id_for_path,
+22:    get_field_info,
+23:    warning_response_model_skip_defaults_deprecated,
+24:)
+...
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '490,620p' fastapi/routing.py"}}
+
+Tool result:
+        self.path = path
+        self.endpoint = endpoint
+        self.name = get_name(endpoint) if name is None else name
+        self.dependant = get_dependant(path=path, call=self.endpoint)
+        self.app = websocket_session(
+            get_websocket_app(
+                dependant=self.dependant,
+                dependency_overrides_provider=dependency_overrides_provider,
+            )
+        )
+        self.path_regex, self.path_format, self.param_convertors = compile_path(path)
+
+
+class APIRoute(routing.Route):
+...
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'def ' fastapi/routing.py"}}
+
+Tool result:
+47:def _prepare_response_content(
+47:def _prepare_response_content(
+64:def _prepare_response_content(
+47:def _prepare_response_content(
+47:def _prepare_response_content(
+47:def _prepare_response_content(
+47:def _prepare_response_content(
+47:def _prepare_response_content(
+47:def _prepare_response_content(
+...
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"wc -l fastapi/routing.py && grep -n 'def ' fastapi/routing.py | head -50"}}
+
+Tool result:
+745
+47:def _prepare_response_content(
+64:def _prepare_response_content(
+...
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+with open('fastapi/routing.py') as f:
+    lines = f.readlines()
+for i, line in enumerate(lines, 1):
+    if 'def ' in line or 'dependency_overrides_provider' in line or 'include_router' in line or 'add_api_websocket' in line:
+        print(i, line.rstrip())
+\""}}
+
+Tool result:
+47:def _prepare_response_content(
+64:def _prepare_response_content(
+...
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cat -n fastapi/routing.py | tail -300"}}
+
+Tool result:
+   446	        )
+   447	
+   448	    def get_route_handler(self) -> Callable:
+   449	        return get_request_handler(
+   448	    def get_route_handler(self) -> Callable:
+   449	        return get_request_handler(
+...
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"awk 'NR>=490 && NR<=745' fastapi/routing.py"}}
+
+Tool result:
+        self.path = path
+        self.endpoint = endpoint
+        self.name = get_name(endpoint) if name is None else name
+        self.dependant = get_dependant(path=path, call=self.endpoint)
+        self.app = websocket_session(
+            get_websocket_app(
+                dependant=self.dependant,
+                dependency_overrides_provider=dependency_overrides_provider,
+            )
+        )
+        self.path_regex, self.path_format, self.param_convertors = compile_path(path)
+...
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 << 'EOF'
+with open('fastapi/routing.py', 'r') as f:
+    content = f.read()
+print(repr(content[15000:]))
+EOF"}}
+
+Tool result:
+'        self.path = path\n        self.endpoint = endpoint\n        self.name = get_name(endpoint) if name is None else name\n        self.dependant = get_dependant(path=path, call=self.endpoint)\n        self.app = websocket_session(\n            get_websocket_app(\n                dependant=self.dependant,\n                dependency_overrides_provider=dependency_overrides_provider,\n            )\n        )\n        self.path_regex, self.path_format, self.param_convertors = compile_path(path)\n\n\nclass APIRoute(routing.Route):\n    def __init__(\n        self,\n        path: str,\n        endpoint: Callable,\n        *,\n        response_model: Type[Any] = None,\n        status_code: int = 200,\n        tags: List[str] = None,\n        dependencies: Sequence[params.Depends] = None,\n        summary: str = None,\n        description: str = None,\n        response_description: str = "Successful Response",\n        responses: Dict[Union[int, str], Dict[str, Any]] = None,\n        deprecated: bool = None,\n        name: str = None,\n        methods: Optional[Union[Set[str], List[str]]] = None,\n        operation_id: str = None,\n        response_model_include: Union[SetIntStr, DictIntStrAny] = None,\n        response_model_exclude: Union[SetIntStr, DictIntStrAny] = set(),\n        response_model_by_alias: bool = True,\n        response_model_exclude_unset: bool = False,\n        include_in_schema: bool = True,\n        response_class: Optional[Type[Response]] = None,\n        dependency_overrides_provider: Any = None,\n        callbacks: Optional[List["APIRoute"]] = None,\n    ) -> None:\n        self.path = path\n        self.endpoint = endpoint\n        self.name = get_name(endpoint) if name is None else name\n        self.path_regex, self.path_format, self.param_convertors = compile_path(path)\n        if methods is None:\n            methods = ["GET"]\n        self.methods = set([method.upper() for method in methods])\n        self.unique_id = generate_operation_id_for_path(\n            name=self.name, path=self.path_format, method=list(methods)[0]\n        )\n        self.response_model = response_model\n        if self.response_model:\n            assert (\n                status_code not in STATUS_CODES_WITH_NO_BODY\n            ), f"Status code {status_code} must not have a response body"\n            response_name = "Response_" + self.unique_id\n            self.response_field = create_response_field(\n                name=response_name, type_=self.response_model\n            )\n            # Create a clone of the field, so that a Pydantic submodel is not returned\n            # as is just because it\'s an instance of a subclass of a more limited class\n            # e.g. UserInDB (containing hashed_password) could be a subclass of User\n            # that doesn\'t have the hashed_password. But because it\'s a subclass, it\n            # would pass the validation and be returned as is.\n            # By being a new field, no inheritance will be passed as is. A new model\n            # will be always created.\n            self.secure_cloned_response_field: Optional[\n                ModelField\n            ] = create_cloned_field(self.response_field)\n        else:\n            self.response_field = None  # type: ignore\n            self.secure_cloned_response_field = None\n        self.status_code = status_code\n        self.tags = tags or []\n        if dependencies:\n            self.dependencies = list(dependencies)\n        else:\n            self.dependencies = []\n        self.summary = summary\n        self.description = description or inspect.cleandoc(self.endpoint.__doc__ or "")\n        # if a "form feed" character (page break) is found in the description text,\n        # truncate description text to the content preceding the first "form feed"\n        self.description = self.description.split("\\f")[0]\n        self.response_description = response_description\n        self.responses = responses or {}\n        response_fields = {}\n        for additional_status_code, response in self.responses.items():\n            assert isinstance(response, dict), "An additional response must be a dict"\n            model = response.get("model")\n            if model:\n                assert (\n                    additional_status_code not in STATUS_CODES_WITH_NO_BODY\n                ), f"Status code {additional_status_code} must not have a response body"\n                response_name = f"Response_{additional_status_code}_{self.unique_id}"\n                response_field = create_response_field(name=response_name, type_=model)\n                response_fields[additional_status_code] = response_field\n        if response_fields:\n            self.response_fields: Dict[Union[int, str], ModelField] = response_fields\n        else:\n            self.response_fields = {}\n        self.deprecated = deprecated\n        self.operation_id = operation_id\n        self.response_model_include = response_model_include\n        self.response_model_exclude = response_model_exclude\n        self.response_model_by_alias = response_model_by_alias\n        self.response_model_exclude_unset = response_model_exclude_unset\n        self.include_in_schema = include_in_schema\n        self.response_class = response_class\n\n        assert callable(endpoint), f"An endpoint must be a callable"\n        self.dependant = get_dependant(path=self.path_format, call=self.endpoint)\n        for depends in self.dependencies[::-1]:\n            self.dependant.dependencies.insert(\n                0,\n                get_parameterless_sub_dependant(depends=depends, path=self.path_format),\n            )\n        self.body_field = get_body_field(dependant=self.dependant, name=self.unique_id)\n        self.dependency_overrides_provider = dependency_overrides_provider\n        self.callbacks = callbacks\n        self.app = request_response(self.get_route_handler())\n\n    def get_route_handler(self) -> Callable:\n        return get_request_handler(\n            dependant=self.dependant,\n            body_field=self.body_field,\n            status_code=self.status_code,\n            response_class=self.response_class or JSONResponse,\n            response_field=self.secure_cloned_response_field,\n            response_model_include=self.response_model_include,\n            response_model_exclude=self.response_model_exclude,\n            response_model_by_alias=self.response_model_by_alias,\n            response_model_exclude_unset=self.response_model_exclude_unset,\n            dependency_overrides_provider=self.dependency_overrides_provider,\n        )\n\n\nclass APIRouter(routing.Router):\n    def __init__(\n        self,\n        routes: List[routing.BaseRoute] = None,\n        redirect_slashes: bool = True,\n        default: ASGIApp = None,\n        dependency_overrides_provider: Any = None,\n        route_class: Type[APIRoute] = APIRoute,\n        default_response_class: Type[Response] = None,\n        on_startup: Sequence[Callable] = None,\n        on_shutdown: Sequence[Callable] = None,\n    ) -> None:\n        super().__init__(\n            routes=routes,\n            redirect_slashes=redirect_slashes,\n            default=default,\n            on_startup=on_startup,\n            on_shutdown=on_shutdown,\n        )\n        self.dependency_overrides_provider = dependency_overrides_provider\n        self.route_class = route_class\n        self.default_response_class = default_response_class\n\n    def add_api_route(\n        self,\n        path: str,\n        endpoint: Callable,\n        *,\n        response_model: Type[Any] = None,\n        status_code: int = 200,\n        tags: List[str] = None,\n        dependencies: Sequence[params.Depends] = None,\n        summary: str = None,\n        description: str = None,\n        response_description: str = "Successful Response",\n        responses: Dict[Union[int, str], Dict[str, Any]] = None,\n        deprecated: bool = None,\n        methods: Optional[Union[Set[str], List[str]]] = None,\n        operation_id: str = None,\n        response_model_include: Union[SetIntStr, DictIntStrAny] = None,\n        response_model_exclude: Union[SetIntStr, D

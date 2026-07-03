@@ -1,0 +1,10 @@
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+index 1234567..abcdefg 100644
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -220,7 +220,7 @@ class HTTP1Connection(httputil.HTTPConnection):
+             if not skip_body:
+                 body_future = self._read_body(
+-                    resp_start_line.code if self.is_client else 0, headers, delegate
++                    start_line.code if self.is_client else 0, headers, delegate
+                 )

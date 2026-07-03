@@ -1,0 +1,4 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+sed: can't read /repo/sanic/app.py: No such file or directory
+
+EXIT_CODE=2

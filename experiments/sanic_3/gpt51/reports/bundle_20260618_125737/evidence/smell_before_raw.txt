@@ -1,0 +1,180 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+{
+  "count": 26,
+  "items": [
+    {
+      "type": "many_arguments",
+      "line": 41,
+      "name": "__init__",
+      "value": 9,
+      "limit": 6
+    },
+    {
+      "type": "many_arguments",
+      "line": 163,
+      "name": "route",
+      "value": 8,
+      "limit": 6
+    },
+    {
+      "type": "many_arguments",
+      "line": 253,
+      "name": "post",
+      "value": 7,
+      "limit": 6
+    },
+    {
+      "type": "many_arguments",
+      "line": 283,
+      "name": "put",
+      "value": 7,
+      "limit": 6
+    },
+    {
+      "type": "many_arguments",
+      "line": 348,
+      "name": "patch",
+      "value": 7,
+      "limit": 6
+    },
+    {
+      "type": "many_arguments",
+      "line": 401,
+      "name": "add_route",
+      "value": 9,
+      "limit": 6
+    },
+    {
+      "type": "long_function",
+      "line": 461,
+      "name": "websocket",
+      "value": 86,
+      "limit": 80
+    },
+    {
+      "type": "many_arguments",
+      "line": 548,
+      "name": "add_websocket_route",
+      "value": 7,
+      "limit": 6
+    },
+    {
+      "type": "many_arguments",
+      "line": 703,
+      "name": "static",
+      "value": 11,
+      "limit": 6
+    },
+    {
+      "type": "long_function",
+      "line": 798,
+      "name": "url_for",
+      "value": 128,
+      "limit": 80
+    },
+    {
+      "type": "many_branches",
+      "line": 798,
+      "name": "url_for",
+      "value": 23,
+      "limit": 12
+    },
+    {
+      "type": "long_function",
+      "line": 937,
+      "name": "handle_request",
+      "value": 124,
+      "limit": 80
+    },
+    {
+      "type": "many_branches",
+      "line": 937,
+      "name": "handle_request",
+      "value": 20,
+      "limit": 12
+    },
+    {
+      "type": "long_function",
+      "line": 1078,
+      "name": "run",
+      "value": 117,
+      "limit": 80
+    },
+    {
+      "type": "many_arguments",
+      "line": 1078,
+      "name": "run",
+      "value": 12,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 1078,
+      "name": "run",
+      "value": 17,
+      "limit": 12
+    },
+    {
+      "type": "long_function",
+      "line": 1200,
+      "name": "create_server",
+      "value": 95,
+      "limit": 80
+    },
+    {
+      "type": "many_arguments",
+      "line": 1200,
+      "name": "create_server",
+      "value": 12,
+      "limit": 6
+    },
+    {
+      "type": "long_function",
+      "line": 1338,
+      "name": "_helper",
+      "value": 115,
+      "limit": 80
+    },
+    {
+      "type": "many_arguments",
+      "line": 1338,
+      "name": "_helper",
+      "value": 14,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 1338,
+      "name": "_helper",
+      "value": 19,
+      "limit": 12
+    },
+    {
+      "type": "broad_except",
+      "line": 1001,
+      "detail": "Exception"
+    },
+    {
+      "type": "broad_except",
+      "line": 1187,
+      "detail": "BaseException"
+    },
+    {
+      "type": "broad_except",
+      "line": 1010,
+      "detail": "Exception"
+    },
+    {
+      "type": "broad_except",
+      "line": 1040,
+      "detail": "BaseException"
+    },
+    {
+      "type": "todo_fixme",
+      "line": 1056,
+      "detail": "# TODO:"
+    }
+  ]
+}
+
+EXIT_CODE=0

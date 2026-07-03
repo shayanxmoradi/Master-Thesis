@@ -1,0 +1,30 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+OFFICIAL_PATCH_SOURCE=bugsinpy
+OFFICIAL_PATCH_APPLIES=YES
+
+EXIT_CODE=0
+
+----- OFFICIAL_PATCH_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+.                                                                        [100%]
+=============================== warnings summary ===============================
+thefuck/shells/generic.py:85
+  /home/workspace/validation_pipeline_thefuck4_claudeopus48_medium_v1_official_patch_check/project/thefuck/shells/generic.py:85: DeprecationWarning: invalid escape sequence \ 
+    splitted = [s.replace("??", "\ ") for s in shlex.split(encoded.replace('\ ', '??'))]
+  /home/workspace/validation_pipeline_thefuck4_claudeopus48_medium_v1_official_patch_check/project/thefuck/shells/generic.py:85: DeprecationWarning: invalid escape sequence \ 
+    splitted = [s.replace("??", "\ ") for s in shlex.split(encoded.replace('\ ', '??'))]
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+1 passed, 2 warnings in 0.25 seconds
+TEST_EXIT_CODE_0=0
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+.                                                                        [100%]
+1 passed in 0.10 seconds
+TEST_EXIT_CODE_1=0
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+.                                                                        [100%]
+1 passed in 0.08 seconds
+TEST_EXIT_CODE_2=0
+
+EXIT_CODE=0

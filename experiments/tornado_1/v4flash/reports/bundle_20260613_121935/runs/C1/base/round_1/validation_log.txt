@@ -1,0 +1,178 @@
+CASE_ID=validation_pipeline_tornado1_deepseekv4flash_medium_v1
+CONDITION=C1
+TEMPERATURE_LABEL=base
+ROUND=1
+MODEL_REQUESTED=deepseek-v4-flash
+VALIDATION_DIR=/home/workspace/validation_pipeline_tornado1_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project
+PATCH_ORIGINAL=validation_pipeline_tornado1_deepseekv4flash_medium_v1_C1_base_round1_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "tornado/websocket.py"
+  ],
+  "hunks": 1,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 1,
+    "hunks_reanchored": 1,
+    "warnings": []
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/tornado/websocket.py b/tornado/websocket.py
+--- a/tornado/websocket.py
++++ b/tornado/websocket.py
+@@ -444,6 +444,14 @@ class WebSocketHandler(tornado.web.RequestHandler):
+         """
+         pass
+ 
++    def on_ws_connection_close(self, close_code: int = None, close_reason: str = None) -> None:
++        """Called by the WebSocket protocol when the connection is closed.
++
++        Sets the close_code and close_reason attributes and calls on_close.
++        """
++        self.close_code = close_code
++
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/tornado/websocket.py b/tornado/websocket.py
+--- a/tornado/websocket.py
++++ b/tornado/websocket.py
+@@ -468,3 +468,10 @@ class WebSocketHandler(tornado.web.RequestHandler):
+         """
+         pass
+
++    def on_ws_connection_close(self, close_code: int = None, close_reason: str = None) -> None:
++        """Called by the WebSocket protocol when the connection is closed.
++
++        Sets the close_code and close_reason attributes and calls on_close.
++        """
++        self.close_code = close_code
++
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+ERROR:tornado.application:Uncaught exception GET /nodelay (127.0.0.1)
+HTTPServerRequest(protocol='http', host='127.0.0.1:40505', method='GET', uri='/nodelay', version='HTTP/1.1', remote_ip='127.0.0.1')
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado1_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/tornado/websocket.py", line 952, in _accept_connection
+    open_result = handler.open(*handler.open_args, **handler.open_kwargs)
+  File "/home/workspace/validation_pipeline_tornado1_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/tornado/test/websocket_test.py", line 203, in open
+    self.set_nodelay(True)
+  File "/home/workspace/validation_pipeline_tornado1_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/tornado/websocket.py", line 561, in set_nodelay
+    assert self.stream is not None
+AssertionError
+======================================================================
+FAIL: test_nodelay (tornado.test.websocket_test.WebSocketTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado1_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/tornado/testing.py", line 98, in __call__
+    result = self.orig_method(*args, **kwargs)
+  File "/home/workspace/validation_pipeline_tornado1_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/tornado/testing.py", line 594, in post_coroutine
+    return self.io_loop.run_sync(
+  File "/home/workspace/validation_pipeline_tornado1_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/tornado/ioloop.py", line 532, in run_sync
+    return future_cell[0].result()
+  File "/home/workspace/validation_pipeline_tornado1_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/tornado/gen.py", line 742, in run
+    yielded = self.gen.send(value)
+  File "/home/workspace/validation_pipeline_tornado1_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/tornado/test/websocket_test.py", line 576, in test_nodelay
+    self.assertEqual(res, "hello")
+AssertionError: None != 'hello'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.019s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+ERROR:tornado.application:Uncaught exception GET /nodelay (127.0.0.1)
+HTTPServerRequest(protocol='http', host='127.0.0.1:33807', method='GET', uri='/nodelay', version='HTTP/1.1', remote_ip='127.0.0.1')
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado1_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/tornado/websocket.py", line 952, in _accept_connection
+    open_result = handler.open(*handler.open_args, **handler.open_kwargs)
+  File "/home/workspace/validation_pipeline_tornado1_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/tornado/test/websocket_test.py", line 203, in open
+    self.set_nodelay(True)
+  File "/home/workspace/validation_pipeline_tornado1_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/tornado/websocket.py", line 561, in set_nodelay
+    assert self.stream is not None
+AssertionError
+======================================================================
+FAIL: test_nodelay (tornado.test.websocket_test.WebSocketTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado1_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/tornado/testing.py", line 98, in __call__
+    result = self.orig_method(*args, **kwargs)
+  File "/home/workspace/validation_pipeline_tornado1_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/tornado/testing.py", line 594, in post_coroutine
+    return self.io_loop.run_sync(
+  File "/home/workspace/validation_pipeline_tornado1_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/tornado/ioloop.py", line 532, in run_sync
+    return future_cell[0].result()
+  File "/home/workspace/validation_pipeline_tornado1_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/tornado/gen.py", line 742, in run
+    yielded = self.gen.send(value)
+  File "/home/workspace/validation_pipeline_tornado1_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/tornado/test/websocket_test.py", line 576, in test_nodelay
+    self.assertEqual(res, "hello")
+AssertionError: None != 'hello'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.034s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+ERROR:tornado.application:Uncaught exception GET /nodelay (127.0.0.1)
+HTTPServerRequest(protocol='http', host='127.0.0.1:43247', method='GET', uri='/nodelay', version='HTTP/1.1', remote_ip='127.0.0.1')
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado1_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/tornado/websocket.py", line 952, in _accept_connection
+    open_result = handler.open(*handler.open_args, **handler.open_kwargs)
+  File "/home/workspace/validation_pipeline_tornado1_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/tornado/test/websocket_test.py", line 203, in open
+    self.set_nodelay(True)
+  File "/home/workspace/validation_pipeline_tornado1_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/tornado/websocket.py", line 561, in set_nodelay
+    assert self.stream is not None
+AssertionError
+======================================================================
+FAIL: test_nodelay (tornado.test.websocket_test.WebSocketTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado1_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/tornado/testing.py", line 98, in __call__
+    result = self.orig_method(*args, **kwargs)
+  File "/home/workspace/validation_pipeline_tornado1_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/tornado/testing.py", line 594, in post_coroutine
+    return self.io_loop.run_sync(
+  File "/home/workspace/validation_pipeline_tornado1_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/tornado/ioloop.py", line 532, in run_sync
+    return future_cell[0].result()
+  File "/home/workspace/validation_pipeline_tornado1_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/tornado/gen.py", line 742, in run
+    yielded = self.gen.send(value)
+  File "/home/workspace/validation_pipeline_tornado1_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/tornado/test/websocket_test.py", line 576, in test_nodelay
+    self.assertEqual(res, "hello")
+AssertionError: None != 'hello'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.015s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+error: patch failed: tornado/websocket.py:468
+error: tornado/websocket.py: patch does not apply
+
+EXIT_CODE=1
+
+----- CHECK_P0 -----
+error: a/tornado/websocket.py: No such file or directory
+
+EXIT_CODE=1
+
+----- AFTER_TESTS -----
+AFTER_TESTS_NOT_RUN
+APPLY_MODE=none
+APPLY_EXIT_CODE=1
+VALIDATION_STATUS=failed
+FAILURE_TYPE=patch_not_applicable
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

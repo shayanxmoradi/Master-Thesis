@@ -1,0 +1,14 @@
+diff --git a/tqdm/contrib/__init__.py b/tqdm/contrib/__init__.py
+--- a/tqdm/contrib/__init__.py
++++ b/tqdm/contrib/__init__.py
+@@ -48,7 +48,8 @@
+     ----------
+     tqdm_class  : [default: tqdm.auto.tqdm].
+     """
+-    kwargs = deepcopy(tqdm_kwargs)
++    # work on a copy so that we don't mutate the original kwargs
++    kwargs = deepcopy(tqdm_kwargs) if tqdm_kwargs else {}
+     tqdm_class = kwargs.pop("tqdm_class", tqdm_auto)
+-    for i in zip(tqdm_class(iter1, **tqdm_kwargs), *iter2plus):
++    for i in zip(tqdm_class(iter1, **kwargs), *iter2plus):
+         yield i

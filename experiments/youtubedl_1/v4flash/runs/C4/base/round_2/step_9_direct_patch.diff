@@ -1,0 +1,7 @@
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -1545,6 +1545,8 @@ def get_filesystem_encoding():
+     encoding = sys.getfilesystemencoding()
++    if encoding is None:
++        encoding = 'utf-8'
+     return encoding

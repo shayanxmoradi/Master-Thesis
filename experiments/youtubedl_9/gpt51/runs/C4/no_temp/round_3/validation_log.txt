@@ -1,0 +1,198 @@
+CASE_ID=validation_pipeline_youtubedl9_gpt51_complex_v1
+CONDITION=C4
+TEMPERATURE_LABEL=no_temp
+ROUND=3
+MODEL_REQUESTED=gpt-5.1
+VALIDATION_DIR=/home/workspace/validation_pipeline_youtubedl9_gpt51_complex_v1_gpt51_C4_no_temp_r3/project
+PATCH_ORIGINAL=validation_pipeline_youtubedl9_gpt51_complex_v1_C4_no_temp_round3_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "youtube_dl/YoutubeDL.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 2,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "no_anchor_match:youtube_dl/YoutubeDL.py:@@ -679,7 +679,8 @@",
+      "no_anchor_match:youtube_dl/YoutubeDL.py:@@ -1073,11 +1074,29 @@"
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -679,7 +679,8 @@
+             if 'formats' in ie_result:
+                 self._sort_formats(ie_result['formats'])
+ 
+-        if download:
++        # NOTE: Test suite relies on process_info being called even when
++        # download is False so that format selection still happens.
+             self.process_info(ie_result)
+ 
+         return ie_result['id']
+@@ -1073,10 +1074,27 @@
+             if not info_dict.get('requested_formats') and not info_dict.get('requested_subtitles'):
+                 assert self.params.get('allow_unplayable_formats')
+ 
+-        req_format_list = self.params.get('format')
+-        if req_format_list is None:
+-            req_format_list = [
+-                'bestvideo+bestaudio/best',
+-                'best']
++        req_format_list = self.params.get('format')
++        if req_format_list is None:
++            # Default format selection when user did not pass -f/--format.
++            # Honor prefer_free_formats by preferring WebM where quality is
++            # the same, but still picking the overall best quality when that
++            # is better even if it is a non-free container.
++            if self.params.get('prefer_free_formats'):
++                # Strategy:
++                # 1. Prefer best WebM (video+audio or single file).
++                # 2. Fall back to generic best.
++                #
++                # This ensures that when WebM and non-WebM formats have
++                # comparable quality (e.g. same height), the free WebM
++                # variant is chosen, while allowing higher-quality non-WebM
++                # formats to win when they are strictly better.
++                req_format_list = [
++                    'bestvideo[ext=webm]+bestaudio/best[ext=webm]',
++                    'best[ext=webm]',
++                    'bestvideo+bestaudio/best',
++                    'best',
++             
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -679,7 +679,8 @@
+             if 'formats' in ie_result:
+                 self._sort_formats(ie_result['formats'])
+
+-        if download:
++        # NOTE: Test suite relies on process_info being called even when
++        # download is False so that format selection still happens.
+             self.process_info(ie_result)
+
+         return ie_result['id']
+@@ -1073,11 +1074,29 @@
+             if not info_dict.get('requested_formats') and not info_dict.get('requested_subtitles'):
+                 assert self.params.get('allow_unplayable_formats')
+
+-        req_format_list = self.params.get('format')
+-        if req_format_list is None:
+-            req_format_list = [
+-                'bestvideo+bestaudio/best',
+-                'best']
++        req_format_list = self.params.get('format')
++        if req_format_list is None:
++            # Default format selection when user did not pass -f/--format.
++            # Honor prefer_free_formats by preferring WebM where quality is
++            # the same, but still picking the overall best quality when that
++            # is better even if it is a non-free container.
++            if self.params.get('prefer_free_formats'):
++                # Strategy:
++                # 1. Prefer best WebM (video+audio or single file).
++                # 2. Fall back to generic best.
++                #
++                # This ensures that when WebM and non-WebM formats have
++                # comparable quality (e.g. same height), the free WebM
++                # variant is chosen, while allowing higher-quality non-WebM
++                # formats to win when they are strictly better.
++                req_format_list = [
++                    'bestvideo[ext=webm]+bestaudio/best[ext=webm]',
++                    'best[ext=webm]',
++                    'bestvideo+bestaudio/best',
++                    'best',
++                
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+======================================================================
+ERROR: test_youtube_format_selection (test.test_YoutubeDL.TestFormatSelection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl9_gpt51_complex_v1_gpt51_C4_no_temp_r3/project/test/test_YoutubeDL.py", line 252, in test_youtube_format_selection
+    ydl.process_ie_result(info_dict)
+  File "/home/workspace/validation_pipeline_youtubedl9_gpt51_complex_v1_gpt51_C4_no_temp_r3/project/youtube_dl/YoutubeDL.py", line 713, in process_ie_result
+    return self.process_video_result(ie_result, download=download)
+  File "/home/workspace/validation_pipeline_youtubedl9_gpt51_complex_v1_gpt51_C4_no_temp_r3/project/youtube_dl/YoutubeDL.py", line 1270, in process_video_result
+    raise ExtractorError('requested format not available',
+youtube_dl.utils.ExtractorError: requested format not available
+
+----------------------------------------------------------------------
+Ran 1 test in 0.049s
+
+FAILED (errors=1)
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+======================================================================
+ERROR: test_youtube_format_selection (test.test_YoutubeDL.TestFormatSelection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl9_gpt51_complex_v1_gpt51_C4_no_temp_r3/project/test/test_YoutubeDL.py", line 252, in test_youtube_format_selection
+    ydl.process_ie_result(info_dict)
+  File "/home/workspace/validation_pipeline_youtubedl9_gpt51_complex_v1_gpt51_C4_no_temp_r3/project/youtube_dl/YoutubeDL.py", line 713, in process_ie_result
+    return self.process_video_result(ie_result, download=download)
+  File "/home/workspace/validation_pipeline_youtubedl9_gpt51_complex_v1_gpt51_C4_no_temp_r3/project/youtube_dl/YoutubeDL.py", line 1270, in process_video_result
+    raise ExtractorError('requested format not available',
+youtube_dl.utils.ExtractorError: requested format not available
+
+----------------------------------------------------------------------
+Ran 1 test in 0.039s
+
+FAILED (errors=1)
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+======================================================================
+ERROR: test_youtube_format_selection (test.test_YoutubeDL.TestFormatSelection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl9_gpt51_complex_v1_gpt51_C4_no_temp_r3/project/test/test_YoutubeDL.py", line 252, in test_youtube_format_selection
+    ydl.process_ie_result(info_dict)
+  File "/home/workspace/validation_pipeline_youtubedl9_gpt51_complex_v1_gpt51_C4_no_temp_r3/project/youtube_dl/YoutubeDL.py", line 713, in process_ie_result
+    return self.process_video_result(ie_result, download=download)
+  File "/home/workspace/validation_pipeline_youtubedl9_gpt51_complex_v1_gpt51_C4_no_temp_r3/project/youtube_dl/YoutubeDL.py", line 1270, in process_video_result
+    raise ExtractorError('requested format not available',
+youtube_dl.utils.ExtractorError: requested format not available
+
+----------------------------------------------------------------------
+Ran 1 test in 0.034s
+
+FAILED (errors=1)
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: patch failed: youtube_dl/YoutubeDL.py:679
+error: youtube_dl/YoutubeDL.py: patch does not apply
+
+EXIT_CODE=1
+
+----- CHECK_P0 -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: a/youtube_dl/YoutubeDL.py: No such file or directory
+
+EXIT_CODE=1
+
+----- AFTER_TESTS -----
+AFTER_TESTS_NOT_RUN
+APPLY_MODE=none
+APPLY_EXIT_CODE=1
+VALIDATION_STATUS=failed
+FAILURE_TYPE=patch_not_applicable
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

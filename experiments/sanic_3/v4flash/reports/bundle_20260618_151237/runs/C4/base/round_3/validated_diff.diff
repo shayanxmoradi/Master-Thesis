@@ -1,0 +1,16 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/sanic/app.py b/sanic/app.py
+index abdd36fb..117e0a00 100644
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -863,6 +863,8 @@ class Sanic:
+         netloc = kwargs.pop("_server", None)
+         if netloc is None and external:
+             netloc = self.config.get("SERVER_NAME", "")
++        if external and not netloc:
++            netloc = route.host or ""
+ 
+         if external:
+             if not scheme:
+
+EXIT_CODE=0

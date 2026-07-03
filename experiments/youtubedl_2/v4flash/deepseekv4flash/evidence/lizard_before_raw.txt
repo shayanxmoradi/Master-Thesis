@@ -1,0 +1,159 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+================================================
+  NLOC    CCN   token  PARAM  length  location  
+------------------------------------------------
+       4      1     26      2       5 __init__@361-365@youtube_dl/extractor/common.py
+       4      2     40      2       9 suitable@368-376@youtube_dl/extractor/common.py
+       6      2     49      2       6 _match_id@379-384@youtube_dl/extractor/common.py
+       2      1     10      1       3 working@387-389@youtube_dl/extractor/common.py
+       5      2     30      1       6 initialize@391-396@youtube_dl/extractor/common.py
+      14      8    108      2      33 _initialize_geo_bypass@398-430@youtube_dl/extractor/common.py
+      19      8    107      2      20 extract@432-451@youtube_dl/extractor/common.py
+      14      7     93      2      14 __maybe_fake_ip_and_retry@453-466@youtube_dl/extractor/common.py
+       2      1     13      2       3 set_downloader@468-470@youtube_dl/extractor/common.py
+       2      1      7      1       3 _real_initialize@472-474@youtube_dl/extractor/common.py
+       2      1      9      2       3 _real_extract@476-478@youtube_dl/extractor/common.py
+       2      1     18      1       3 ie_key@481-483@youtube_dl/extractor/common.py
+       2      1     20      1       2 IE_NAME@486-487@youtube_dl/extractor/common.py
+      32     14    249      9      41 _request_webpage@489-529@youtube_dl/extractor/common.py
+       9      3    129     10      12 _download_webpage_handle@531-542@youtube_dl/extractor/common.py
+      14      4     81      2      15 _guess_encoding_from_content@545-559@youtube_dl/extractor/common.py
+      27      8    135      2      27 __check_blocked@561-587@youtube_dl/extractor/common.py
+      31      9    290      9      36 _webpage_read_content@589-624@youtube_dl/extractor/common.py
+      17      5    137     12      18 _download_webpage@626-643@youtube_dl/extractor/common.py
+      12      2    102     11      13 _download_xml@645-657@youtube_dl/extractor/common.py
+      11      4     73      5      11 _parse_xml@659-669@youtube_dl/extractor/common.py
+      12      3    106     11      12 _download_json@671-682@youtube_dl/extractor/common.py
+      11      4     70      5      11 _parse_json@684-694@youtube_dl/extractor/common.py
+       4      2     40      3       4 report_warning@696-699@youtube_dl/extractor/common.py
+       2      1     24      2       3 to_screen@701-703@youtube_dl/extractor/common.py
+       2      1     16      2       3 report_extraction@705-707@youtube_dl/extractor/common.py
+       2      1     16      2       3 report_download_webpage@709-711@youtube_dl/extractor/common.py
+       2      1     12      1       3 report_age_confirmation@713-715@youtube_dl/extractor/common.py
+       2      1     12      1       3 report_login@717-719@youtube_dl/extractor/common.py
+       4      1     18      1       4 raise_login_required@722-725@youtube_dl/extractor/common.py
+       2      1     20      2       2 raise_geo_restricted@728-729@youtube_dl/extractor/common.py
+       9      3     59      4      11 url_result@733-743@youtube_dl/extractor/common.py
+       6      3     67      6       6 playlist_from_matches@745-750@youtube_dl/extractor/common.py
+      10      4     58      4      11 playlist_result@753-763@youtube_dl/extractor/common.py
+      24     13    183      8      33 _search_regex@765-797@youtube_dl/extractor/common.py
+       6      2     64      8       9 _html_search_regex@799-807@youtube_dl/extractor/common.py
+      17      5    107      2      19 _get_netrc_login_info@809-827@youtube_dl/extractor/common.py
+      10      3     77      4      22 _get_login_info@829-850@youtube_dl/extractor/common.py
+       7      3     49      2      15 _get_tfa_info@852-866@youtube_dl/extractor/common.py
+       9      1     49      1       9 _og_regexes@870-878@youtube_dl/extractor/common.py
+       1      1     15      1       4 _meta_regex@881-884@youtube_dl/extractor/common.py
+      12      5    100      5      12 _og_search_property@886-897@youtube_dl/extractor/common.py
+       2      1     28      3       2 _og_search_thumbnail@899-900@youtube_dl/extractor/common.py
+       2      1     26      3       2 _og_search_description@902-903@youtube_dl/extractor/common.py
+       2      1     22      3       2 _og_search_title@905-906@youtube_dl/extractor/common.py
+       5      2     60      5       5 _og_search_video_url@908-912@youtube_dl/extractor/common.py
+       2      1     22      3       2 _og_search_url@914-915@youtube_dl/extractor/common.py
+       8      4     82      6       8 _html_search_meta@917-924@youtube_dl/extractor/common.py
+       2      1     18      2       2 _dc_search_uploader@926-927@youtube_dl/extractor/common.py
+       6      2     24      2       7 _rta_search@929-935@youtube_dl/extractor/common.py
+      12      2     58      2      15 _media_rating_search@937-951@youtube_dl/extractor/common.py
+      12      2     58      2      15 _family_friendly_search@953-967@youtube_dl/extractor/common.py
+       3      1     18      2       3 _twitter_search_player@969-971@youtube_dl/extractor/common.py
+       9      4     93      5      12 _search_json_ld@973-984@youtube_dl/extractor/common.py
+      15      2    152      1      15 _json_ld.extract_video_object@997-1011@youtube_dl/extractor/common.py
+      42     21    378      5      58 _json_ld@986-1043@youtube_dl/extractor/common.py
+      14      7    101      1      14 _hidden_inputs@1046-1059@youtube_dl/extractor/common.py
+       5      1     37      3       5 _form_hidden_inputs@1061-1065@youtube_dl/extractor/common.py
+      58     30    558      1      64 _sort_formats._formats_key@1077-1140@youtube_dl/extractor/common.py
+       8      6     75      3      75 _sort_formats@1067-1141@youtube_dl/extractor/common.py
+       7      3     56      3       7 _check_formats@1143-1149@youtube_dl/extractor/common.py
+       8      3     49      1       8 _remove_duplicate_formats@1152-1159@youtube_dl/extractor/common.py
+      13      5    102      5      14 _is_valid_url@1161-1174@youtube_dl/extractor/common.py
+       5      2     25      1       6 http_scheme@1176-1181@youtube_dl/extractor/common.py
+       9      4     46      3       9 _proto_relative_url@1183-1191@youtube_dl/extractor/common.py
+       6      2     46      4       6 _sleep@1193-1198@youtube_dl/extractor/common.py
+       3      1     39      6       3 _extract_f4m_formats@1200-1202@youtube_dl/extractor/common.py
+       3      1     41      7       3 _parse_f4m_formats@1218-1220@youtube_dl/extractor/common.py
+      10      2     71      5      10 _m3u8_meta_format@1316-1325@youtube_dl/extractor/common.py
+      16      4    116     11      19 _extract_m3u8_formats@1327-1345@youtube_dl/extractor/common.py
+      26      9    170      1      27 _parse_m3u8_formats.extract_media@1390-1416@youtube_dl/extractor/common.py
+      12      5     59      0      18 _parse_m3u8_formats.build_stream_name@1418-1435@youtube_dl/extractor/common.py
+      77     23    490      8     158 _parse_m3u8_formats@1347-1504@youtube_dl/extractor/common.py
+      10      5     64      2      10 _xpath_ns@1507-1516@youtube_dl/extractor/common.py
+       8      2     77      6      11 _extract_smil_formats@1518-1528@youtube_dl/extractor/common.py
+       5      2     54      5       5 _extract_smil_info@1530-1534@youtube_dl/extractor/common.py
+       4      1     38      5       4 _download_smil@1536-1539@youtube_dl/extractor/common.py
+      35     13    269      5      39 _parse_smil@1541-1579@youtube_dl/extractor/common.py
+       3      1     25      2       3 _parse_smil_namespace@1581-1583@youtube_dl/extractor/common.py
+      84     28    568      7      93 _parse_smil_formats@1585-1677@youtube_dl/extractor/common.py
+      15      9    140      4      15 _parse_smil_subtitles@1679-1693@youtube_dl/extractor/common.py
+       7      2     48      4       7 _extract_xspf_playlist@1695-1701@youtube_dl/extractor/common.py
+      31      3    222      3      34 _parse_xspf@1703-1736@youtube_dl/extractor/common.py
+      13      4    106      8      14 _extract_mpd_formats@1738-1751@youtube_dl/extractor/common.py
+       2      1     14      1       2 _parse_mpd_formats._add_ns@1766-1767@youtube_dl/extractor/common.py
+       2      1     18      1       2 _parse_mpd_formats.is_drm_protected@1769-1770@youtube_dl/extractor/common.py
+      24      7    175      1      25 _parse_mpd_formats._parse_mpd_formats.extract_multisegment_info.extract_common@1778-1802@youtube_dl/extractor/common.py
+       4      2     33      1       4 _parse_mpd_formats._parse_mpd_formats.extract_multisegment_info.extract_Initialization@1804-1807@youtube_dl/extractor/common.py
+      24      7    139      2      57 _parse_mpd_formats.extract_multisegment_info@1772-1828@youtube_dl/extractor/common.py
+       7      1     75      2       7 _parse_mpd_formats.prepare_template@1887-1893@youtube_dl/extractor/common.py
+       2      2     19      1       2 _parse_mpd_formats.location_key@1909-1910@youtube_dl/extractor/common.py
+      10      1     48      0      10 _parse_mpd_formats.add_segment_url@1942-1951@youtube_dl/extractor/common.py
+     155     45   1071      6     270 _parse_mpd_formats@1753-2022@youtube_dl/extractor/common.py
+      11      4     87      7      12 _extract_ism_formats@2024-2035@youtube_dl/extractor/common.py
+      78     24    619      4      94 _parse_ism_formats@2037-2130@youtube_dl/extractor/common.py
+       2      1     14      1       2 _parse_html5_media_entries.absolute_url@2133-2134@youtube_dl/extractor/common.py
+      10      3     55      1      10 _parse_html5_media_entries.parse_content_type@2136-2145@youtube_dl/extractor/common.py
+      20      5    124      3      20 _parse_html5_media_entries._media_formats@2147-2166@youtube_dl/extractor/common.py
+      52     16    382      8      93 _parse_html5_media_entries@2132-2224@youtube_dl/extractor/common.py
+      22      6    202      4      22 _extract_akamai_formats@2226-2247@youtube_dl/extractor/common.py
+       5      2     24      1       5 _extract_wowza_formats.manifest_url@2257-2261@youtube_dl/extractor/common.py
+      45      9    330      5      51 _extract_wowza_formats@2249-2299@youtube_dl/extractor/common.py
+      14      4     68      4      14 _find_jwplayer_data@2301-2314@youtube_dl/extractor/common.py
+       5      1     44      5       5 _extract_jwplayer_data@2316-2320@youtube_dl/extractor/common.py
+      50     18    402      8      64 _parse_jwplayer_data@2322-2385@youtube_dl/extractor/common.py
+      61     19    403      7      66 _parse_jwplayer_formats@2387-2452@youtube_dl/extractor/common.py
+       4      1     31      2       5 _live_title@2454-2458@youtube_dl/extractor/common.py
+      11      4     76      5      11 _int@2460-2470@youtube_dl/extractor/common.py
+       9      3     59      5       9 _float@2472-2480@youtube_dl/extractor/common.py
+       7      1     95     11       7 _set_cookie@2482-2488@youtube_dl/extractor/common.py
+       4      1     36      2       5 _get_cookies@2490-2494@youtube_dl/extractor/common.py
+      13      5     98      2      13 get_testcases@2496-2508@youtube_dl/extractor/common.py
+      11      5     78      2      14 is_suitable@2510-2523@youtube_dl/extractor/common.py
+       5      3     52      3       5 extract_subtitles@2525-2529@youtube_dl/extractor/common.py
+       2      1     16      3       2 _get_subtitles@2531-2532@youtube_dl/extractor/common.py
+       5      4     51      2       7 _merge_subtitle_items@2535-2541@youtube_dl/extractor/common.py
+       5      2     47      3       6 _merge_subtitles@2544-2549@youtube_dl/extractor/common.py
+       5      3     52      3       5 extract_automatic_captions@2551-2555@youtube_dl/extractor/common.py
+       2      1     16      3       2 _get_automatic_captions@2557-2558@youtube_dl/extractor/common.py
+       5      4     65      3       5 mark_watched@2560-2564@youtube_dl/extractor/common.py
+       2      1     16      3       2 _mark_watched@2566-2567@youtube_dl/extractor/common.py
+       6      2     32      1       6 geo_verification_headers@2569-2574@youtube_dl/extractor/common.py
+       2      1     36      2       2 _generic_id@2576-2577@youtube_dl/extractor/common.py
+       2      1     25      2       2 _generic_title@2579-2580@youtube_dl/extractor/common.py
+       2      1     12      1       2 _make_valid_url@2591-2592@youtube_dl/extractor/common.py
+       2      1     23      2       2 suitable@2595-2596@youtube_dl/extractor/common.py
+      18      6    144      2      19 _real_extract@2598-2616@youtube_dl/extractor/common.py
+       2      1     15      3       3 _get_n_results@2618-2620@youtube_dl/extractor/common.py
+       2      1      9      1       2 SEARCH_KEY@2623-2624@youtube_dl/extractor/common.py
+1 file analyzed.
+==============================================================
+NLOC    Avg.NLOC  AvgCCN  Avg.token  function_cnt    file
+--------------------------------------------------------------
+   1899      13.4     4.6      101.2       129     youtube_dl/extractor/common.py
+
+===========================================================================================================
+!!!! Warnings (cyclomatic_complexity > 15 or length > 1000 or nloc > 1000000 or parameter_count > 100) !!!!
+================================================
+  NLOC    CCN   token  PARAM  length  location  
+------------------------------------------------
+      42     21    378      5      58 _json_ld@986-1043@youtube_dl/extractor/common.py
+      58     30    558      1      64 _sort_formats._formats_key@1077-1140@youtube_dl/extractor/common.py
+      77     23    490      8     158 _parse_m3u8_formats@1347-1504@youtube_dl/extractor/common.py
+      84     28    568      7      93 _parse_smil_formats@1585-1677@youtube_dl/extractor/common.py
+     155     45   1071      6     270 _parse_mpd_formats@1753-2022@youtube_dl/extractor/common.py
+      78     24    619      4      94 _parse_ism_formats@2037-2130@youtube_dl/extractor/common.py
+      52     16    382      8      93 _parse_html5_media_entries@2132-2224@youtube_dl/extractor/common.py
+      50     18    402      8      64 _parse_jwplayer_data@2322-2385@youtube_dl/extractor/common.py
+      61     19    403      7      66 _parse_jwplayer_formats@2387-2452@youtube_dl/extractor/common.py
+==========================================================================================
+Total nloc   Avg.NLOC  AvgCCN  Avg.token   Fun Cnt  Warning cnt   Fun Rt   nloc Rt
+------------------------------------------------------------------------------------------
+      1899      13.4     4.6      101.2      129            9      0.07    0.38
+
+EXIT_CODE=0

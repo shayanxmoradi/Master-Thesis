@@ -1,0 +1,15 @@
+Looking at the test `test_get_aliases`, the expected aliases do NOT include `cd`, `grep`, `ls`, `man` (which are in default overridden), but the function list includes them. The mock returns functions and aliases. The test expects `fish_key_reader` and `g`.
+
+The issue: `_get_functions` returns the raw function list including `cd`, `grep`, `ls`, `man`. But the expected result excludes those. Looking closely, the function filters `if func not in overridden`, so they should be excluded. That works.
+
+Let me check `_get_aliases`. The mock alias output is `alias fish_key_reader /usr/bin/fish_key_reader\nalias g git`. Parsing: `alias.replace('alias ', '', 1)` → `fish_key_reader /usr/bin/fish_key_reader`, split on space → name=`fish_key_reader`, value=`/usr/bin/fish_key_reader`. That's correct.
+
+The likely bug is the alias format. In newer fish, `alias` outputs `alias name value` but actual fish outputs `alias name 'value'` or uses `=`. But the mock here uses `alias name value`. So parsing is fine.
+
+Let me reconsider `test_from_shell`. For `g` → `git`: binary=`g`, in aliases, aliases['g']='git' != 'g' → returns `command_script.replace('g', 'git', 1)` = `git`. OK.
+
+Everything seems fine with the current code. Let me read the actual file to confirm the difference.
+
+```json
+{"action": "tool", "tool": "read_project_file", "arguments": {"path": "thefuck/shells/fish.py"}}
+```

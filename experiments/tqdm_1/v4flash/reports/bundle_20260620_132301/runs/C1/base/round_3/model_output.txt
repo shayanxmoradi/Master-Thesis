@@ -1,0 +1,9 @@
+diff --git a/tqdm/contrib/__init__.py b/tqdm/contrib/__init__.py
+--- a/tqdm/contrib/__init__.py
++++ b/tqdm/contrib/__init__.py
+@@ -35,4 +35,4 @@
+         if isinstance(iterable, np.ndarray):
+             return tqdm_class(np.ndenumerate(iterable),
+                               total=total or len(iterable), **tqdm_kwargs)
+-    return enumerate(tqdm_class(iterable, start, **tqdm_kwargs))
++    return enumerate(tqdm_class(iterable, **tqdm_kwargs), start=start)

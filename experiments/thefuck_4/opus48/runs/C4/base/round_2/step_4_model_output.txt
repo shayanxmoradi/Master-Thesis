@@ -1,0 +1,11 @@
+Looking at the test, `test_from_shell` expects `fuck` to become `fish -ic "fuck"` and `funced` similarly. These come from functions. The `_get_functions` cache decorator includes a path to functions directory. The test mocks Popen with `functions` output. The issue is likely in `_get_aliases` - `alias` output may have different format.
+
+Let me analyze the alias output format: `alias fish_key_reader /usr/bin/fish_key_reader` and `alias g git`. The code does `alias.replace('alias ', '', 1).split(' ', 1)` giving `('fish_key_reader', '/usr/bin/fish_key_reader')` and `('g', 'git')`. That works.
+
+The expected `get_aliases` includes functions like `fish_config`, `fuck`, etc. but NOT `cd`, `grep`, `ll`(wait, `ll` is included), `ls`, `man`. The overridden default is `{'cd','grep','ls','man','open'}`. Functions list: `cd,fish_config,fuck,funced,funcsave,grep,history,ll,ls,man,math,popd,pushd,ruby`. After removing overridden: `fish_config,fuck,funced,funcsave,history,ll,math,popd,pushd,ruby`. That matches expected. Good.
+
+So `get_aliases` should work. The bug must be in newer behavior. Let me check what changed. The fixture mocks `Popen` returning two reads. But `_get_functions` uses `functions` and there might be a newer fish format issue. Actually `functions` output should be split by newlines - which it does.
+
+Let me look at the actual current repository version more carefully.
+
+{"action": "tool", "tool": "read_project_file", "arguments": {"path": "thefuck/shells/fish.py"}}

@@ -1,0 +1,11 @@
+diff --git a/tqdm/std.py b/tqdm/std.py
+index 1234567..abcdefg 100644
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -469,6 +469,7 @@ class tqdm(Comparable):
+             if ncols:
+                 return disp_trim(res, ncols)
++            return res
+ 
+         elif bar_format:
+             # user-specified bar_format but no total

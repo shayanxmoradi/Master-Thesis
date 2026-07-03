@@ -1,0 +1,243 @@
+Let me read the full file to find the `_parse_mpd_formats` method.
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n '' youtube_dl/extractor/common.py | sed -n '1750,1950p'"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+1750:        return self._parse_mpd_formats(
+1751:            compat_etree_fromstring(mpd_doc.encode('utf-8')),
+1752:            **kwargs)
+1753:
+1754:    def _parse_mpd_formats(self, mpd_doc, mpd_id=None, mpd_base_url='', formats_dict={}, mpd_url=None):
+1755:        """
+1756:        Parse formats from MPD manifest.
+1757:        Gives the highest quality formats at the end of the list.
+1758:        To get the best quality format of a type use:
+1759:        my_format = next(x for x in reversed(formats) if x['vcodec'] != 'none')
+1758:        """
+1759:        if mpd_doc.get('type') == 'dynamic':
+1760:            return []
+1761:
+1762:        namespace = self._search_regex(
+1763:        r'(?i)^{([^}]+)}', mpd_doc.tag, 'namespace', default=None)
+1764:
+1765:        def is_drm_protected(element):
+1766:        return any(child.tag == self._xpath_ns('ContentProtection', namespace) for child in element)
+1767:
+1766:        def extract_multisegment_info(element, ms_parent_info):
+1767:            multisegment_info = dict(ms_parent_info)
+1768:            def extract_common(source):
+1769:                segment_timeline = xpath_element(source, self._xpath_ns('SegmentTimeline', namespace))
+1770:                if segment_timeline is not None:
+1771:                    s_e = segment_timeline.findall(self._xpath_ns('S', namespace))
+1772:                    if s_e:
+1773:                        multisegment_info['segment_durations'] = []
+1774:                        multisegment_info['segment_urls'] = []
+1775:                        multisegment_info['segment_urls'] = []
+1776:                        for s in s_e:
+1777:                            r = int(s.get('r', 0))
+1778:                            t = int(s.get('t', 0))
+1778:                            for _ in range(r + 1):
+1779:                                multisegment_info['segment_durations'].append(
+1780:                                    int(s.get('d')))
+1781:                        return True
+1782:                segment_urls = element.findall(self._xpath_ns('SegmentURL', namespace))
+1782:                if segment_urls:
+1783:                    multisegment_info['segment_urls'] = [
+1784:                        segment_url.get('media') for segment_url in segment_urls]
+1784:                    return True
+1785:                return False
+1786:
+1786:            def extract_Initialization(source):
+1787:                initialization = xpath_element(source, self._xpath_ns('Initialization', namespace))
+1787:                if initialization is not None:
+1788:                    multisegment_info['initialization_url'] = initialization.get('sourceURL')
+1789:
+1789:            segment_list = xpath_element(element, self._xpath_ns('SegmentList', namespace))
+1789:            if segment_list is not None:
+1790:                extract_Initialization(segment_list)
+1791:                extract_common(segment_list)
+1791:
+1792:            segment_template = xpath_element(element, self._xpath_ns('SegmentTemplate', namespace))
+1793:            if segment_template is not None:
+1793:                extract_Initialization(segment_template)
+1794:                extract_common(segment_template)
+1794:                segment_timeline = xpath_element(segment_template, self._xpath_ns('SegmentTimeline', namespace))
+1795:                if segment_timeline is None:
+1796:                    start_number = int(segment_template.get('startNumber', 1))
+1796:                    timescale = int(segment_template.get('timescale', 1))
+1797:                    segment_duration = int(segment_template.get('duration', 0))
+1797:                    if segment_duration:
+1798:                        segment_template.attrib['media']
+1798:                        total_number = int(math.ceil(
+1799:                            float(period_duration)
+1800:                            / segment_duration * timescale))
+1800:                        fragments = [{
+1801:                            'url': segment_template.attrib['media'].replace('$Number$', compat_str(i)),
+1801:                            'duration': float(segment_duration) / timescale,
+1801:                        } for i in range(start_number, start_number + total_number)]
+1802:                        multisegment_info['segment_urls'] = fragments
+1802:                        multisegment_info['initialization_url'] = segment_template.attrib.get('initialization')
+1803:            return multisegment_info
+1803:
+1803:        ms_info = extract_multisegment_info(period, {
+1804:            'start_number': 1,
+1803:            'timescale': 1,
+1803:        })
+1804:
+1804:        def combine_dict(d1, d2):
+1805:            for key, value in d2.items():
+1805:                d1[key] = value
+1806:            return d1
+1806:
+1806:        def flatten_representation_ms_info(representation_ms_info):
+1807:            def is_single(key):
+1808:                return key in representation_ms_info and not isinstance(representation_ms_info[key], list)
+1809:            if is_single('segment_urls') and is_single('initialization_url'):
+1810:                representation_ms_info['segment_urls'] = [combine_dict(
+1810:                    {'url': representation_ms_info['initialization_url']},
+1811:                    {'url': representation_ms_info['segment_urls']})]
+1811:                del representation_ms_info['initialization_url']
+1811:                del representation_ms_info['segment_urls']
+1812:            elif is_single('segment_urls'):
+1812:                representation_ms_info['segment_urls'] = [{'url': representation_ms_info['segment_urls']}]
+1812:            elif is_single('initialization_url'):
+1813:                representation_ms_info['initialization_url'] = [{'url': representation_ms_info['initialization_url']}]
+1813:            return representation_ms_info
+1813:
+1814:        formats = []
+1814:        for period in mpd_doc.findall(self._xpath_ns('Period', namespace)):
+1815:            period_duration = int_or_none(period.get('duration'), default=0) or int_or_none(mpd_doc.get('mediaPresentationDuration'), default=0)
+1815:            if period_duration:
+1816:                period_duration = parse_duration(period.get('duration') or mpd_doc.get('mediaPresentationDuration'))
+1816:
+1817:            period_ms_info = extract_multisegment_info(period, ms_info)
+1817:
+1818:            for adaptation_set in period.findall(self._xpath_ns('AdaptationSet', namespace)):
+1818:                if is_drm_protected(adaptation_set):
+1819:                    continue
+1819:                adaptation_set_ms_info = extract_multisegment_info(adaptation_set, period_ms_info)
+1820:
+1820:                for representation in adaptation_set.findall(self._xpath_ns('Representation', namespace)):
+1821:                    if is_drm_protected(representation):
+1821:                        continue
+1822:                    representation_attrib = adaptation_set.attrib.copy()
+1822:                    representation_attrib.update(representation.attrib)
+1822:                    # Extract some attributes
+1823:                    def prepare_name(name, action=None):
+1823:                        return action(name) if action else name
+1823:                    def extract_attr(name, action=None, default=None):
+1824:                        value = representation_attrib.get(name, default)
+1824:                        if value is None:
+1825:                            return None
+1825:                        return prepare_name(value, action)
+1825:                    mime_type = extract_attr('mimeType')
+1826:                    content_type = mime_type.split('/')[0] if mime_type else extract_attr('contentType')
+1826:
+1826:                    content_type = extract_attr('contentType', default=content_type)
+1827:                    if content_type not in ('video', 'audio', 'text'):
+1827:                        if mime_type == 'image/jpeg':
+1828:                            continue
+1828:                        self.report_warning('Unknown MIME type %s in DASH manifest' % mime_type)
+1828:                        continue
+1829:                    base_url = ''
+1829:                    def add_base_url(template):
+1829:                        return mpd_base_url + template
+1830:                    def find_base_url(element, base_url):
+1830:                        el = xpath_element(element, self._xpath_ns('BaseURL', namespace))
+1831:                        if el is not None:
+1831:                            return add_base_url(el.text) if not re.match(r'^https?://', el.text) else el.text
+1832:                        return base_url
+1832:                    for element in (mpd_doc, period, adaptation_set, representation):
+1832:                        base_url = find_base_url(element, base_url)
+1833:
+1833:                    representation_id = representation_attrib.get('id')
+1833:                    lang = representation_attrib.get('lang')
+1834:                    url_el = representation.find(self._xpath_ns('BaseURL', namespace))
+1834:                    filesize = int_or_none(url_el.attrib.get('{urn:mpeg:DASH:schema:MPD:2011}originalSize')) if url_el is not None else None
+1834:                    bandwidth = int_or_none(representation_attrib.get('bandwidth'))
+1835:                    format_id = '%s-%s' % (mpd_id, representation_id) if mpd_id else representation_id
+1835:                    if content_type == 'text':
+1836:                        # TTY format
+1836:                        formats.append({
+1837:                            'url': base_url,
+1837:                            'ext': mimetype2ext(mime_type),
+1838:                            'format_id': format_id,
+1838:                            'manifest_url': mpd_url,
+1838:                        })
+1839:                        continue
+1840:                    representation_ms_info = extract_multisegment_info(representation, adaptation_set_ms_info)
+1840:                    representation_ms_info = flatten_representation_ms_info(representation_ms_info)
+1840:
+1841:                    def build_format(representation_ms_info, format_url=None):
+1841:                        if format_url is None:
+1842:                            format_url = base_url
+1842:                        tbr = float_or_none(bandwidth, 1000) if bandwidth else None
+1843:                        f = {
+1843:                            'format_id': format_id,
+1843:                            'manifest_url': mpd_url,
+1844:                            'ext': determine_ext(format_url),
+1844:                            'width': int_or_none(representation_attrib.get('width')),
+1844:                            'height': int_or_none(representation_attrib.get('height')),
+1845:                            'tbr': tbr,
+1845:                            'asr': int_or_none(representation_attrib.get('audioSamplingRate')),
+1845:                            'fps': int_or_none(representation_attrib.get('frameRate')),
+1846:                            'language': lang if lang not in ('mul', 'und', 'zxx', 'mis') else None,
+1846:                            'format_note': 'DASH %s' % content_type,
+1847:                            'filesize': filesize,
+1847:                            'container': determine_ext(format_url) + '_dash',
+1847:                        }
+1847:                        f.update(parse_codecs(representation_attrib.get('codecs', '')))
+1848:                        segment_urls = representation_ms_info.get('segment_urls')
+1848:                        if segment_urls is not None:
+1848:                            if 'initialization_url' in representation_ms_info:
+1849:                                initialization_url = representation_ms_info['initialization_url']
+1849:                                if not f.get('url'):
+1850:                                    f['url'] = initialization_url
+1850:                            if isinstance(segment_urls[0], dict):
+1850:                                f['fragments'] = segment_urls
+1851:                            else:
+1851:                                f['fragments'] = [{
+1852:                                    'url': segment_url
+1852:                                    if re.match(r'^https?://', segment_url)
+1853:                                    else compat_urllib_parse_unquote(base_url + segment_url),
+1853:                                    'duration': float_or_none(representation_ms_info.get('segment_duration'), representation_ms_info.get('timescale', 1))
+1854:                                } for segment_url in segment_urls]
+1855:                        elif base_url:
+1856:                            f['url'] = base_url
+1856:                        return f
+1856:
+1857:                    if representation_ms_info.get('segment_urls') is not None and representation_ms_info.get('segment_urls') != []:
+1857:                        for f in representation_ms_info.get('segment_urls', []):
+1857:                            if isinstance(f, dict) and 'url' in f:
+1858:                                formats.append(build_format(representation_ms_info, f['url']))
+1858:                            else:
+1859:                                formats.append(build_format(representation_ms_info))
+1859:                                break
+1860:                    else:
+1860:                        formats.append(build_format(representation_ms_info))
+1860:        self._sort_formats(formats)
+1860:        return formats
+1861:
+1861:    def _extract_smil_formats(self, smil_doc, mpd_url, fatal=True, f4m_params=None, transform_source=None):
+1862:        if smil_doc.get('type') == 'dynamic':
+1862:            return []
+1862:
+1863:
+
+EXIT_CODE=0
+
+The code in `_parse_mpd_formats` is quite mangled. The line numbers suggest repeated entries and incorrect logic. Let me look at the git history to understand the original/expected code.
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cd /root && git log --oneline -10 2>/dev/null || git -C /tmp log --oneline -10 2>/dev/null || find / -name '*.py' -path '*/youtube_dl/extractor/common.py' 2>/dev/null | head -5"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+/root/youtube_dl/extractor/common.py
+
+EXIT_CODE=0
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cd /root && git log --oneline -10"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF

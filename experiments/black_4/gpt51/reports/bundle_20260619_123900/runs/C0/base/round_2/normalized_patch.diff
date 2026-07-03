@@ -1,0 +1,12 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -245,7 +245,7 @@ def reformat_many(
+ ) -> None:
+     """Reformat multiple files using a ProcessPoolExecutor."""
+     loop = asyncio.get_event_loop()
+-    worker_count = os.cpu_count()
++    worker_count = os.cpu_count() or 1
+     if sys.platform == "win32":
+         # Work around https://bugs.python.org/issue26903
+         worker_count = min(worker_count, 61)

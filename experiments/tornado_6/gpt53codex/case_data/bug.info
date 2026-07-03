@@ -1,0 +1,4 @@
+project=tornado
+bug_id=6
+target_file=tornado/ioloop.py
+model=gpt-5.3-codex

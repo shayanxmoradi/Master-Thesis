@@ -1,0 +1,12 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./sanic/app.py:863:        netloc = kwargs.pop("_server", None)
+./sanic/app.py:1212:        asyncio_server_kwargs=None,
+./sanic/server.py:805:    asyncio_server_kwargs=None,
+./sanic/worker.py:142:            self._server_settings["host"] = None
+./sanic/worker.py:143:            self._server_settings["port"] = None
+./tests/test_keep_alive_timeout.py:64:        self._server = None
+./tests/test_keep_alive_timeout.py:116:        if self._server is not None:
+./tests/test_keep_alive_timeout.py:163:                self._server = None
+./tests/test_url_building.py:100:    assert url == app.url_for("passes", _server=None, _external=True)
+
+EXIT_CODE=0

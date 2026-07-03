@@ -1,0 +1,36 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -39,7 +39,7 @@
+     field: Field = None,
+     response: Response,
+     include: Union[SetIntStr, DictIntStrAny] = None,
+-    exclude: Union[SetIntStr, DictIntStrAny] = set(),
++    exclude: Union[SetIntStr, DictIntStrAny] = None,
+     by_alias: bool = True,
+     skip_defaults: bool = False,
+ ) -> Any:
+@@ -55,11 +55,17 @@
+         if errors:
+             raise ValidationError(errors, field.type_)
+         return jsonable_encoder(
+-            value,
+-            include=include,
+-            exclude=exclude,
+-            by_alias=by_alias,
+-            skip_defaults=skip_defaults,
++            value,
++            include=include,
++            # exclude must not be a shared mutable default; if it's None,
++            # let jsonable_encoder use its own default handling.
++            exclude=exclude if exclude is not None else {},
++            by_alias=by_alias,
++            skip_defaults=skip_defaults,
+         )
+     else:
+-        return jsonable_encoder(response)
++        return jsonable_encoder(
++            response,
++            include=include,
++            exclude=exclude if exclude is not None else {},
++        )

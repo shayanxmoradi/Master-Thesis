@@ -1,0 +1,3 @@
+{"sanic/log.py": {"mi": 76.68921391438496, "rank": "A"}}
+
+EXIT_CODE=0

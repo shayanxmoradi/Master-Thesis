@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/sanic/app.py b/sanic/app.py\n--- a/sanic/app.py\n+++ b/sanic/app.py\n@@ -338,7 +338,7 @@\n-        if scheme and not external:\n-            raise ValueError(\"When specifying _scheme, _external must be True\")\n-\n-        netloc = kwargs.pop(\"_server\", Non\n+        if scheme and not external:\n+            raise ValueError(\"When specifying _scheme, _external must be True\")\n+\n+        netloc = kwargs.pop(\"_server\", None)\n"
+  }
+}

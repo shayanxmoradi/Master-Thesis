@@ -1,0 +1,14 @@
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -387,9 +387,9 @@ class HTTP1Connection(httputil.HTTPConnection):
+             self._request_start_line = start_line
+             lines.append(utf8("%s %s HTTP/1.1" % (start_line[0], start_line[1])))
+             # Client requests with a non-empty body must have either a
+             # Content-Length or a Transfer-Encoding.
+             self._chunking_output = (
+-                start_line.method in ("POST", "PUT", "PATCH")
++                start_line.method in ("POST", "PUT", "PATCH", "DELETE")
+                 and "Content-Length" not in headers
+                 and "Transfer-Encoding" not in headers
+             )

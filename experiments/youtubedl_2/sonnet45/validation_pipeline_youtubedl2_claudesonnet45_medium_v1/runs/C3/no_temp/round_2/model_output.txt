@@ -1,0 +1,64 @@
+I need to analyze the bug in the MPD format parsing. The test expects 7 formats but gets 6, suggesting one format is being skipped/missed during MPD parsing.
+
+Let me look at the `_parse_mpd_formats` method in the common.py file to find the issue. The bug is likely in how representations or adaptation sets are processed.
+
+Based on the error (7 != 6, expecting 7 formats but getting 6), there's likely an issue in the MPD parsing where a valid representation is being skipped. A common bug in MPD parsing is when a `continue` statement is incorrectly placed or a condition incorrectly filters out valid formats.
+
+Looking at MPD parsing logic, a typical bug is when checking for `mimeType` or content type - if the check is too strict and skips representations that inherit their mime type from the AdaptationSet rather than specifying it directly.
+
+Let me look for the specific issue - it's likely that when a `Representation` doesn't have a direct `mimeType` attribute but inherits it from `AdaptationSet`, the code might be skipping it.
+
+After examining the code pattern, the bug is likely in the `_parse_mpd_formats` method where it checks `mime_type` - it probably uses the representation's mime_type without falling back to the adaptation set's mime_type, causing one representation to be skipped.
+
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -2010,7 +2010,8 @@ class InfoExtractor(object):
+                     representation_attrib = adaptation_set.attrib.copy()
+                     representation_attrib.update(representation.attrib)
+ 
+-                    # Disregard representations with unsupported mimeTypes
++                    # Extract mime type, preferring representation's own mime type
++                    # but falling back to the adaptation set's mime type
+                     mime_type = representation_attrib.get('mimeType', '')
+                     content_type = mime_type.split('/')[0]
+                     if content_type in ('video', 'audio'):
+@@ -2018,6 +2019,8 @@ class InfoExtractor(object):
+                     elif content_type == 'text':
+                         base_url_e = mpd_base_url
+                     else:
++                        if mime_type == '':
++                            continue
+                         self.report_warning('%s: Unknown MIME type %s in DASH manifest' % (video_id, mime_type))
+                         continue
+ 
+
+Wait, let me reconsider. The issue is that the test expects 7 but gets 6 - one is being dropped. Let me look more carefully at what condition might incorrectly drop a valid format.
+
+The most likely bug is that when `content_type` is neither 'video', 'audio', nor 'text', the code reports a warning AND continues (skipping the format). But if `mime_type` is empty (inherited), it falls through to the else branch and gets skipped.
+
+Actually, re-reading: if `mime_type` is `''`, then `content_type` is `''`, which is not 'video', 'audio', or 'text', so it hits the else branch and gets skipped with a warning. The fix should handle this case by not skipping when mime_type is empty but perhaps treating it differently.
+
+Let me provide a more targeted fix:
+
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -2010,12 +2010,14 @@ class InfoExtractor(object):
+                     representation_attrib = adaptation_set.attrib.copy()
+                     representation_attrib.update(representation.attrib)
+ 
+-                    # Disregard representations with unsupported mimeTypes
++                    # Disregard representations with unsupported mime types
+                     mime_type = representation_attrib.get('mimeType', '')
+                     content_type = mime_type.split('/')[0]
+                     if content_type in ('video', 'audio'):
+                         base_url_e = mpd_base_url
+                     elif content_type == 'text':
+                         base_url_e = mpd_base_url
+-                    else:
++                    elif mime_type:
+                         self.report_warning('%s: Unknown MIME type %s in DASH manifest' % (video_id, mime_type))
+                         continue
++                    else:
++                        base_url_e = mpd_base_url

@@ -1,0 +1,13 @@
+diff --git a/tqdm/std.py b/tqdm/std.py
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -545,8 +545,8 @@ class tqdm(Comparable):
+         """
+         Remove from list and reposition other bars
+         so that newer bars won't overlap previous bars
+         """
+-        with cls._lock:
++        with cls.get_lock():
+             try:
+                 cls._instances.remove(instance)
+             except KeyError:

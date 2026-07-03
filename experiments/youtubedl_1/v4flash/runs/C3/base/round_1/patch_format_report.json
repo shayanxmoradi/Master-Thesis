@@ -1,0 +1,22 @@
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "youtube_dl/utils.py"
+  ],
+  "hunks": 3,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 3,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "read_or_match_failed:youtube_dl/utils.py:TypeError",
+      "no_anchor_match:youtube_dl/utils.py:@@ -39,6,7 +6,6 @@ from __future__ import unicode_literals",
+      "read_or_match_failed:youtube_dl/utils.py:TypeError",
+      "no_anchor_match:youtube_dl/utils.py:@@ -41,8 +40,7 @@ from .socks import (",
+      "read_or_match_failed:youtube_dl/utils.py:TypeError",
+      "no_anchor_match:youtube_dl/utils.py:@@ -51,6 +49,7 @@ compiled_regex_type = type(re.compile(''))"
+    ]
+  }
+}

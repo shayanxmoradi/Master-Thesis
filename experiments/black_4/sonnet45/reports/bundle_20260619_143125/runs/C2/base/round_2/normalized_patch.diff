@@ -1,0 +1,19 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -1874,12 +1874,9 @@ class EmptyLineTracker:
+         if not self.max_allowed:
+             before = 0
+         else:
+-            before = (
+-                # Black special-cases the first line of the file
+-                min(before, self.max_allowed)
+-                if self.previous_line
+-                else 0
+-            )
++            before = min(before, self.max_allowed)
++        if not self.previous_line:
++            before = 0
+         newlines = 2
+         if current_line.is_decorator or current_line.is_def or current_line.is_class:
+             if not current_line.is_stub_class and self.previous_line.is_decorator:

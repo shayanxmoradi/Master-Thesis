@@ -1,0 +1,96 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________ test_routes_with_host_url_for_external ____________________
+
+    def test_routes_with_host_url_for_external():
+        app = Sanic("test_sanic3_host", configure_logging=False)
+    
+        @app.get("/hello", host="example.com")
+        async def handler(request):
+            return text("ok")
+    
+        last_error = None
+        for name in ("handler", "test_sanic3_host.handler"):
+            try:
+                built = app.url_for(name, _scheme="http", _external=True)
+                break
+            except Exception as exc:
+                last_error = exc
+        else:
+            raise last_error
+    
+>       assert built == "http://example.com/hello"
+E       AssertionError: assert 'http:///example.com/hello' == 'http://example.com/hello'
+E         - http:///example.com/hello
+E         ?      -
+E         + http://example.com/hello
+
+/tmp/test_sanic3_selected.py:22: AssertionError
+1 failed in 0.37 seconds
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________ test_routes_with_host_url_for_external ____________________
+
+    def test_routes_with_host_url_for_external():
+        app = Sanic("test_sanic3_host", configure_logging=False)
+    
+        @app.get("/hello", host="example.com")
+        async def handler(request):
+            return text("ok")
+    
+        last_error = None
+        for name in ("handler", "test_sanic3_host.handler"):
+            try:
+                built = app.url_for(name, _scheme="http", _external=True)
+                break
+            except Exception as exc:
+                last_error = exc
+        else:
+            raise last_error
+    
+>       assert built == "http://example.com/hello"
+E       AssertionError: assert 'http:///example.com/hello' == 'http://example.com/hello'
+E         - http:///example.com/hello
+E         ?      -
+E         + http://example.com/hello
+
+/tmp/test_sanic3_selected.py:22: AssertionError
+1 failed in 0.26 seconds
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________ test_routes_with_host_url_for_external ____________________
+
+    def test_routes_with_host_url_for_external():
+        app = Sanic("test_sanic3_host", configure_logging=False)
+    
+        @app.get("/hello", host="example.com")
+        async def handler(request):
+            return text("ok")
+    
+        last_error = None
+        for name in ("handler", "test_sanic3_host.handler"):
+            try:
+                built = app.url_for(name, _scheme="http", _external=True)
+                break
+            except Exception as exc:
+                last_error = exc
+        else:
+            raise last_error
+    
+>       assert built == "http://example.com/hello"
+E       AssertionError: assert 'http:///example.com/hello' == 'http://example.com/hello'
+E         - http:///example.com/hello
+E         ?      -
+E         + http://example.com/hello
+
+/tmp/test_sanic3_selected.py:22: AssertionError
+1 failed in 0.22 seconds
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0

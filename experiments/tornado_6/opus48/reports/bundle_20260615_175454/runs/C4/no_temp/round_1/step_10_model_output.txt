@@ -1,0 +1,15 @@
+The bug: `_ioloop_for_asyncio` uses `WeakKeyDictionary`, but asyncio loops aren't garbage collected immediately, so closed loops leak entries. The fix is to use a regular dict and clean up on close. The cleanup happens in BaseAsyncIOLoop.close and on new loop creation. Since I can only patch ioloop.py, I'll change the dict to a regular dict.
+
+```diff
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -185,7 +185,7 @@
+     _current = threading.local()
+ 
+     # In Python 3, _ioloop_for_asyncio maps from asyncio loops to IOLoops.
+-    _ioloop_for_asyncio = weakref.WeakKeyDictionary()
++    _ioloop_for_asyncio = dict()
+ 
+     @classmethod
+     def configure(cls, impl, **kwargs):
+```

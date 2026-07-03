@@ -1,0 +1,219 @@
+Let me look at the `_parse_mpd_formats` method in detail.
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n '' youtube_dl/extractor/common.py | sed -n '1753,2000p'"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+1753:    def _parse_mpd_formats(self, mpd_doc, mpd_id=None, mpd_base_url='', formats_dict={}, mpd_url=None):
+1754:        """
+1755:        Parse formats from MPD manifest.
+1756:        Formats are parsed from "AdaptationSet" groups of "Representation"s.
+1755:        Formats are parsed from "AdaptationSet" groups of "Representation"s.
+1756:        """
+1757:
+1758:        if mpd_doc.get('type') == 'dynamic':
+1759:            return []
+1760:
+1761:        namespace = self._search_regex(
+1762:        r'(?s)^{([^}]+)}', mpd_doc.tag, 'namespace', default=None)
+1763:
+1764:        def is_drm_protected(element):
+1764:        def is_drm_protected(element):
+1765:            return element.find(_add_ns('ContentProtection')) is not None
+1766:
+1767:        def extract_multisegment_info(element, ms_parent_info):
+1768:        def extract_multisegment_info(element, ms_parent_info):
+1768:            ms_info = ms_parent_info.copy()
+1769:
+1770:            def extract_common(source):
+1770:            def extract_common(source):
+1771:                segment_timeline = source.find(_add_ns('SegmentTimeline'))
+1772:                if segment_timeline is not None:
+1773:                    for s in segment_timeline.findall(_add_ns('S')):
+1773:                    for s in segment_timeline.findall(_add_ns('S')):
+1774:                        segment_d = s.get('d')
+1775:                        segment_r = s.get('r', 0)
+1776:                        segment_time = s.get('t')
+1776:                        segment_time = s.get('t')
+1777:                        if segment_d:
+1778:                            ms_info['segment_durations'] = ms_info.get('segment_durations', [])
+1779:                            for r in range(int(segment_r) + 1):
+1779:                            for r in range(int(segment_r) + 1):
+1780:                                if segment_time:
+1781:                                    ms_info['segment_durations'].append(segment_time)
+1781:                                    ms_info['segment_durations'].append(segment_time)
+1782:                                    segment_time = compat_str(int(segment_time) + int(segment_d))
+1782:                                    segment_time = compat_str(int(segment_time) + int(segment_d))
+1783:                                else:
+1784:                                    ms_info['segment_durations'].append(segment_d)
+1784:                                    ms_info['segment_durations'].append(segment_d)
+1785:                segment_list = source.find(_add_ns('SegmentList'))
+1785:                segment_list = source.find(_add_ns('SegmentList'))
+1786:                if segment_list is not None:
+1787:                    extract_common(segment_list)
+1788:                    if segment_list.find(_add_ns('Initialization')) is not None:
+1788:                    if segment_list.find(_add_ns('Initialization')) is not None:
+1789:                        ms_info['initialization_url'] = segment_list.find(_add_ns('Initialization')).get('sourceURL')
+1789:                        ms_info['initialization_url'] = segment_list.find(_add_ns('Initialization')).get('sourceURL')
+1790:                    for segment_url_element in segment_list.findall(_add_ns('SegmentURL')):
+1790:                    for segment_url_element in segment_list.findall(_add_ns('SegmentURL')):
+1791:                        ms_info.setdefault('segment_urls', []).append(segment_url_element.get('media'))
+1791:                        ms_info.setdefault('segment_urls', []).append(segment_url_element.get('media'))
+1792:                segment_template = source.find(_add_ns('SegmentTemplate'))
+1792:                segment_template = source.find(_add_ns('SegmentTemplate'))
+1793:                if segment_template is not None:
+1794:                    extract_common(segment_template)
+1795:                    if 'initialization' in segment_template.attrib:
+1795:                    if 'initialization' in segment_template.attrib:
+1796:                        ms_info['initialization'] = segment_template.attrib['initialization']
+1796:                        ms_info['initialization'] = segment_template.attrib['initialization']
+1797:                    if 'media' in segment_template.attrib:
+1797:                    if 'media' in segment_template.attrib:
+1798:                        ms_info['media'] = segment_template.attrib['media']
+1798:                        ms_info['media'] = segment_template.attrib['media']
+1799:                    if 'startNumber' in segment_template.attrib:
+1799:                    if 'startNumber' in segment_template.attrib:
+1800:                        ms_info['start_number'] = int(segment_template.attrib['startNumber'])
+1800:                        ms_info['start_number'] = int(segment_template.attrib['startNumber'])
+1801:                    if 'timescale' in segment_template.attrib:
+1801:                    if 'timescale' in segment_template.attrib:
+1802:                        ms_info['timescale'] = int(segment_template.attrib['timescale'])
+1802:                        ms_info['timescale'] = int(segment_template.attrib['timescale'])
+1803:            def extract_Representation_ms_info(representation_el):
+1803:            def extract_Representation_ms_info(representation_el):
+1804:                extract_common(representation_el)
+1805:            ms_info.update({
+1806:            ms_info.update({
+1806:                k: v for k, v in extract_Representation_ms_info.__code__.co_consts
+1807:                if k not in ms_info
+1807:                if k not in ms_info
+1808:            })
+1808:            })
+1809:            return ms_info
+1809:            return ms_info
+1810:
+1811:        def _add_ns(element):
+1811:        def _add_ns(element):
+1812:            return '{%s}%s' % (namespace, element) if namespace else element
+1812:            return '{%s}%s' % (namespace, element) if namespace else element
+1813:
+1814:        mpd_duration = parse_duration(mpd_doc.get('mediaPresentationDuration'))
+1814:        mpd_duration = parse_duration(mpd_doc.get('mediaPresentationDuration'))
+1815:        formats = []
+1815:        formats = []
+1816:        for period in mpd_doc.findall(_add_ns('Period')):
+1816:        for period in mpd_doc.findall(_add_ns('Period')):
+1817:            period_duration = parse_duration(period.get('duration')) or mpd_duration
+1817:            period_duration = parse_duration(period.get('duration')) or mpd_duration
+1818:            period_ms_info = extract_multisegment_info(period, {
+1818:            period_ms_info = extract_multisegment_info(period, {
+1819:                'start_number': 1,
+1819:                'start_number': 1,
+1820:                'timescale': 1,
+1820:                'timescale': 1,
+1821:            })
+1821:            })
+1822:            for adaptation_set in period.findall(_add_ns('AdaptationSet')):
+1822:            for adaptation_set in period.findall(_add_ns('AdaptationSet')):
+1823:                if is_drm_protected(adaptation_set):
+1823:                    if is_drm_protected(adaptation_set):
+1824:                    continue
+1824:                    continue
+1825:                adaption_set_ms_info = extract_multisegment_info(adaptation_set, period_ms_info)
+1825:                adaption_set_ms_info = extract_multisegment_info(adaptation_set, period_ms_info)
+1826:                for representation_el in adaptation_set.findall(_add_ns('Representation')):
+1826:                for representation_el in adaptation_set.findall(_add_ns('Representation')):
+1827:                    if is_drm_protected(representation_el):
+1827:                    if is_drm_protected(representation_el):
+1828:                        continue
+1828:                        continue
+1829:                    representation_attrib = adaptation_set.attrib.copy()
+1829:                    representation_attrib = adaptation_set.attrib.copy()
+1830:                    representation_attrib.update(representation_el.attrib)
+1830:                    representation_attrib.update(representation_el.attrib)
+1831:                    # Standard qualities
+1831:                    # Standard qualities
+1832:                    mimetype = representation_attrib.get('mimeType')
+1832:                    mimetype = representation_attrib.get('mimeType')
+1833:                    root_element = mimetype.split('/')[0] if mimetype else None
+1833:                    root_element = mimetype.split('/')[0] if mimetype else None
+1834:                    if root_element == 'text':
+1834:                    if root_element == 'text':
+1835:                        continue
+1835:                        continue
+1836:                    base_url = ''
+1836:                    base_url = ''
+1837:                    for element in (mpd_doc, period, adaptation_set, representation_el):
+1837:                    for element in (mpd_doc, period, adaptation_set, representation_el):
+1838:                        fbu = self._proto_relative_url(get_base_url(element))
+1838:                        fbu = self._proto_relative_url(get_base_url(element))
+1839:                        if fbu:
+1839:                        if fbu:
+1840:                            base_url = fbu
+1840:                            base_url = fbu
+1841:                    if re.search(r'^https?://', base_url):
+1841:                    if re.search(r'^https?://', base_url):
+1842:                        pass
+1842:                        pass
+1843:                    elif re.search(r'^//', base_url):
+1843:                    elif re.search(r'^//', base_url):
+1844:                        base_url = self._proto_relative_url(base_url)
+1844:                        base_url = self._proto_relative_url(base_url)
+1845:                    elif mpd_base_url and re.search(r'^/', base_url):
+1845:                    elif mpd_base_url and re.search(r'^/', base_url):
+1846:                        base_url = compat_urlparse.urljoin(mpd_base_url, base_url)
+1846:                        base_url = compat_urlparse.urljoin(mpd_base_url, base_url)
+1847:                    elif mpd_base_url:
+1847:                    elif mpd_base_url:
+1848:                        base_url = '/'.join([mpd_base_url.rstrip('/'), base_url])
+1848:                        base_url = '/'.join([mpd_base_url.rstrip('/'), base_url])
+1849:                    representation_id = representation_attrib.get('id')
+1849:                    representation_id = representation_attrib.get('id')
+1850:                    lang = representation_attrib.get('lang')
+1850:                    lang = representation_attrib.get('lang')
+1851:                    url_el = representation_el.find(_add_ns('BaseURL'))
+1851:                    url_el = representation_el.find(_add_ns('BaseURL'))
+1852:                    filesize = int_or_none(url_el.attrib.get('{http://youtube.com/yt/2012/10/10}contentLength') if url_el is not None else None)
+1852:                    filesize = int_or_none(url_el.attrib.get('{http://youtube.com/yt/2012/10/10}contentLength') if url_el is not None else None)
+1853:                    representation_ms_info = extract_multisegment_info(representation_el, adaption_set_ms_info)
+1853:                    representation_ms_info = extract_multisegment_info(representation_el, adaption_set_ms_info)
+1854:                    def location_key(location):
+1854:                    def location_key(location):
+1855:                        return 'url' if re.match(r'^https?://', location) else 'path'
+1855:                        return 'url' if re.match(r'^https?://', location) else 'path'
+1856:                    if 'segment_urls' not in representation_ms_info and 'media' not in representation_ms_info:
+1856:                    if 'segment_urls' not in representation_ms_info and 'media' not in representation_ms_info:
+1857:                        # plaintext
+1857:                        # plaintext
+1858:                        if url_el is not None:
+1858:                        if url_el is not None:
+1859:                            base_url = url_el.text + base_url
+1859:                            base_url = url_el.text + base_url
+1860:                        if representation_id is not None:
+1860:                        if representation_id is not None:
+1861:                            formats_dict[representation_id] = base_url
+1861:                            formats_dict[representation_id] = base_url
+1862:                        if 'initialization_url' in representation_ms_info:
+1862:                        if 'initialization_url' in representation_ms_info:
+1863:                            initialization_url = representation_ms_info['initialization_url']
+1863:                            initialization_url = representation_ms_info['initialization_url']
+1864:                            if not re.match(r'^https?://', initialization_url):
+1864:                            if not re.match(r'^https?://', initialization_url):
+1865:                                initialization_url = base_url + initialization_url
+1865:                                initialization_url = base_url + initialization_url
+1866:                        else:
+1866:                        else:
+1867:                            initialization_url = base_url
+1867:                            initialization_url = base_url
+1868:                        formats.append({
+1868:                        formats.append({
+1869:                            'format_id': '%s-%s' % (mpd_id, representation_id) if mpd_id else representation_id,
+1869:                            'format_id': '%s-%s' % (mpd_id, representation_id) if mpd_id else representation_id,
+1870:                            'url': initialization_url,
+1870:                            'url': initialization_url,
+1871:                            'manifest_url': mpd_url,
+1871:                            'manifest_url': mpd_url,
+1872:                            'fragment_base_url': base_url,
+1872:                            'fragment_base_url': base_url,
+1873:                            'ext': mimetype2ext(mimetype),
+1873:                            'ext': mimetype2ext(mimetype),
+1874:                

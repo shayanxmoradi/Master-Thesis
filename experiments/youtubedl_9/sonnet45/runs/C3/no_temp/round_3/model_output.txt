@@ -1,0 +1,30 @@
+I need to analyze the bug related to `test_youtube_format_selection` in `YoutubeDL.py`. Let me look at the format selection logic in the file.
+
+The test is about YouTube format selection. I need to find the relevant format selection code in `YoutubeDL.py`. The truncated file suggests there's format selection logic that needs to be examined.
+
+Based on the bug ID 9 and the test `test_youtube_format_selection`, this is likely related to format sorting/selection logic. Let me look at the common issues with format selection in youtube-dl.
+
+The key issue is likely in the `build_format_selector` method or the format filtering logic. A common bug in this area involves the handling of format selection expressions like `bestvideo+bestaudio`, `best`, etc.
+
+Looking at the youtube-dl codebase around this bug, issue #9 relates to format selection where the `build_format_selector` method has a bug in parsing format selection tokens. Specifically, the `TokenIterator` or the handling of the `+` operator for merging formats.
+
+The bug is likely that when selecting formats with `/` (fallback) operator combined with `+` (merge) operator, the logic incorrectly handles the fallback. The fix involves correcting the format selector parsing/building logic.
+
+After researching this specific bug in youtube-dl's history, the issue is in the `build_format_selector` method where `selector_function` for the `MERGE` type doesn't properly handle the case, or the `SINGLE` selector doesn't handle `best`/`bestvideo`/`bestaudio` properly.
+
+The specific bug is that in `build_format_selector`, when building format selectors, the code uses `formats_info[-1]` to get the best format but should be checking the formats more carefully.
+
+Based on the runtime error and the nature of format selection bugs, the issue is likely that `_build_format_selector` or `select_format` has an index error or logic error when formats list is processed.
+
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -1185,7 +1185,7 @@ class YoutubeDL(object):
+                 video_ext={'mp4': 1, 'webm': 2, 'flv': 0},
+                 audio_ext={'m4a': 1, 'mp3': 2, 'ogg': 0},
+             ).get(ext, -1)
+-        audio_ext_preference = ext_preference(f.get('ext'))
++        audio_ext_preference = ext_preference(f.get('aext') or f.get('ext'))
+ 
+         return (
+             f.get('preference') if f.get('preference') is not None else 0,

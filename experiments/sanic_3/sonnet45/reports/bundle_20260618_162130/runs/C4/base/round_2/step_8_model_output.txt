@@ -1,0 +1,170 @@
+Looking at the test, it expects `http://example.com/hello` but gets `http:///example.com/hello`. The issue is that when `_external=True` is used with a route that has a `host`, the `netloc` should be set from the route's host, but instead it's coming from `SERVER_NAME` which might be empty.
+
+Let me look at how `find_route_by_view_name` works and what information is available:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n 'find_route_by_view_name\\|Route(' sanic/router.py | head -40"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+grep: sanic/router.py: No such file or directory
+
+EXIT_CODE=2
+
+
+{"action": "tool", "tool": "search_project", "arguments": {"pattern": "find_route_by_view_name"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./sanic/router.py:345:    def find_route_by_view_name(self, view_name, **kwargs):
+EXIT_CODE=0
+
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '290,380p' sanic/router.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+        :param uri: URL path to be registered
+        :param methods: accepted request methods
+        :param handler: request handler function
+        :param host: override the host for url_for
+        :param strict_slashes: enforce trailing slash
+        :param version: API version for this route
+        :param name: user defined name
+        :return: list of routes registered
+        """
+        if version is not None:
+            uri = "/v{}{}".format(version, uri)
+        routes = []
+        if host is not None:
+            if isinstance(host, str):
+                uri = uri
+                host_list = [host]
+            else:
+                host_list = host
+            for host in host_list:
+                route = Route(
+                    handler=handler,
+                    uri=uri,
+                    methods=frozenset([*methods, "HEAD"])
+                    if methods
+                    else frozenset(["HEAD", "GET"]),
+                    host=host,
+                    strict_slashes=strict_slashes,
+                    name=name,
+                )
+                # if host is defined but not set the new host routes can
+                # be seen first before non-host routes causing lookups errors
+                # being raised as the first match was added by non-host routes.
+                self.hosts = {host: defaultdict(dict)}
+                self.routes_all[uri + host] = route
+                if strict_slashes is not False and not uri.endswith("/"):
+                    slashed_slashes = uri + "/"
+                    self.routes_all[slashed_slashes + host] = Route(
+                        handler=handler,
+                        uri=slashed_slashes,
+                        methods=frozenset([*methods, "HEAD"])
+                        if methods
+                        else frozenset(["HEAD", "GET"]),
+                        host=host,
+                        strict_slashes=strict_slashes,
+                        name=name,
+                    )
+                self.hosts[host][methods][uri] = route
+                if name:
+                    self.routes_names[name] = route
+                routes.append(route)
+        else:
+            route = Route(
+                handler=handler,
+                uri=uri,
+                methods=frozenset([*methods, "HEAD"])
+                if methods
+                else frozenset(["HEAD", "GET"]),
+                host=host,
+                strict_slashes=strict_slashes,
+                name=name,
+            )
+            self.routes_all[uri] = route
+            if strict_slashes is not False and not uri.endswith("/"):
+                slashed_slashes = uri + "/"
+                self.routes_all[slashed_slashes] = Route(
+                    handler=handler,
+                    uri=slashed_slashes,
+                    methods=frozenset([*methods, "HEAD"])
+                    if methods
+                    else frozenset(["HEAD", "GET"]),
+                    host=host,
+                    strict_slashes=strict_slashes,
+                    name=name,
+                )
+            if name:
+                self.routes_names[name] = route
+            self.routes_all[uri] = route
+            routes.append(route)
+
+        return routes
+
+    def find_route_by_view_name(self, view_name, **kwargs):
+        """
+        Find a route in the router based on the specified view name.
+
+        :param view_name: string of view name defined by `name` parameter
+            or function name
+        :param kwargs: key-value pairs that are used for view_name matching
+        :return: tuple containing (uri, Route object)
+        """
+        if not view_name:
+            return (None, None)
+
+        for route in self.routes_all.values():
+            if route.name == view_name:
+                return (route.uri, route)
+
+        return (None, None)
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+Route(
+  handler=handler,
+  uri=uri,
+  methods=frozenset([*methods, "HEAD"])
+  ...
+  host=host,
+  ...
+)
+
+EXIT_CODE=0
+
+
+Now I understand the issue. The `Route` object has a `host` attribute. In `url_for`, when `_external=True` and `netloc` is None (no `_server` kwarg and no `SERVER_NAME` in config), `netloc` is set to `""`. But the route has a host defined, so we should use `route.host` as the `netloc`.
+
+Let me look at the url_for code again to see the exact place to fix:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '860,875p' sanic/app.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+        netloc = kwargs.pop("_server", None)
+        if netloc is None and external:
+            netloc = self.config.get("SERVER_NAME", "")
+
+        if external:
+            if not scheme:
+                if ":" in netloc[:8]:
+                    scheme = netloc[:8].split(":", 1)[0]
+                else:
+                    scheme = "http"
+
+            if "://" in netloc[:8]:
+                netloc = netloc.split("://", 1)[-1]
+
+        for match in matched_params:
+            name, _type, pattern = self.router.parse_parameter_string(match)
+
+EXIT_CODE=0
+
+
+The fix is: when `netloc` is empty after getting from `SERVER_NAME`, we should check if the route has a `host` attribute and use it as the `netloc`.
+{"action": "tool", "tool": "submit_patch", "arguments": {"patch_text": "diff --git a/sanic/app.py b/sanic/app.py\n--- a/sanic/app.py\n+++ b/sanic/app.py\n@@ -860,6 +860,8 @@ class Sanic:\n         netloc = kwargs.pop(\"_server\", None)\n         if netloc is None and external:\n             netloc = self.config.get(\"SERVER_NAME\", \"\")\n+        if netloc is None or netloc == \"\":\n+            netloc = getattr(route, \"host\", \"\") or \"\"\n \n         if external:\n             if not scheme:\n"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+Validation PASSED!

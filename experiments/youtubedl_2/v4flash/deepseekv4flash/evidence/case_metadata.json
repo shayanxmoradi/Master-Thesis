@@ -1,0 +1,18 @@
+{
+  "case_id": "validation_pipeline_youtubedl2_deepseekv4flash_medium_v1",
+  "project": "youtube-dl",
+  "bug_id": 2,
+  "model": "deepseek-v4-flash",
+  "target_file": "youtube_dl/extractor/common.py",
+  "target_files": [
+    "youtube_dl/extractor/common.py"
+  ],
+  "test_commands": [
+    "bash bugsinpy_run_test.sh"
+  ],
+  "temperatures": [
+    null
+  ],
+  "repository_checkout": "",
+  "fixed_commit_id": ""
+}

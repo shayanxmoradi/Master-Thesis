@@ -1,0 +1,249 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+{
+  "count": 37,
+  "items": [
+    {
+      "type": "long_function",
+      "line": 404,
+      "name": "main",
+      "value": 95,
+      "limit": 80
+    },
+    {
+      "type": "many_arguments",
+      "line": 404,
+      "name": "main",
+      "value": 16,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 404,
+      "name": "main",
+      "value": 20,
+      "limit": 12
+    },
+    {
+      "type": "many_branches",
+      "line": 513,
+      "name": "reformat_one",
+      "value": 14,
+      "limit": 12
+    },
+    {
+      "type": "many_arguments",
+      "line": 573,
+      "name": "schedule_formatting",
+      "value": 7,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 573,
+      "name": "schedule_formatting",
+      "value": 15,
+      "limit": 12
+    },
+    {
+      "type": "long_function",
+      "line": 1933,
+      "name": "whitespace",
+      "value": 228,
+      "limit": 80
+    },
+    {
+      "type": "many_returns",
+      "line": 1933,
+      "name": "whitespace",
+      "value": 47,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 1933,
+      "name": "whitespace",
+      "value": 93,
+      "limit": 12
+    },
+    {
+      "type": "long_function",
+      "line": 2228,
+      "name": "is_split_before_delimiter",
+      "value": 94,
+      "limit": 80
+    },
+    {
+      "type": "many_returns",
+      "line": 2228,
+      "name": "is_split_before_delimiter",
+      "value": 14,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 2228,
+      "name": "is_split_before_delimiter",
+      "value": 28,
+      "limit": 12
+    },
+    {
+      "type": "many_branches",
+      "line": 2425,
+      "name": "split_line",
+      "value": 13,
+      "limit": 12
+    },
+    {
+      "type": "long_function",
+      "line": 2543,
+      "name": "right_hand_split",
+      "value": 87,
+      "limit": 80
+    },
+    {
+      "type": "many_branches",
+      "line": 2543,
+      "name": "right_hand_split",
+      "value": 18,
+      "limit": 12
+    },
+    {
+      "type": "many_branches",
+      "line": 2716,
+      "name": "delimiter_split",
+      "value": 19,
+      "limit": 12
+    },
+    {
+      "type": "many_branches",
+      "line": 2872,
+      "name": "normalize_string_quotes",
+      "value": 15,
+      "limit": 12
+    },
+    {
+      "type": "many_branches",
+      "line": 2993,
+      "name": "normalize_invisible_parens",
+      "value": 16,
+      "limit": 12
+    },
+    {
+      "type": "many_branches",
+      "line": 3383,
+      "name": "get_features_used",
+      "value": 17,
+      "limit": 12
+    },
+    {
+      "type": "many_branches",
+      "line": 3490,
+      "name": "get_future_imports",
+      "value": 13,
+      "limit": 12
+    },
+    {
+      "type": "many_branches",
+      "line": 3759,
+      "name": "assert_equivalent",
+      "value": 17,
+      "limit": 12
+    },
+    {
+      "type": "many_branches",
+      "line": 3983,
+      "name": "can_be_split",
+      "value": 13,
+      "limit": 12
+    },
+    {
+      "type": "long_function",
+      "line": 4019,
+      "name": "can_omit_invisible_parens",
+      "value": 87,
+      "limit": 80
+    },
+    {
+      "type": "many_returns",
+      "line": 4019,
+      "name": "can_omit_invisible_parens",
+      "value": 8,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 4019,
+      "name": "can_omit_invisible_parens",
+      "value": 22,
+      "limit": 12
+    },
+    {
+      "type": "many_returns",
+      "line": 1300,
+      "name": "is_collection_with_optional_trailing_comma",
+      "value": 8,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 1300,
+      "name": "is_collection_with_optional_trailing_comma",
+      "value": 16,
+      "limit": 12
+    },
+    {
+      "type": "many_branches",
+      "line": 1680,
+      "name": "_maybe_empty_lines_for_class_or_def",
+      "value": 18,
+      "limit": 12
+    },
+    {
+      "type": "broad_except",
+      "line": 542,
+      "detail": "Exception"
+    },
+    {
+      "type": "broad_except",
+      "line": 3809,
+      "detail": "Exception"
+    },
+    {
+      "type": "broad_except",
+      "line": 3817,
+      "detail": "Exception"
+    },
+    {
+      "type": "print_statement",
+      "line": 448,
+      "detail": "print call"
+    },
+    {
+      "type": "todo_fixme",
+      "line": 1354,
+      "detail": "# TODO: this is a gut feeling. Will we ever see this?"
+    },
+    {
+      "type": "todo_fixme",
+      "line": 3727,
+      "detail": "# TODO: support Python 4+ ;)"
+    },
+    {
+      "type": "todo_fixme",
+      "line": 4142,
+      "detail": "todo, done = set(), set()"
+    },
+    {
+      "type": "todo_fixme",
+      "line": 4146,
+      "detail": "todo.add(src)"
+    },
+    {
+      "type": "todo_fixme",
+      "line": 4149,
+      "detail": "return todo, done"
+    }
+  ]
+}
+
+EXIT_CODE=0

@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/black.py b/black.py\n--- a/black.py\n+++ b/black.py\n@@ -310,7 +310,12 @@\n     If `fast` is False, additionally confirm that the reformatted code is\n     valid by calling :func:`assert_equivalent` and :func:`assert_stable` on it.\n     `mode` is passed to :func:`format_str`.\n     \"\"\"\n-    if src_contents.strip() == \"\":\n+    # NOTE: ``src_contents`` is decoded using ``universal newlines`` so it only\n+    # contains ``\\n`` line terminators regardless of the original file's\n+    # newline style.  ``strip()`` would remove all leading and trailing\n+    # whitespace which makes it impossible to distinguish between an actually\n+    # empty file and a file that contains leading empty lines.  The latter\n+    # must be preserved, otherwise Black would erroneously insert newlines.\n+    if src_contents == \"\\n\":\n         raise NothingChanged\n \n     dst_contents = format_str(src_contents, mode=mode)\n     if src_contents == dst_contents:\n         raise NothingChanged\n"
+  }
+}

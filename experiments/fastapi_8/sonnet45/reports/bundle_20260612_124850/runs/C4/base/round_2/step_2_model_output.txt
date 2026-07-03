@@ -1,0 +1,392 @@
+{"action":"tool","tool":"read_project_file","arguments":{"path":"tests/test_custom_route_class.py"}}
+
+Tool result:
+from typing import Callable, List, Optional, Type
+
+import pytest
+from fastapi import FastAPI
+from fastapi.routing import APIRoute, APIRouter
+from fastapi.testclient import TestClient
+from starlette.requests import Request
+from starlette.responses import Response
+
+
+class Route(APIRoute):
+    x_type = "A"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.x_type = self.__class__.x_type
+
+
+class Router(APIRouter):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.route_class = Route
+
+
+class App(FastAPI):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.router.route_class = Route
+
+
+app = App()
+router = Router()
+
+
+@app.get("/a")
+async def a():
+    return "a"
+
+
+@router.get("/b")
+async def b():
+    return "b"
+
+
+@router.get("/c")
+async def c():
+    return "c"
+
+
+app.include_router(router)
+
+
+client = TestClient(app)
+
+
+def test_a():
+    response = client.get("/a")
+    assert response.status_code == 200, response.text
+    assert response.json() == "a"
+
+
+def test_b():
+    response = client.get("/b")
+    assert response.status_code == 200, response.text
+    assert response.json() == "b"
+
+
+def test_c():
+    response = client.get("/c")
+    assert response.status_code == 200, response.text
+    assert response.json() == "c"
+
+
+def test_route_classes():
+    routes = {}
+    for route in app.routes:
+        if hasattr(route, "x_type"):
+            routes[route.path] = route
+    assert routes["/a"].x_type == "A"
+    assert routes["/b"].x_type == "A"
+    assert routes["/c"].x_type == "A"
+    assert type(routes["/a"]) == Route
+    assert type(routes["/b"]) == Route
+    assert type(routes["/c"]) == Route
+```
+
+The test is checking that when `include_router` is called, the routes are created using the `route_class` of the including router (App's router). Looking at the `include_router` method in `routing.py`, it calls `self.add_api_route()` which calls `self.route_class(...)`. 
+
+The issue is that `FastAPI.include_router` might not use `self.route_class`. Let me check the `FastAPI` class.
+
+{"action":"tool","tool":"search_project","arguments":{"pattern":"class FastAPI"}}
+
+Tool result:
+./fastapi/applications.py:10:class FastAPI(Starlette):
+
+EXIT_CODE=0
+
+
+
+{"action":"tool","tool":"read_project_file","arguments":{"path":"fastapi/applications.py"}}
+
+Tool result:
+import asyncio
+from typing import Any, Callable, Dict, List, Optional, Sequence, Type, Union
+
+from fastapi import routing
+from fastapi.exceptions import HTTPException, RequestValidationError
+from fastapi.openapi.docs import (
+    get_redoc_html,
+    get_swagger_ui_html,
+    get_swagger_ui_oauth2_redirect_html,
+)
+from fastapi.openapi.utils import get_openapi
+from fastapi.params import Depends
+from pydantic import BaseModel
+from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.middleware import Middleware
+from starlette.requests import Request
+from starlette.responses import HTMLResponse, JSONResponse, Response
+from starlette.routing import Route
+from starlette.types import ASGIApp
+
+from starlette.applications import Starlette
+
+
+class FastAPI(Starlette):
+    def __init__(
+        self,
+        debug: bool = False,
+        routes: List[routing.APIRoute] = None,
+        title: str = "FastAPI",
+        description: str = "",
+        version: str = "0.1.0",
+        openapi_url: str = "/openapi.json",
+        openapi_prefix: str = "",
+        docs_url: str = "/docs",
+        redoc_url: str = "/redoc",
+        default_response_class: Optional[Type[Response]] = None,
+        **extra: Any,
+    ) -> None:
+        super().__init__(debug=debug, routes=routes)
+        self.title = title
+        self.description = description
+        self.version = version
+        self.openapi_url = openapi_url
+        self.openapi_prefix = openapi_prefix
+        self.docs_url = docs_url
+        self.redoc_url = redoc_url
+        self.default_response_class = default_response_class
+        self.extra = extra
+        self.openapi_version = "3.0.2"
+        self.router: routing.APIRouter = routing.APIRouter()
+        self.exception_handlers: Dict[Any, Callable] = {
+            HTTPException: self._handle_http_exception,
+            StarletteHTTPException: self._handle_http_exception,
+            RequestValidationError: self._handle_request_validation_error,
+        }
+        self.middleware_stack: ASGIApp = self.build_middleware_stack()
+
+        # setup() method - from Starlette
+        if self.openapi_url:
+            urls = (server_data.get("url", "/") for server_data in self.servers)
+            server_urls = set(urls)
+
+            async def openapi(req: Request) -> JSONResponse:
+                root_path = req.scope.get("root_path", "").rstrip("/")
+                if root_path not in server_urls:
+                    if root_path and self.root_path_in_servers:
+                        self.servers.insert(0, {"url": root_path})
+                        server_urls.add(root_path)
+                return JSONResponse(self.openapi())
+
+            self.add_route(
+                self.openapi_url,
+                openapi,
+                include_in_schema=False,
+            )
+            if self.docs_url:
+                async def swagger_ui_html(req: Request) -> HTMLResponse:
+                    root_path = req.scope.get("root_path", "").rstrip("/")
+                    openapi_url = root_path + self.openapi_url
+                    oauth2_redirect_url = self.swagger_ui_oauth2_redirect_url
+                    if oauth2_redirect_url:
+                        oauth2_redirect_url = root_path + oauth2_redirect_url
+                    return get_swagger_ui_html(
+                        openapi_url=openapi_url,
+                        title=self.title + " - Swagger UI",
+                        oauth2_redirect_url=oauth2_redirect_url,
+                    )
+
+                self.add_route(self.docs_url, swagger_ui_html, include_in_schema=False)
+
+                if self.swagger_ui_oauth2_redirect_url:
+                    async def swagger_ui_redirect(req: Request) -> HTMLResponse:
+                        return get_swagger_ui_oauth2_redirect_html()
+
+                    self.add_route(
+                        self.swagger_ui_oauth2_redirect_url,
+                        swagger_ui_redirect,
+                        include_in_schema=False,
+                    )
+            if self.redoc_url:
+                async def redoc_html(req: Request) -> HTMLResponse:
+                    root_path = req.scope.get("root_path", "").rstrip("/")
+                    openapi_url = root_path + self.openapi_url
+                    return get_redoc_html(
+                        openapi_url=openapi_url, title=self.title + " - ReDoc"
+                    )
+
+                self.add_route(self.redoc_url, redoc_html, include_in_schema=False)
+
+    def openapi(self) -> Dict[str, Any]:
+        if not self.openapi_schema:
+            self.openapi_schema = get_openapi(
+                title=self.title,
+                version=self.version,
+                openapi_prefix=self.openapi_prefix,
+                description=self.description,
+                routes=self.routes,
+            )
+        return self.openapi_schema
+
+    def add_api_route(
+        self,
+        path: str,
+        endpoint: Callable,
+        *,
+        response_model: Type[Any] = None,
+        status_code: int = 200,
+        tags: List[str] = None,
+        dependencies: Sequence[Depends] = None,
+        summary: str = None,
+        description: str = None,
+        response_description: str = "Successful Response",
+        responses: Dict[Union[int, str], Dict[str, Any]] = None,
+        deprecated: bool = None,
+        methods: Optional[List[str]] = None,
+        operation_id: str = None,
+        response_model_include: Optional[Union[Set, Dict]] = None,
+        response_model_exclude: Optional[Union[Set, Dict]] = set(),
+        response_model_by_alias: bool = True,
+        response_model_skip_defaults: bool = False,
+        include_in_schema: bool = True,
+        response_class: Optional[Type[Response]] = None,
+        name: str = None,
+    ) -> None:
+        self.router.add_api_route(
+            path,
+            endpoint,
+            response_model=response_model,
+            status_code=status_code,
+            tags=tags or [],
+            dependencies=dependencies,
+            summary=summary,
+            description=description,
+            response_description=response_description,
+            responses=responses or {},
+            deprecated=deprecated,
+            methods=methods,
+            operation_id=operation_id,
+            response_model_include=response_model_include,
+            response_model_exclude=response_model_exclude,
+            response_model_by_alias=response_model_by_alias,
+            response_model_skip_defaults=response_model_skip_defaults,
+            include_in_schema=include_in_schema,
+            response_class=response_class,
+            name=name,
+        )
+
+    def api_route(
+        self,
+        path: str,
+        *,
+        response_model: Type[Any] = None,
+        status_code: int = 200,
+        tags: List[str] = None,
+        dependencies: Sequence[Depends] = None,
+        summary: str = None,
+        description: str = None,
+        response_description: str = "Successful Response",
+        responses: Dict[Union[int, str], Dict[str, Any]] = None,
+        deprecated: bool = None,
+        methods: List[str] = None,
+        operation_id: str = None,
+        response_model_include: Optional[Union[Set, Dict]] = None,
+        response_model_exclude: Optional[Union[Set, Dict]] = set(),
+        response_model_by_alias: bool = True,
+        response_model_skip_defaults: bool = False,
+        include_in_schema: bool = True,
+        response_class: Optional[Type[Response]] = None,
+        name: str = None,
+    ) -> Callable:
+        return self.router.api_route(
+            path,
+            response_model=response_model,
+            status_code=status_code,
+            tags=tags or [],
+            dependencies=dependencies,
+            summary=summary,
+            description=description,
+            response_description=response_description,
+            responses=responses or {},
+            deprecated=deprecated,
+            methods=methods,
+            operation_id=operation_id,
+            response_model_include=response_model_include,
+            response_model_exclude=response_model_exclude,
+            response_model_by_alias=response_model_by_alias,
+            response_model_skip_defaults=response_model_skip_defaults,
+            include_in_schema=include_in_schema,
+            response_class=response_class,
+            name=name,
+        )
+
+    def include_router(
+        self,
+        router: "routing.APIRouter",
+        *,
+        prefix: str = "",
+        tags: List[str] = None,
+        dependencies: Sequence[Depends] = None,
+        responses: Dict[Union[int, str], Dict[str, Any]] = None,
+        default_response_class: Optional[Type[Response]] = None,
+    ) -> None:
+        self.router.include_router(
+            router,
+            prefix=prefix,
+            tags=tags,
+            dependencies=dependencies,
+            responses=responses,
+            default_response_class=default_response_class,
+        )
+
+    def get(
+        self,
+        path: str,
+        *,
+        response_model: Type[Any] = None,
+        status_code: int = 200,
+        tags: List[str] = None,
+        dependencies: Sequence[Depends] = None,
+        summary: str = None,
+        description: str = None,
+        response_description: str = "Successful Response",
+        responses: Dict[Union[int, str], Dict[str, Any]] = None,
+        deprecated: bool = None,
+        operation_id: str = None,
+        response_model_include: Optional[Union[Set, Dict]] = None,
+        response_model_exclude: Optional[Union[Set, Dict]] = set(),
+        response_model_by_alias: bool = True,
+        response_model_skip_defaults: bool = False,
+        include_in_schema: bool = True,
+        response_class: Optional[Type[Response]] = None,
+        name: str = None,
+    ) -> Callable:
+        return self.router.get(
+            path,
+            response_model=response_model,
+            status_code=status_code,
+            tags=tags or [],
+            dependencies=dependencies,
+            summary=summary,
+            description=description,
+            response_description=response_description,
+            responses=responses or {},
+            deprecated=deprecated,
+            operation_id=operation_id,
+            response_model_include=response_model_include,
+            response_model_exclude=response_model_exclude,
+            response_model_by_alias=response_model_by_alias,
+            response_model_skip_defaults=response_model_skip_defaults,
+            include_in_schema=include_in_schema,
+            response_class=response_class,
+            name=name,
+        )
+
+The error is `AttributeError`. The test checks that routes `/b` and `/c` (included via `include_router`) have `x_type == "A"` and are of type `Route`. 
+
+The `include_router` method calls `self.add_api_route()`, which creates a new route using `self.route_class`. When `app.include_router(router)` is called, `self` is `app.router` whose `route_class` has been set to `Route`. So routes should be created as `Route` instances.
+
+But `route.x_type` is set in `Route.__init__` which calls `super().__init__()` (i.e., `APIRoute.__init__`). 
+
+Wait, the AttributeError - the test does `hasattr(route, "x_type")`, so if routes don't have `x_type`, they won't be in the `routes` dict, and then accessing `routes["/b"]` would fail.
+
+The issue might be that when `App.__init__` sets `self.router.route_class = Route`, but `FastAPI.__init__` creates a new router: `self.router: routing.APIRouter = routing.APIRouter()` after calling `super().__init__()`. In `App.__init__`, the `super().__init__()` is called which sets `self.router.route_class = Route`... but wait, in `FastAPI.__init__`, it creates a fresh `routing.APIRouter()` *after* calling `super().__init__()`.
+
+Actually no - `App` extends `FastAPI`, and `App.__init__` calls `super().__init__()` which runs `FastAPI.__init__` which creates `self.router = routing.APIRouter()`. Then after `super().__init__()`, App sets `self.router.route_class = Route`. That should be fine.
+
+But for `@app.get("/a")`, this calls `self.router.api_route(...)` which calls `add_api_route` which uses `self.route_class` (which is `Route`). 

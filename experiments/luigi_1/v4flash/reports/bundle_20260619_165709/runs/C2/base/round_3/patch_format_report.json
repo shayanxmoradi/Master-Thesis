@@ -1,0 +1,15 @@
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "luigi/server.py"
+  ],
+  "hunks": 3,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 3,
+    "hunks_reanchored": 3,
+    "warnings": []
+  }
+}

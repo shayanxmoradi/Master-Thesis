@@ -1,0 +1,8 @@
+{
+  "action": "tool",
+  "tool": "search_project",
+  "arguments": {
+    "pattern": "def _parse_mpd_formats",
+    "path": "youtube_dl/extractor/common.py"
+  }
+}

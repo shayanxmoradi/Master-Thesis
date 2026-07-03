@@ -1,0 +1,63 @@
+Looking at the buggy code, I need to find the bug. Let me analyze the `_read_message` method carefully.
+
+In the `_read_message` method, there's a variable `resp_start_line` that's used later but is only assigned in the `if self.is_client:` branch:
+
+```python
+if self.is_client:
+    resp_start_line = httputil.parse_response_start_line(start_line_str)
+    ...
+else:
+    req_start_line = httputil.parse_request_start_line(start_line_str)
+    ...
+```
+
+Then later:
+```python
+if not skip_body:
+    body_future = self._read_body(
+        resp_start_line.code if self.is_client else 0, headers, delegate
+    )
+```
+
+This looks correct since `resp_start_line` is only accessed when `self.is_client` is True.
+
+Let me look more carefully... In the `write_headers` method, when it's not a client (server side):
+
+```python
+if not self.is_client and (
+    self._request_start_line.method == "HEAD"
+    or cast(httputil.ResponseStartLine, start_line).code == 304
+):
+```
+
+This could fail if `_request_start_line` is None, but that seems handled.
+
+Looking at the `_read_chunked_body` method - the chunk_len_str parsing doesn't handle chunk extensions (as noted in the TODO comment), but that's not a bug per se.
+
+Wait, looking at the `_read_chunked_body` more carefully - the `chunk_len_str` may contain chunk extensions (like `1a; ext=value\r\n`). The `int(chunk_len_str.strip(), 16)` would fail if there are chunk extensions.
+
+But let me look at another potential bug: In `write_headers`, the `_expected_content_remaining` check:
+
+```python
+if not self.is_client and (
+    self._request_start_line.method == "HEAD"
+    or cast(httputil.ResponseStartLine, start_line).code == 304
+):
+```
+
+This doesn't handle response codes 1xx or 204 which also have no body.
+
+Actually, looking at the `_read_chunked_body`, the chunk_len parsing: `int(chunk_len_str.strip(), 16)` - if chunk_len_str has extensions like `a; name=value\r\n`, stripping won't help. The fix would be to split on `;` first.
+
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -526,7 +526,7 @@ class HTTP1Connection(httputil.HTTPConnection):
+         total_size = 0
+         while True:
+             chunk_len_str = await self.stream.read_until(b"\r\n", max_bytes=64)
+-            chunk_len = int(chunk_len_str.strip(), 16)
++            chunk_len = int(chunk_len_str.split(b";", 1)[0].strip(), 16)
+             if chunk_len == 0:
+                 crlf = await self.stream.read_bytes(2)
+                 if crlf != b"\r\n":

@@ -1,0 +1,18 @@
+The test `test_get_history` uses `'  when:'` (two spaces) while the history line format uses `'   when:'` (three spaces). Looking at the test for `test_get_aliases`, the functions list includes `fuck` and `funced` but excludes `cd`, `grep`, `ls`, `man` (the overridden ones). The current code looks fine for that.
+
+The key bug: `_script_from_history` splits on `'- cmd: '`, but the `when:` line `'  when: 1432613911'` doesn't contain `- cmd: ` so returns empty. The history line format uses `'   when:'`. The test_get_history expects `['ls', 'rm']`. That should work.
+
+Let me focus on `_get_history_line` - it produces `'   when:'` but the real fish format uses `'  when:'`.
+
+diff --git a/thefuck/shells/fish.py b/thefuck/shells/fish.py
+--- a/thefuck/shells/fish.py
++++ b/thefuck/shells/fish.py
+@@ -71,7 +71,7 @@ class Fish(Generic):
+         return os.path.expanduser('~/.config/fish/fish_history')
+ 
+     def _get_history_line(self, command_script):
+-        return u'- cmd: {}\n   when: {}\n'.format(command_script, int(time()))
++        return u'- cmd: {}\n  when: {}\n'.format(command_script, int(time()))
+ 
+     def _script_from_history(self, line):
+         if '- cmd: ' in line:

@@ -1,0 +1,4 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./youtube_dl/utils.py:2523:def _match_one(filter_part, dct):
+
+EXIT_CODE=0

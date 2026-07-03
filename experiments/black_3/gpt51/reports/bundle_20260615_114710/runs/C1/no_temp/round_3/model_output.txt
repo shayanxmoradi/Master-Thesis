@@ -1,0 +1,18 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -388,7 +388,11 @@
+         dst_contents = format_file_contents(src_contents, fast=fast, mode=mode)
+     except NothingChanged:
+         return False
+ 
+     if write_back == WriteBack.YES:
+-        with open(src, "w", encoding=encoding, newline=new
++        # Preserve the original file's newline convention. The newline parameter
++        # for open() expects either None or one of '\n', '\r', or '\r\n'. Passing
++        # any other value (including an empty string or arbitrary sequences) will
++        # cause a ValueError on write. When newline is not one of the supported
++        # values, fall back to the platform default by using None.
++        valid_newlines = {None, "\n", "\r", "\r\n"}
++        newline_arg = newline if newline in valid_newlines else None
++        with open(src, "w", encoding=encoding, newline=newline_arg)

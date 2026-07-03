@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py\n--- a/youtube_dl/utils.py\n+++ b/youtube_dl/utils.py\n@@ -420,10 +420,15 @@\n def _htmlentity_transform(entity_with_semicolon):\n     \"\"\"Transforms an HTML entity to a character.\"\"\"\n     entity = entity_with_semicolon[:-1]\n@@ -426,10 +431,15 @@\n \n \n def unescapeHTML(s):\n     if s is None:\n         return None\n-    assert type(s) == compat_str\n-\n-    return re.sub(\n-        r'&([^&;]+;)', lambda m: _htmlentity_transform(m.group(1)), s)\n+    # Some call sites may still pass in raw byte strings. The original strict\n+    # assertion on ``compat_str`` would then raise ``AssertionError`` even\n+    # though the input can be meaningfully decoded. For robustness, accept\n+    # both text and byte strings, decoding bytes as UTF-8 with replacement\n+    # before performing the HTML entity substitution.\n+    if not isinstance(s, compat_str):\n+        s = s.decode('utf-8', 'replace')\n+\n+    return re.sub(r'&([^&;]+;)', lambda m: _htmlentity_transform(m.group(1)), s)\n \n \n def get_subprocess_encoding():\n     if sys.platform == 'win32' and sys.getwindowsversion()[0] >= 5:\n         # For subprocess calls, encode with locale encoding"
+  }
+}

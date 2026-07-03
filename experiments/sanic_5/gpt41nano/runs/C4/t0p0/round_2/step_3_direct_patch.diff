@@ -1,0 +1,24 @@
+diff --git a/sanic/log.py b/sanic/log.py
+--- a/sanic/log.py
++++ b/sanic/log.py
+@@ -74,7 +74,11 @@
+-    "root": {"level": "INFO", "handlers": ["console"]},
+-    "sanic.error": {
+-        "level": "INFO",
+-        "handlers": ["error_console"],
+-        "propagate": True,
+-        "qualname": "sanic.error",
+-    }
++    "root": {"level": "INFO", "handlers": ["console"]},
++    "sanic.error": {
++        "level": "INFO",
++        "handlers": ["error_console"],
++        "propagate": True,
++        "qualname": "sanic.error",
++    },
++    "sanic.root": {
++        "level": "DEBUG",
++        "handlers": ["console"],
++        "qualname": "sanic.root",
++    }
+ }}}"

@@ -1,0 +1,42 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/luigi/server.py b/luigi/server.py
+index 3cb77ed..5ee8f63 100644
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -279,10 +279,32 @@ class MetricsHandler(tornado.web.RequestHandler):
+         self._scheduler = scheduler
+ 
+     def get(self):
++        """Expose scheduler metrics.
++
++        ``generate_latest`` may return either a raw ``bytes`` payload or an
++        object that can configure the HTTP handler and/or render the payload
++        itself.  Older code unconditionally called ``configure_http_handler``,
++        which fails when the return value is plain ``bytes`` (as in the
++        tests).  Here we support both behaviours in a backwards compatible
++        way.
++        """
++
+         metrics = self._scheduler._state._metrics_collector.generate_latest()
+-        if metrics:
++
++        # Nothing to output
++        if not metrics:
++            return
++
++        # If the object knows how to configure the handler, let it do so.
++        if hasattr(metrics, 'configure_http_handler'):
+             metrics.configure_http_handler(self)
+-            self.write(metrics)
++
++        # Obtain the payload to write out.  Some implementations expose a
++        # dedicated render method; otherwise ``metrics`` itself is expected to
++        # be the payload (e.g. ``bytes`` as in the tests).
++        payload = metrics.render_latest() if hasattr(metrics, 'render_latest') else metrics
++
++        self.write(payload)
+ 
+ 
+ def app(scheduler):
+
+EXIT_CODE=0

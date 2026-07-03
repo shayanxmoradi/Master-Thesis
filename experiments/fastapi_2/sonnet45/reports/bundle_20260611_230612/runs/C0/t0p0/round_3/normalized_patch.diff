@@ -1,0 +1,28 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -347,6 +347,7 @@ class APIRouter(routing.Router):
+         prefix: str = "",
+         tags: List[str] = None,
+         dependencies: Sequence[params.Depends] = None,
++        default_response_class: Optional[Type[Response]] = None,
+         responses: Dict[Union[int, str], Dict[str, Any]] = None,
+         callbacks: List[APIRoute] = None,
+         deprecated: bool = None,
+@@ -374,7 +375,7 @@ class APIRouter(routing.Router):
+                         response_model_by_alias=route.response_model_by_alias,
+                         response_model_exclude_unset=route.response_model_exclude_unset,
+                         include_in_schema=route.include_in_schema and include_in_schema,
+-                        response_class=route.response_class or current_generate_unique_id,
++                        response_class=route.response_class or default_response_class or self.default_response_class,
+                         name=route.name,
+                         route_class_override=type(route),
+                         callbacks=current_callbacks,
+@@ -384,7 +385,6 @@ class APIRouter(routing.Router):
+                 current_tags = list(tags or [])
+                 if route.tags:
+                     current_tags.extend(route.tags)
+-                current_dependencies = list(dependencies or [])
+                 self.add_api_websocket_route(
+                     prefix + route.path,
+                     route.endpoint,

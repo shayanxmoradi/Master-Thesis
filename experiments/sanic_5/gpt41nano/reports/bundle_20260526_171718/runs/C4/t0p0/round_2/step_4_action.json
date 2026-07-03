@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/sanic/log.py b/sanic/log.py\n--- a/sanic/log.py\n+++ b/sanic/log.py\n@@ -74,11 +74,16 @@\n-    \"root\": {\"level\": \"INFO\", \"handlers\": [\"console\"]},\n-    \"sanic.error\": {\n-        \"level\": \"INFO\",\n-        \"handlers\": [\"error_console\"],\n-        \"propagate\": True,\n-        \"qualname\": \"sanic.error\",\n-    }\n+    \"root\": {\"level\": \"INFO\", \"handlers\": [\"console\"]},\n+    \"sanic.error\": {\n+        \"level\": \"INFO\",\n+        \"handlers\": [\"error_console\"],\n+        \"propagate\": True,\n+        \"qualname\": \"sanic.error\",\n+    },\n+    \"sanic.root\": {\n+        \"level\": \"DEBUG\",\n+        \"handlers\": [\"console\"],\n+        \"qualname\": \"sanic.root\",\n+    }\n }}"
+  }
+}

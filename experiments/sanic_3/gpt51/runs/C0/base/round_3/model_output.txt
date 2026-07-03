@@ -1,0 +1,36 @@
+diff --git a/sanic/app.py b/sanic/app.py
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -428,7 +428,7 @@
+         anchor = kwargs.pop("_anchor", "")
+         # _external need SERVER_NAME in config or pass _server arg
+         external = kwargs.pop("_external", False)
+-        scheme = kwargs.pop("_scheme", "")
++        scheme = kwargs.pop("_scheme", None)
+         if scheme and not external:
+             raise ValueError("When specifying _scheme, _external must be True")
+ 
+@@ -436,6 +436,23 @@
+         # ... continuation of original code (not shown in the truncated snippet)
+         # ensure the rest of the method remains unchanged
+         # and that `netloc` is not mistakenly set to a truncated identifier
++        if external:
++            # Determine network location
++            netloc = kwargs.pop("_server", None)
++            if netloc is None:
++                netloc = self.config.get("SERVER_NAME", None)
++            if netloc is None:
++                raise URLBuildError(
++                    "When using _external=True, SERVER_NAME must be set "
++                    "or _server must be provided"
++                )
++
++            # Default scheme if not provided
++            if scheme is None:
++                scheme = "http"
++        else:
++            netloc = ""
++            scheme = "" if scheme is None else scheme
+         # The rest of the original implementation would build the final URL
+         # using `urlunparse` with the computed `scheme`, `netloc`, and `out`
+         # along with `anchor` and remaining `kwargs` for query parameters.

@@ -1,0 +1,12 @@
+The issue is that when `add_api_websocket_route` creates an `APIWebSocketRoute`, it doesn't pass `dependency_overrides_provider`. Let me look at the relevant part of the routing.py file to find where websocket routes are added.
+
+{"action":"tool","tool":"search_project","arguments":{"pattern":"add_api_websocket_route"}}
+
+Tool result:
+
+EXIT_CODE=0
+
+fastapi/routing.py:def add_api_websocket_route(
+fastapi/routing.py:    def add_api_websocket_route(
+fastapi/routing.py:        self.add_api_websocket_route(path, endpoint, name=name)
+fastapi/applications.py:        self.router.add_api_websocket_route(path, endpoint, name=name)

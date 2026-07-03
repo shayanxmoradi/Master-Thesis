@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/thefuck/shells/fish.py b/thefuck/shells/fish.py\n--- a/thefuck/shells/fish.py\n+++ b/thefuck/shells/fish.py\n@@ -23,9 +23,17 @@ def _get_aliases(overridden):\n     proc = Popen(['fish', '-ic', 'alias'], stdout=PIPE, stderr=DEVNULL)\n     alias_out = proc.stdout.read().decode('utf-8').strip().split('\\n')\n     for alias in alias_out:\n-        name, value = alias.replace('alias ', '', 1).split(' ', 1)\n+        alias = alias.replace('alias ', '', 1).strip()\n+        if not alias:\n+            continue\n+        if '=' in alias and ' ' not in alias:\n+            name, value = alias.split('=', 1)\n+        elif ' ' in alias:\n+            name, value = alias.split(' ', 1)\n+        else:\n+            continue\n         if name not in overridden:\n-            aliases[name] = value\n+            aliases[name] = value.strip()\n     return aliases\n \n \n"
+  }
+}

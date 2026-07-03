@@ -1,0 +1,6 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+365:    def close(self, all_fds=False):
+816:    def close_fd(self, fd):
+886:    def close(self, all_fds=False):
+
+EXIT_CODE=0

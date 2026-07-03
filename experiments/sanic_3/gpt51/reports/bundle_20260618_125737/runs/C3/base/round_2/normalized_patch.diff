@@ -1,0 +1,44 @@
+diff --git a/sanic/app.py b/sanic/app.py
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -499,9 +499,9 @@
+         external = kwargs.pop("_external", False)
+         scheme = kwargs.pop("_scheme", "")
+         if scheme and not external:
+-            raise ValueError("When specifying _scheme, _external must be True")
++            raise ValueError("When specifying _scheme, _external must be True")
+
+-        netloc = kwargs.pop("_server", Non
++        netloc = kwargs.pop("_server", None)
+         if external and not netloc:
+             if self.config.get("SERVER_NAME"):
+                 netloc = self.config.get("SERVER_NAME")
+@@ -507,9 +507,16 @@
+             else:
+                 raise URLBuildError(
+                     "SERVER_NAME not set, cannot generate "
+-                    "external URL. Set _external=False "
+-                    "or set SERVER_NAME"
++                    "external URL. Set _external=False "
++                    "or set SERVER_NAME"
+                 )
++
++        # Build the base URL when external is requested
++        if external:
++            scheme = scheme or "http"
++            # Avoid introducing an empty path element that would result
++            # in three slashes after the scheme (e.g. http:///example.com)
++            out = f"{scheme}://{netloc}{out}"
+
+         # add any remaining parameters to query string
+         if kwargs:
+@@ -518,8 +525,8 @@
+             if _query:
+                 out = "{}?{}".format(out, _query)
+
+-        return urlunparse(("", "", out, "", "", anchor))
++        return urlunparse(("", "", out, "", "", anchor))
+
+     # -------------------------------------------------------------------- #
+     # Request Handling
+     # -------------------------------------------------------------------- #

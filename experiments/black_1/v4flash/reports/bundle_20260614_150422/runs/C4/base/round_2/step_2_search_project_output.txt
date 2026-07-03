@@ -1,0 +1,23 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+grep: ./docs/authors.md: No such file or directory
+grep: ./docs/blackd.md: No such file or directory
+grep: ./docs/change_log.md: No such file or directory
+grep: ./docs/contributing_to_black.md: No such file or directory
+grep: ./docs/editor_integration.md: No such file or directory
+grep: ./docs/ignoring_unmodified_files.md: No such file or directory
+grep: ./docs/installation_and_usage.md: No such file or directory
+grep: ./docs/license.md: No such file or directory
+grep: ./docs/pyproject_toml.md: No such file or directory
+grep: ./docs/show_your_style.md: No such file or directory
+grep: ./docs/testimonials.md: No such file or directory
+grep: ./docs/the_black_code_style.md: No such file or directory
+grep: ./docs/version_control_integration.md: No such file or directory
+./black.py:585:    :func:`format_file_in_place` or :func:`format_stdin_to_stdout`.
+./black.py:599:            if changed is not Changed.CACHED and format_file_in_place(
+./black.py:653:    :func:`format_file_in_place`.
+./black.py:675:                executor, format_file_in_place, src, fast, mode, write_back, lock
+./black.py:710:def format_file_in_place(
+./docs/reference/reference_functions.rst:47:.. autofunction:: black.format_file_in_place
+./tests/test_black.py:34:ff = partial(black.format_file_in_place, mode=black.FileMode(), fast=True)
+
+EXIT_CODE=0

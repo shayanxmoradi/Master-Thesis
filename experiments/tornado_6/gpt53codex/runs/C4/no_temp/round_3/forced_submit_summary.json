@@ -1,0 +1,8 @@
+{
+  "forced_submit_step": 10,
+  "round_id": 3,
+  "temperature": null,
+  "temperature_label": "no_temp",
+  "manual_edit": "none",
+  "source": "model_output_forced_patch_step"
+}

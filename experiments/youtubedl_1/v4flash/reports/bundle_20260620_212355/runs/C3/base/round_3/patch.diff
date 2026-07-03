@@ -1,0 +1,13 @@
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -241,7 +241,8 @@ def encodeFilename(s, for_subprocess=False):
+     @param s The name of the file
+     """
+ 
+-    assert type(s) == compat_str
++    if not isinstance(s, compat_str):
++        s = s.decode('utf-8', 'replace')
+ 
+     # Python 3 has a Unicode API
+     if sys.version_info >= (3, 0):

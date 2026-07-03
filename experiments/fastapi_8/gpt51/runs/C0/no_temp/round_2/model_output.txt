@@ -1,0 +1,13 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+index 2fb7c3e..a64227c 100644
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -304,7 +304,7 @@ class APIRouter(routing.Router):
+                     response_model_skip_defaults=route.response_model_skip_defaults,
+                     include_in_schema=route.include_in_schema,
+                     response_class=route.response_class or default_response_class,
+-                    name=route.name,
++                    name=route.name or None,
+                 )
+             elif isinstance(route, routing.Route):
+                 self.add_route(

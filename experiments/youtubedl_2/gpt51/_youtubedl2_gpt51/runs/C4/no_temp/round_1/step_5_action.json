@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py\n--- a/youtube_dl/extractor/common.py\n+++ b/youtube_dl/extractor/common.py\n@@ -58,6 +58,7 @@\n     parse_codecs,\n     parse_duration,\n     parse_iso8601,\n+    parse_mpd_attributes,\n     parse_m3u8_attributes,\n     RegexNotFoundError,\n     sanitized_Request,\n@@\n     def initialize(self):\n         \"\"\"Initializes an instance (authentication, etc).\"\"\"\n         self._initialize_geo_bypass(self._GEO_COUNTRIES)\n         if not self._ready:\n             self._real_initialize()\n             self._ready = True\n+\n+    @staticmethod\n+    def _parse_mpd_attributes(attributes_str):\n+        \"\"\"Wrapper for utils.parse_mpd_attributes for backward compatibility.\n+\n+        Older versions exposed this helper via InfoExtractor; newer tests\n+        still\n+        reference InfoExtractor._parse_mpd_attributes. Delegate to the\n+        implementation in utils to avoid duplication and keep behaviour in\n+        sync.\n+        \"\"\"\n+        return parse_mpd_attributes(attributes_str)\n"
+  }
+}

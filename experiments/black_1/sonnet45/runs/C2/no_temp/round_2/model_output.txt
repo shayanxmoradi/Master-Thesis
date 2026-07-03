@@ -1,0 +1,29 @@
+Looking at the failing test `test_works_in_mono_process_only_environment`, I need to understand what it tests. This test likely checks that black works when `ProcessPoolExecutor` is not available (mono-process environment).
+
+The issue is in `reformat_many` - when `ProcessPoolExecutor` fails or isn't available, the code should fall back to a single-process approach. Let me look at the `reformat_many` function and how it handles executor creation.
+
+The bug is likely that when `ProcessPoolExecutor` raises an exception (e.g., `OSError` on systems that don't support spawning processes), the code doesn't fall back gracefully.
+
+Looking at the code, the fix should handle the case where `ProcessPoolExecutor` cannot be used by falling back to a `None` executor (which causes `loop.run_in_executor` to use the default thread pool executor or run synchronously).
+
+The fix should catch exceptions from `ProcessPoolExecutor` and fall back to using no executor:
+
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -447,7 +447,11 @@ def reformat_many(
+     worker_count = os.cpu_count()
+     if sys.platform == "win32":
+         # Work around https://bugs.python.org/issue26903
+         worker_count = min(worker_count, 61)
+-    executor = ProcessPoolExecutor(max_workers=worker_count)
++    try:
++        executor = ProcessPoolExecutor(max_workers=worker_count)
++    except (ImportError, OSError):
++        # we arrive here if the underlying system does not support multi-processing
++        # like in AWS Lambda or Termux, in that case we gracefully fallback to
++        # a ThreadPoolExecutor with just a single worker (more like no executor)
++        executor = None  # type: ignore
+     try:
+         loop.run_until_complete(
+             schedule_formatting(

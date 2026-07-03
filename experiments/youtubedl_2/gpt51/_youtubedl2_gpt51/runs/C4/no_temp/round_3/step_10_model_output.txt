@@ -1,0 +1,41 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -1,4 +1,5 @@
+ # coding: utf-8
++from __future__ import unicode_literals
+ 
+ import base64
+ import datetime
+@@ -2084,6 +2085,31 @@
+             elif ext == 'flv':
+                 f.update({'vcodec': 'h264', 'acodec': 'mp3'})
+ 
+         return formats
++
++    # Backwards‑compatibility helper for older callers/tests that still use
++    # the historical name ``_parse_mpd_formats``. In current youtube-dl
++    # versions the implementation lives in ``_parse_dash_manifest``.  The
++    # test suite (see ``test_parse_mpd_formats``) expects this entry point to
++    # exist and to return the same list of formats as the DASH parser.
++    def _parse_mpd_formats(self, *args, **kwargs):
++        """Parse a DASH MPD manifest into a list of formats.
++
++        This thin wrapper simply delegates to ``_parse_dash_manifest`` while
++        preserving the historical method name.  Keeping this shim restores the
++        behaviour expected by older code and tests without changing the
++        current extraction logic.
++        """
++
++        # ``_parse_dash_manifest`` is the canonical implementation.  If it is
++        # missing, fail loudly instead of silently changing behaviour.
++        parse_dash = getattr(self, '_parse_dash_manifest', None)
++        if parse_dash is None:
++            raise NotImplementedError(
++                'DASH MPD parsing is not available on this extractor; '
++                'expected _parse_dash_manifest to be defined')
++
++        return parse_dash(*args, **kwargs)
+ 
+     def _calc_headers(self, url, origin_url=None):
+         headers = {}

@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/tornado/http1connection.py b/tornado/http1connection.py\n--- a/tornado/http1connection.py\n+++ b/tornado/http1connection.py\n@@ -272,7 +272,8 @@ class HTTP1Connection(httputil.HTTPConnection):\n             self._chunking_output = (\n                 start_line.method in (\"POST\", \"PUT\", \"PATCH\")\n                 and \"Content-Length\" not in headers\n-                and \"Transfer-Encoding\" not in headers\n+                and (\"Transfer-Encoding\" not in headers\n+                     or headers[\"Transfer-Encoding\"].lower() == \"chunked\")\n             )\n         else:\n             assert isinstance(start_line, httputil.ResponseStartLine)\n@@ -310,7 +311,7 @@ class HTTP1Connection(httputil.HTTPConnection):\n             ):\n                 headers[\"Connection\"] = \"Keep-Alive\"\n         if self._chunking_output:\n-            headers[\"Transfer-Encoding\"] = \"chunked\"\n+            if \"Transfer-Encoding\" not in headers:\n+                headers[\"Transfer-Encoding\"] = \"chunked\"\n         if not self.is_client and (\n             self._request_start_line.method == \"HEAD\"\n             or cast(httputil.ResponseStartLine, start_line).code == 304\n"
+  }
+}

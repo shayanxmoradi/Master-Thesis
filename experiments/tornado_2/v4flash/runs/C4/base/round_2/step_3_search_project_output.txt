@@ -1,0 +1,4 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./bugsinpy_run_test.sh:32:assert conn._chunking_output is True, "chunked PUT requests must use chunked output framing"
+
+EXIT_CODE=0

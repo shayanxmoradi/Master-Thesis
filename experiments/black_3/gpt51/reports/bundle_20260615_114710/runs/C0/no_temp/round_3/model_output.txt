@@ -1,0 +1,20 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -358,7 +358,7 @@
+     if target_version:
+         if py36:
+             err("Cannot use both --target-version and --py36")
+-            ctx.exit(2)
++            raise click.Abort()
+         else:
+             versions = set(target_version)
+     elif py36:
+@@ -411,7 +411,7 @@
+     """
+     if not src:
+         if verbose or not quiet:
+-            out("No Path provided. Nothing to do 😴")
+-            ctx.exit(0)
++            out("No Path provided. Nothing to do 😴", bold=False)
++        raise click.Abort()

@@ -1,0 +1,4 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./luigi/scheduler.py:101:def rpc_method(**request_args):
+
+EXIT_CODE=0

@@ -1,0 +1,23 @@
+diff --git a/tqdm/std.py b/tqdm/std.py
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -92,9 +92,18 @@
+     def release(self):
+         for lock in self.locks[::-1]:  # Release in inverse order of acquisition
+             lock.release()
+
+     def __enter__(self):
+-        self.acquire()
++        # return self to allow use as:
++        # with tqdm.get_lock() as lock:
++        #     ...
++        self.acquire()
++        return self
+
+     def __exit__(self, *exc):
++        # Always attempt to release, even if an exception occurred
++        # in the with-block. Any exception handling is left to the
++        # context manager user; this method should not suppress it.
+         self.release()
++        # returning False propagates any exception
++        return False

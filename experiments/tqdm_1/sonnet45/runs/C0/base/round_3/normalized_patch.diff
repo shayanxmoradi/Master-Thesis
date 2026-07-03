@@ -1,0 +1,11 @@
+diff --git a/tqdm/contrib/__init__.py b/tqdm/contrib/__init__.py
+--- a/tqdm/contrib/__init__.py
++++ b/tqdm/contrib/__init__.py
+@@ -48,7 +48,7 @@ def _tzip(iter1, *iter2plus, **tqdm_kwargs):
+     kwargs = deepcopy(tqdm_kwargs)
+     tqdm_class = kwargs.pop("tqdm_class", tqdm_auto)
+     for i in zip(tqdm_class(iter1, **kwargs), *iter2plus):
+         yield i
+
+
+ def _tmap(function, *sequences, **tqdm_kwargs):

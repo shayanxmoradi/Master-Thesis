@@ -1,0 +1,12 @@
+Window 1:
+prepare_session.ps1
+stop_server.ps1
+setup_existing_container.ps1
+show_run_size.ps1
+start_server.ps1
+
+Window 2:
+prepare_session.ps1
+check_server.ps1
+test_model.ps1
+run_all.ps1

@@ -1,0 +1,86 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+================================================
+  NLOC    CCN   token  PARAM  length  location  
+------------------------------------------------
+       9      4     70      3      10 configure@191-200@tornado/ioloop.py
+       2      1     11      0      20 instance@203-222@tornado/ioloop.py
+       2      1     11      1      13 install@224-236@tornado/ioloop.py
+       2      1     10      0      14 clear_instance@239-252@tornado/ioloop.py
+      23      9    115      1      42 current@255-296@tornado/ioloop.py
+       6      2     40      1      22 make_current@298-319@tornado/ioloop.py
+       6      3     38      0      13 clear_current@322-334@tornado/ioloop.py
+       2      1      7      1       6 _clear_current_hook@336-341@tornado/ioloop.py
+       2      1      7      1       2 configurable_base@344-345@tornado/ioloop.py
+       5      2     23      1       5 configurable_default@348-352@tornado/ioloop.py
+       9      6     65      2      10 initialize@354-363@tornado/ioloop.py
+       2      1     14      2      26 close@365-390@tornado/ioloop.py
+       2      1     16      4      18 add_handler@392-409@tornado/ioloop.py
+       2      1     14      3       8 update_handler@411-418@tornado/ioloop.py
+       2      1     12      2       8 remove_handler@420-427@tornado/ioloop.py
+       2      1     14      3      18 set_blocking_signal_threshold@429-446@tornado/ioloop.py
+       2      1     18      2      13 set_blocking_log_threshold@448-460@tornado/ioloop.py
+       4      1     32      3       8 log_stack@462-469@tornado/ioloop.py
+       2      1     10      1       7 start@471-477@tornado/ioloop.py
+       5      2     44      1      15 _setup_logging@479-493@tornado/ioloop.py
+       2      1     10      1      23 stop@495-517@tornado/ioloop.py
+      16      4    104      0      16 run_sync.run@551-566@tornado/ioloop.py
+       3      2     20      0       7 run_sync.timeout_callback@569-575@tornado/ioloop.py
+      13      5    102      3      64 run_sync@519-582@tornado/ioloop.py
+       2      1     12      1      14 time@584-597@tornado/ioloop.py
+       8      3     84      5      33 add_timeout@599-631@tornado/ioloop.py
+       2      1     37      5      12 call_later@633-644@tornado/ioloop.py
+       2      1     31      5      15 call_at@646-660@tornado/ioloop.py
+       2      1     12      2       8 remove_timeout@662-669@tornado/ioloop.py
+       2      1     18      4      14 add_callback@671-684@tornado/ioloop.py
+       2      1     18      4      11 add_callback_from_signal@686-696@tornado/ioloop.py
+       3      1     33      4      12 spawn_callback@698-709@tornado/ioloop.py
+       5      1     39      3      11 add_future@711-721@tornado/ioloop.py
+      13      4     98      4      23 run_in_executor@723-745@tornado/ioloop.py
+       2      1     13      2       6 set_default_executor@747-752@tornado/ioloop.py
+      13      4     62      2      24 _run_callback@754-777@tornado/ioloop.py
+       2      1     13      2       3 _discard_future_result@779-781@tornado/ioloop.py
+       2      1     20      2      11 handle_callback_exception@783-793@tornado/ioloop.py
+       5      2     25      2      20 split_fd@795-814@tornado/ioloop.py
+       8      3     30      2      19 close_fd@816-834@tornado/ioloop.py
+      22      3    171      4      25 initialize@844-868@tornado/ioloop.py
+       2      1      7      1       2 configurable_base@871-872@tornado/ioloop.py
+       9      3     51      1      10 configurable_default@875-884@tornado/ioloop.py
+      12      4     90      2      12 close@886-897@tornado/ioloop.py
+       4      1     52      4       4 add_handler@899-902@tornado/ioloop.py
+       3      1     33      3       3 update_handler@904-906@tornado/ioloop.py
+       8      2     60      2       8 remove_handler@908-915@tornado/ioloop.py
+       9      4     56      3       9 set_blocking_signal_threshold@917-925@tornado/ioloop.py
+      94     37    614      1     160 start@927-1086@tornado/ioloop.py
+       4      1     22      1       4 stop@1088-1091@tornado/ioloop.py
+       2      1     11      1       2 time@1093-1094@tornado/ioloop.py
+       7      1     53      5       7 call_at@1096-1102@tornado/ioloop.py
+       3      1     17      2       8 remove_timeout@1104-1111@tornado/ioloop.py
+       9      3     64      4      15 add_callback@1113-1127@tornado/ioloop.py
+       3      1     32      4       3 add_callback_from_signal@1129-1131@tornado/ioloop.py
+       6      2     53      4       6 __init__@1140-1145@tornado/ioloop.py
+       2      1     15      2       2 __lt__@1151-1152@tornado/ioloop.py
+       2      1     15      2       2 __le__@1154-1155@tornado/ioloop.py
+       7      2     39      3       7 __init__@1173-1179@tornado/ioloop.py
+       5      1     36      1       9 start@1181-1189@tornado/ioloop.py
+       5      2     34      1       6 stop@1191-1196@tornado/ioloop.py
+       2      1     10      1       6 is_running@1198-1203@tornado/ioloop.py
+       9      4     40      1       9 _run@1205-1213@tornado/ioloop.py
+       8      3     77      1      10 _schedule_next@1215-1224@tornado/ioloop.py
+1 file analyzed.
+==============================================================
+NLOC    Avg.NLOC  AvgCCN  Avg.token  function_cnt    file
+--------------------------------------------------------------
+    503       6.8     2.5       46.9        64     tornado/ioloop.py
+
+===========================================================================================================
+!!!! Warnings (cyclomatic_complexity > 15 or length > 1000 or nloc > 1000000 or parameter_count > 100) !!!!
+================================================
+  NLOC    CCN   token  PARAM  length  location  
+------------------------------------------------
+      94     37    614      1     160 start@927-1086@tornado/ioloop.py
+==========================================================================================
+Total nloc   Avg.NLOC  AvgCCN  Avg.token   Fun Cnt  Warning cnt   Fun Rt   nloc Rt
+------------------------------------------------------------------------------------------
+       503       6.8     2.5       46.9       64            1      0.02    0.22
+
+EXIT_CODE=0

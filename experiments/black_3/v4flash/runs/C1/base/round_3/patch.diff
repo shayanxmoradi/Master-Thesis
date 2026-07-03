@@ -1,0 +1,7 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -525,7 +525,7 @@
+     if write_back == WriteBack.YES:
+-        with open(src, "w", encoding=encoding, newline=new
++        with open(src, "w", encoding=encoding, newline=newline)

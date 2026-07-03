@@ -1,0 +1,9 @@
+Looking at the test `test_get_overridden_aliases`, the expected result includes `'cut', 'git', 'sed'` but not extra empty strings. The current code splits on `,` and adds stripped values, but with inputs like `'\ncut,\n\ngit,\tsed\r'`, splitting on `,` gives `['\ncut', '\n\ngit', '\tsed\r']`, stripped to `cut`, `git`, `sed` - that works.
+
+But there's an issue: when `overridden` is empty (the default `''`), `''.split(',')` returns `['']`, adding `''` to the set. The expected sets don't contain `''`. Let me check the failing test more carefully.
+
+The test expects exactly `{'cd', 'cut', 'git', 'grep', 'ls', 'man', 'open', 'sed'}`. With the env var set, splitting works. But empty string addition would only happen in the default case which isn't tested here.
+
+The real likely bug: the original code probably used a different parsing. Let me fix the `_get_overridden_aliases` to filter empty strings:
+
+{"action": "tool", "tool": "submit_patch", "arguments": {"patch_text": "diff --git a/thefuck/shells/fish.py b/thefuck/shells/fish.py\n--- a/thefuck/shells/fish.py\n+++ b/thefuck/shells/fish.py\n@@ -31,11 +31,11 @@ def _get_aliases(overridden):\n class Fish(Generic):\n     def _get_overridden_aliases(self):\n         overridden = os.environ.get('THEFUCK_OVERRIDDEN_ALIASES',\n                                     os.environ.get('TF_OVERRIDDEN_ALIASES', ''))\n         default = {'cd', 'grep', 'ls', 'man', 'open'}\n-        for alias in overridden.split(','):\n-            default.add(alias.strip())\n-        return default\n+        return default | {alias.strip() for alias in overridden.split(',')\n+                          if alias.strip()}\n \n     def app_alias(self, alias_name):\n         if settings.alter_history:\n"}}

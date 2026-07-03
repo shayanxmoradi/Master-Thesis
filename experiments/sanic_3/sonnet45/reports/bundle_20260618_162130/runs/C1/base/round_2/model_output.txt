@@ -1,0 +1,15 @@
+Looking at the buggy source file, I can see there's a truncated line near the end:
+
+```python
+netloc = kwargs.pop("_server", Non
+```
+
+This should be `None` but it's cut off. Let me find the exact location and fix it.
+
+diff --git a/sanic/app.py b/sanic/app.py
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -588,7 +588,7 @@ class Sanic:
+         netloc = kwargs.pop("_server", Non
++        netloc = kwargs.pop("_server", None)
+-        netloc = kwargs.pop("_server", Non

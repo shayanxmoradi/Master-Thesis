@@ -1,0 +1,15 @@
+diff --git a/sanic/app.py b/sanic/app.py
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -609,7 +609,10 @@ class Sanic:
+         netloc = kwargs.pop("_server", None)
+         if external and not netloc:
+             PORT = self.config.get("SERVER_NAME", "")
+-            netloc = PORT
++            if PORT:
++                netloc = PORT
++            else:
++                netloc = ""
+
+         if scheme and not external:
+             raise ValueError("When specifying _scheme, _external must be True")

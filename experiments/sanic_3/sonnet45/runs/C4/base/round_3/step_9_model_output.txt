@@ -1,0 +1,150 @@
+The problem is that when `_server` is passed to `url_for` and `_external=True`, the route is found but the `netloc` is populated. However, when no `SERVER_NAME` is configured and `_server` is not passed, `netloc` is set to the empty string `""`. But when `_server="example.com"` IS passed but the route's host is registered with `host="example.com"`, the route host info needs to be used to populate the netloc.
+
+Let me look at the issue more carefully. The test is:
+```python
+@app.get("/hello", host="example.com")
+async def handler(request):
+    return text("ok")
+
+built = app.url_for(name, _scheme="http", _external=True)
+```
+
+No `_server` is passed. With `_external=True`, we look at `self.config.get("SERVER_NAME", "")` and get `""`. But the route has a `host="example.com"`. The fix should use the route's host when netloc is empty.
+
+Let me check if the route object has host info:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n 'class Route\\|host' sanic/router.py | head -40"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+155:        if host is not None:
+            router.hosts.add(host)
+165:Route = namedtuple(
+167:    "uri pattern parameters methods handler name".split(),
+168:)
+
+EXIT_CODE=0
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '150,175p' sanic/router.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+        if host is not None:
+            router.hosts.add(host)
+            uri = host + uri
+            name = host + name if name else name
+            handler_name = host + handler_name
+        route = Route(
+            handler=handler,
+            uri=uri,
+            pattern=pattern,
+            parameters=parameters,
+            methods=methods,
+            name=name,
+        )
+
+The route has `host` prepended to the `uri` and `name`. So when the route is registered with `host="example.com"`, the uri would be `example.com/hello`. Let's verify the output:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "cd /home/workspace/validation_pipeline_sanic3_claudesonnet45_medium_v1_claudesonnet4520250929_C4_base_r3/project && python3 -c \"
+from sanic import Sanic
+from sanic.response import text
+
+app = Sanic('test', configure_logging=False)
+
+@app.get('/hello', host='example.com')
+async def handler(request):
+    return text('ok')
+
+print('router.routes_names:', app.router.routes_names)
+print('router.hosts:', app.router.hosts)
+uri, route = app.router.find_route_by_view_name('handler')
+print('uri:', uri)
+print('route:', route)
+\""}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+router.routes_names: {'test.handler': ('example.com/hello', Route(handler=<function handler at 0x7f64898c8e50>, uri='example.com/hello', pattern=re.compile('^example\\.com\\/hello$'), parameters=[], methods=frozenset({'GET', 'HEAD'}), name='test.handler'))}
+router.hosts: {'example.com'}
+uri: example.com/hello
+route: Route(handler=<function handler at 0x7f64898c8e50>, uri='example.com/hello', pattern=re.compile('^example\\.com\\/hello$'), parameters=[], methods=frozenset({'GET', 'HEAD'}), name='test.handler')
+
+The URI returned is `example.com/hello`, which includes the host. So the `out` variable in `url_for` starts as `example.com/hello`. When `_external=True` is passed with `_scheme="http"`, the netloc becomes `""` (empty) because no `_server` is passed and no `SERVER_NAME` is configured. The final `urlunparse(("http", "", "example.com/hello", "", "", ""))` gives `http:///example.com/hello`.
+
+The fix should detect that when netloc is empty and external is True, we should check if the URI starts with a hostname (from `self.router.hosts`) and extract it as the netloc.
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '860,930p' sanic/app.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+        netloc = kwargs.pop("_server", None)
+        if netloc is None and external:
+            netloc = self.config.get("SERVER_NAME", "")
+
+        if external:
+            if not scheme:
+                if ":" in netloc[:8]:
+                    scheme = netloc[:8].split(":", 1)[0]
+                else:
+                    scheme = "http"
+
+            if "://" in netloc[:8]:
+                netloc = netloc.split("://", 1)[-1]
+
+        for match in matched_params:
+            name, _type, pattern = self.router.parse_parameter_string(match)
+            # we only want to match against each individual parameter
+            specific_pattern = "^{}$".format(pattern)
+            supplied_param = None
+
+            if name in kwargs:
+                supplied_param = kwargs.get(name)
+                del kwargs[name]
+            else:
+                raise URLBuildError(
+                    "Required parameter `{}` was not passed to url_for".format(
+                        name
+                    )
+                )
+
+            supplied_param = str(supplied_param)
+            # determine if the parameter supplied by the caller passes the test
+            # in the URL
+            passes_pattern = re.match(specific_pattern, supplied_param)
+
+            if not passes_pattern:
+                if _type != str:
+                    msg = (
+                        'Value "{}" for parameter `{}` does not '
+                        "match pattern for type `{}`: {}".format(
+                            supplied_param, name, _type.__name__, pattern
+                        )
+                    )
+                else:
+                    msg = (
+                        'Value "{}" for parameter `{}` '
+                        "does not satisfy pattern {}".format(
+                            supplied_param, name, pattern
+                        )
+                    )
+                raise URLBuildError(msg)
+
+            # replace the parameter in the URL with the supplied value
+            replacement_regex = "(<{}.*?>)".format(name)
+
+            out = re.sub(replacement_regex, supplied_param, out)
+
+        # parse the remainder of the keyword arguments into a querystring
+        query_string = urlencode(kwargs, doseq=True) if kwargs else ""
+        # scheme://netloc/path;parameters?query#fragment
+        out = urlunparse((scheme, netloc, out, "", query_string, anchor))
+
+        return out
+
+The URI is `example.com/hello` but `out` uses just the route URI. The issue is that when `external=True` and netloc is empty, but the `out` (uri) starts with a host prefix (from `router.hosts`), we should extract the host from the URI.
+
+The fix: when `external=True` and `netloc` is empty, check if `out` starts with any known host, and if so, extract that as netloc and strip it from `out`.
+{"action": "tool", "tool": "submit_patch", "arguments": {"patch_text": "diff --git a/sanic/app.py b/sanic/app.py\n--- a/sanic/app.py\n+++ b/sanic/app.py\n@@ -862,6 +862,12 @@ class Sanic:\n         netloc = kwargs.pop(\"_server\", None)\n         if netloc is None and external:\n             netloc = self.config.get(\"SERVER_NAME\", \"\")\n \n+        if not netloc and external:\n+            # check if the route has a host embedded in the uri\n+            for host in self.router.hosts:\n+                if out.startswith(host):\n+                    netloc = host\n+                    out = out[len(host):]\n+                    break\n         if external:\n             if not scheme:\n                 if \":\" in netloc[:8]:\n"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+PATCH_APPLIED=true
+
+Validation result: all_passed

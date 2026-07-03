@@ -1,0 +1,21 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -1157,7 +1157,7 @@
+                             'source': location,
+                         })
+ 
+-                current_representation_ms_info = ms_info
++                current_representation_ms_info = ms_info.copy()
+                 current_representation_ms_info.update(representation_ms_info)
+ 
+                 if not content_type:
+@@ -1270,7 +1270,7 @@
+                             'source': location,
+                         })
+ 
+-                current_representation_ms_info = ms_info
++                current_representation_ms_info = ms_info.copy()
+                 current_representation_ms_info.update(representation_ms_info)
+ 
+                 if not content_type:

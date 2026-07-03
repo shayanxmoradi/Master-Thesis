@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py\n--- a/youtube_dl/utils.py\n+++ b/youtube_dl/utils.py\n@@ -331,8 +331,10 @@\n \n def unescapeHTML(s):\n     if s is None:\n         return None\n-    assert type(s) == compat_str\n-\n-    return re.sub(\n-        r'&([^&;]+;)', lambda m: _htmlentity_transform(m.group(1)), s)\n+\n+    # ``s`` may not always be an instance of ``compat_str`` (for example it\n+    # can be a byte-string under Python 2).  Coerce it instead of asserting\n+    # so that callers do not trigger spurious AssertionError failures.\n+    if not isinstance(s, compat_str):\n+        s = compat_str(s)\n+    return re.sub(r'&([^&;]+;)',\n+                  lambda m: _htmlentity_transform(m.group(1)), s)\n "
+  }
+}

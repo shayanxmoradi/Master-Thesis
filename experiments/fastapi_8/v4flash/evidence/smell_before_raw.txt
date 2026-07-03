@@ -1,0 +1,124 @@
+{
+  "count": 17,
+  "items": [
+    {
+      "type": "many_arguments",
+      "line": 68,
+      "name": "get_app",
+      "value": 10,
+      "limit": 6
+    },
+    {
+      "type": "long_function",
+      "line": 181,
+      "name": "__init__",
+      "value": 130,
+      "limit": 80
+    },
+    {
+      "type": "many_arguments",
+      "line": 181,
+      "name": "__init__",
+      "value": 22,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 181,
+      "name": "__init__",
+      "value": 13,
+      "limit": 12
+    },
+    {
+      "type": "many_arguments",
+      "line": 328,
+      "name": "add_api_route",
+      "value": 21,
+      "limit": 6
+    },
+    {
+      "type": "many_arguments",
+      "line": 377,
+      "name": "api_route",
+      "value": 20,
+      "limit": 6
+    },
+    {
+      "type": "many_arguments",
+      "line": 440,
+      "name": "include_router",
+      "value": 7,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 440,
+      "name": "include_router",
+      "value": 16,
+      "limit": 12
+    },
+    {
+      "type": "many_arguments",
+      "line": 508,
+      "name": "get",
+      "value": 19,
+      "limit": 6
+    },
+    {
+      "type": "many_arguments",
+      "line": 552,
+      "name": "put",
+      "value": 19,
+      "limit": 6
+    },
+    {
+      "type": "many_arguments",
+      "line": 596,
+      "name": "post",
+      "value": 19,
+      "limit": 6
+    },
+    {
+      "type": "many_arguments",
+      "line": 640,
+      "name": "delete",
+      "value": 19,
+      "limit": 6
+    },
+    {
+      "type": "many_arguments",
+      "line": 684,
+      "name": "options",
+      "value": 19,
+      "limit": 6
+    },
+    {
+      "type": "many_arguments",
+      "line": 728,
+      "name": "head",
+      "value": 19,
+      "limit": 6
+    },
+    {
+      "type": "many_arguments",
+      "line": 772,
+      "name": "patch",
+      "value": 19,
+      "limit": 6
+    },
+    {
+      "type": "many_arguments",
+      "line": 816,
+      "name": "trace",
+      "value": 19,
+      "limit": 6
+    },
+    {
+      "type": "broad_except",
+      "line": 94,
+      "detail": "Exception"
+    }
+  ]
+}
+
+EXIT_CODE=0

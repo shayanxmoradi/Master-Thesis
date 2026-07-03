@@ -1,0 +1,27 @@
+diff --git a/tqdm/std.py b/tqdm/std.py
+index 80a2f0c..a0aaf0d 100644
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -422,9 +422,18 @@ class tqdm(Comparable):
+             try:
+                 cls._instances.remove(instance)
+             except KeyError:
+-                # if not instance.gui:  # pragma: no cover
+-                #     raise
+-                pass  # py2: maybe magically removed already
++                # instance may already have been garbage-collected or
++                # removed elsewhere. On some Python implementations,
++                # `WeakSet` can also raise a `TypeError` during interpreter
++                # shutdown when it tries to access a cleared weakref.
++                # In both cases we should fail silently as the interpreter
++                # is tearing down anyway or the instance is already gone.
++                try:  # pragma: no cover
++                    raise
++                except TypeError:
++                    # ignore "weak object has gone away" errors at shutdown
++                    pass
++                except KeyError:
++                    pass
+             # else:
+             if not instance.gui:
+                 for inst in cls._instances:

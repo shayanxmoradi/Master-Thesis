@@ -1,0 +1,12 @@
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -1185,7 +1185,7 @@ class YoutubeDL(object):
+                 video_ext={'mp4': 1, 'webm': 2, 'flv': 0},
+                 audio_ext={'m4a': 1, 'mp3': 2, 'ogg': 0},
+             ).get(ext, -1)
+-        audio_ext_preference = ext_preference(f.get('ext'))
++        audio_ext_preference = ext_preference(f.get('aext') or f.get('ext'))
+ 
+         return (
+             f.get('preference') if f.get('preference') is not None else 0,

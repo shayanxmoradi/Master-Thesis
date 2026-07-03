@@ -1,0 +1,16 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+index 027d12785..2e96cafe5 100644
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -258,7 +258,7 @@ def write_json_file(obj, fn):
+ if sys.version_info >= (2, 7):
+     def find_xpath_attr(node, xpath, key, val=None):
+         """ Find the xpath xpath[@key=val] """
+-        assert re.match(r'^[a-zA-Z_-]+$', key)
++        assert re.match(r'^[a-zA-Z0-9_:-]+$', key)
+         expr = xpath + ('[@%s]' % key if val is None else "[@%s='%s']" % (key, val))
+         return node.find(expr)
+ else:
+
+EXIT_CODE=0

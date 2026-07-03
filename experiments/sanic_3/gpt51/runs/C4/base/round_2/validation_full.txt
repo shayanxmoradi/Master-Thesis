@@ -1,0 +1,232 @@
+CASE_ID=validation_pipeline_sanic3_gpt51_medium_v2
+CONDITION=C4
+TEMPERATURE_LABEL=base
+ROUND=2
+MODEL_REQUESTED=gpt-5.1
+VALIDATION_DIR=/home/workspace/validation_pipeline_sanic3_gpt51_medium_v2_gpt51_C4_base_r2/project
+PATCH_ORIGINAL=validation_pipeline_sanic3_gpt51_medium_v2_C4_base_round2_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "sanic/app.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 2,
+    "hunks_reanchored": 1,
+    "warnings": [
+      "no_anchor_match:sanic/app.py:@@ -326,14 +326,25 @@"
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/sanic/app.py b/sanic/app.py
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -19,7 +19,7 @@
+ from ssl import Purpose, SSLContext, create_default_context
+ from traceback import format_exc
+ from typing import Any, Dict, Optional, Type, Union
+-from urllib.parse import urlencode, urlunparse
++from urllib.parse import urlencode, urlunparse
+ 
+ from sanic import reloader_helpers
+ from sanic.asgi import ASGIApp
+@@ -326,13 +326,23 @@
+ 
+         # _method is only a placeholder now, don't know how to support it
+         kwargs.pop("_method", None)
+         anchor = kwargs.pop("_anchor", "")
+         # _external need SERVER_NAME in config or pass _server arg
+-        external = kwargs.pop("_external", False)
++        external = kwargs.pop("_external", False)
+         scheme = kwargs.pop("_scheme", "")
+         if scheme and not external:
+             raise ValueError("When specifying _scheme, _external must be True")
+ 
+-        netloc = kwargs.pop("_server", Non
++        # ``_server`` explicitly provided, or fall back to config.SERVER_NAME.
++        # It should be of the form ``host`` or ``host:port`` without scheme.
++        netloc = kwargs.pop("_server", None)
++        if external:
++            if netloc is None:
++                netloc = getattr(self.config, "SERVER_NAME", None)
++
++            if netloc is None:
++                raise ValueError(
++                    "When specifying _external, SERVER_NAME must be set or "
++                    "_server must be provided"
++                )
+ 
+         # find all the parameters we will need to build in the URL
+         matched_params = re.findall(self.router.parameter_pattern, uri)
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/sanic/app.py b/sanic/app.py
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -13,7 +13,7 @@
+ from ssl import Purpose, SSLContext, create_default_context
+ from traceback import format_exc
+ from typing import Any, Dict, Optional, Type, Union
+-from urllib.parse import urlencode, urlunparse
++from urllib.parse import urlencode, urlunparse
+
+ from sanic import reloader_helpers
+ from sanic.asgi import ASGIApp
+@@ -326,14 +326,25 @@
+
+         # _method is only a placeholder now, don't know how to support it
+         kwargs.pop("_method", None)
+         anchor = kwargs.pop("_anchor", "")
+         # _external need SERVER_NAME in config or pass _server arg
+-        external = kwargs.pop("_external", False)
++        external = kwargs.pop("_external", False)
+         scheme = kwargs.pop("_scheme", "")
+         if scheme and not external:
+             raise ValueError("When specifying _scheme, _external must be True")
+
+-        netloc = kwargs.pop("_server", Non
++        # ``_server`` explicitly provided, or fall back to config.SERVER_NAME.
++        # It should be of the form ``host`` or ``host:port`` without scheme.
++        netloc = kwargs.pop("_server", None)
++        if external:
++            if netloc is None:
++                netloc = getattr(self.config, "SERVER_NAME", None)
++
++            if netloc is None:
++                raise ValueError(
++                    "When specifying _external, SERVER_NAME must be set or "
++                    "_server must be provided"
++                )
+
+         # find all the parameters we will need to build in the URL
+         matched_params = re.findall(self.router.parameter_pattern, uri)
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________ test_routes_with_host_url_for_external ____________________
+
+    def test_routes_with_host_url_for_external():
+        app = Sanic("test_sanic3_host", configure_logging=False)
+    
+        @app.get("/hello", host="example.com")
+        async def handler(request):
+            return text("ok")
+    
+        last_error = None
+        for name in ("handler", "test_sanic3_host.handler"):
+            try:
+                built = app.url_for(name, _scheme="http", _external=True)
+                break
+            except Exception as exc:
+                last_error = exc
+        else:
+            raise last_error
+    
+>       assert built == "http://example.com/hello"
+E       AssertionError: assert 'http:///example.com/hello' == 'http://example.com/hello'
+E         - http:///example.com/hello
+E         ?      -
+E         + http://example.com/hello
+
+/tmp/test_sanic3_selected.py:22: AssertionError
+1 failed in 0.35 seconds
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________ test_routes_with_host_url_for_external ____________________
+
+    def test_routes_with_host_url_for_external():
+        app = Sanic("test_sanic3_host", configure_logging=False)
+    
+        @app.get("/hello", host="example.com")
+        async def handler(request):
+            return text("ok")
+    
+        last_error = None
+        for name in ("handler", "test_sanic3_host.handler"):
+            try:
+                built = app.url_for(name, _scheme="http", _external=True)
+                break
+            except Exception as exc:
+                last_error = exc
+        else:
+            raise last_error
+    
+>       assert built == "http://example.com/hello"
+E       AssertionError: assert 'http:///example.com/hello' == 'http://example.com/hello'
+E         - http:///example.com/hello
+E         ?      -
+E         + http://example.com/hello
+
+/tmp/test_sanic3_selected.py:22: AssertionError
+1 failed in 0.20 seconds
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________ test_routes_with_host_url_for_external ____________________
+
+    def test_routes_with_host_url_for_external():
+        app = Sanic("test_sanic3_host", configure_logging=False)
+    
+        @app.get("/hello", host="example.com")
+        async def handler(request):
+            return text("ok")
+    
+        last_error = None
+        for name in ("handler", "test_sanic3_host.handler"):
+            try:
+                built = app.url_for(name, _scheme="http", _external=True)
+                break
+            except Exception as exc:
+                last_error = exc
+        else:
+            raise last_error
+    
+>       assert built == "http://example.com/hello"
+E       AssertionError: assert 'http:///example.com/hello' == 'http://example.com/hello'
+E         - http:///example.com/hello
+E         ?      -
+E         + http://example.com/hello
+
+/tmp/test_sanic3_selected.py:22: AssertionError
+1 failed in 0.20 seconds
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: patch failed: sanic/app.py:326
+error: sanic/app.py: patch does not apply
+
+EXIT_CODE=1
+
+----- CHECK_P0 -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: a/sanic/app.py: No such file or directory
+
+EXIT_CODE=1
+
+----- AFTER_TESTS -----
+AFTER_TESTS_NOT_RUN
+APPLY_MODE=none
+APPLY_EXIT_CODE=1
+VALIDATION_STATUS=failed
+FAILURE_TYPE=patch_not_applicable
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

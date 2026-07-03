@@ -1,0 +1,25 @@
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -148,6 +148,12 @@
+ PACKED_CODES_RE = r"}\('(.+)',(\d+),(\d+),'([^']+)'\.split\('\|'\)"
+
+
++def get_filesystem_encoding():
++    encoding = sys.getfilesystemencoding()
++    if not encoding:
++        encoding = preferredencoding()
++    return encoding
++
+ def preferredencoding():
+     """Get preferred encoding.
+
+@@ -184,7 +190,7 @@
+
+     fn = encodeFilename(fn)
+     if sys.version_info < (3, 0) and sys.platform != 'win32':
+-        encoding = get_filesystem_encoding()
++        encoding = getfilesystemencoding()
+         # os.path.basename returns a bytes object, but NamedTemporaryFile
+         # will fail if the filename contains non ascii characters unless we
+         # use a unicode object

@@ -1,0 +1,10 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+                bar_format = _unicode(bar_format)
+            res = bar_format.format(bar=full_bar, **format_dict)
+            if ncols:
+                return disp_trim(res, ncols)
+
+        elif bar_format:
+            # user-specified bar_format but no total
+
+EXIT_CODE=0

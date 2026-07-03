@@ -1,0 +1,30 @@
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -1185,7 +1185,7 @@ class YoutubeDL(object):
+                 elif format_spec == 'bestaudio':
+                     audio_formats = [
+                         f for f in available_formats
+-                        if f.get('vcodec') == 'none']
++                        if f.get('acodec') != 'none' and f.get('vcodec') == 'none']
+                     if audio_formats:
+                         yield audio_formats[-1]
+                 elif format_spec == 'worstvideo':
+@@ -1197,7 +1197,7 @@ class YoutubeDL(object):
+                 elif format_spec == 'worstaudio':
+                     audio_formats = [
+                         f for f in available_formats
+-                        if f.get('vcodec') == 'none']
++                        if f.get('acodec') != 'none' and f.get('vcodec') == 'none']
+                     if audio_formats:
+                         yield audio_formats[0]
+                 elif format_spec == 'bestvideo':
+@@ -1205,7 +1205,7 @@ class YoutubeDL(object):
+                     video_formats = [
+                         f for f in available_formats
+                         if f.get('acodec') == 'none']
+-                    if audio_formats:
++                    if video_formats:
+                         yield video_formats[-1]
+                 elif format_spec == 'worstvideo':
+                     video_formats = [

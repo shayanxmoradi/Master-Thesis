@@ -1,0 +1,117 @@
+================================================
+  NLOC    CCN   token  PARAM  length  location  
+------------------------------------------------
+       2      1     12      2       2 compress@63-64@tornado/websocket.py
+       2      1     12      2       2 flush@66-67@tornado/websocket.py
+       2      1     16      3       2 decompress@72-73@tornado/websocket.py
+       4      1     20      3       4 on_ws_connection_close@79-82@tornado/websocket.py
+       2      1     20      2       2 on_message@84-85@tornado/websocket.py
+       2      1     12      2       2 on_ping@87-88@tornado/websocket.py
+       2      1     12      2       2 on_pong@90-91@tornado/websocket.py
+       7      1     33      4       7 log_exception@93-99@tornado/websocket.py
+      11      1     57      5      11 __init__@123-133@tornado/websocket.py
+      12      1     67      4      12 __init__@218-229@tornado/websocket.py
+      35      7    249      3      51 get@231-281@tornado/websocket.py
+       2      1     22      1       6 ping_interval@286-291@tornado/websocket.py
+       2      1     22      1       6 ping_timeout@294-299@tornado/websocket.py
+       4      1     19      1      11 max_message_size@302-312@tornado/websocket.py
+       8      4     80      3      29 write_message@314-342@tornado/websocket.py
+       2      1     20      2      24 select_subprotocol@344-367@tornado/websocket.py
+       3      1     24      1       7 selected_subprotocol@370-376@tornado/websocket.py
+       2      1     18      1      23 get_compression_options@378-400@tornado/websocket.py
+       2      1     25      3      15 open@402-416@tornado/websocket.py
+       2      1     25      2      10 on_message@418-427@tornado/websocket.py
+       5      3     53      2      20 ping@429-448@tornado/websocket.py
+       2      1     13      2       3 on_pong@450-452@tornado/websocket.py
+       2      1     13      2       3 on_ping@454-456@tornado/websocket.py
+       2      1      9      1      12 on_close@458-469@tornado/websocket.py
+       4      2     40      3      19 close@471-489@tornado/websocket.py
+       6      1     46      2      55 check_origin@491-545@tornado/websocket.py
+       3      1     27      2      16 set_nodelay@547-562@tornado/websocket.py
+       8      3     45      1       8 on_connection_close@564-571@tornado/websocket.py
+       6      1     34      3       6 on_ws_connection_close@573-578@tornado/websocket.py
+       3      3     30      1       8 _break_cycles@580-587@tornado/websocket.py
+       5      2     48      3       9 send_error@589-597@tornado/websocket.py
+      11      2     75      1      11 get_websocket_protocol@599-609@tornado/websocket.py
+      12      2     41      1      13 _detach_stream@611-623@tornado/websocket.py
+       2      1     20      2       2 _raise_not_supported_for_websockets@626-627@tornado/websocket.py
+       5      1     31      2       5 __init__@634-638@tornado/websocket.py
+      15      3    101      4      20 _run_callback@640-659@tornado/websocket.py
+       2      1     12      1       2 on_connection_close@661-662@tornado/websocket.py
+       6      2     38      1       7 _abort@664-670@tornado/websocket.py
+       2      1     23      3       2 close@673-674@tornado/websocket.py
+       2      1     11      1       2 is_closing@677-678@tornado/websocket.py
+       2      1     15      2       2 accept_connection@681-682@tornado/websocket.py
+       4      1     26      3       4 write_message@685-688@tornado/websocket.py
+       2      1     14      1       2 selected_subprotocol@692-693@tornado/websocket.py
+       2      1     15      2       2 write_ping@696-697@tornado/websocket.py
+       4      1     26      3       4 _process_server_headers@704-707@tornado/websocket.py
+       2      1     11      1       2 start_pinging@710-711@tornado/websocket.py
+       2      1     11      1       2 _receive_frame_loop@714-715@tornado/websocket.py
+      30      8    146      4      34 __init__@719-752@tornado/websocket.py
+       4      1     29      1       4 _create_compressor@754-757@tornado/websocket.py
+       5      2     54      2       5 compress@759-763@tornado/websocket.py
+      23      4     99      5      23 __init__@767-789@tornado/websocket.py
+       2      1     17      1       2 _create_decompressor@791-792@tornado/websocket.py
+       8      3     48      2       8 decompress@794-801@tornado/websocket.py
+      30      1    149      4      35 __init__@821-855@tornado/websocket.py
+       2      1     14      1       2 selected_subprotocol@859-860@tornado/websocket.py
+       2      1     19      2       2 selected_subprotocol@863-864@tornado/websocket.py
+      18      4     83      2      19 accept_connection@866-884@tornado/websocket.py
+       4      2     50      2       9 _handle_websocket_headers@886-894@tornado/websocket.py
+       5      1     52      1       8 compute_accept_value@897-904@tornado/websocket.py
+       4      1     32      2       4 _challenge_response@906-909@tornado/websocket.py
+      41     11    288      2      50 _accept_connection@911-960@tornado/websocket.py
+       7      3     64      2       7 _parse_extensions_header@962-968@tornado/websocket.py
+      14      4    120      3      20 _process_server_headers@970-989@tornado/websocket.py
+      16      2     97      4      19 _get_compressor_options@991-1009@tornado/websocket.py
+      27      4    120      4      28 _create_compressors@1011-1038@tornado/websocket.py
+      30      9    190      5      32 _write_frame@1040-1071@tornado/websocket.py
+       5      2     17      0       5 write_message.wrapper@1098-1102@tornado/websocket.py
+      20      4    119      3      32 write_message@1073-1104@tornado/websocket.py
+       3      1     29      2       4 write_ping@1106-1109@tornado/websocket.py
+       7      3     43      1       7 _receive_frame_loop@1111-1117@tornado/websocket.py
+       4      1     29      2       4 _read_bytes@1119-1122@tornado/websocket.py
+      63     22    373      1      82 _receive_frame@1124-1205@tornado/websocket.py
+      41     13    279      3      50 _handle_message@1207-1256@tornado/websocket.py
+      25     11    179      3      28 close@1258-1285@tornado/websocket.py
+       2      3     24      1       8 is_closing@1287-1294@tornado/websocket.py
+       5      2     27      1       5 ping_interval@1297-1301@tornado/websocket.py
+       6      2     43      1       6 ping_timeout@1304-1309@tornado/websocket.py
+       8      2     62      1       9 start_pinging@1311-1319@tornado/websocket.py
+      17      5    104      1      26 periodic_ping@1321-1346@tornado/websocket.py
+      50      3    280      9      57 __init__@1358-1414@tornado/websocket.py
+       4      2     43      3      15 close@1416-1430@tornado/websocket.py
+       6      2     50      1       6 on_connection_close@1432-1437@tornado/websocket.py
+       6      1     34      3       6 on_ws_connection_close@1439-1444@tornado/websocket.py
+       8      3     51      2       8 _on_http_response@1446-1453@tornado/websocket.py
+      22      3    156      3      31 headers_received@1455-1485@tornado/websocket.py
+       4      1     36      3      13 write_message@1487-1499@tornado/websocket.py
+       7      2     63      3      18 read_message@1501-1518@tornado/websocket.py
+       2      1     29      2       2 on_message@1520-1521@tornado/websocket.py
+       8      2     48      2       8 _on_message@1523-1530@tornado/websocket.py
+       5      2     40      2      18 ping@1532-1549@tornado/websocket.py
+       2      1     12      2       2 on_pong@1551-1552@tornado/websocket.py
+       2      1     12      2       2 on_ping@1554-1555@tornado/websocket.py
+       2      1     22      1       2 get_websocket_protocol@1557-1558@tornado/websocket.py
+       2      1     17      1       6 selected_subprotocol@1561-1566@tornado/websocket.py
+       9      1     54      4       9 log_exception@1568-1576@tornado/websocket.py
+      33      3    215     11      78 websocket_connect@1579-1656@tornado/websocket.py
+1 file analyzed.
+==============================================================
+NLOC    Avg.NLOC  AvgCCN  Avg.token  function_cnt    file
+--------------------------------------------------------------
+    962       9.2     2.4       59.9        96     tornado/websocket.py
+
+===========================================================================================================
+!!!! Warnings (cyclomatic_complexity > 15 or length > 1000 or nloc > 1000000 or parameter_count > 100) !!!!
+================================================
+  NLOC    CCN   token  PARAM  length  location  
+------------------------------------------------
+      63     22    373      1      82 _receive_frame@1124-1205@tornado/websocket.py
+==========================================================================================
+Total nloc   Avg.NLOC  AvgCCN  Avg.token   Fun Cnt  Warning cnt   Fun Rt   nloc Rt
+------------------------------------------------------------------------------------------
+       962       9.2     2.4       59.9       96            1      0.01    0.07
+
+EXIT_CODE=0

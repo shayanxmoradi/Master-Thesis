@@ -1,0 +1,18 @@
+{
+  "case_id": "validation_pipeline_luigi1_deepseekv4flash_simple_v1",
+  "project": "luigi",
+  "bug_id": 1,
+  "model": "deepseek-v4-flash",
+  "target_file": "luigi/server.py",
+  "target_files": [
+    "luigi/server.py"
+  ],
+  "test_commands": [
+    "bash bugsinpy_run_test.sh"
+  ],
+  "temperatures": [
+    null
+  ],
+  "repository_checkout": "1164eb6b85b8a70f596dbb99452bec513e72c12e",
+  "fixed_commit_id": "aec5dc2ed8db53fc282a0bd24aabe59031b6d1ba"
+}

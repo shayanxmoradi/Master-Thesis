@@ -1,0 +1,7 @@
+The leak is in the asyncio platform. Let me check the asyncio.py close method and the ioloop.py around line 289.
+
+{"action": "tool", "tool": "read_project_file", "arguments": {"path": "tornado/platform/asyncio.py"}}
+
+Tool result will follow. Let me read it.
+
+{"action": "tool", "tool": "read_project_file", "arguments": {"path": "tornado/platform/asyncio.py"}}

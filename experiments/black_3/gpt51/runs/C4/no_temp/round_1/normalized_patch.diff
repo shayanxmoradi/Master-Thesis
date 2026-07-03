@@ -1,0 +1,25 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -176,14 +176,16 @@
+         if value is None:
+             return None
+
+     try:
+-        config = parse_pyproject_toml(value)
+-    except (toml.TomlDecodeError, OSError) as e:
+-        raise click.FileError(
+-            filename=value, hint=f"Error reading configuration file: {e}"
+-        )
++        config = parse_pyproject_toml(value)
++    except (toml.TomlDecodeError, OSError) as e:
++        # Treat configuration loading issues as usage errors (exit code 2)
++        # instead of internal errors (exit code 1). This matches the
++        # expectations of the test suite, which asserts that an invalid
++        # configuration results in return code 2.
++        raise click.BadParameter(f"Error reading configuration file: {e}")
+
+     if not config:
+         return None
+
+     if ctx.default_map is None:

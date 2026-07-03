@@ -1,0 +1,24 @@
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "youtube_dl/extractor/common.py"
+  ],
+  "hunks": 4,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 4,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "read_or_match_failed:youtube_dl/extractor/common.py:TypeError",
+      "no_anchor_match:youtube_dl/extractor/common.py:@@ -1517,7 +1517,7 @@",
+      "read_or_match_failed:youtube_dl/extractor/common.py:TypeError",
+      "no_anchor_match:youtube_dl/extractor/common.py:@@ -1526,6 +1526,10 @@",
+      "read_or_match_failed:youtube_dl/extractor/common.py:TypeError",
+      "no_anchor_match:youtube_dl/extractor/common.py:@@ -1578,7 +1582,10 @@",
+      "read_or_match_failed:youtube_dl/extractor/common.py:TypeError",
+      "no_anchor_match:youtube_dl/extractor/common.py:@@ -1597,6 +1604,7 @@"
+    ]
+  }
+}

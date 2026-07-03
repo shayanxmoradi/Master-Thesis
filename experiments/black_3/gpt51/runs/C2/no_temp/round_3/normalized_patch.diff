@@ -1,0 +1,22 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -165,9 +165,17 @@
+     if not value:
+         value = find_pyproject_toml(ctx.params.get("src", ()))
+         if value is None:
+-            return None
++            # No configuration file found; nothing to do.
++            return value
+
+     try:
++        if not os.path.exists(value):
++            # Mirror Click's behavior for nonexistent files passed via
++            # click.Path(exists=False, ...): raise FileError with a helpful hint
++            raise click.FileError(
++                filename=value,
++                hint=f"Configuration file {value!r} does not exist.",
++            )
+         config = parse_pyproject_toml(value)
+     except (toml.TomlDecodeError, OSError) as e:
+         raise click.FileError(

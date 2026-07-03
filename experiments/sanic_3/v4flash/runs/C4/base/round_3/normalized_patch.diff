@@ -1,0 +1,11 @@
+diff --git a/sanic/app.py b/sanic/app.py
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -864,5 +864,7 @@
+         netloc = kwargs.pop("_server", None)
+         if netloc is None and external:
+             netloc = self.config.get("SERVER_NAME", "")
++        if external and not netloc:
++            netloc = route.host or ""
+
+         if external:

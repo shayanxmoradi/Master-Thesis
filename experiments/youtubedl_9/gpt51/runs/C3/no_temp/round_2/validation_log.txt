@@ -1,0 +1,211 @@
+CASE_ID=validation_pipeline_youtubedl9_gpt51_complex_v1
+CONDITION=C3
+TEMPERATURE_LABEL=no_temp
+ROUND=2
+MODEL_REQUESTED=gpt-5.1
+VALIDATION_DIR=/home/workspace/validation_pipeline_youtubedl9_gpt51_complex_v1_gpt51_C3_no_temp_r2/project
+PATCH_ORIGINAL=validation_pipeline_youtubedl9_gpt51_complex_v1_C3_no_temp_round2_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "youtube_dl/YoutubeDL.py"
+  ],
+  "hunks": 4,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 4,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "no_anchor_match:youtube_dl/YoutubeDL.py:@@ -1352,7 +1352,7 @@",
+      "no_anchor_match:youtube_dl/YoutubeDL.py:@@ -1484,7 +1484,7 @@",
+      "no_anchor_match:youtube_dl/YoutubeDL.py:@@ -1510,12 +1510,20 @@",
+      "no_anchor_match:youtube_dl/YoutubeDL.py:@@ -1536,5 +1544,10 @@"
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -1352,7 +1352,7 @@
+                 self.report_warning(err)
+             if not formats:
+                 raise ExtractorError('No video formats found')
+-            formats_s = self._sort_formats(formats)
++            formats_s = self._sort_formats(formats, video.get('duration'))
+             if formats_s:
+                 formats = formats_s
+ 
+@@ -1484,7 +1484,7 @@
+         return True
+ 
+     @staticmethod
+-    def _sort_formats(formats):
++    def _sort_formats(formats, video_duration=None):
+         if not formats:
+             return formats
+         video, audio, unknown = [], [], []
+@@ -1510,12 +1510,20 @@
+                 return (False, ft, proto, start, preference, lang, vbr, abr, res, fps, tbr, vcodec, acodec, asr, size, index)
+ 
+         def _u(m):
+-            return ('mpd', 'm3u8_native', 'm3u8', 'ism', 'f4m', 'http').index(m)
++            order = ('mpd', 'm3u8_native', 'm3u8', 'ism', 'f4m', 'http')
++            # Some manifests from YouTube provide fragmented DASH formats where
++            # the file size is unknown but duration is available. When comparing
++            # such formats against plain HTTP formats with known file size but
++            # without duration, the previous implementation raised
++            # ValueError since 'ism' (for example) was not present or when
++            # proto was None. Guard against unknown protocols by treating them
++            # with lowest priority.
++            return order.index(m) if m in order else len(order)
+ 
+         def _k(f, funcs):
+             res = []
+             for fun in funcs:
+-                v = fun(f)
++                v = fun(f) if fun is not None else None
+                 if v is None:
+                     v = 0
+                 res.append(v)
+@@ -1536,7 +1544,12 @@
+         elif video and audio:
+             formats = audio + video
+         # sort formats by quali
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -1352,7 +1352,7 @@
+                 self.report_warning(err)
+             if not formats:
+                 raise ExtractorError('No video formats found')
+-            formats_s = self._sort_formats(formats)
++            formats_s = self._sort_formats(formats, video.get('duration'))
+             if formats_s:
+                 formats = formats_s
+
+@@ -1484,7 +1484,7 @@
+         return True
+
+     @staticmethod
+-    def _sort_formats(formats):
++    def _sort_formats(formats, video_duration=None):
+         if not formats:
+             return formats
+         video, audio, unknown = [], [], []
+@@ -1510,12 +1510,20 @@
+                 return (False, ft, proto, start, preference, lang, vbr, abr, res, fps, tbr, vcodec, acodec, asr, size, index)
+
+         def _u(m):
+-            return ('mpd', 'm3u8_native', 'm3u8', 'ism', 'f4m', 'http').index(m)
++            order = ('mpd', 'm3u8_native', 'm3u8', 'ism', 'f4m', 'http')
++            # Some manifests from YouTube provide fragmented DASH formats where
++            # the file size is unknown but duration is available. When comparing
++            # such formats against plain HTTP formats with known file size but
++            # without duration, the previous implementation raised
++            # ValueError since 'ism' (for example) was not present or when
++            # proto was None. Guard against unknown protocols by treating them
++            # with lowest priority.
++            return order.index(m) if m in order else len(order)
+
+         def _k(f, funcs):
+             res = []
+             for fun in funcs:
+-                v = fun(f)
++                v = fun(f) if fun is not None else None
+                 if v is None:
+                     v = 0
+                 res.append(v)
+@@ -1536,5 +1544,10 @@
+         elif video and audio:
+             formats = audio + video
+         # sort formats by quality
+-
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+======================================================================
+ERROR: test_youtube_format_selection (test.test_YoutubeDL.TestFormatSelection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl9_gpt51_complex_v1_gpt51_C3_no_temp_r2/project/test/test_YoutubeDL.py", line 252, in test_youtube_format_selection
+    ydl.process_ie_result(info_dict)
+  File "/home/workspace/validation_pipeline_youtubedl9_gpt51_complex_v1_gpt51_C3_no_temp_r2/project/youtube_dl/YoutubeDL.py", line 713, in process_ie_result
+    return self.process_video_result(ie_result, download=download)
+  File "/home/workspace/validation_pipeline_youtubedl9_gpt51_complex_v1_gpt51_C3_no_temp_r2/project/youtube_dl/YoutubeDL.py", line 1270, in process_video_result
+    raise ExtractorError('requested format not available',
+youtube_dl.utils.ExtractorError: requested format not available
+
+----------------------------------------------------------------------
+Ran 1 test in 0.034s
+
+FAILED (errors=1)
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+======================================================================
+ERROR: test_youtube_format_selection (test.test_YoutubeDL.TestFormatSelection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl9_gpt51_complex_v1_gpt51_C3_no_temp_r2/project/test/test_YoutubeDL.py", line 252, in test_youtube_format_selection
+    ydl.process_ie_result(info_dict)
+  File "/home/workspace/validation_pipeline_youtubedl9_gpt51_complex_v1_gpt51_C3_no_temp_r2/project/youtube_dl/YoutubeDL.py", line 713, in process_ie_result
+    return self.process_video_result(ie_result, download=download)
+  File "/home/workspace/validation_pipeline_youtubedl9_gpt51_complex_v1_gpt51_C3_no_temp_r2/project/youtube_dl/YoutubeDL.py", line 1270, in process_video_result
+    raise ExtractorError('requested format not available',
+youtube_dl.utils.ExtractorError: requested format not available
+
+----------------------------------------------------------------------
+Ran 1 test in 0.040s
+
+FAILED (errors=1)
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+======================================================================
+ERROR: test_youtube_format_selection (test.test_YoutubeDL.TestFormatSelection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl9_gpt51_complex_v1_gpt51_C3_no_temp_r2/project/test/test_YoutubeDL.py", line 252, in test_youtube_format_selection
+    ydl.process_ie_result(info_dict)
+  File "/home/workspace/validation_pipeline_youtubedl9_gpt51_complex_v1_gpt51_C3_no_temp_r2/project/youtube_dl/YoutubeDL.py", line 713, in process_ie_result
+    return self.process_video_result(ie_result, download=download)
+  File "/home/workspace/validation_pipeline_youtubedl9_gpt51_complex_v1_gpt51_C3_no_temp_r2/project/youtube_dl/YoutubeDL.py", line 1270, in process_video_result
+    raise ExtractorError('requested format not available',
+youtube_dl.utils.ExtractorError: requested format not available
+
+----------------------------------------------------------------------
+Ran 1 test in 0.033s
+
+FAILED (errors=1)
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: patch failed: youtube_dl/YoutubeDL.py:1352
+error: youtube_dl/YoutubeDL.py: patch does not apply
+
+EXIT_CODE=1
+
+----- CHECK_P0 -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: a/youtube_dl/YoutubeDL.py: No such file or directory
+
+EXIT_CODE=1
+
+----- AFTER_TESTS -----
+AFTER_TESTS_NOT_RUN
+APPLY_MODE=none
+APPLY_EXIT_CODE=1
+VALIDATION_STATUS=failed
+FAILURE_TYPE=patch_not_applicable
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

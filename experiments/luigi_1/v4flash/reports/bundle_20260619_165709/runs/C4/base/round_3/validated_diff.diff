@@ -1,0 +1,20 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/luigi/server.py b/luigi/server.py
+index 3cb77ed..2171ab0 100644
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -279,9 +279,10 @@ class MetricsHandler(tornado.web.RequestHandler):
+         self._scheduler = scheduler
+ 
+     def get(self):
+-        metrics = self._scheduler._state._metrics_collector.generate_latest()
++        collector = self._scheduler._state._metrics_collector
++        metrics = collector.generate_latest()
+         if metrics:
+-            metrics.configure_http_handler(self)
++            collector.configure_http_handler(self)
+             self.write(metrics)
+ 
+ 
+
+EXIT_CODE=0

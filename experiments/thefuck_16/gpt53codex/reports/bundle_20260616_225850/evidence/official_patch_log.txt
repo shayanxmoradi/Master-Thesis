@@ -1,0 +1,76 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+OFFICIAL_PATCH_SOURCE=bugsinpy
+OFFICIAL_PATCH_APPLIES=YES
+
+EXIT_CODE=0
+
+----- OFFICIAL_PATCH_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-3.10.1, py-1.8.1, pluggy-0.13.1
+benchmark: 3.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /home/workspace/validation_pipeline_thefuck16_gpt53codex_complex_v2_official_patch_check/project, inifile:
+plugins: benchmark-3.2.3, mock-3.1.0, docker-pexpect-0.9
+collected 1 item
+
+tests/shells/test_bash.py .                                              [100%]
+
+=========================== 1 passed in 0.20 seconds ===========================
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-3.10.1, py-1.8.1, pluggy-0.13.1
+benchmark: 3.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /home/workspace/validation_pipeline_thefuck16_gpt53codex_complex_v2_official_patch_check/project, inifile:
+plugins: benchmark-3.2.3, mock-3.1.0, docker-pexpect-0.9
+collected 1 item
+
+tests/shells/test_zsh.py .                                               [100%]
+
+=========================== 1 passed in 0.14 seconds ===========================
+TEST_EXIT_CODE_0=0
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-3.10.1, py-1.8.1, pluggy-0.13.1
+benchmark: 3.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /home/workspace/validation_pipeline_thefuck16_gpt53codex_complex_v2_official_patch_check/project, inifile:
+plugins: benchmark-3.2.3, mock-3.1.0, docker-pexpect-0.9
+collected 1 item
+
+tests/shells/test_bash.py .                                              [100%]
+
+=========================== 1 passed in 0.12 seconds ===========================
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-3.10.1, py-1.8.1, pluggy-0.13.1
+benchmark: 3.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /home/workspace/validation_pipeline_thefuck16_gpt53codex_complex_v2_official_patch_check/project, inifile:
+plugins: benchmark-3.2.3, mock-3.1.0, docker-pexpect-0.9
+collected 1 item
+
+tests/shells/test_zsh.py .                                               [100%]
+
+=========================== 1 passed in 0.11 seconds ===========================
+TEST_EXIT_CODE_1=0
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-3.10.1, py-1.8.1, pluggy-0.13.1
+benchmark: 3.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /home/workspace/validation_pipeline_thefuck16_gpt53codex_complex_v2_official_patch_check/project, inifile:
+plugins: benchmark-3.2.3, mock-3.1.0, docker-pexpect-0.9
+collected 1 item
+
+tests/shells/test_bash.py .                                              [100%]
+
+=========================== 1 passed in 0.10 seconds ===========================
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-3.10.1, py-1.8.1, pluggy-0.13.1
+benchmark: 3.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /home/workspace/validation_pipeline_thefuck16_gpt53codex_complex_v2_official_patch_check/project, inifile:
+plugins: benchmark-3.2.3, mock-3.1.0, docker-pexpect-0.9
+collected 1 item
+
+tests/shells/test_zsh.py .                                               [100%]
+
+=========================== 1 passed in 0.15 seconds ===========================
+TEST_EXIT_CODE_2=0
+
+EXIT_CODE=0

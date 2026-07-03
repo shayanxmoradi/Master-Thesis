@@ -1,0 +1,14 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -1488,6 +1488,9 @@ class EmptyLineTracker:
+     def _maybe_empty_lines(self, current_line: Line) -> Tuple[int, int]:
+         max_allowed = 1
+         if current_line.depth == 0:
+             max_allowed = 1 if self.is_pyi else 2
++        if self.previous_line is None:
++            before = 0
++            return before, 0
+         if current_line.leaves:
+             # Consume the first leaf's extra newlines.
+             first_leaf = current_line.leaves[0]

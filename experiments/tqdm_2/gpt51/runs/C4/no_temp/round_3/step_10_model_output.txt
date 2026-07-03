@@ -1,0 +1,42 @@
+diff --git a/tqdm/std.py b/tqdm/std.py
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -1,7 +1,6 @@
+-/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+-"""
+-Customisable progressbar decorator for iterators.
+-Includes a default (x)range iterator printing to stderr.
++"""
++Customisable progressbar decorator for iterators.
++Includes a default (x)range iterator printing to stderr.
+ 
+ Usage:
+   >>> from tqdm import trange[, tqdm]
+@@ -62,7 +61,11 @@
+     def acquire(self, *a, **k):
+         for lock in self.locks:
+             lock.acquire(*a, **k)
+ 
+     def release(self):
+-        for lock 
++        # Release in inverse order of acquisition
++        for lock in self.locks[::-1]:
++            lock.release()
++
++    def __enter__(self):
++        self.acquire()
+@@ -368,7 +371,11 @@
+         Returns
+         -------
+         out  : Formatted meter and stats, ready to display.
+         """
+ 
+-        # sanity check: total
+-        if total and n >= (total + 0.5):  # allow float imprecision (#849)
++        # sanity check: total
++        # NOTE: ``total`` may be ``0`` which is falsey but still a valid
++        # value. Use an explicit ``is not None`` check rather than
++        # relying on truthiness so that this clamp also applies when
++        # total == 0.
++        if total is not None and n >= (total + 0.5):  # allow float imprecision (#849)
+             total = None

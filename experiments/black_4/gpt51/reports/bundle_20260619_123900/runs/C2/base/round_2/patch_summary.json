@@ -1,0 +1,10 @@
+{
+  "case_id": "validation_pipeline_black4_gpt51_simple_v2",
+  "condition": "C2",
+  "temperature_label": "base",
+  "round_id": 2,
+  "model_requested": "gpt-5.1",
+  "patch_file": "validation_pipeline_black4_gpt51_simple_v2_C2_base_round2_patch.diff",
+  "patch_bytes": 1975,
+  "manual_edit": "none"
+}

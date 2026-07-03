@@ -1,0 +1,173 @@
+CASE_ID=validation_pipeline_youtubedl2_deepseekv4flash_medium_v1
+CONDITION=C1
+TEMPERATURE_LABEL=base
+ROUND=1
+MODEL_REQUESTED=deepseek-v4-flash
+VALIDATION_DIR=/home/workspace/validation_pipeline_youtubedl2_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project
+PATCH_ORIGINAL=validation_pipeline_youtubedl2_deepseekv4flash_medium_v1_C1_base_round1_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "youtube_dl/extractor/common.py"
+  ],
+  "hunks": 1,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 1,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "read_or_match_failed:youtube_dl/extractor/common.py:TypeError",
+      "no_anchor_match:youtube_dl/extractor/common.py:@@ -134,6 +134,6 @@ class InfoExtractor(object):"
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -134,7 +134,7 @@ class InfoExtractor(object):
+         """
+         if not self._x_forwarded_for_ip:
+-            country_code = self._downloader.params.get('geo_bypass_country', None)
++            country_code = self._downloader.params.get('geo_bypass_country', None) if self._downloader else None
+             # If there is no explicit country for geo bypass specified and
+             # the extractor is known to be geo restricted let's fake IP
+             # as X-Forwarded-For right away.
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -134,6 +134,6 @@ class InfoExtractor(object):
+         """
+         if not self._x_forwarded_for_ip:
+-            country_code = self._downloader.params.get('geo_bypass_country', None)
++            country_code = self._downloader.params.get('geo_bypass_country', None) if self._downloader else None
+             # If there is no explicit country for geo bypass specified and
+             # the extractor is known to be geo restricted let's fake IP
+             # as X-Forwarded-For right away.
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_parse_mpd_formats (test.test_InfoExtractor.TestInfoExtractor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl2_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/test/test_InfoExtractor.py", line 668, in test_parse_mpd_formats
+    expect_value(self, formats, expected_formats, None)
+  File "/home/workspace/validation_pipeline_youtubedl2_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/test/helper.py", line 137, in expect_value
+    self.assertEqual(
+AssertionError: 7 != 6 : Expect a list of length 7, but got a list of length 6 for field None
+
+----------------------------------------------------------------------
+Ran 1 test in 0.037s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_parse_mpd_formats (test.test_InfoExtractor.TestInfoExtractor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl2_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/test/test_InfoExtractor.py", line 668, in test_parse_mpd_formats
+    expect_value(self, formats, expected_formats, None)
+  File "/home/workspace/validation_pipeline_youtubedl2_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/test/helper.py", line 137, in expect_value
+    self.assertEqual(
+AssertionError: 7 != 6 : Expect a list of length 7, but got a list of length 6 for field None
+
+----------------------------------------------------------------------
+Ran 1 test in 0.032s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_parse_mpd_formats (test.test_InfoExtractor.TestInfoExtractor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl2_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/test/test_InfoExtractor.py", line 668, in test_parse_mpd_formats
+    expect_value(self, formats, expected_formats, None)
+  File "/home/workspace/validation_pipeline_youtubedl2_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/test/helper.py", line 137, in expect_value
+    self.assertEqual(
+AssertionError: 7 != 6 : Expect a list of length 7, but got a list of length 6 for field None
+
+----------------------------------------------------------------------
+Ran 1 test in 0.040s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+EXIT_CODE=0
+
+----- AFTER_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_parse_mpd_formats (test.test_InfoExtractor.TestInfoExtractor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl2_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/test/test_InfoExtractor.py", line 668, in test_parse_mpd_formats
+    expect_value(self, formats, expected_formats, None)
+  File "/home/workspace/validation_pipeline_youtubedl2_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/test/helper.py", line 137, in expect_value
+    self.assertEqual(
+AssertionError: 7 != 6 : Expect a list of length 7, but got a list of length 6 for field None
+
+----------------------------------------------------------------------
+Ran 1 test in 0.033s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_parse_mpd_formats (test.test_InfoExtractor.TestInfoExtractor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl2_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/test/test_InfoExtractor.py", line 668, in test_parse_mpd_formats
+    expect_value(self, formats, expected_formats, None)
+  File "/home/workspace/validation_pipeline_youtubedl2_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/test/helper.py", line 137, in expect_value
+    self.assertEqual(
+AssertionError: 7 != 6 : Expect a list of length 7, but got a list of length 6 for field None
+
+----------------------------------------------------------------------
+Ran 1 test in 0.033s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_parse_mpd_formats (test.test_InfoExtractor.TestInfoExtractor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl2_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/test/test_InfoExtractor.py", line 668, in test_parse_mpd_formats
+    expect_value(self, formats, expected_formats, None)
+  File "/home/workspace/validation_pipeline_youtubedl2_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/test/helper.py", line 137, in expect_value
+    self.assertEqual(
+AssertionError: 7 != 6 : Expect a list of length 7, but got a list of length 6 for field None
+
+----------------------------------------------------------------------
+Ran 1 test in 0.033s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+APPLY_MODE=default
+APPLY_EXIT_CODE=0
+VALIDATION_STATUS=failed
+FAILURE_TYPE=failed_tests
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

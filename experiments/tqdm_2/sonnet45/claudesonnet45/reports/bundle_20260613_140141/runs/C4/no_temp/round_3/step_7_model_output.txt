@@ -1,0 +1,17 @@
+Looking at the failing test, the issue is that `format_meter` returns `None` when `ncols` is not set (i.e., `ncols=None`). The function computes `res` but only returns it when `ncols` is truthy. When `ncols=None`, it falls through without returning anything.
+
+The test expects `'  0%|          | 0/1000 [00:13<?, ?it/s]'` but gets `None`.
+
+My previous patches were correct in logic but the validator keeps saying "failed_tests". Let me look more carefully at the actual source to understand what's in the repository now vs what needs to change.
+
+The issue is clear:
+1. After computing `res = bar_format.format(bar=full_bar, **format_dict)` in the `if total:` branch, there's `if ncols: return disp_trim(res, ncols)` but no fallback `return res`
+2. Same issue in the `elif bar_format:` branch
+
+The previous patches were returning `res` but the tests still failed. Let me check if there might be another issue - perhaps the function also needs to return `res` even without ncols in the normal (non-bar_format) total path.
+
+Looking at the full_bar section for `if total:` without bar_format: `bar_format = "{l_bar}{bar}{r_bar}"` then formats and if `ncols` returns trimmed, but no else return. The fix needs `return res` after `if ncols: return disp_trim(res, ncols)`.
+
+The validation says "failed_tests" not "patch_not_applicable" for the last attempt, so the patch applied but tests still fail. Maybe there's another issue. Let me look at what the test expects more carefully - `ncols=None` case.
+
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/tqdm/std.py b/tqdm/std.py\n--- a/tqdm/std.py\n+++ b/tqdm/std.py\n@@ -459,7 +459,8 @@ class tqdm(Comparable):\n             if not _is_ascii(full_bar.charset) and _is_ascii(bar_format):\n                 bar_format = _unicode(bar_format)\n             res = bar_format.format(bar=full_bar, **format_dict)\n-            if ncols:\n-                return disp_trim(res, ncols)\n+            return disp_trim(res, ncols) if ncols else res\n \n         elif bar_format:\n             # user-specified bar_format but no total\n@@ -472,7 +473,8 @@ class tqdm(Comparable):\n                 charset=Bar.BLANK)\n             res = bar_format.format(bar=full_bar, **format_dict)\n-            if ncols:\n-                return disp_trim(res, ncols)\n+            return disp_trim(res, ncols) if ncols else res\n         else:\n             # no total: no progressbar, ETA, just progress stats\n             return ((prefix + \": \") if prefix else '') + \\\n"}}

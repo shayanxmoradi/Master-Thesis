@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "search_project",
+  "arguments": {
+    "query": "assert type(s) == compat_str"
+  }
+}

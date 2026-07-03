@@ -1,0 +1,19 @@
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -25,6 +25,7 @@
+ # that represents the changes of the running-time for a selected task
+ # up to the next status (failed or done).
+ # This visualization let us know how the running-time of the specific task
++# has changed over time.
+ #
+ # Copyright 2015 Naver Corp.
+ # Author Yeseul Park (yeseul.park@navercorp.com)
+@@ -42,6 +43,7 @@
+ import tornado.httpserver
+ import tornado.ioloop
+ import tornado.netutil
++import tornado.escape
+ import tornado.web
+ 
+ from luigi import Config, parameter

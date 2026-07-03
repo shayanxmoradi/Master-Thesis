@@ -1,0 +1,12 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ ... @@
+-                value, errors_ = field.validate(response_content, {}, loc=("response",))
++                value, errors_ = field.validate(response_content, {}, loc=("response",))
++                if errors_ and isinstance(errors_, list):
++                    errors.extend(errors_)
++                elif errors_ and isinstance(errors_, ErrorWrapper):
++                    errors.append(errors_)
++                else:
++                    errors = errors_

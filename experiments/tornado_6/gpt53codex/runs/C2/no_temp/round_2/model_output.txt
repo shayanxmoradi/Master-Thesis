@@ -1,0 +1,43 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -925,6 +925,11 @@ class PeriodicCallback(object):
+         self.callback_time = callback_time
+         self.jitter = jitter
+         self._running = False
++        self._timeout = None
+ 
+     def start(self):
+         """Starts the timer."""
+@@ -942,11 +947,18 @@ class PeriodicCallback(object):
+             # on every tick.
+             self._next_timeout = self.io_loop.time()
+             self._schedule_next()
++        return self
+ 
+     def stop(self):
+         """Stops the timer."""
+         self._running = False
++        if self._timeout is not None:
++            self.io_loop.remove_timeout(self._timeout)
++            self._timeout = None
+ 
+     def is_running(self):
+         """Returns ``True`` if this `.PeriodicCallback` has been started.
+@@ -963,7 +975,8 @@ class PeriodicCallback(object):
+         if self.jitter:
+             callback_time_sec *= 1 + (self.jitter * (random.random() - 0.5))
+         self._next_timeout += callback_time_sec
+-        self.io_loop.add_timeout(self._next_timeout, self._run)
++        self._timeout = self.io_loop.add_timeout(self._next_timeout,
++                                                 self._run)
+ 
+     def _update_next(self, current_time):
+         callback_time_sec = self.callback_time / 1000.0
+@@ -995,7 +1008,9 @@ class PeriodicCallback(object):
+                 app_log.error("Exception in callback %r", self.callback, exc_info=True)
+             self._schedule_next()
+         else:
++            self._timeout = None
+             self._running = False
++        self._timeout = None

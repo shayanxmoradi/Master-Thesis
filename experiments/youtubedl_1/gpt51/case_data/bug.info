@@ -1,0 +1,10 @@
+project=youtube-dl
+bug_id=1
+category=simple
+target_files=youtube_dl/utils.py
+primary_target_file=youtube_dl/utils.py
+test_file=test/test_utils.py
+buggy_commit_id=99036a1298089068dcf80c0985bfcc3f8c24f281
+fixed_commit_id=1cc47c667419e0eadc0a6989256ab7b276852adf
+official_run_test=python -m unittest -q test.test_utils.TestUtil.test_match_str
+selected_test_description=match_str boolean unary-operator regression

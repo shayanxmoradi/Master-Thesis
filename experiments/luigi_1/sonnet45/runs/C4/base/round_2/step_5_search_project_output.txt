@@ -1,0 +1,10 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./luigi.egg-info/SOURCES.txt:244:test/server_test.py
+./test/remote_scheduler_test.py:22:import server_test
+./test/remote_scheduler_test.py:38:class RemoteSchedulerTest(server_test.ServerTestBase):
+./test/rpc_test.py:27:from server_test import ServerTestBase
+./test/scheduler_parameter_visibilities_test.py:19:import server_test
+./test/scheduler_parameter_visibilities_test.py:107:class RemoteSchedulerParameterVisibilitiesTest(server_test.ServerTestBase):
+./test/visualiser/visualiser_test.py:24:from server_test import ServerTestBase  # noqa
+
+EXIT_CODE=0

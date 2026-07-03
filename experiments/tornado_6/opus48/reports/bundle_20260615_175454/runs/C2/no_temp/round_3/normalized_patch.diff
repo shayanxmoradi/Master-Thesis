@@ -1,0 +1,14 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -1182,9 +1182,9 @@ class PeriodicCallback(object):
+     def start(self):
+         """Starts the timer."""
+         # Looking up the IOLoop here allows to first instantiate the
+         # PeriodicCallback in another thread, then start it using
+         # IOLoop.add_callback().
+         self.io_loop = IOLoop.current()
++        self._next_timeout = self.io_loop.time()
+         self._running = True
+-        self._next_timeout = self.io_loop.time()
+         self._schedule_next()

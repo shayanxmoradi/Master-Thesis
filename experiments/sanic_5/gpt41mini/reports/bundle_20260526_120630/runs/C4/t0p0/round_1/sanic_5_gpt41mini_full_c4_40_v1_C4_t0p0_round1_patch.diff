@@ -1,0 +1,24 @@
+diff --git a/sanic/log.py b/sanic/log.py
+--- a/sanic/log.py
++++ b/sanic/log.py
+@@ -8,11 +8,11 @@
+-    loggers={
+-        "root": {"level": "INFO", "handlers": ["console"]},
++    loggers={
++        "sanic.root": {"level": "INFO", "handlers": ["console"]},
+         "sanic.error": {
+             "level": "INFO",
+             "handlers": ["error_console"],
+             "propagate": True,
+-            "qualname": "sanic.error",
++            "qualname": "sanic.error",
+         },
+         "sanic.access": {
+             "level": "INFO",
+             "handlers": ["access_console"],
+             "propagate": True,
+-            "qualname": "sanic.access",
++            "qualname": "sanic.access",
+         },
+     },
+ 

@@ -1,0 +1,59 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+================================================
+  NLOC    CCN   token  PARAM  length  location  
+------------------------------------------------
+       2      1      8      1       2 __init__@43-44@tornado/http1connection.py
+       2      1     18      2       2 __init__@53-54@tornado/http1connection.py
+       2      1      8      1       2 __enter__@56-57@tornado/http1connection.py
+      10      2     62      4      10 __exit__@59-68@tornado/http1connection.py
+      17      3     90      8      28 __init__@75-102@tornado/http1connection.py
+      27      3    149      5      52 __init__@112-163@tornado/http1connection.py
+       4      2     43      2      14 read_response@165-178@tornado/http1connection.py
+     109     33    579      2     121 _read_message@180-300@tornado/http1connection.py
+       6      2     39      1      11 _clear_callbacks@302-312@tornado/http1connection.py
+       2      1     26      2      13 set_close_callback@314-326@tornado/http1connection.py
+       8      3     51      1      11 _on_connection_close@328-338@tornado/http1connection.py
+       6      3     45      1       6 close@340-345@tornado/http1connection.py
+       7      2     45      1      14 detach@347-360@tornado/http1connection.py
+       2      1     17      2       6 set_body_timeout@362-367@tornado/http1connection.py
+       2      1     17      2       6 set_max_body_size@369-374@tornado/http1connection.py
+      70     24    482      4      87 write_headers@376-462@tornado/http1connection.py
+      12      5     77      2      15 _format_chunk@464-478@tornado/http1connection.py
+      11      2     92      2      17 write@480-496@tornado/http1connection.py
+      23      8    138      1      31 finish@498-528@tornado/http1connection.py
+      12      5     91      2      12 _on_write_complete@530-541@tornado/http1connection.py
+      17      7    103      3      19 _can_keep_alive@543-561@tornado/http1connection.py
+       8      4     61      2      10 _finish_request@563-572@tornado/http1connection.py
+       6      1     72      2      11 _parse_headers@574-584@tornado/http1connection.py
+      43     14    238      4      57 _read_body@586-642@tornado/http1connection.py
+      13      5     84      3      13 _read_fixed_body@644-656@tornado/http1connection.py
+      28      9    178      2      30 _read_chunked_body@658-687@tornado/http1connection.py
+       9      4     55      2       9 _read_body_until_close@689-697@tornado/http1connection.py
+       4      1     32      3       4 __init__@704-707@tornado/http1connection.py
+      10      2     77      3      13 headers_received@709-721@tornado/http1connection.py
+      16      6     84      2      16 data_received@723-738@tornado/http1connection.py
+       8      3     40      1      14 finish@740-753@tornado/http1connection.py
+       2      1     15      1       2 on_connection_close@755-756@tornado/http1connection.py
+      12      2     57      4      18 __init__@762-779@tornado/http1connection.py
+       7      2     32      1      13 close@781-793@tornado/http1connection.py
+       5      1     60      2      10 start_serving@795-804@tornado/http1connection.py
+      27      7    122      2      28 _server_request_loop@806-833@tornado/http1connection.py
+1 file analyzed.
+==============================================================
+NLOC    Avg.NLOC  AvgCCN  Avg.token  function_cnt    file
+--------------------------------------------------------------
+    571      15.2     4.8       94.1        36     tornado/http1connection.py
+
+===========================================================================================================
+!!!! Warnings (cyclomatic_complexity > 15 or length > 1000 or nloc > 1000000 or parameter_count > 100) !!!!
+================================================
+  NLOC    CCN   token  PARAM  length  location  
+------------------------------------------------
+     109     33    579      2     121 _read_message@180-300@tornado/http1connection.py
+      70     24    482      4      87 write_headers@376-462@tornado/http1connection.py
+==========================================================================================
+Total nloc   Avg.NLOC  AvgCCN  Avg.token   Fun Cnt  Warning cnt   Fun Rt   nloc Rt
+------------------------------------------------------------------------------------------
+       571      15.2     4.8       94.1       36            2      0.06    0.33
+
+EXIT_CODE=0

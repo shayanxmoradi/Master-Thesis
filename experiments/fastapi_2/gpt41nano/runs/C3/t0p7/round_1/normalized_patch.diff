@@ -1,0 +1,85 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -214,20 +214,63 @@
+ class APIWebSocketRoute(routing.WebSocketRoute):
+     def __init__(
+-        self,
+-        path: str,
+-        endpoint: Callable,
+-        *,
+-        name: str = None,
+-        dependency_overrides_provider: Any = None,
+-    ) -> None:
+-        self.path = path
+-        self.endpoint = endpoint
+-        self.name = get_name(endpoint) if name is None else name
+-        self.dependant = get_dependant(path=path, call=self.endpoint)
+-        self.app = websocket_session(
+-            get_websocket_app(
+-                dependant=self.dependant,
+-                dependency_overrides_provider=dependency_overrides_provider,
+-            )
+-        )
+-        self.path_regex, self.path_format, self.param_convertors = compile_path(path)
++        self,
++        path: str,
++        endpoint: Callable,
++        *,
++        name: str = None,
++        dependency_overrides_provider: Any = None,
++    ) -> None:
++        self.path = path
++        self.endpoint = endpoint
++        self.name = get_name(endpoint) if name is None else name
++        self.dependant = get_dependant(path=path, call=self.endpoint)
++        # Inject dependency override for websocket dependencies
++        original_get_websocket_app = get_websocket_app
++
++        def get_websocket_app_with_override(
++            dependant: Dependant, dependency_overrides_provider: Any = None
++        ) -> Callable:
++            # Override dependants with dependency_overrides_provider if provided
++            if dependency_overrides_provider is not None:
++                # Wrap get_dependant to override dependencies
++                def get_dependant_with_override(
++                    path: str, call: Callable
++                ) -> Dependant:
++                    dep = get_dependant(path=path, call=call)
++                    dep.dependencies = [
++                        get_parameterless_sub_dependant(
++                            depends=depends, path=path
++                        )
++                        for depends in dep.dependencies
++                    ]
++                    # Inject override
++                    dep.dependencies.insert(
++                        0,
++                        get_dependant(
++                            path=path,
++                            call=lambda: dependency_overrides_provider,
++                        ),
++                    )
++                    return dep
++                # Monkey patch
++                original_get_dependant = get_dependant
++                try:
++                    def get_dependant_override(path: str, call: Callable) -> Dependant:
++                        return get_dependant_with_override(path, call)
++                    # Temporarily override
++                    global get_dependant
++                    get_dependant = get_dependant_override
++                    return original_get_websocket_app(dependant, dependency_overrides_provider)
++                finally:
++                    get_dependant = original_get_dependant
++            else:
++                return original_get_websocket_app(dependant, dependency_overrides_provider)
++
++        self.app = websocket_session(
++            get_websocket_app_with_override(
++                dependant=self.dependant,
++                dependency_overrides_provider=dependency_overrides_provider,
++            )
++        )
++        self.path_regex, self.path_format, self.param_convertors = compile_path(path)
++

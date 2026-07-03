@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py\n--- a/youtube_dl/utils.py\n+++ b/youtube_dl/utils.py\n@@ -429,13 +429,17 @@\n \n \n def unescapeHTML(s):\n     if s is None:\n         return None\n-    assert type(s) == compat_str\n-\n-    return re.sub(\n-        r'&([^&;]+;)', lambda m: _htmlentity_transform(m.group(1)), s)\n+    # ``compat_str`` is usually an alias for ``str``/``unicode``. However,\n+    # some call sites may pass in byte strings (for example, when HTML was\n+    # not decoded yet). Previously this assert would raise in such cases and\n+    # break processing although the input is perfectly recoverable.\n+    #\n+    # To be more robust we now decode bytes using UTF-8 with replacement and\n+    # then apply the entity substitution.\n+    if not isinstance(s, compat_str):\n+        s = s.decode('utf-8', 'replace')\n+\n+    return re.sub(r'&([^&;]+;)', lambda m: _htmlentity_transform(m.group(1)), s)\n \n \n def get_subprocess_encoding():\n     if sys.platform == 'win32' and sys.getwindowsversion()[0] >= 5:\n         # For subprocess calls, encode with locale encoding\n"
+  }
+}

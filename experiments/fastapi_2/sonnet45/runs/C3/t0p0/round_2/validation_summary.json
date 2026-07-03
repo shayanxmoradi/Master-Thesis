@@ -1,0 +1,57 @@
+{
+  "case_id": "validation_pipeline_fastapi_2_claudesonnet45_full_c4_10_allx3_v1",
+  "condition": "C3",
+  "temperature_label": "t0p0",
+  "round_id": 2,
+  "model_requested": "claude-sonnet-4-5",
+  "validation_status": "failed",
+  "failure_type": "failed_tests",
+  "patch_file": "validation_pipeline_fastapi_2_claudesonnet45_full_c4_10_allx3_v1_C3_t0p0_round2_patch.diff",
+  "normalized_patch_file": "normalized_patch.diff",
+  "patch_bytes": 847,
+  "normalized_patch_bytes": 847,
+  "patch_format": {
+    "changed": true,
+    "errors": [],
+    "warnings": [],
+    "files": [
+      "fastapi/routing.py"
+    ],
+    "hunks": 1,
+    "reanchoring": {
+      "changed": true,
+      "hunks_checked": 1,
+      "hunks_reanchored": 1,
+      "warnings": []
+    }
+  },
+  "apply_mode": "default",
+  "apply_exit_code": 0,
+  "before_test_exit_codes": [
+    1,
+    1,
+    1
+  ],
+  "after_test_exit_codes": [
+    1,
+    1,
+    1
+  ],
+  "manual_edit": "none",
+  "code_quality": {
+    "before_pylint_messages": 103,
+    "after_pylint_messages": 103,
+    "before_smell_count": 19,
+    "after_smell_count": 19,
+    "before_cc_max": 21,
+    "after_cc_max": 21,
+    "before_cc_mean": 5.72,
+    "after_cc_mean": 5.72,
+    "before_maintainability_index": 18.487,
+    "after_maintainability_index": 18.445,
+    "before_tests_fail": true,
+    "patch_has_real_code_change": true,
+    "patch_normalized": true,
+    "patch_format_errors": ""
+  }
+}

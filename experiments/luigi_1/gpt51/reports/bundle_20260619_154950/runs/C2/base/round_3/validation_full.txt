@@ -1,0 +1,202 @@
+CASE_ID=validation_pipeline_luigi1_gpt51_simple_v1
+CONDITION=C2
+TEMPERATURE_LABEL=base
+ROUND=3
+MODEL_REQUESTED=gpt-5.1
+VALIDATION_DIR=/home/workspace/validation_pipeline_luigi1_gpt51_simple_v1_gpt51_C2_base_r3/project
+PATCH_ORIGINAL=validation_pipeline_luigi1_gpt51_simple_v1_C2_base_round3_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "luigi/server.py"
+  ],
+  "hunks": 4,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 4,
+    "hunks_reanchored": 3,
+    "warnings": []
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/luigi/server.py b/luigi/server.py
+index 1d60e6c..a00448c 100644
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -15,6 +15,7 @@
+ # See the License for the specific language governing permissions and
+ # limitations under the License.
+ #
++from __future__ import print_function
+ """
+ Simple REST server that takes commands in a JSON payload
+ Interface to the :py:class:`~luigi.scheduler.Scheduler` class.
+@@ -31,6 +32,7 @@ See :doc:`/central_scheduler` for more info.
+ # Copyright 2015 Naver Corp.
+ # Author Yeseul Park (yeseul.park@navercorp.com)
+ #
++from __future__ import absolute_import
+ 
+ import atexit
+ import datetime
+@@ -47,7 +49,7 @@ import tornado.ioloop
+ import tornado.netutil
+ import tornado.web
+ 
+-from luigi import Config, parameter
++from luigi import configuration, six
+ from luigi.scheduler import Scheduler, RPC_METHODS
+ 
+ logger = logging.getLogger("luigi.server")
+@@ -55,28 +57,43 @@ logger = logging.getLogger("luigi.server")
+ 
+ class cors(Config):
+     enabled = parameter.BoolParameter(
+-        default=False,
+-        description='Enables CORS support.')
++        default=False
++        )
+     allowed_origins = parameter.ListParameter(
+-        default=[],
+-        description='A list of allowed origins. Used only if `allow_any_origin` is false.')
++        default=[]
++        )
+     allow_any_origin = parameter.BoolParameter(
+-        default=False,
+-        description='Accepts requests from any origin.')
++        default=False
++        )
+     allow_null_origin = parameter.BoolParameter(
+-        default=False,
+-        description='Allows the request to set `null` value of the `Origin` header.')
++        default=False
++        )
+     max_age = parameter.IntParameter(
+-        default=86400,
+-        description='Content of `Access-Control-Max-Age`.')
++        default=86400
++        )
+     allowed_methods = parameter.Parameter(
+-        default='GET, OPTIONS',
+-        description='Content of `Access-Control-Allow-Methods`.')
++        default='GET, 
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -15,6 +15,7 @@
+ # See the License for the specific language governing permissions and
+ # limitations under the License.
+ #
++from __future__ import print_function
+ """
+ Simple REST server that takes commands in a JSON payload
+ Interface to the :py:class:`~luigi.scheduler.Scheduler` class.
+@@ -35,6 +35,7 @@ See :doc:`/central_scheduler` for more info.
+ # Copyright 2015 Naver Corp.
+ # Author Yeseul Park (yeseul.park@navercorp.com)
+ #
++from __future__ import absolute_import
+
+ import atexit
+ import datetime
+@@ -51,7 +51,7 @@ import tornado.ioloop
+ import tornado.netutil
+ import tornado.web
+
+-from luigi import Config, parameter
++from luigi import configuration, six
+ from luigi.scheduler import Scheduler, RPC_METHODS
+
+ logger = logging.getLogger("luigi.server")
+@@ -59,29 +59,45 @@ logger = logging.getLogger("luigi.server")
+
+ class cors(Config):
+     enabled = parameter.BoolParameter(
+-        default=False,
+-        description='Enables CORS support.')
++        default=False
++        )
+     allowed_origins = parameter.ListParameter(
+-        default=[],
+-        description='A list of allowed origins. Used only if `allow_any_origin` is false.')
++        default=[]
++        )
+     allow_any_origin = parameter.BoolParameter(
+-        default=False,
+-        description='Accepts requests from any origin.')
++        default=False
++        )
+     allow_null_origin = parameter.BoolParameter(
+-        default=False,
+-        description='Allows the request to set `null` value of the `Origin` header.')
++        default=False
++        )
+     max_age = parameter.IntParameter(
+-        default=86400,
+-        description='Content of `Access-Control-Max-Age`.')
++        default=86400
++        )
+     allowed_methods = parameter.Parameter(
+-        default='GET, OPTIONS',
+-        description='Content of `Access-Control-Allow-Methods`.')
++        default='GET, OPTIONS'
++        )
+     allowed_h
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_pipeline_luigi1_gpt51_simple_v1_gpt51_C2_base_r3/project/luigi/server.py", line 284, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_pipeline_luigi1_gpt51_simple_v1_gpt51_C2_base_r3/project/luigi/server.py", line 284, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_pipeline_luigi1_gpt51_simple_v1_gpt51_C2_base_r3/project/luigi/server.py", line 284, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: patch failed: luigi/server.py:59
+error: luigi/server.py: patch does not apply
+
+EXIT_CODE=1
+
+----- CHECK_P0 -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: a/luigi/server.py: No such file or directory
+
+EXIT_CODE=1
+
+----- AFTER_TESTS -----
+AFTER_TESTS_NOT_RUN
+APPLY_MODE=none
+APPLY_EXIT_CODE=1
+VALIDATION_STATUS=failed
+FAILURE_TYPE=patch_not_applicable
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

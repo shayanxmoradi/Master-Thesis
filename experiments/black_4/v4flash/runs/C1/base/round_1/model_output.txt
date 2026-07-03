@@ -1,0 +1,17 @@
+```diff
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -4,1 +4,1 @@
+-from contextlib import contextmanager
++from contextlib import contextmanager, nullcontext
+@@ -325,6 +325,6 @@
+-    if write_back == write_back.YES:
++    if write_back == WriteBack.YES:
+         with open(src, "w", encoding=encoding, newline=newline) as f:
+             f.write(dst_contents)
+-    elif write_back == write_back.DIFF:
++    elif write_back == WriteBack.DIFF:
+         now = datetime.utcnow()
+         src_name = f"{src}\t{then} +0000"
+```

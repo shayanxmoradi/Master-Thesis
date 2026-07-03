@@ -1,0 +1,36 @@
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -391,6 +391,9 @@
+             return utf8("%x" % len(chunk)) + b"\r\n" + chunk + b"\r\n"
+         else:
+             return chunk
++
++        if self._chunking_output and not chunk:
++            return b""
+ 
+     def write(self, chunk: bytes) -> "Future[None]":
+         """Implements `.HTTPConnection.write`.
+@@ -404,7 +407,16 @@
+             self._write_future.exception()
+         else:
+             future = self._write_future = Future()
+-            self._pending_write = self.stream.write(self._format_chunk(chunk))
++            # If write() is used directly with a pre-encoded header block that
++            # specifies chunked transfer-encoding, do not apply our own chunk
++            # framing. This preserves compatibility with callers that manage
++            # HTTP framing themselves (e.g., some tests that send chunked PUT
++            # requests).
++            if (
++                not self._chunking_output
++                and self._expected_content_remaining is None
++            ):
++                write_data = chunk
++            else:
++                write_data = self._format_chunk(chunk)
++            self._pending_write = self.stream.write(write_data)
+             future_add_done_callback(self._pending_write, self._on_write_complete)
+         return future
+-
+-    def finish(self) -> None:
++    def finish(self) -> None:

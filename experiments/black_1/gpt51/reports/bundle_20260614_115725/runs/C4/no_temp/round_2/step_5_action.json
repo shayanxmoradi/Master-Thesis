@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/black.py b/black.py\n--- a/black.py\n+++ b/black.py\n@@ -312,6 +312,7 @@\n     tasks = {\n         asyncio.ensure_future(\n             loop.run_in_executor(\n-                executor, format_file_in_place, src, fast, mode, write_back, lock\n+                executor, format_file_in_place, src, fast, write_back, mode, lock\n             )\n         ): src\n         for src in sorted(sources)\n@@ -327,10 +328,24 @@\n     except NotImplementedError:\n         # There are no good alternatives for these on Windows.\n         pass\n     while pending:\n         done, _ = await asyncio.wait(pending, return_when=asyncio.FIRST_COMPLETED)\n         for task in done:\n             src = tasks.pop(task)\n             if task.cancelled():\n                 cancelled.append(task)\n             elif task.exception():\n                 report.failed(src, str(task.exception()))\n             else:\n-                chang\n+                changed = Changed.YES if task.result() else Changed.NO\n+                if write_back != WriteBack.DIFF:\n+                    sources_to_cache.append(src)\n+                report.done(src, changed)\n+        pending = {t for t in pending if not t.done()}\n+\n+    if write_back != WriteBack.DIFF and sources_to_cache:\n+        write_cache(cache, sources_to_cache, mode)\n"
+  }
+}

@@ -1,0 +1,126 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+{
+  "count": 18,
+  "items": [
+    {
+      "type": "many_returns",
+      "line": 482,
+      "name": "sanitize_filename",
+      "value": 9,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 482,
+      "name": "sanitize_filename",
+      "value": 18,
+      "limit": 12
+    },
+    {
+      "type": "many_returns",
+      "line": 1327,
+      "name": "_windows_write_string",
+      "value": 9,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 1327,
+      "name": "_windows_write_string",
+      "value": 13,
+      "limit": 12
+    },
+    {
+      "type": "many_returns",
+      "line": 2493,
+      "name": "determine_protocol",
+      "value": 7,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 2523,
+      "name": "_match_one",
+      "value": 13,
+      "limit": 12
+    },
+    {
+      "type": "long_function",
+      "line": 2627,
+      "name": "dfxp2srt",
+      "value": 159,
+      "limit": 80
+    },
+    {
+      "type": "many_branches",
+      "line": 2627,
+      "name": "dfxp2srt",
+      "value": 42,
+      "limit": 12
+    },
+    {
+      "type": "long_function",
+      "line": 3693,
+      "name": "decode_png",
+      "value": 103,
+      "limit": 80
+    },
+    {
+      "type": "many_branches",
+      "line": 3693,
+      "name": "decode_png",
+      "value": 19,
+      "limit": 12
+    },
+    {
+      "type": "long_function",
+      "line": 3798,
+      "name": "write_xattr",
+      "value": 82,
+      "limit": 80
+    },
+    {
+      "type": "many_branches",
+      "line": 3798,
+      "name": "write_xattr",
+      "value": 18,
+      "limit": 12
+    },
+    {
+      "type": "many_returns",
+      "line": 488,
+      "name": "replace_insane",
+      "value": 8,
+      "limit": 6
+    },
+    {
+      "type": "broad_except",
+      "line": 198,
+      "detail": "Exception"
+    },
+    {
+      "type": "broad_except",
+      "line": 250,
+      "detail": "Exception"
+    },
+    {
+      "type": "many_branches",
+      "line": 2665,
+      "name": "start",
+      "value": 20,
+      "limit": 12
+    },
+    {
+      "type": "todo_fixme",
+      "line": 585,
+      "detail": "# TODO: HTML5 allows entities without a semicolon. For example,"
+    },
+    {
+      "type": "todo_fixme",
+      "line": 3810,
+      "detail": "# TODO: fallback to CLI tools"
+    }
+  ]
+}
+
+EXIT_CODE=0

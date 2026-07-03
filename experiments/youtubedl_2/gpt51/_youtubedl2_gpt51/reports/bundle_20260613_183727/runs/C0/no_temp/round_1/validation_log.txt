@@ -1,0 +1,229 @@
+CASE_ID=validation_pipeline_youtubedl2_gpt51_medium_v1
+CONDITION=C0
+TEMPERATURE_LABEL=no_temp
+ROUND=1
+MODEL_REQUESTED=gpt-5.1
+VALIDATION_DIR=/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C0_no_temp_r1/project
+PATCH_ORIGINAL=validation_pipeline_youtubedl2_gpt51_medium_v1_C0_no_temp_round1_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "youtube_dl/extractor/common.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 2,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "read_or_match_failed:youtube_dl/extractor/common.py:TypeError",
+      "no_anchor_match:youtube_dl/extractor/common.py:@@ -158,6 +158,9 @@ class InfoExtractor(object):",
+      "read_or_match_failed:youtube_dl/extractor/common.py:TypeError",
+      "no_anchor_match:youtube_dl/extractor/common.py:@@ -169,21 +172,37 @@ class InfoExtractor(object):"
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+index 5f770cf..1c93026 100644
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -158,6 +158,9 @@ class InfoExtractor(object):
+     _GEO_BYPASS = True
+     _GEO_COUNTRIES = None
+     _WORKING = True
++    # Precompiled _VALID_URL regex cache per class. This avoids repeatedly
++    # compiling potentially complex regular expressions and thus improves
++    # performance and prevents regex-related slowdowns.
+ 
+     def __init__(self, downloader=None):
+         """Constructor. Receives an optional downloader."""
+@@ -169,19 +172,31 @@ class InfoExtractor(object):
+     def suitable(cls, url):
+         """Receives a URL and returns True if suitable for this IE."""
+ 
+-        # This does not use has/getattr intentionally - we want to know whether
+-        # we have cached the regexp for *this* class, whereas getattr would also
+-        # match the superclass
+-        if '_VALID_URL_RE' not in cls.__dict__:
+-            cls._VALID_URL_RE = re.compile(cls._VALID_URL)
+-        return cls._VALID_URL_RE.match(url) is not None
++        # This does not use has/getattr intentionally - we want to know whether
++        # we have cached the regexp for *this* class, whereas getattr would also
++        # match the superclass. Use setdefault on the class __dict__-like
++        # mapping to avoid race conditions when accessed from multiple threads.
++        valid_url_re = cls.__dict__.get('_VALID_URL_RE')
++        if valid_url_re is None:
++            # compile may be expensive for complex patterns; do it only once
++            compiled = re.compile(cls._VALID_URL)
++            try:
++                cls._VALID_URL_RE = compiled
++            except TypeError:
++                # In some rare cases cls.__dict__ may be a mappingproxy without
++                # direct item assignment; fallback to setattr
++                setattr(cls, '_VALID_URL_RE', compiled)
++            valid_url_re = compil
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -158,6 +158,9 @@ class InfoExtractor(object):
+     _GEO_BYPASS = True
+     _GEO_COUNTRIES = None
+     _WORKING = True
++    # Precompiled _VALID_URL regex cache per class. This avoids repeatedly
++    # compiling potentially complex regular expressions and thus improves
++    # performance and prevents regex-related slowdowns.
+
+     def __init__(self, downloader=None):
+         """Constructor. Receives an optional downloader."""
+@@ -169,21 +172,37 @@ class InfoExtractor(object):
+     def suitable(cls, url):
+         """Receives a URL and returns True if suitable for this IE."""
+
+-        # This does not use has/getattr intentionally - we want to know whether
+-        # we have cached the regexp for *this* class, whereas getattr would also
+-        # match the superclass
+-        if '_VALID_URL_RE' not in cls.__dict__:
+-            cls._VALID_URL_RE = re.compile(cls._VALID_URL)
+-        return cls._VALID_URL_RE.match(url) is not None
++        # This does not use has/getattr intentionally - we want to know whether
++        # we have cached the regexp for *this* class, whereas getattr would also
++        # match the superclass. Use setdefault on the class __dict__-like
++        # mapping to avoid race conditions when accessed from multiple threads.
++        valid_url_re = cls.__dict__.get('_VALID_URL_RE')
++        if valid_url_re is None:
++            # compile may be expensive for complex patterns; do it only once
++            compiled = re.compile(cls._VALID_URL)
++            try:
++                cls._VALID_URL_RE = compiled
++            except TypeError:
++                # In some rare cases cls.__dict__ may be a mappingproxy without
++                # direct item assignment; fallback to setattr
++                setattr(cls, '_VALID_URL_RE', compiled)
++            valid_url_re = compiled
++        return valid_url_re.
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_parse_mpd_formats (test.test_InfoExtractor.TestInfoExtractor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C0_no_temp_r1/project/test/test_InfoExtractor.py", line 668, in test_parse_mpd_formats
+    expect_value(self, formats, expected_formats, None)
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C0_no_temp_r1/project/test/helper.py", line 137, in expect_value
+    self.assertEqual(
+AssertionError: 7 != 6 : Expect a list of length 7, but got a list of length 6 for field None
+
+----------------------------------------------------------------------
+Ran 1 test in 0.041s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_parse_mpd_formats (test.test_InfoExtractor.TestInfoExtractor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C0_no_temp_r1/project/test/test_InfoExtractor.py", line 668, in test_parse_mpd_formats
+    expect_value(self, formats, expected_formats, None)
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C0_no_temp_r1/project/test/helper.py", line 137, in expect_value
+    self.assertEqual(
+AssertionError: 7 != 6 : Expect a list of length 7, but got a list of length 6 for field None
+
+----------------------------------------------------------------------
+Ran 1 test in 0.035s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_parse_mpd_formats (test.test_InfoExtractor.TestInfoExtractor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C0_no_temp_r1/project/test/test_InfoExtractor.py", line 668, in test_parse_mpd_formats
+    expect_value(self, formats, expected_formats, None)
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C0_no_temp_r1/project/test/helper.py", line 137, in expect_value
+    self.assertEqual(
+AssertionError: 7 != 6 : Expect a list of length 7, but got a list of length 6 for field None
+
+----------------------------------------------------------------------
+Ran 1 test in 0.034s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+EXIT_CODE=0
+
+----- AFTER_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_parse_mpd_formats (test.test_InfoExtractor.TestInfoExtractor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C0_no_temp_r1/project/test/test_InfoExtractor.py", line 668, in test_parse_mpd_formats
+    expect_value(self, formats, expected_formats, None)
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C0_no_temp_r1/project/test/helper.py", line 137, in expect_value
+    self.assertEqual(
+AssertionError: 7 != 6 : Expect a list of length 7, but got a list of length 6 for field None
+
+----------------------------------------------------------------------
+Ran 1 test in 0.033s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_parse_mpd_formats (test.test_InfoExtractor.TestInfoExtractor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C0_no_temp_r1/project/test/test_InfoExtractor.py", line 668, in test_parse_mpd_formats
+    expect_value(self, formats, expected_formats, None)
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C0_no_temp_r1/project/test/helper.py", line 137, in expect_value
+    self.assertEqual(
+AssertionError: 7 != 6 : Expect a list of length 7, but got a list of length 6 for field None
+
+----------------------------------------------------------------------
+Ran 1 test in 0.033s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_parse_mpd_formats (test.test_InfoExtractor.TestInfoExtractor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C0_no_temp_r1/project/test/test_InfoExtractor.py", line 668, in test_parse_mpd_formats
+    expect_value(self, formats, expected_formats, None)
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C0_no_temp_r1/project/test/helper.py", line 137, in expect_value
+    self.assertEqual(
+AssertionError: 7 != 6 : Expect a list of length 7, but got a list of length 6 for field None
+
+----------------------------------------------------------------------
+Ran 1 test in 0.033s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+APPLY_MODE=default
+APPLY_EXIT_CODE=0
+VALIDATION_STATUS=failed
+FAILURE_TYPE=failed_tests
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

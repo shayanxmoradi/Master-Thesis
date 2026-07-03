@@ -1,0 +1,258 @@
+CASE_ID=validation_pipeline_youtubedl1_gpt51_simple_v1
+CONDITION=C3
+TEMPERATURE_LABEL=base
+ROUND=1
+MODEL_REQUESTED=gpt-5.1
+VALIDATION_DIR=/home/workspace/validation_pipeline_youtubedl1_gpt51_simple_v1_gpt51_C3_base_r1/project
+PATCH_ORIGINAL=validation_pipeline_youtubedl1_gpt51_simple_v1_C3_base_round1_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "youtube_dl/utils.py"
+  ],
+  "hunks": 4,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 4,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "read_or_match_failed:youtube_dl/utils.py:TypeError",
+      "no_anchor_match:youtube_dl/utils.py:@@ -1050,7 +1050,18 @@",
+      "read_or_match_failed:youtube_dl/utils.py:TypeError",
+      "no_anchor_match:youtube_dl/utils.py:@@ -1058,6 +1069,12 @@",
+      "read_or_match_failed:youtube_dl/utils.py:TypeError",
+      "no_anchor_match:youtube_dl/utils.py:@@ -1070,6 +1087,10 @@",
+      "read_or_match_failed:youtube_dl/utils.py:TypeError",
+      "no_anchor_match:youtube_dl/utils.py:@@ -1094,7 +1115,12 @@"
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -1050,7 +1050,18 @@
+ 
+ 
+ def encodeFilename(s, for_subprocess=False):
+-    """
++    """Encode a filename for the file system and/or subprocess calls.
++
++    This function is expected to be able to handle both byte and unicode
++    strings transparently. Historically youtube-dl used byte strings in
++    some places; some tests still pass bytes here.  Treating bytes as text
++    caused assertion failures under some environments.
++
++    @param s: The name of the file (unicode or bytes)
++    @param for_subprocess: Whether the encoded value will be passed to a
++        subprocess (affects encoding choice on Python 2).
++    """
++
+     @param s The name of the file
+     """
+ 
+@@ -1058,6 +1069,12 @@
+ 
+     # Python 3 has a Unicode API
+     if sys.version_info >= (3, 0):
++        # On Python 3 we should always work with text.  Some legacy code may
++        # still pass a bytes filename; decode it using the filesystem
++        # encoding to avoid assertion errors (see Bug ID 1).
++        if isinstance(s, bytes):
++            return s.decode(get_filesystem_encoding() or 'utf-8', 'ignore')
++
+         return s
+ 
+     # Pass '' directly to use Unicode APIs on Windows 2000 and up
+@@ -1070,6 +1087,10 @@
+     if sys.platform.startswith('java'):
+         return s
+ 
++    # For robustness, transparently handle bytes input on Python 2 as well.
++    if isinstance(s, bytes):
++        return s
++
+     return s.encode(get_subprocess_encoding(), 'ignore')
+ 
+ 
+@@ -1094,7 +1115,12 @@
+ 
+ 
+ def decodeArgument(b):
+-    return decodeFilename(b, True)
++    # Some callers may accidentally pass in unicode strings; in that case
++    # we simply return the value unchanged instead of attempting to decode
++    # again. This mirrors the robustness of encodeFilename.
++    if isinstance(b, compat_str):
++        return b
++    return decodeFilename(b, True)
+ 
+ 
+ def decodeOption(optval):
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -1050,7 +1050,18 @@
+
+
+ def encodeFilename(s, for_subprocess=False):
+-    """
++    """Encode a filename for the file system and/or subprocess calls.
++
++    This function is expected to be able to handle both byte and unicode
++    strings transparently. Historically youtube-dl used byte strings in
++    some places; some tests still pass bytes here.  Treating bytes as text
++    caused assertion failures under some environments.
++
++    @param s: The name of the file (unicode or bytes)
++    @param for_subprocess: Whether the encoded value will be passed to a
++        subprocess (affects encoding choice on Python 2).
++    """
++
+     @param s The name of the file
+     """
+
+@@ -1058,6 +1069,12 @@
+
+     # Python 3 has a Unicode API
+     if sys.version_info >= (3, 0):
++        # On Python 3 we should always work with text.  Some legacy code may
++        # still pass a bytes filename; decode it using the filesystem
++        # encoding to avoid assertion errors (see Bug ID 1).
++        if isinstance(s, bytes):
++            return s.decode(get_filesystem_encoding() or 'utf-8', 'ignore')
++
+         return s
+
+     # Pass '' directly to use Unicode APIs on Windows 2000 and up
+@@ -1070,6 +1087,10 @@
+     if sys.platform.startswith('java'):
+         return s
+
++    # For robustness, transparently handle bytes input on Python 2 as well.
++    if isinstance(s, bytes):
++        return s
++
+     return s.encode(get_subprocess_encoding(), 'ignore')
+
+
+@@ -1094,7 +1115,12 @@
+
+
+ def decodeArgument(b):
+-    return decodeFilename(b, True)
++    # Some callers may accidentally pass in unicode strings; in that case
++    # we simply return the value unchanged instead of attempting to decode
++    # again. This mirrors the robustness of encodeFilename.
++    if isinstance(b, compat_str):
++        return b
++    return decodeFilename(b, True)
+
+
+ def decodeOption(optval):
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+/home/workspace/validation_pipeline_youtubedl1_gpt51_simple_v1_gpt51_C3_base_r1/project/youtube_dl/extractor/pandatv.py:39: SyntaxWarning: "is not" with a literal. Did you mean "!="?
+  if error_code is not 0:
+Traceback (most recent call last):
+  File "/tmp/test_youtubedl1_selected.py", line 9, in <module>
+    assert match_str("is_live", info_false) is False
+AssertionError
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+/home/workspace/validation_pipeline_youtubedl1_gpt51_simple_v1_gpt51_C3_base_r1/project/youtube_dl/extractor/pandatv.py:39: SyntaxWarning: "is not" with a literal. Did you mean "!="?
+  if error_code is not 0:
+Traceback (most recent call last):
+  File "/tmp/test_youtubedl1_selected.py", line 9, in <module>
+    assert match_str("is_live", info_false) is False
+AssertionError
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+/home/workspace/validation_pipeline_youtubedl1_gpt51_simple_v1_gpt51_C3_base_r1/project/youtube_dl/extractor/pandatv.py:39: SyntaxWarning: "is not" with a literal. Did you mean "!="?
+  if error_code is not 0:
+Traceback (most recent call last):
+  File "/tmp/test_youtubedl1_selected.py", line 9, in <module>
+    assert match_str("is_live", info_false) is False
+AssertionError
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+EXIT_CODE=0
+
+----- AFTER_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_youtubedl1_selected.py", line 1, in <module>
+    from youtube_dl.utils import match_str
+  File "/home/workspace/validation_pipeline_youtubedl1_gpt51_simple_v1_gpt51_C3_base_r1/project/youtube_dl/__init__.py", line 15, in <module>
+    from .options import (
+  File "/home/workspace/validation_pipeline_youtubedl1_gpt51_simple_v1_gpt51_C3_base_r1/project/youtube_dl/options.py", line 8, in <module>
+    from .downloader.external import list_external_downloaders
+  File "/home/workspace/validation_pipeline_youtubedl1_gpt51_simple_v1_gpt51_C3_base_r1/project/youtube_dl/downloader/__init__.py", line 3, in <module>
+    from .common import FileDownloader
+  File "/home/workspace/validation_pipeline_youtubedl1_gpt51_simple_v1_gpt51_C3_base_r1/project/youtube_dl/downloader/common.py", line 10, in <module>
+    from ..utils import (
+  File "/home/workspace/validation_pipeline_youtubedl1_gpt51_simple_v1_gpt51_C3_base_r1/project/youtube_dl/utils.py", line 642
+    @param s The name of the file
+           ^
+SyntaxError: invalid syntax
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_youtubedl1_selected.py", line 1, in <module>
+    from youtube_dl.utils import match_str
+  File "/home/workspace/validation_pipeline_youtubedl1_gpt51_simple_v1_gpt51_C3_base_r1/project/youtube_dl/__init__.py", line 15, in <module>
+    from .options import (
+  File "/home/workspace/validation_pipeline_youtubedl1_gpt51_simple_v1_gpt51_C3_base_r1/project/youtube_dl/options.py", line 8, in <module>
+    from .downloader.external import list_external_downloaders
+  File "/home/workspace/validation_pipeline_youtubedl1_gpt51_simple_v1_gpt51_C3_base_r1/project/youtube_dl/downloader/__init__.py", line 3, in <module>
+    from .common import FileDownloader
+  File "/home/workspace/validation_pipeline_youtubedl1_gpt51_simple_v1_gpt51_C3_base_r1/project/youtube_dl/downloader/common.py", line 10, in <module>
+    from ..utils import (
+  File "/home/workspace/validation_pipeline_youtubedl1_gpt51_simple_v1_gpt51_C3_base_r1/project/youtube_dl/utils.py", line 642
+    @param s The name of the file
+           ^
+SyntaxError: invalid syntax
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_youtubedl1_selected.py", line 1, in <module>
+    from youtube_dl.utils import match_str
+  File "/home/workspace/validation_pipeline_youtubedl1_gpt51_simple_v1_gpt51_C3_base_r1/project/youtube_dl/__init__.py", line 15, in <module>
+    from .options import (
+  File "/home/workspace/validation_pipeline_youtubedl1_gpt51_simple_v1_gpt51_C3_base_r1/project/youtube_dl/options.py", line 8, in <module>
+    from .downloader.external import list_external_downloaders
+  File "/home/workspace/validation_pipeline_youtubedl1_gpt51_simple_v1_gpt51_C3_base_r1/project/youtube_dl/downloader/__init__.py", line 3, in <module>
+    from .common import FileDownloader
+  File "/home/workspace/validation_pipeline_youtubedl1_gpt51_simple_v1_gpt51_C3_base_r1/project/youtube_dl/downloader/common.py", line 10, in <module>
+    from ..utils import (
+  File "/home/workspace/validation_pipeline_youtubedl1_gpt51_simple_v1_gpt51_C3_base_r1/project/youtube_dl/utils.py", line 642
+    @param s The name of the file
+           ^
+SyntaxError: invalid syntax
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+APPLY_MODE=default
+APPLY_EXIT_CODE=0
+VALIDATION_STATUS=failed
+FAILURE_TYPE=failed_tests
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

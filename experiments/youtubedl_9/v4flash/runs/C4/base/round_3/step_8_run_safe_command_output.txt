@@ -1,0 +1,17 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+48:    def test_prefer_free_formats(self):
+105:    def test_format_selection(self):
+139:    def test_format_selection_audio(self):
+169:    def test_format_selection_audio_exts(self):
+200:    def test_format_selection_video(self):
+218:    def test_youtube_format_selection(self):
+297:    def test_format_filtering(self):
+359:    def test_subtitles(self):
+418:    def test_add_extra_info(self):
+430:    def test_prepare_filename(self):
+445:    def test_format_note(self):
+452:    def test_postprocessors(self):
+490:    def test_match_filter(self):
+557:    def test_playlist_items_selection(self):
+
+EXIT_CODE=0

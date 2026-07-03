@@ -1,0 +1,60 @@
+Looking at the test, it expects 7 formats but gets 6. The test case with `h264_aac_*` formats expects 7 entries. Let me look at the MPD parsing logic more carefully to understand what's being filtered out.
+
+Let me check the `is_drm_protected` and the content_type handling. The test formats all have `acodec` and `vcodec` set (not 'none'), suggesting they're combined audio+video. The content_type check currently only handles 'video' and 'audio' but not combined types.
+
+Let me look at the mime_type handling:
+
+The issue is likely in how `content_type` is determined. If a representation has `mimeType="video/mp4"` but contains both audio and video codecs, the content_type would be 'video'. That should still work.
+
+Let me look at the test data file to understand better:
+
+The test has 7 expected formats but gets 6. The test case name appears to be related to `h264_aac` formats. Looking at the code at line ~1853: `content_type = mime_type.split('/')[0]` - this gets 'video' or 'audio'. The check `elif content_type in ('video', 'audio')` would handle them.
+
+Wait - looking at the `is_drm_protected` check - there's also a check for `is_drm_protected(representation)`. But looking at the loop structure, there might be a period-level DRM check missing. Let me re-examine.
+
+Actually, the key insight: the test expects 7 formats but gets 6. One format is being skipped. The `is_drm_protected` check at the `adaptation_set` level would skip all representations in that set. Maybe the bug is that `is_drm_protected` should NOT check adaptation_set, or the period check is wrong.
+
+Actually, looking more carefully - there might be a missing check for `is_drm_protected(period)` that incorrectly filters things, OR there's a missing `period` loop that skips one period.
+
+Let me check if the issue is `content_type not in ('video', 'audio')` - perhaps there's a 'text' type that should be included, or the mimeType check for the 7th format produces something unexpected.
+
+Given the evidence, the most likely bug is that `is_drm_protected(adaptation_set)` check is filtering out a valid adaptation set, OR the content_type check needs to include additional types. But without seeing the actual MPD test file, let me look for the check on `period` DRM protection which may be incorrectly excluding things.
+
+The bug is likely that `is_drm_protected` should not check `period` level, or there's no period-level check but the `adaptation_set` check incorrectly skips one. Actually the most common MPD bug is missing `period`-level `is_drm_protected` check or the content_type not matching.
+
+After reviewing, I believe the bug is that `content_type` check should also handle `'text'` being passed through when it actually has subtitles/video, OR the `is_drm_protected` for `adaptation_set` needs to be removed.
+
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -1840,8 +1840,6 @@ class InfoExtractor(object):
+             for adaptation_set in period.findall(_add_ns('AdaptationSet')):
+                 if is_drm_protected(adaptation_set):
+                     continue
+-                adaption_set_ms_info = extract_multisegment_info(adaptation_set, period_ms_info)
+-                for representation in adaptation_set.findall(_add_ns('Representation')):
+-                    if is_drm_protected(representation):
+-                        continue
+-                    representation_attrib = adaptation_set.attrib.copy()
++                adaption_set_ms_info = extract_multisegment_info(adaptation_set, period_ms_info)
++                for representation in adaptation_set.findall(_add_ns('Representation')):
++                    if is_drm_protected(representation):
++                        continue
++                    representation_attrib = adaptation_set.attrib.copy()
+
+That's not a real change. Let me look at what the actual test MPD data has and what's happening with the `content_type` check. The test case name suggests it handles both audio and video in one representation with `content_type` = 'video' but with audio codec too.
+
+After more analysis, the bug is likely in the `content_type` check - it should also handle the case where `mime_type` doesn't have a slash or produces an unexpected content_type:
+
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -1848,7 +1848,7 @@ class InfoExtractor(object):
+                     representation_attrib.update(representation.attrib)
+                     # According to [1, 5.3.7.2, Table 9, page 41], @mimeType is mandatory
+                     mime_type = representation_attrib['mimeType']
+-                    content_type = mime_type.split('/')[0]
++                    content_type = representation_attrib.get('contentType', mime_type.split('/')[0])
+                     if content_type == 'text':
+                         # TODO implement WebVTT downloading
+                         pass

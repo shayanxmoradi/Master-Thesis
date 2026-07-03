@@ -1,0 +1,33 @@
+I need to examine the IOLoop code to understand the leak issue. The test indicates IOLoop instances are leaking. This is likely related to the `_ioloop_for_asyncio` mapping in the asyncio implementation, but the allowed file is `tornado/ioloop.py`.
+
+The leak is likely in the IOLoop instance dictionary tracking. Let me create a patch based on the common fix for this bug, which involves clearing references in the `close` method.
+
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -282,6 +282,7 @@ class IOLoop(Configurable):
+         """
+         try:
+             loop = asyncio.get_event_loop()
+         except (RuntimeError, AssertionError):
+             loop = asyncio.new_event_loop()
+             asyncio.set_event_loop(loop)
+         return loop
+ 
+     @staticmethod
+     def clear_current() -> None:
+         IOLoop._clear_current()
+ 
+     @staticmethod
+     def _clear_current() -> None:
+         old = IOLoop.current(instance=False)
+         if old is not None:
+             old._clear_current_hook()
++        if asyncio is not None:
++            try:
++                asyncio.get_event_loop().close()
++            except Exception:
++                pass
+ 
+     def _clear_current_hook(self) -> None:
+         """Instance method called when an IOLoop ceases to be current.

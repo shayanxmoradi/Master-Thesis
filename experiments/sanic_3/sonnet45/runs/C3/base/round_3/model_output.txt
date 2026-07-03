@@ -1,0 +1,36 @@
+Looking at the bug, the test shows that `url_for` with `_external=True` and `_server='example.com'` produces `'http:///example.com/hello'` instead of `'http://example.com/hello'`. This means `netloc` is empty when it shouldn't be.
+
+Let me find the relevant code in `app.py`. The truncated source shows:
+
+```python
+netloc = kwargs.pop("_server", Non
+```
+
+This is truncated, but the bug is that `netloc` is not being set correctly from the `_server` kwarg, or there's an issue with the `SERVER_NAME` config fallback. The URL is `http:///example.com/hello` which means netloc is empty string `""` and `example.com/hello` ends up in the path.
+
+The issue is likely that `netloc` defaults to `None` (from `Non...` which is `None`) and then when building the URL with `urlunparse`, if netloc is None it becomes empty. But the server `example.com` is being passed as `_server`. 
+
+Wait - looking more carefully: `http:///example.com/hello` - the triple slash suggests netloc is empty and path starts with `/example.com/hello`. This means `_server` kwarg is being treated as part of the path somehow, or the netloc isn't being picked up properly.
+
+The fix should be that when `_external=True` and `netloc` is empty/None, it should use `self.config.SERVER_NAME`. The bug is likely that `netloc` is set to `kwargs.pop("_server", None)` but when netloc is None and external is True, it tries to use `SERVER_NAME` but that lookup is broken.
+
+Given the output `http:///example.com/hello`, netloc must be `""`. The `_server` value `example.com` must be getting lost. Looking at the truncated code ending with `netloc = kwargs.pop("_server", Non` - this is `None` as default. Then there should be a check using `SERVER_NAME`. The bug is likely that `netloc` ends up as `None` which becomes `""` in urlunparse.
+
+The fix: when `external=True` and netloc is falsy, use `self.config.get("SERVER_NAME", "")`.
+
+diff --git a/sanic/app.py b/sanic/app.py
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -596,7 +596,9 @@ class Sanic:
+         external = kwargs.pop("_external", False)
+         scheme = kwargs.pop("_scheme", "")
+         if scheme and not external:
+             raise ValueError("When specifying _scheme, _external must be True")
+ 
+-        netloc = kwargs.pop("_server", None)
++        netloc = kwargs.pop("_server", None)
+         if external and not netloc:
+-            netloc = self.config.get("SERVER_NAME", "")
++            netloc = self.config.SERVER_NAME if hasattr(self.config, "SERVER_NAME") and self.config.SERVER_NAME else ""
++        if not netloc and external:
++            netloc = ""

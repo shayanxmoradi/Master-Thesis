@@ -1,0 +1,22 @@
+./bugsinpy_run_test.sh:1:python -m unittest -q tornado.test.websocket_test.WebSocketTest.test_nodelay
+./docs/guide/running.rst:110:        tcp_nodelay on;
+./docs/iostream.rst:25:   .. automethod:: BaseIOStream.set_nodelay
+./docs/releases/v3.1.0.rst:108:* New method `.BaseIOStream.set_nodelay` can be used to set the
+./docs/releases/v3.1.0.rst:245:* New method `.WebSocketHandler.set_nodelay` can be used to set the
+./docs/releases/v3.2.0.rst:100:* Swallow a spurious exception from ``set_nodelay`` when a connection
+./docs/websocket.rst:33:   .. automethod:: WebSocketHandler.set_nodelay
+./tornado/http1connection.py:527:        self.stream.set_nodelay(True)
+./tornado/http1connection.py:573:        self.stream.set_nodelay(False)
+./tornado/iostream.py:670:    def set_nodelay(self, value: bool) -> None:
+./tornado/iostream.py:1325:    def set_nodelay(self, value: bool) -> None:
+./tornado/simple_httpclient.py:494:        stream.set_nodelay(True)
+./tornado/test/websocket_test.py:203:        self.set_nodelay(True)
+./tornado/test/websocket_test.py:267:                ("/nodelay", NoDelayHandler),
+./tornado/test/websocket_test.py:573:    def test_nodelay(self):
+./tornado/test/websocket_test.py:574:        ws = yield self.ws_connect("/nodelay")
+./tornado/websocket.py:547:    def set_nodelay(self, value: bool) -> None:
+./tornado/websocket.py:554:        bandwidth usage), call ``self.set_nodelay(True)`` once the websocket
+./tornado/websocket.py:557:        See `.BaseIOStream.set_nodelay` for additional details.
+./tornado/websocket.py:562:        self.stream.set_nodelay(value)
+
+EXIT_CODE=0

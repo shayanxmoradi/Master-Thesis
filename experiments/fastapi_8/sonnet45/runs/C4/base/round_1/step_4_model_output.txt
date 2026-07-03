@@ -1,0 +1,327 @@
+Looking at the test, it expects that when `router_b.include_router(router_c)` is called, the routes from `router_c` should use `router_b`'s `route_class` (APIRouteB). Similarly, when `router_a.include_router(router_b)`, routes from `router_b` should use `router_a`'s `route_class`.
+
+The test expects:
+- `/a/` → `x_type == "A"` (APIRouteA)
+- `/a/b/` → `x_type == "B"` (APIRouteB)  
+- `/a/b/c/` → `x_type == "C"` (APIRouteC)
+
+Wait, that means `/a/b/c/` should preserve `x_type == "C"`. So the route class should be preserved from the original router that defined the route.
+
+Looking at the `include_router` method in `routing.py`, when adding routes, it calls `self.add_api_route(...)` which uses `self.route_class`. This would override the original route class.
+
+The fix should be: when including a route, use the route's original class instead of `self.route_class`. We need to pass the `route_class` when adding routes from another router.
+
+Looking at `add_api_route`, it uses `self.route_class` to create routes. But when including routes from another router, we should preserve the original route class.
+
+The fix is to use `route.__class__` (the original route class) when including routes via `include_router`.
+
+But `add_api_route` doesn't take a `route_class` parameter. We could either:
+1. Temporarily change `self.route_class` 
+2. Or directly instantiate and append the route
+
+The simplest fix: pass `route_class` to `add_api_route`, or use `self.routes.append(self.route_class(...))` but with the original class.
+
+Looking more carefully, the best fix is to make `add_api_route` accept an optional `route_class` parameter and use it when provided.
+
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/fastapi/routing.py b/fastapi/routing.py\n--- a/fastapi/routing.py\n+++ b/fastapi/routing.py\n@@ -287,6 +287,7 @@ class APIRouter(routing.Router):\n         response_model_skip_defaults: bool = False,\n         include_in_schema: bool = True,\n         response_class: Type[Response] = None,\n         name: str = None,\n+        route_class_override: Optional[Type[APIRoute]] = None,\n     ) -> None:\n-        route = self.route_class(\n+        current_route_class = route_class_override or self.route_class\n+        route = current_route_class(\n             path,\n             endpoint=endpoint,\n@@ -375,6 +376,7 @@ class APIRouter(routing.Router):\n                     response_model_skip_defaults=route.response_model_skip_defaults,\n                     include_in_schema=route.include_in_schema,\n                     response_class=route.response_class or default_response_class,\n                     name=route.name,\n+                    route_class_override=route.__class__,\n                 )\n"}}
+
+Tool result:
+TOOL_ERROR
+Traceback (most recent call last):
+  File "C:\Users\user\Desktop\validation_pipeline_fastapi_8_claudesonnet45_full_c4_10_allx3_v2\src\runner.py", line 75, in call_tool
+    try: return await tool_text(await mcp.call_tool(name, args or {}))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastmcp\client\mixins\tools.py", line 287, in call_tool
+    return await self._parse_call_tool_result(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        name, result, raise_on_error=raise_on_error
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastmcp\client\mixins\tools.py", line 181, in _parse_call_tool_result
+    return await _parse_call_tool_result(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<6 lines>...
+    )
+    ^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastmcp\client\mixins\tools.py", line 393, in _parse_call_tool_result
+    raise ToolError(msg)
+fastmcp.exception.ToolError: Patch validation failed. Patch must contain a complete unified diff hunk. Patch text was:
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -287,6 +287,7 @@ class APIRouter(routing.Router):
+         response_model_skip_defaults: bool = False,
+         include_in_schema: bool = True,
+         response_class: Type[Response] = None,
+         name: str = None,
++        route_class_override: Optional[Type[APIRoute]] = None,
+     ) -> None:
+-        route = self.route_class(
++        current_route_class = route_class_override or self.route_class
++        route = current_route_class(
+             path,
+             endpoint=endpoint,
+@@ -375,6 +376,7 @@ class APIRouter(routing.Router):
+                     response_model_skip_defaults=route.response_model_skip_defaults,
+                     include_in_schema=route.include_in_schema,
+                     response_class=route.response_class or default_response_class,
+                     name=route.name,
++                    route_class_override=route.__class__,
+                 )
+
+ 
+
+Let me read the full file to get exact line content for the patch.
+
+{"action":"tool","tool":"read_project_file","arguments":{"path":"fastapi/routing.py"}}
+
+Tool result:
+import asyncio
+import inspect
+import logging
+from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Type, Union
+
+from fastapi import params
+from fastapi.dependencies.models import Dependant
+from fastapi.dependencies.utils import (
+    get_body_field,
+    get_dependant,
+    get_parameterless_sub_dependant,
+    solve_dependencies,
+)
+from fastapi.encoders import DictIntStrAny, SetIntStr, jsonable_encoder
+from fastapi.exceptions import RequestValidationError, WebSocketRequestValidationError
+from fastapi.utils import create_cloned_field, generate_operation_id_for_path
+from pydantic import BaseConfig, BaseModel, Schema
+from pydantic.error_wrappers import ErrorWrapper, ValidationError
+from pydantic.fields import Field
+from pydantic.utils import lenient_issubclass
+from starlette import routing
+from starlette.concurrency import run_in_threadpool
+from starlette.exceptions import HTTPException
+from starlette.requests import Request
+from starlette.responses import JSONResponse, Response
+from starlette.routing import (
+    compile_path,
+    get_name,
+    request_response,
+    websocket_session,
+)
+from starlette.status import WS_1008_POLICY_VIOLATION
+from starlette.types import ASGIApp
+from starlette.websockets import WebSocket
+
+
+def serialize_response(
+    *,
+    field: Field = None,
+    response: Response,
+    include: Union[SetIntStr, DictIntStrAny] = None,
+    exclude: Union[SetIntStr, DictIntStrAny] = set(),
+    by_alias: bool = True,
+    skip_defaults: bool = False,
+) -> Any:
+    if field:
+        errors = []
+        if skip_defaults and isinstance(response, BaseModel):
+            response = response.dict(skip_defaults=skip_defaults)
+        value, errors_ = field.validate(response, {}, loc=("response",))
+        if isinstance(errors_, ErrorWrapper):
+            errors.append(errors_)
+        elif isinstance(errors_, list):
+            errors.extend(errors_)
+        if errors:
+            raise ValidationError(errors, field.type_)
+        return jsonable_encoder(
+            value,
+            include=include,
+            exclude=exclude,
+            by_alias=by_alias,
+            skip_defaults=skip_defaults,
+        )
+    else:
+        return jsonable_encoder(response)
+
+
+def get_app(
+    dependant: Dependant,
+    body_field: Field = None,
+    status_code: int = 200,
+    response_class: Type[Response] = JSONResponse,
+    response_field: Field = None,
+    response_model_include: Union[SetIntStr, DictIntStrAny] = None,
+    response_model_exclude: Union[SetIntStr, DictIntStrAny] = set(),
+    response_model_by_alias: bool = True,
+    response_model_skip_defaults: bool = False,
+    dependency_overrides_provider: Any = None,
+) -> Callable:
+    assert dependant.call is not None, "dependant.call must be a function"
+    is_coroutine = asyncio.iscoroutinefunction(dependant.call)
+    is_body_form = body_field and isinstance(body_field.schema, params.Form)
+
+    async def app(request: Request) -> Response:
+        try:
+            body = None
+            if body_field:
+                if is_body_form:
+                    body = await request.form()
+                else:
+                    body_bytes = await request.body()
+                    if body_bytes:
+                        body = await request.json()
+        except Exception as e:
+            logging.error(f"Error getting request body: {e}")
+            raise HTTPException(
+                status_code=400, detail="There was an error parsing the body"
+            ) from e
+        solved_result = await solve_dependencies(
+            request=request,
+            dependant=dependant,
+            body=body,
+            dependency_overrides_provider=dependency_overrides_provider,
+        )
+        values, errors, background_tasks, sub_response, _ = solved_result
+        if errors:
+            raise RequestValidationError(errors)
+        else:
+            assert dependant.call is not None, "dependant.call must be a function"
+            if is_coroutine:
+                raw_response = await dependant.call(**values)
+            else:
+                raw_response = await run_in_threadpool(dependant.call, **values)
+            if isinstance(raw_response, Response):
+                if raw_response.background is None:
+                    raw_response.background = background_tasks
+                return raw_response
+            response_data = serialize_response(
+                field=response_field,
+                response=raw_response,
+                include=response_model_include,
+                exclude=response_model_exclude,
+                by_alias=response_model_by_alias,
+                skip_defaults=response_model_skip_defaults,
+            )
+            response = response_class(
+                content=response_data,
+                status_code=status_code,
+                background=background_tasks,
+            )
+            response.headers.raw.extend(sub_response.headers.raw)
+            if sub_response.status_code:
+                response.status_code = sub_response.status_code
+            return response
+
+    return app
+
+
+def get_websocket_app(
+    dependant: Dependant, dependency_overrides_provider: Any = None
+) -> Callable:
+    async def app(websocket: WebSocket) -> None:
+        solved_result = await solve_dependencies(
+            request=websocket,
+            dependant=dependant,
+            dependency_overrides_provider=dependency_overrides_provider,
+        )
+        values, errors, _, _2, _3 = solved_result
+        if errors:
+            await websocket.close(code=WS_1008_POLICY_VIOLATION)
+            raise WebSocketRequestValidationError(errors)
+        assert dependant.call is not None, "dependant.call must be a function"
+        await dependant.call(**values)
+
+    return app
+
+
+class APIWebSocketRoute(routing.WebSocketRoute):
+    def __init__(
+        self,
+        path: str,
+        endpoint: Callable,
+        *,
+        name: str = None,
+        dependency_overrides_provider: Any = None,
+    ) -> None:
+        self.path = path
+        self.endpoint = endpoint
+        self.name = get_name(endpoint) if name is None else name
+        self.dependant = get_dependant(path=path, call=self.endpoint)
+        self.app = websocket_session(
+            get_websocket_app(
+                dependant=self.dependant,
+                dependency_overrides_provider=dependency_overrides_provider,
+            )
+        )
+        self.path_regex, self.path_format, self.param_convertors = compile_path(path)
+
+
+class APIRoute(routing.Route):
+    def __init__(
+        self,
+        path: str,
+        endpoint: Callable,
+        *,
+        response_model: Type[Any] = None,
+        status_code: int = 200,
+        tags: List[str] = None,
+        dependencies: Sequence[params.Depends] = None,
+        summary: str = None,
+        description: str = None,
+        response_description: str = "Successful Response",
+        responses: Dict[Union[int, str], Dict[str, Any]] = None,
+        deprecated: bool = None,
+        name: str = None,
+        methods: Optional[Union[Set[str], List[str]]] = None,
+        operation_id: str = None,
+        response_model_include: Union[SetIntStr, DictIntStrAny] = None,
+        response_model_exclude: Union[SetIntStr, DictIntStrAny] = set(),
+        response_model_by_alias: bool = True,
+        response_model_skip_defaults: bool = False,
+        include_in_schema: bool = True,
+        response_class: Optional[Type[Response]] = None,
+        dependency_overrides_provider: Any = None,
+    ) -> None:
+        self.path = path
+        self.endpoint = endpoint
+        self.name = get_name(endpoint) if name is None else name
+        self.path_regex, self.path_format, self.param_convertors = compile_path(path)
+        if methods is None:
+            methods = ["GET"]
+        self.methods = set([method.upper() for method in methods])
+        self.unique_id = generate_operation_id_for_path(
+            name=self.name, path=self.path_format, method=list(methods)[0]
+        )
+        self.response_model = response_model
+        if self.response_model:
+            response_name = "Response_" + self.unique_id
+            self.response_field: Optional[Field] = Field(
+                name=response_name,
+                type_=self.response_model,
+                class_validators={},
+                default=None,
+                required=False,
+                model_config=BaseConfig,
+                schema=Schema(None),
+            )
+            # Create a clone of the field, so that a Pydantic submodel is not returned
+            # as is just because it's an instance of a subclass of a more limited class
+            # e.g. UserInDB (containing hashed_password) could be a subclass of User
+            # that doesn't have the hashed_password. But because it's a subclass, it
+            # would pass the validation and be returned as is.
+            # By being a new field, no inheritance will be passed as is. A new model
+            # will be always created.
+            self.secure_cloned_response_field: Optional[Field] = create_cloned_field(
+                self.response_field
+            )
+        else:
+            self.response_field = None
+            self.secure_cloned_response_field = None
+        self.status_code = status_code
+        self.tags = tags or []
+        if dependencies:
+            self.dependencies = list(dependencies)
+        else:
+            self.dependencies = []
+        self.summary = summary
+        self.description = description or inspect.cleandoc(self

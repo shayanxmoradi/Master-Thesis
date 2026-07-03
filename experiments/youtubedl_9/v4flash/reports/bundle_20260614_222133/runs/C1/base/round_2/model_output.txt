@@ -1,0 +1,7 @@
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -142,7 +142,7 @@
+     bidi_workaround:   Work around buggy terminals without bidirectional text
+                        support, using fridibi
++                       support, using fribidi

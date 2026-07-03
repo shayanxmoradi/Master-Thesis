@@ -1,0 +1,1571 @@
+dos2unix: converting UTF-16LE file /home/workspace/validation_case/validation_pipeline_fastapi_2_claudesonnet45_full_c4_10_allx3_v1/fastapi/bugsinpy_requirements.txt to UTF-8 Unix format...
+Collecting aiofiles==0.5.0
+  Using cached aiofiles-0.5.0-py3-none-any.whl (11 kB)
+Installing collected packages: aiofiles
+Successfully installed aiofiles-0.5.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting aiosqlite==0.13.0
+  Using cached aiosqlite-0.13.0-py3-none-any.whl (12 kB)
+Installing collected packages: aiosqlite
+Successfully installed aiosqlite-0.13.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting aniso8601==7.0.0
+  Using cached aniso8601-7.0.0-py2.py3-none-any.whl (42 kB)
+Installing collected packages: aniso8601
+Successfully installed aniso8601-7.0.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting appdirs==1.4.4
+  Using cached appdirs-1.4.4-py2.py3-none-any.whl (9.6 kB)
+Installing collected packages: appdirs
+Successfully installed appdirs-1.4.4
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting async-exit-stack==1.0.1
+  Using cached async_exit_stack-1.0.1-py3-none-any.whl (4.7 kB)
+Installing collected packages: async-exit-stack
+Successfully installed async-exit-stack-1.0.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting async-generator==1.10
+  Using cached async_generator-1.10-py3-none-any.whl (18 kB)
+Installing collected packages: async-generator
+Successfully installed async-generator-1.10
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting atomicwrites==1.4.0
+  Using cached atomicwrites-1.4.0-py2.py3-none-any.whl (6.8 kB)
+Installing collected packages: atomicwrites
+Successfully installed atomicwrites-1.4.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting attrs==19.3.0
+  Using cached attrs-19.3.0-py2.py3-none-any.whl (39 kB)
+Installing collected packages: attrs
+Successfully installed attrs-19.3.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting autoflake==1.3.1
+  Using cached autoflake-1.3.1.tar.gz (17 kB)
+  Preparing metadata (setup.py): started
+  Preparing metadata (setup.py): finished with status 'done'
+Collecting pyflakes>=1.1.0
+  Using cached pyflakes-3.2.0-py2.py3-none-any.whl (62 kB)
+Installing collected packages: pyflakes, autoflake
+  DEPRECATION: autoflake is being installed using the legacy 'setup.py install' method, because it does not have a 'pyproject.toml' and the 'wheel' package is not installed. pip 23.1 will enforce this behaviour change. A possible replacement is to enable the '--use-pep517' option. Discussion can be found at https://github.com/pypa/pip/issues/8559
+  Running setup.py install for autoflake: started
+  Running setup.py install for autoflake: finished with status 'done'
+Successfully installed autoflake-1.3.1 pyflakes-3.2.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting bcrypt==3.1.7
+  Using cached bcrypt-3.1.7-cp34-abi3-manylinux1_x86_64.whl (56 kB)
+Collecting six>=1.4.1
+  Using cached six-1.17.0-py2.py3-none-any.whl (11 kB)
+Collecting cffi>=1.1
+  Using cached cffi-1.17.1-cp38-cp38-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (446 kB)
+Collecting pycparser
+  Using cached pycparser-2.23-py3-none-any.whl (118 kB)
+Installing collected packages: six, pycparser, cffi, bcrypt
+Successfully installed bcrypt-3.1.7 cffi-1.17.1 pycparser-2.23 six-1.17.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting black==19.10b0
+  Using cached black-19.10b0-py36-none-any.whl (97 kB)
+Collecting toml>=0.9.4
+  Using cached toml-0.10.2-py2.py3-none-any.whl (16 kB)
+Requirement already satisfied: appdirs in ./env/lib/python3.8/site-packages (from black==19.10b0) (1.4.4)
+Collecting regex
+  Using cached regex-2024.11.6-cp38-cp38-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (785 kB)
+Collecting pathspec<1,>=0.6
+  Using cached pathspec-0.12.1-py3-none-any.whl (31 kB)
+Collecting click>=6.5
+  Using cached click-8.1.8-py3-none-any.whl (98 kB)
+Collecting typed-ast>=1.4.0
+  Using cached typed_ast-1.5.5-cp38-cp38-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (840 kB)
+Requirement already satisfied: attrs>=18.1.0 in ./env/lib/python3.8/site-packages (from black==19.10b0) (19.3.0)
+Installing collected packages: typed-ast, toml, regex, pathspec, click, black
+Successfully installed black-19.10b0 click-8.1.8 pathspec-0.12.1 regex-2024.11.6 toml-0.10.2 typed-ast-1.5.5
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting certifi==2020.4.5.2
+  Using cached certifi-2020.4.5.2-py2.py3-none-any.whl (157 kB)
+Installing collected packages: certifi
+Successfully installed certifi-2020.4.5.2
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting cffi==1.14.0
+  Using cached cffi-1.14.0-cp38-cp38-manylinux1_x86_64.whl (409 kB)
+Requirement already satisfied: pycparser in ./env/lib/python3.8/site-packages (from cffi==1.14.0) (2.23)
+Installing collected packages: cffi
+  Attempting uninstall: cffi
+    Found existing installation: cffi 1.17.1
+    Uninstalling cffi-1.17.1:
+      Successfully uninstalled cffi-1.17.1
+Successfully installed cffi-1.14.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting chardet==3.0.4
+  Using cached chardet-3.0.4-py2.py3-none-any.whl (133 kB)
+Installing collected packages: chardet
+Successfully installed chardet-3.0.4
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting click==7.1.2
+  Using cached click-7.1.2-py2.py3-none-any.whl (82 kB)
+Installing collected packages: click
+  Attempting uninstall: click
+    Found existing installation: click 8.1.8
+    Uninstalling click-8.1.8:
+      Successfully uninstalled click-8.1.8
+Successfully installed click-7.1.2
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting colorama==0.4.3
+  Using cached colorama-0.4.3-py2.py3-none-any.whl (15 kB)
+Installing collected packages: colorama
+Successfully installed colorama-0.4.3
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting coverage==5.1
+  Using cached coverage-5.1-cp38-cp38-manylinux1_x86_64.whl (229 kB)
+Installing collected packages: coverage
+Successfully installed coverage-5.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting databases==0.3.2
+  Using cached databases-0.3.2-py3-none-any.whl (18 kB)
+Collecting sqlalchemy
+  Using cached sqlalchemy-2.0.50-cp38-cp38-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (3.3 MB)
+Collecting greenlet>=1
+  Using cached greenlet-3.1.1-cp38-cp38-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (605 kB)
+Collecting typing-extensions>=4.6.0
+  Using cached typing_extensions-4.13.2-py3-none-any.whl (45 kB)
+Installing collected packages: typing-extensions, greenlet, sqlalchemy, databases
+Successfully installed databases-0.3.2 greenlet-3.1.1 sqlalchemy-2.0.50 typing-extensions-4.13.2
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting dnspython==1.16.0
+  Using cached dnspython-1.16.0-py2.py3-none-any.whl (188 kB)
+Installing collected packages: dnspython
+Successfully installed dnspython-1.16.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting docutils==0.16
+  Using cached docutils-0.16-py2.py3-none-any.whl (548 kB)
+Installing collected packages: docutils
+Successfully installed docutils-0.16
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting email-validator==1.1.1
+  Using cached email_validator-1.1.1-py2.py3-none-any.whl (17 kB)
+Requirement already satisfied: dnspython>=1.15.0 in ./env/lib/python3.8/site-packages (from email-validator==1.1.1) (1.16.0)
+Collecting idna>=2.0.0
+  Using cached idna-3.15-py3-none-any.whl (72 kB)
+Installing collected packages: idna, email-validator
+Successfully installed email-validator-1.1.1 idna-3.15
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting fastapi==0.55.1
+  Using cached fastapi-0.55.1-py3-none-any.whl (48 kB)
+Collecting starlette==0.13.2
+  Using cached starlette-0.13.2-py3-none-any.whl (59 kB)
+Collecting pydantic<2.0.0,>=0.32.2
+  Using cached pydantic-1.10.26-cp38-cp38-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.7 MB)
+Requirement already satisfied: typing-extensions>=4.2.0 in ./env/lib/python3.8/site-packages (from pydantic<2.0.0,>=0.32.2->fastapi==0.55.1) (4.13.2)
+Installing collected packages: starlette, pydantic, fastapi
+Successfully installed fastapi-0.55.1 pydantic-1.10.26 starlette-0.13.2
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting flake8==3.8.2
+  Using cached flake8-3.8.2-py2.py3-none-any.whl (72 kB)
+Collecting mccabe<0.7.0,>=0.6.0
+  Using cached mccabe-0.6.1-py2.py3-none-any.whl (8.6 kB)
+Collecting pyflakes<2.3.0,>=2.2.0
+  Using cached pyflakes-2.2.0-py2.py3-none-any.whl (66 kB)
+Collecting pycodestyle<2.7.0,>=2.6.0a1
+  Using cached pycodestyle-2.6.0-py2.py3-none-any.whl (41 kB)
+Installing collected packages: mccabe, pyflakes, pycodestyle, flake8
+  Attempting uninstall: pyflakes
+    Found existing installation: pyflakes 3.2.0
+    Uninstalling pyflakes-3.2.0:
+      Successfully uninstalled pyflakes-3.2.0
+Successfully installed flake8-3.8.2 mccabe-0.6.1 pycodestyle-2.6.0 pyflakes-2.2.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting Flask==1.1.2
+  Using cached Flask-1.1.2-py2.py3-none-any.whl (94 kB)
+Collecting itsdangerous>=0.24
+  Using cached itsdangerous-2.2.0-py3-none-any.whl (16 kB)
+Collecting Jinja2>=2.10.1
+  Using cached jinja2-3.1.6-py3-none-any.whl (134 kB)
+Requirement already satisfied: click>=5.1 in ./env/lib/python3.8/site-packages (from Flask==1.1.2) (7.1.2)
+Collecting Werkzeug>=0.15
+  Using cached werkzeug-3.0.6-py3-none-any.whl (227 kB)
+Collecting MarkupSafe>=2.0
+  Using cached MarkupSafe-2.1.5-cp38-cp38-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (26 kB)
+Installing collected packages: MarkupSafe, itsdangerous, Werkzeug, Jinja2, Flask
+Successfully installed Flask-1.1.2 Jinja2-3.1.6 MarkupSafe-2.1.5 Werkzeug-3.0.6 itsdangerous-2.2.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting flit==2.3.0
+  Using cached flit-2.3.0-py3-none-any.whl (49 kB)
+Collecting flit_core>=2.3.0
+  Using cached flit_core-3.12.0-py3-none-any.whl (45 kB)
+Requirement already satisfied: docutils in ./env/lib/python3.8/site-packages (from flit==2.3.0) (0.16)
+Collecting requests
+  Using cached requests-2.32.4-py3-none-any.whl (64 kB)
+Collecting pytoml
+  Using cached pytoml-0.1.21-py2.py3-none-any.whl (8.5 kB)
+Requirement already satisfied: idna<4,>=2.5 in ./env/lib/python3.8/site-packages (from requests->flit==2.3.0) (3.15)
+Requirement already satisfied: certifi>=2017.4.17 in ./env/lib/python3.8/site-packages (from requests->flit==2.3.0) (2020.4.5.2)
+Collecting charset_normalizer<4,>=2
+  Using cached charset_normalizer-3.4.7-cp38-cp38-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (199 kB)
+Collecting urllib3<3,>=1.21.1
+  Using cached urllib3-2.2.3-py3-none-any.whl (126 kB)
+Installing collected packages: pytoml, urllib3, flit_core, charset_normalizer, requests, flit
+Successfully installed charset_normalizer-3.4.7 flit-2.3.0 flit_core-3.12.0 pytoml-0.1.21 requests-2.32.4 urllib3-2.2.3
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting flit-core==2.3.0
+  Using cached flit_core-2.3.0-py2.py3-none-any.whl (40 kB)
+Requirement already satisfied: pytoml in ./env/lib/python3.8/site-packages (from flit-core==2.3.0) (0.1.21)
+Installing collected packages: flit-core
+  Attempting uninstall: flit-core
+    Found existing installation: flit_core 3.12.0
+    Uninstalling flit_core-3.12.0:
+      Successfully uninstalled flit_core-3.12.0
+Successfully installed flit-core-2.3.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting future==0.18.2
+  Using cached future-0.18.2.tar.gz (829 kB)
+  Preparing metadata (setup.py): started
+  Preparing metadata (setup.py): finished with status 'done'
+Installing collected packages: future
+  DEPRECATION: future is being installed using the legacy 'setup.py install' method, because it does not have a 'pyproject.toml' and the 'wheel' package is not installed. pip 23.1 will enforce this behaviour change. A possible replacement is to enable the '--use-pep517' option. Discussion can be found at https://github.com/pypa/pip/issues/8559
+  Running setup.py install for future: started
+  Running setup.py install for future: finished with status 'done'
+Successfully installed future-0.18.2
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting graphene==2.1.8
+  Using cached graphene-2.1.8-py2.py3-none-any.whl (107 kB)
+Requirement already satisfied: six<2,>=1.10.0 in ./env/lib/python3.8/site-packages (from graphene==2.1.8) (1.17.0)
+Collecting graphql-core<3,>=2.1
+  Using cached graphql_core-2.3.2-py2.py3-none-any.whl (252 kB)
+Requirement already satisfied: aniso8601<=7,>=3 in ./env/lib/python3.8/site-packages (from graphene==2.1.8) (7.0.0)
+Collecting graphql-relay<3,>=2
+  Using cached graphql_relay-2.0.1-py3-none-any.whl (20 kB)
+Collecting rx<2,>=1.6
+  Using cached Rx-1.6.3.tar.gz (97 kB)
+  Preparing metadata (setup.py): started
+  Preparing metadata (setup.py): finished with status 'done'
+Collecting promise<3,>=2.3
+  Using cached promise-2.3.tar.gz (19 kB)
+  Preparing metadata (setup.py): started
+  Preparing metadata (setup.py): finished with status 'done'
+Installing collected packages: rx, promise, graphql-core, graphql-relay, graphene
+  DEPRECATION: rx is being installed using the legacy 'setup.py install' method, because it does not have a 'pyproject.toml' and the 'wheel' package is not installed. pip 23.1 will enforce this behaviour change. A possible replacement is to enable the '--use-pep517' option. Discussion can be found at https://github.com/pypa/pip/issues/8559
+  Running setup.py install for rx: started
+  Running setup.py install for rx: finished with status 'done'
+  DEPRECATION: promise is being installed using the legacy 'setup.py install' method, because it does not have a 'pyproject.toml' and the 'wheel' package is not installed. pip 23.1 will enforce this behaviour change. A possible replacement is to enable the '--use-pep517' option. Discussion can be found at https://github.com/pypa/pip/issues/8559
+  Running setup.py install for promise: started
+  Running setup.py install for promise: finished with status 'done'
+Successfully installed graphene-2.1.8 graphql-core-2.3.2 graphql-relay-2.0.1 promise-2.3 rx-1.6.3
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: graphql-core==2.3.2 in ./env/lib/python3.8/site-packages (2.3.2)
+Requirement already satisfied: six>=1.10.0 in ./env/lib/python3.8/site-packages (from graphql-core==2.3.2) (1.17.0)
+Requirement already satisfied: promise<3,>=2.3 in ./env/lib/python3.8/site-packages (from graphql-core==2.3.2) (2.3)
+Requirement already satisfied: rx<2,>=1.6 in ./env/lib/python3.8/site-packages (from graphql-core==2.3.2) (1.6.3)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: graphql-relay==2.0.1 in ./env/lib/python3.8/site-packages (2.0.1)
+Requirement already satisfied: promise<3,>=2.2 in ./env/lib/python3.8/site-packages (from graphql-relay==2.0.1) (2.3)
+Requirement already satisfied: graphql-core<3,>=2.2 in ./env/lib/python3.8/site-packages (from graphql-relay==2.0.1) (2.3.2)
+Requirement already satisfied: six>=1.12 in ./env/lib/python3.8/site-packages (from graphql-relay==2.0.1) (1.17.0)
+Requirement already satisfied: rx<2,>=1.6 in ./env/lib/python3.8/site-packages (from graphql-core<3,>=2.2->graphql-relay==2.0.1) (1.6.3)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting h11==0.9.0
+  Using cached h11-0.9.0-py2.py3-none-any.whl (53 kB)
+Installing collected packages: h11
+Successfully installed h11-0.9.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting idna==2.9
+  Using cached idna-2.9-py2.py3-none-any.whl (58 kB)
+Installing collected packages: idna
+  Attempting uninstall: idna
+    Found existing installation: idna 3.15
+    Uninstalling idna-3.15:
+      Successfully uninstalled idna-3.15
+Successfully installed idna-2.9
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting importlib-metadata==1.6.1
+  Using cached importlib_metadata-1.6.1-py2.py3-none-any.whl (31 kB)
+Collecting zipp>=0.5
+  Using cached zipp-3.20.2-py3-none-any.whl (9.2 kB)
+Installing collected packages: zipp, importlib-metadata
+Successfully installed importlib-metadata-1.6.1 zipp-3.20.2
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting isort==4.3.21
+  Using cached isort-4.3.21-py2.py3-none-any.whl (42 kB)
+Installing collected packages: isort
+Successfully installed isort-4.3.21
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting itsdangerous==1.1.0
+  Using cached itsdangerous-1.1.0-py2.py3-none-any.whl (16 kB)
+Installing collected packages: itsdangerous
+  Attempting uninstall: itsdangerous
+    Found existing installation: itsdangerous 2.2.0
+    Uninstalling itsdangerous-2.2.0:
+      Successfully uninstalled itsdangerous-2.2.0
+Successfully installed itsdangerous-1.1.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting Jinja2==2.11.2
+  Using cached Jinja2-2.11.2-py2.py3-none-any.whl (125 kB)
+Requirement already satisfied: MarkupSafe>=0.23 in ./env/lib/python3.8/site-packages (from Jinja2==2.11.2) (2.1.5)
+Installing collected packages: Jinja2
+  Attempting uninstall: Jinja2
+    Found existing installation: Jinja2 3.1.6
+    Uninstalling Jinja2-3.1.6:
+      Successfully uninstalled Jinja2-3.1.6
+Successfully installed Jinja2-2.11.2
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting joblib==0.15.1
+  Using cached joblib-0.15.1-py3-none-any.whl (298 kB)
+Installing collected packages: joblib
+Successfully installed joblib-0.15.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting livereload==2.6.2
+  Using cached livereload-2.6.2.tar.gz (25 kB)
+  Preparing metadata (setup.py): started
+  Preparing metadata (setup.py): finished with status 'done'
+Requirement already satisfied: six in ./env/lib/python3.8/site-packages (from livereload==2.6.2) (1.17.0)
+Collecting tornado
+  Using cached tornado-6.4.2-cp38-abi3-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_17_x86_64.manylinux2014_x86_64.whl (437 kB)
+Installing collected packages: tornado, livereload
+  DEPRECATION: livereload is being installed using the legacy 'setup.py install' method, because it does not have a 'pyproject.toml' and the 'wheel' package is not installed. pip 23.1 will enforce this behaviour change. A possible replacement is to enable the '--use-pep517' option. Discussion can be found at https://github.com/pypa/pip/issues/8559
+  Running setup.py install for livereload: started
+  Running setup.py install for livereload: finished with status 'done'
+Successfully installed livereload-2.6.2 tornado-6.4.2
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting lunr==0.5.8
+  Using cached lunr-0.5.8-py2.py3-none-any.whl (2.3 MB)
+Requirement already satisfied: six>=1.11.0 in ./env/lib/python3.8/site-packages (from lunr==0.5.8) (1.17.0)
+Requirement already satisfied: future>=0.16.0 in ./env/lib/python3.8/site-packages (from lunr==0.5.8) (0.18.2)
+Installing collected packages: lunr
+Successfully installed lunr-0.5.8
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting Markdown==3.2.2
+  Using cached Markdown-3.2.2-py3-none-any.whl (88 kB)
+Installing collected packages: Markdown
+Successfully installed Markdown-3.2.2
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting markdown-include==0.5.1
+  Using cached markdown-include-0.5.1.tar.gz (4.0 kB)
+  Preparing metadata (setup.py): started
+  Preparing metadata (setup.py): finished with status 'done'
+Requirement already satisfied: markdown in ./env/lib/python3.8/site-packages (from markdown-include==0.5.1) (3.2.2)
+Installing collected packages: markdown-include
+  DEPRECATION: markdown-include is being installed using the legacy 'setup.py install' method, because it does not have a 'pyproject.toml' and the 'wheel' package is not installed. pip 23.1 will enforce this behaviour change. A possible replacement is to enable the '--use-pep517' option. Discussion can be found at https://github.com/pypa/pip/issues/8559
+  Running setup.py install for markdown-include: started
+  Running setup.py install for markdown-include: finished with status 'done'
+Successfully installed markdown-include-0.5.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting MarkupSafe==1.1.1
+  Using cached MarkupSafe-1.1.1-cp38-cp38-manylinux2010_x86_64.whl (32 kB)
+Installing collected packages: MarkupSafe
+  Attempting uninstall: MarkupSafe
+    Found existing installation: MarkupSafe 2.1.5
+    Uninstalling MarkupSafe-2.1.5:
+      Successfully uninstalled MarkupSafe-2.1.5
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+werkzeug 3.0.6 requires MarkupSafe>=2.1.1, but you have markupsafe 1.1.1 which is incompatible.
+Successfully installed MarkupSafe-1.1.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: mccabe==0.6.1 in ./env/lib/python3.8/site-packages (0.6.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting mkdocs==1.1.2
+  Using cached mkdocs-1.1.2-py3-none-any.whl (6.4 MB)
+Collecting PyYAML>=3.10
+  Using cached PyYAML-6.0.3-cp38-cp38-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (806 kB)
+Requirement already satisfied: Jinja2>=2.10.1 in ./env/lib/python3.8/site-packages (from mkdocs==1.1.2) (2.11.2)
+Requirement already satisfied: lunr[languages]==0.5.8 in ./env/lib/python3.8/site-packages (from mkdocs==1.1.2) (0.5.8)
+Requirement already satisfied: click>=3.3 in ./env/lib/python3.8/site-packages (from mkdocs==1.1.2) (7.1.2)
+Requirement already satisfied: livereload>=2.5.1 in ./env/lib/python3.8/site-packages (from mkdocs==1.1.2) (2.6.2)
+Requirement already satisfied: Markdown>=3.2.1 in ./env/lib/python3.8/site-packages (from mkdocs==1.1.2) (3.2.2)
+Requirement already satisfied: tornado>=5.0 in ./env/lib/python3.8/site-packages (from mkdocs==1.1.2) (6.4.2)
+Requirement already satisfied: future>=0.16.0 in ./env/lib/python3.8/site-packages (from lunr[languages]==0.5.8->mkdocs==1.1.2) (0.18.2)
+Requirement already satisfied: six>=1.11.0 in ./env/lib/python3.8/site-packages (from lunr[languages]==0.5.8->mkdocs==1.1.2) (1.17.0)
+Collecting nltk>=3.2.5
+  Using cached nltk-3.9.1-py3-none-any.whl (1.5 MB)
+Requirement already satisfied: MarkupSafe>=0.23 in ./env/lib/python3.8/site-packages (from Jinja2>=2.10.1->mkdocs==1.1.2) (1.1.1)
+Collecting tqdm
+  Using cached tqdm-4.68.2-py3-none-any.whl (78 kB)
+Requirement already satisfied: joblib in ./env/lib/python3.8/site-packages (from nltk>=3.2.5->lunr[languages]==0.5.8->mkdocs==1.1.2) (0.15.1)
+Requirement already satisfied: regex>=2021.8.3 in ./env/lib/python3.8/site-packages (from nltk>=3.2.5->lunr[languages]==0.5.8->mkdocs==1.1.2) (2024.11.6)
+Installing collected packages: tqdm, PyYAML, nltk, mkdocs
+Successfully installed PyYAML-6.0.3 mkdocs-1.1.2 nltk-3.9.1 tqdm-4.68.2
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting mkdocs-material==5.2.3
+  Using cached mkdocs_material-5.2.3-py2.py3-none-any.whl (3.7 MB)
+Collecting mkdocs-material-extensions>=1.0
+  Using cached mkdocs_material_extensions-1.3.1-py3-none-any.whl (8.7 kB)
+Collecting Pygments>=2.4
+  Using cached pygments-2.19.2-py3-none-any.whl (1.2 MB)
+Requirement already satisfied: mkdocs>=1.1 in ./env/lib/python3.8/site-packages (from mkdocs-material==5.2.3) (1.1.2)
+Collecting pymdown-extensions>=7.0
+  Using cached pymdown_extensions-10.15-py3-none-any.whl (265 kB)
+Requirement already satisfied: markdown>=3.2 in ./env/lib/python3.8/site-packages (from mkdocs-material==5.2.3) (3.2.2)
+Requirement already satisfied: Jinja2>=2.10.1 in ./env/lib/python3.8/site-packages (from mkdocs>=1.1->mkdocs-material==5.2.3) (2.11.2)
+Requirement already satisfied: PyYAML>=3.10 in ./env/lib/python3.8/site-packages (from mkdocs>=1.1->mkdocs-material==5.2.3) (6.0.3)
+Requirement already satisfied: lunr[languages]==0.5.8 in ./env/lib/python3.8/site-packages (from mkdocs>=1.1->mkdocs-material==5.2.3) (0.5.8)
+Requirement already satisfied: click>=3.3 in ./env/lib/python3.8/site-packages (from mkdocs>=1.1->mkdocs-material==5.2.3) (7.1.2)
+Requirement already satisfied: tornado>=5.0 in ./env/lib/python3.8/site-packages (from mkdocs>=1.1->mkdocs-material==5.2.3) (6.4.2)
+Requirement already satisfied: livereload>=2.5.1 in ./env/lib/python3.8/site-packages (from mkdocs>=1.1->mkdocs-material==5.2.3) (2.6.2)
+Requirement already satisfied: future>=0.16.0 in ./env/lib/python3.8/site-packages (from lunr[languages]==0.5.8->mkdocs>=1.1->mkdocs-material==5.2.3) (0.18.2)
+Requirement already satisfied: six>=1.11.0 in ./env/lib/python3.8/site-packages (from lunr[languages]==0.5.8->mkdocs>=1.1->mkdocs-material==5.2.3) (1.17.0)
+Requirement already satisfied: nltk>=3.2.5 in ./env/lib/python3.8/site-packages (from lunr[languages]==0.5.8->mkdocs>=1.1->mkdocs-material==5.2.3) (3.9.1)
+Collecting markdown>=3.2
+  Using cached Markdown-3.7-py3-none-any.whl (106 kB)
+Collecting importlib-metadata>=4.4
+  Using cached importlib_metadata-8.5.0-py3-none-any.whl (26 kB)
+Requirement already satisfied: zipp>=3.20 in ./env/lib/python3.8/site-packages (from importlib-metadata>=4.4->markdown>=3.2->mkdocs-material==5.2.3) (3.20.2)
+Requirement already satisfied: MarkupSafe>=0.23 in ./env/lib/python3.8/site-packages (from Jinja2>=2.10.1->mkdocs>=1.1->mkdocs-material==5.2.3) (1.1.1)
+Requirement already satisfied: regex>=2021.8.3 in ./env/lib/python3.8/site-packages (from nltk>=3.2.5->lunr[languages]==0.5.8->mkdocs>=1.1->mkdocs-material==5.2.3) (2024.11.6)
+Requirement already satisfied: tqdm in ./env/lib/python3.8/site-packages (from nltk>=3.2.5->lunr[languages]==0.5.8->mkdocs>=1.1->mkdocs-material==5.2.3) (4.68.2)
+Requirement already satisfied: joblib in ./env/lib/python3.8/site-packages (from nltk>=3.2.5->lunr[languages]==0.5.8->mkdocs>=1.1->mkdocs-material==5.2.3) (0.15.1)
+Installing collected packages: Pygments, mkdocs-material-extensions, importlib-metadata, markdown, pymdown-extensions, mkdocs-material
+  Attempting uninstall: importlib-metadata
+    Found existing installation: importlib-metadata 1.6.1
+    Uninstalling importlib-metadata-1.6.1:
+      Successfully uninstalled importlib-metadata-1.6.1
+  Attempting uninstall: markdown
+    Found existing installation: Markdown 3.2.2
+    Uninstalling Markdown-3.2.2:
+      Successfully uninstalled Markdown-3.2.2
+Successfully installed Pygments-2.19.2 importlib-metadata-8.5.0 markdown-3.7 mkdocs-material-5.2.3 mkdocs-material-extensions-1.3.1 pymdown-extensions-10.15
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting mkdocs-material-extensions==1.0
+  Using cached mkdocs_material_extensions-1.0-py3-none-any.whl (7.9 kB)
+Requirement already satisfied: mkdocs-material>=5.0.0 in ./env/lib/python3.8/site-packages (from mkdocs-material-extensions==1.0) (5.2.3)
+Requirement already satisfied: markdown>=3.2 in ./env/lib/python3.8/site-packages (from mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (3.7)
+Requirement already satisfied: mkdocs>=1.1 in ./env/lib/python3.8/site-packages (from mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (1.1.2)
+Requirement already satisfied: Pygments>=2.4 in ./env/lib/python3.8/site-packages (from mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (2.19.2)
+Requirement already satisfied: pymdown-extensions>=7.0 in ./env/lib/python3.8/site-packages (from mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (10.15)
+Requirement already satisfied: importlib-metadata>=4.4 in ./env/lib/python3.8/site-packages (from markdown>=3.2->mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (8.5.0)
+Requirement already satisfied: click>=3.3 in ./env/lib/python3.8/site-packages (from mkdocs>=1.1->mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (7.1.2)
+Requirement already satisfied: Jinja2>=2.10.1 in ./env/lib/python3.8/site-packages (from mkdocs>=1.1->mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (2.11.2)
+Requirement already satisfied: livereload>=2.5.1 in ./env/lib/python3.8/site-packages (from mkdocs>=1.1->mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (2.6.2)
+Requirement already satisfied: tornado>=5.0 in ./env/lib/python3.8/site-packages (from mkdocs>=1.1->mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (6.4.2)
+Requirement already satisfied: PyYAML>=3.10 in ./env/lib/python3.8/site-packages (from mkdocs>=1.1->mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (6.0.3)
+Requirement already satisfied: lunr[languages]==0.5.8 in ./env/lib/python3.8/site-packages (from mkdocs>=1.1->mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (0.5.8)
+Requirement already satisfied: six>=1.11.0 in ./env/lib/python3.8/site-packages (from lunr[languages]==0.5.8->mkdocs>=1.1->mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (1.17.0)
+Requirement already satisfied: future>=0.16.0 in ./env/lib/python3.8/site-packages (from lunr[languages]==0.5.8->mkdocs>=1.1->mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (0.18.2)
+Requirement already satisfied: nltk>=3.2.5 in ./env/lib/python3.8/site-packages (from lunr[languages]==0.5.8->mkdocs>=1.1->mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (3.9.1)
+Requirement already satisfied: zipp>=3.20 in ./env/lib/python3.8/site-packages (from importlib-metadata>=4.4->markdown>=3.2->mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (3.20.2)
+Requirement already satisfied: MarkupSafe>=0.23 in ./env/lib/python3.8/site-packages (from Jinja2>=2.10.1->mkdocs>=1.1->mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (1.1.1)
+Requirement already satisfied: joblib in ./env/lib/python3.8/site-packages (from nltk>=3.2.5->lunr[languages]==0.5.8->mkdocs>=1.1->mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (0.15.1)
+Requirement already satisfied: tqdm in ./env/lib/python3.8/site-packages (from nltk>=3.2.5->lunr[languages]==0.5.8->mkdocs>=1.1->mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (4.68.2)
+Requirement already satisfied: regex>=2021.8.3 in ./env/lib/python3.8/site-packages (from nltk>=3.2.5->lunr[languages]==0.5.8->mkdocs>=1.1->mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (2024.11.6)
+Installing collected packages: mkdocs-material-extensions
+  Attempting uninstall: mkdocs-material-extensions
+    Found existing installation: mkdocs-material-extensions 1.3.1
+    Uninstalling mkdocs-material-extensions-1.3.1:
+      Successfully uninstalled mkdocs-material-extensions-1.3.1
+Successfully installed mkdocs-material-extensions-1.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting more-itertools==8.3.0
+  Using cached more_itertools-8.3.0-py3-none-any.whl (44 kB)
+Installing collected packages: more-itertools
+Successfully installed more-itertools-8.3.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting mypy==0.780
+  Using cached mypy-0.780-cp38-cp38-manylinux1_x86_64.whl (21.1 MB)
+Requirement already satisfied: typing-extensions>=3.7.4 in ./env/lib/python3.8/site-packages (from mypy==0.780) (4.13.2)
+Collecting typed-ast<1.5.0,>=1.4.0
+  Using cached typed_ast-1.4.3-cp38-cp38-manylinux1_x86_64.whl (774 kB)
+Collecting mypy-extensions<0.5.0,>=0.4.3
+  Using cached mypy_extensions-0.4.4.tar.gz (4.2 kB)
+  Preparing metadata (setup.py): started
+  Preparing metadata (setup.py): finished with status 'done'
+Installing collected packages: typed-ast, mypy-extensions, mypy
+  Attempting uninstall: typed-ast
+    Found existing installation: typed-ast 1.5.5
+    Uninstalling typed-ast-1.5.5:
+      Successfully uninstalled typed-ast-1.5.5
+  DEPRECATION: mypy-extensions is being installed using the legacy 'setup.py install' method, because it does not have a 'pyproject.toml' and the 'wheel' package is not installed. pip 23.1 will enforce this behaviour change. A possible replacement is to enable the '--use-pep517' option. Discussion can be found at https://github.com/pypa/pip/issues/8559
+  Running setup.py install for mypy-extensions: started
+  Running setup.py install for mypy-extensions: finished with status 'done'
+Successfully installed mypy-0.780 mypy-extensions-0.4.4 typed-ast-1.4.3
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting mypy-extensions==0.4.3
+  Using cached mypy_extensions-0.4.3-py2.py3-none-any.whl (4.5 kB)
+Installing collected packages: mypy-extensions
+  Attempting uninstall: mypy-extensions
+    Found existing installation: mypy-extensions 0.4.4
+    Uninstalling mypy-extensions-0.4.4:
+      Successfully uninstalled mypy-extensions-0.4.4
+Successfully installed mypy-extensions-0.4.3
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting nltk==3.5
+  Using cached nltk-3.5.zip (1.4 MB)
+  Preparing metadata (setup.py): started
+  Preparing metadata (setup.py): finished with status 'done'
+Requirement already satisfied: click in ./env/lib/python3.8/site-packages (from nltk==3.5) (7.1.2)
+Requirement already satisfied: joblib in ./env/lib/python3.8/site-packages (from nltk==3.5) (0.15.1)
+Requirement already satisfied: regex in ./env/lib/python3.8/site-packages (from nltk==3.5) (2024.11.6)
+Requirement already satisfied: tqdm in ./env/lib/python3.8/site-packages (from nltk==3.5) (4.68.2)
+Installing collected packages: nltk
+  Attempting uninstall: nltk
+    Found existing installation: nltk 3.9.1
+    Uninstalling nltk-3.9.1:
+      Successfully uninstalled nltk-3.9.1
+  DEPRECATION: nltk is being installed using the legacy 'setup.py install' method, because it does not have a 'pyproject.toml' and the 'wheel' package is not installed. pip 23.1 will enforce this behaviour change. A possible replacement is to enable the '--use-pep517' option. Discussion can be found at https://github.com/pypa/pip/issues/8559
+  Running setup.py install for nltk: started
+  Running setup.py install for nltk: finished with status 'done'
+Successfully installed nltk-3.5
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting orjson==3.0.2
+  Using cached orjson-3.0.2-cp38-cp38-manylinux1_x86_64.whl (200 kB)
+Installing collected packages: orjson
+Successfully installed orjson-3.0.2
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting packaging==20.4
+  Using cached packaging-20.4-py2.py3-none-any.whl (37 kB)
+Requirement already satisfied: six in ./env/lib/python3.8/site-packages (from packaging==20.4) (1.17.0)
+Collecting pyparsing>=2.0.2
+  Using cached pyparsing-3.1.4-py3-none-any.whl (104 kB)
+Installing collected packages: pyparsing, packaging
+Successfully installed packaging-20.4 pyparsing-3.1.4
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting passlib==1.7.2
+  Using cached passlib-1.7.2-py2.py3-none-any.whl (507 kB)
+Installing collected packages: passlib
+Successfully installed passlib-1.7.2
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting pathspec==0.8.0
+  Using cached pathspec-0.8.0-py2.py3-none-any.whl (28 kB)
+Installing collected packages: pathspec
+  Attempting uninstall: pathspec
+    Found existing installation: pathspec 0.12.1
+    Uninstalling pathspec-0.12.1:
+      Successfully uninstalled pathspec-0.12.1
+Successfully installed pathspec-0.8.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting peewee==3.13.3
+  Using cached peewee-3.13.3.tar.gz (2.3 MB)
+  Preparing metadata (setup.py): started
+  Preparing metadata (setup.py): finished with status 'done'
+Installing collected packages: peewee
+  DEPRECATION: peewee is being installed using the legacy 'setup.py install' method, because it does not have a 'pyproject.toml' and the 'wheel' package is not installed. pip 23.1 will enforce this behaviour change. A possible replacement is to enable the '--use-pep517' option. Discussion can be found at https://github.com/pypa/pip/issues/8559
+  Running setup.py install for peewee: started
+  Running setup.py install for peewee: finished with status 'done'
+Successfully installed peewee-3.13.3
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting pluggy==0.13.1
+  Using cached pluggy-0.13.1-py2.py3-none-any.whl (18 kB)
+Installing collected packages: pluggy
+Successfully installed pluggy-0.13.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: promise==2.3 in ./env/lib/python3.8/site-packages (2.3)
+Requirement already satisfied: six in ./env/lib/python3.8/site-packages (from promise==2.3) (1.17.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting py==1.8.1
+  Using cached py-1.8.1-py2.py3-none-any.whl (83 kB)
+Installing collected packages: py
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Successfully installed py-1.8.1
+Requirement already satisfied: pycodestyle==2.6.0 in ./env/lib/python3.8/site-packages (2.6.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting pycparser==2.20
+  Using cached pycparser-2.20-py2.py3-none-any.whl (112 kB)
+Installing collected packages: pycparser
+  Attempting uninstall: pycparser
+    Found existing installation: pycparser 2.23
+    Uninstalling pycparser-2.23:
+      Successfully uninstalled pycparser-2.23
+Successfully installed pycparser-2.20
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting pydantic==1.5.1
+  Using cached pydantic-1.5.1-cp38-cp38-manylinux2014_x86_64.whl (9.2 MB)
+Installing collected packages: pydantic
+  Attempting uninstall: pydantic
+    Found existing installation: pydantic 1.10.26
+    Uninstalling pydantic-1.10.26:
+      Successfully uninstalled pydantic-1.10.26
+Successfully installed pydantic-1.5.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pyflakes==2.2.0 in ./env/lib/python3.8/site-packages (2.2.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting Pygments==2.6.1
+  Using cached Pygments-2.6.1-py3-none-any.whl (914 kB)
+Installing collected packages: Pygments
+  Attempting uninstall: Pygments
+    Found existing installation: Pygments 2.19.2
+    Uninstalling Pygments-2.19.2:
+      Successfully uninstalled Pygments-2.19.2
+Successfully installed Pygments-2.6.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting PyJWT==1.7.1
+  Using cached PyJWT-1.7.1-py2.py3-none-any.whl (18 kB)
+Installing collected packages: PyJWT
+Successfully installed PyJWT-1.7.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting pymdown-extensions==7.1
+  Using cached pymdown_extensions-7.1-py2.py3-none-any.whl (205 kB)
+Requirement already satisfied: Markdown>=3.2 in ./env/lib/python3.8/site-packages (from pymdown-extensions==7.1) (3.7)
+Requirement already satisfied: importlib-metadata>=4.4 in ./env/lib/python3.8/site-packages (from Markdown>=3.2->pymdown-extensions==7.1) (8.5.0)
+Requirement already satisfied: zipp>=3.20 in ./env/lib/python3.8/site-packages (from importlib-metadata>=4.4->Markdown>=3.2->pymdown-extensions==7.1) (3.20.2)
+Installing collected packages: pymdown-extensions
+  Attempting uninstall: pymdown-extensions
+    Found existing installation: pymdown-extensions 10.15
+    Uninstalling pymdown-extensions-10.15:
+      Successfully uninstalled pymdown-extensions-10.15
+Successfully installed pymdown-extensions-7.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting pyparsing==2.4.7
+  Using cached pyparsing-2.4.7-py2.py3-none-any.whl (67 kB)
+Installing collected packages: pyparsing
+  Attempting uninstall: pyparsing
+    Found existing installation: pyparsing 3.1.4
+    Uninstalling pyparsing-3.1.4:
+      Successfully uninstalled pyparsing-3.1.4
+Successfully installed pyparsing-2.4.7
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting pytest==5.4.3
+  Using cached pytest-5.4.3-py3-none-any.whl (248 kB)
+Requirement already satisfied: py>=1.5.0 in ./env/lib/python3.8/site-packages (from pytest==5.4.3) (1.8.1)
+Requirement already satisfied: packaging in ./env/lib/python3.8/site-packages (from pytest==5.4.3) (20.4)
+Collecting wcwidth
+  Using cached wcwidth-0.8.1-py3-none-any.whl (323 kB)
+Requirement already satisfied: more-itertools>=4.0.0 in ./env/lib/python3.8/site-packages (from pytest==5.4.3) (8.3.0)
+Requirement already satisfied: pluggy<1.0,>=0.12 in ./env/lib/python3.8/site-packages (from pytest==5.4.3) (0.13.1)
+Requirement already satisfied: attrs>=17.4.0 in ./env/lib/python3.8/site-packages (from pytest==5.4.3) (19.3.0)
+Requirement already satisfied: pyparsing>=2.0.2 in ./env/lib/python3.8/site-packages (from packaging->pytest==5.4.3) (2.4.7)
+Requirement already satisfied: six in ./env/lib/python3.8/site-packages (from packaging->pytest==5.4.3) (1.17.0)
+Installing collected packages: wcwidth, pytest
+Successfully installed pytest-5.4.3 wcwidth-0.8.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting pytest-cov==2.9.0
+  Using cached pytest_cov-2.9.0-py2.py3-none-any.whl (19 kB)
+Requirement already satisfied: coverage>=4.4 in ./env/lib/python3.8/site-packages (from pytest-cov==2.9.0) (5.1)
+Requirement already satisfied: pytest>=3.6 in ./env/lib/python3.8/site-packages (from pytest-cov==2.9.0) (5.4.3)
+Requirement already satisfied: py>=1.5.0 in ./env/lib/python3.8/site-packages (from pytest>=3.6->pytest-cov==2.9.0) (1.8.1)
+Requirement already satisfied: packaging in ./env/lib/python3.8/site-packages (from pytest>=3.6->pytest-cov==2.9.0) (20.4)
+Requirement already satisfied: wcwidth in ./env/lib/python3.8/site-packages (from pytest>=3.6->pytest-cov==2.9.0) (0.8.1)
+Requirement already satisfied: more-itertools>=4.0.0 in ./env/lib/python3.8/site-packages (from pytest>=3.6->pytest-cov==2.9.0) (8.3.0)
+Requirement already satisfied: pluggy<1.0,>=0.12 in ./env/lib/python3.8/site-packages (from pytest>=3.6->pytest-cov==2.9.0) (0.13.1)
+Requirement already satisfied: attrs>=17.4.0 in ./env/lib/python3.8/site-packages (from pytest>=3.6->pytest-cov==2.9.0) (19.3.0)
+Requirement already satisfied: pyparsing>=2.0.2 in ./env/lib/python3.8/site-packages (from packaging->pytest>=3.6->pytest-cov==2.9.0) (2.4.7)
+Requirement already satisfied: six in ./env/lib/python3.8/site-packages (from packaging->pytest>=3.6->pytest-cov==2.9.0) (1.17.0)
+Installing collected packages: pytest-cov
+Successfully installed pytest-cov-2.9.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting python-multipart==0.0.5
+  Using cached python-multipart-0.0.5.tar.gz (32 kB)
+  Preparing metadata (setup.py): started
+  Preparing metadata (setup.py): finished with status 'done'
+Requirement already satisfied: six>=1.4.0 in ./env/lib/python3.8/site-packages (from python-multipart==0.0.5) (1.17.0)
+Installing collected packages: python-multipart
+  DEPRECATION: python-multipart is being installed using the legacy 'setup.py install' method, because it does not have a 'pyproject.toml' and the 'wheel' package is not installed. pip 23.1 will enforce this behaviour change. A possible replacement is to enable the '--use-pep517' option. Discussion can be found at https://github.com/pypa/pip/issues/8559
+  Running setup.py install for python-multipart: started
+  Running setup.py install for python-multipart: finished with status 'done'
+Successfully installed python-multipart-0.0.5
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pytoml==0.1.21 in ./env/lib/python3.8/site-packages (0.1.21)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting PyYAML==5.3.1
+  Using cached PyYAML-5.3.1.tar.gz (269 kB)
+  Preparing metadata (setup.py): started
+  Preparing metadata (setup.py): finished with status 'done'
+Installing collected packages: PyYAML
+  Attempting uninstall: PyYAML
+    Found existing installation: PyYAML 6.0.3
+    Uninstalling PyYAML-6.0.3:
+      Successfully uninstalled PyYAML-6.0.3
+  DEPRECATION: PyYAML is being installed using the legacy 'setup.py install' method, because it does not have a 'pyproject.toml' and the 'wheel' package is not installed. pip 23.1 will enforce this behaviour change. A possible replacement is to enable the '--use-pep517' option. Discussion can be found at https://github.com/pypa/pip/issues/8559
+  Running setup.py install for PyYAML: started
+  Running setup.py install for PyYAML: finished with status 'done'
+Successfully installed PyYAML-5.3.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting regex==2020.6.8
+  Using cached regex-2020.6.8-cp38-cp38-manylinux2010_x86_64.whl (673 kB)
+Installing collected packages: regex
+  Attempting uninstall: regex
+    Found existing installation: regex 2024.11.6
+    Uninstalling regex-2024.11.6:
+      Successfully uninstalled regex-2024.11.6
+Successfully installed regex-2020.6.8
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting requests==2.23.0
+  Using cached requests-2.23.0-py2.py3-none-any.whl (58 kB)
+Collecting urllib3!=1.25.0,!=1.25.1,<1.26,>=1.21.1
+  Using cached urllib3-1.25.11-py2.py3-none-any.whl (127 kB)
+Requirement already satisfied: chardet<4,>=3.0.2 in ./env/lib/python3.8/site-packages (from requests==2.23.0) (3.0.4)
+Requirement already satisfied: idna<3,>=2.5 in ./env/lib/python3.8/site-packages (from requests==2.23.0) (2.9)
+Requirement already satisfied: certifi>=2017.4.17 in ./env/lib/python3.8/site-packages (from requests==2.23.0) (2020.4.5.2)
+Installing collected packages: urllib3, requests
+  Attempting uninstall: urllib3
+    Found existing installation: urllib3 2.2.3
+    Uninstalling urllib3-2.2.3:
+      Successfully uninstalled urllib3-2.2.3
+  Attempting uninstall: requests
+    Found existing installation: requests 2.32.4
+    Uninstalling requests-2.32.4:
+      Successfully uninstalled requests-2.32.4
+Successfully installed requests-2.23.0 urllib3-1.25.11
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting Rx==1.6.1
+  Using cached Rx-1.6.1-py2.py3-none-any.whl (179 kB)
+Installing collected packages: Rx
+  Attempting uninstall: Rx
+    Found existing installation: Rx 1.6.3
+    Uninstalling Rx-1.6.3:
+      Successfully uninstalled Rx-1.6.3
+Successfully installed Rx-1.6.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting shellingham==1.3.2
+  Using cached shellingham-1.3.2-py2.py3-none-any.whl (11 kB)
+Installing collected packages: shellingham
+Successfully installed shellingham-1.3.2
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting six==1.15.0
+  Using cached six-1.15.0-py2.py3-none-any.whl (10 kB)
+Installing collected packages: six
+  Attempting uninstall: six
+    Found existing installation: six 1.17.0
+    Uninstalling six-1.17.0:
+      Successfully uninstalled six-1.17.0
+Successfully installed six-1.15.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting SQLAlchemy==1.3.17
+  Using cached SQLAlchemy-1.3.17-cp38-cp38-manylinux2010_x86_64.whl (1.3 MB)
+Installing collected packages: SQLAlchemy
+  Attempting uninstall: SQLAlchemy
+    Found existing installation: SQLAlchemy 2.0.50
+    Uninstalling SQLAlchemy-2.0.50:
+      Successfully uninstalled SQLAlchemy-2.0.50
+Successfully installed SQLAlchemy-1.3.17
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: starlette==0.13.2 in ./env/lib/python3.8/site-packages (0.13.2)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting toml==0.10.1
+  Using cached toml-0.10.1-py2.py3-none-any.whl (19 kB)
+Installing collected packages: toml
+  Attempting uninstall: toml
+    Found existing installation: toml 0.10.2
+    Uninstalling toml-0.10.2:
+      Successfully uninstalled toml-0.10.2
+Successfully installed toml-0.10.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting tornado==6.0.4
+  Using cached tornado-6.0.4-cp38-cp38-linux_x86_64.whl
+Installing collected packages: tornado
+  Attempting uninstall: tornado
+    Found existing installation: tornado 6.4.2
+    Uninstalling tornado-6.4.2:
+      Successfully uninstalled tornado-6.4.2
+Successfully installed tornado-6.0.4
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting tqdm==4.46.1
+  Using cached tqdm-4.46.1-py2.py3-none-any.whl (63 kB)
+Installing collected packages: tqdm
+  Attempting uninstall: tqdm
+    Found existing installation: tqdm 4.68.2
+    Uninstalling tqdm-4.68.2:
+      Successfully uninstalled tqdm-4.68.2
+Successfully installed tqdm-4.46.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting typed-ast==1.4.1
+  Using cached typed_ast-1.4.1-cp38-cp38-manylinux1_x86_64.whl (768 kB)
+Installing collected packages: typed-ast
+  Attempting uninstall: typed-ast
+    Found existing installation: typed-ast 1.4.3
+    Uninstalling typed-ast-1.4.3:
+      Successfully uninstalled typed-ast-1.4.3
+Successfully installed typed-ast-1.4.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting typer==0.2.1
+  Using cached typer-0.2.1-py3-none-any.whl (20 kB)
+Requirement already satisfied: click<7.2.0,>=7.1.1 in ./env/lib/python3.8/site-packages (from typer==0.2.1) (7.1.2)
+Installing collected packages: typer
+Successfully installed typer-0.2.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting typer-cli==0.0.9
+  Using cached typer_cli-0.0.9-py3-none-any.whl (8.7 kB)
+Requirement already satisfied: typer<0.3.0,>=0.2.1 in ./env/lib/python3.8/site-packages (from typer-cli==0.0.9) (0.2.1)
+Requirement already satisfied: shellingham<2.0.0,>=1.3.2 in ./env/lib/python3.8/site-packages (from typer-cli==0.0.9) (1.3.2)
+Collecting importlib_metadata<2.0,>=1.5
+  Using cached importlib_metadata-1.7.0-py2.py3-none-any.whl (31 kB)
+Requirement already satisfied: colorama<0.5.0,>=0.4.3 in ./env/lib/python3.8/site-packages (from typer-cli==0.0.9) (0.4.3)
+Requirement already satisfied: zipp>=0.5 in ./env/lib/python3.8/site-packages (from importlib_metadata<2.0,>=1.5->typer-cli==0.0.9) (3.20.2)
+Requirement already satisfied: click<7.2.0,>=7.1.1 in ./env/lib/python3.8/site-packages (from typer<0.3.0,>=0.2.1->typer-cli==0.0.9) (7.1.2)
+Installing collected packages: importlib_metadata, typer-cli
+  Attempting uninstall: importlib_metadata
+    Found existing installation: importlib_metadata 8.5.0
+    Uninstalling importlib_metadata-8.5.0:
+      Successfully uninstalled importlib_metadata-8.5.0
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+markdown 3.7 requires importlib-metadata>=4.4; python_version < "3.10", but you have importlib-metadata 1.7.0 which is incompatible.
+Successfully installed importlib_metadata-1.7.0 typer-cli-0.0.9
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting typing-extensions==3.7.4.2
+  Using cached typing_extensions-3.7.4.2-py3-none-any.whl (22 kB)
+Installing collected packages: typing-extensions
+  Attempting uninstall: typing-extensions
+    Found existing installation: typing_extensions 4.13.2
+    Uninstalling typing_extensions-4.13.2:
+      Successfully uninstalled typing_extensions-4.13.2
+Successfully installed typing-extensions-3.7.4.2
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting ujson==3.0.0
+  Using cached ujson-3.0.0-cp38-cp38-manylinux1_x86_64.whl (178 kB)
+Installing collected packages: ujson
+Successfully installed ujson-3.0.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting urllib3==1.25.9
+  Using cached urllib3-1.25.9-py2.py3-none-any.whl (126 kB)
+Installing collected packages: urllib3
+  Attempting uninstall: urllib3
+    Found existing installation: urllib3 1.25.11
+    Uninstalling urllib3-1.25.11:
+      Successfully uninstalled urllib3-1.25.11
+Successfully installed urllib3-1.25.9
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting uvicorn==0.11.5
+  Using cached uvicorn-0.11.5-py3-none-any.whl (43 kB)
+Collecting websockets==8.*
+  Using cached websockets-8.1-cp38-cp38-manylinux2010_x86_64.whl (78 kB)
+Requirement already satisfied: h11<0.10,>=0.8 in ./env/lib/python3.8/site-packages (from uvicorn==0.11.5) (0.9.0)
+Requirement already satisfied: click==7.* in ./env/lib/python3.8/site-packages (from uvicorn==0.11.5) (7.1.2)
+Collecting uvloop>=0.14.0
+  Using cached uvloop-0.22.1-cp38-cp38-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (4.2 MB)
+Collecting httptools==0.1.*
+  Using cached httptools-0.1.2-cp38-cp38-manylinux1_x86_64.whl (229 kB)
+Installing collected packages: httptools, websockets, uvloop, uvicorn
+Successfully installed httptools-0.1.2 uvicorn-0.11.5 uvloop-0.22.1 websockets-8.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting wcwidth==0.2.4
+  Using cached wcwidth-0.2.4-py2.py3-none-any.whl (30 kB)
+Installing collected packages: wcwidth
+  Attempting uninstall: wcwidth
+    Found existing installation: wcwidth 0.8.1
+    Uninstalling wcwidth-0.8.1:
+      Successfully uninstalled wcwidth-0.8.1
+Successfully installed wcwidth-0.2.4
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: websockets==8.1 in ./env/lib/python3.8/site-packages (8.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting Werkzeug==1.0.1
+  Using cached Werkzeug-1.0.1-py2.py3-none-any.whl (298 kB)
+Installing collected packages: Werkzeug
+  Attempting uninstall: Werkzeug
+    Found existing installation: Werkzeug 3.0.6
+    Uninstalling Werkzeug-3.0.6:
+      Successfully uninstalled Werkzeug-3.0.6
+Successfully installed Werkzeug-1.0.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting zipp==3.1.0
+  Using cached zipp-3.1.0-py3-none-any.whl (4.9 kB)
+Installing collected packages: zipp
+  Attempting uninstall: zipp
+    Found existing installation: zipp 3.20.2
+    Uninstalling zipp-3.20.2:
+      Successfully uninstalled zipp-3.20.2
+Successfully installed zipp-3.1.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: aiofiles==0.5.0 in ./env/lib/python3.8/site-packages (0.5.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: aiosqlite==0.13.0 in ./env/lib/python3.8/site-packages (0.13.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: aniso8601==7.0.0 in ./env/lib/python3.8/site-packages (7.0.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: appdirs==1.4.4 in ./env/lib/python3.8/site-packages (1.4.4)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: async-exit-stack==1.0.1 in ./env/lib/python3.8/site-packages (1.0.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: async-generator==1.10 in ./env/lib/python3.8/site-packages (1.10)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: atomicwrites==1.4.0 in ./env/lib/python3.8/site-packages (1.4.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: attrs==19.3.0 in ./env/lib/python3.8/site-packages (19.3.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: autoflake==1.3.1 in ./env/lib/python3.8/site-packages (1.3.1)
+Requirement already satisfied: pyflakes>=1.1.0 in ./env/lib/python3.8/site-packages (from autoflake==1.3.1) (2.2.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: bcrypt==3.1.7 in ./env/lib/python3.8/site-packages (3.1.7)
+Requirement already satisfied: six>=1.4.1 in ./env/lib/python3.8/site-packages (from bcrypt==3.1.7) (1.15.0)
+Requirement already satisfied: cffi>=1.1 in ./env/lib/python3.8/site-packages (from bcrypt==3.1.7) (1.14.0)
+Requirement already satisfied: pycparser in ./env/lib/python3.8/site-packages (from cffi>=1.1->bcrypt==3.1.7) (2.20)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: black==19.10b0 in ./env/lib/python3.8/site-packages (19.10b0)
+Requirement already satisfied: attrs>=18.1.0 in ./env/lib/python3.8/site-packages (from black==19.10b0) (19.3.0)
+Requirement already satisfied: toml>=0.9.4 in ./env/lib/python3.8/site-packages (from black==19.10b0) (0.10.1)
+Requirement already satisfied: regex in ./env/lib/python3.8/site-packages (from black==19.10b0) (2020.6.8)
+Requirement already satisfied: pathspec<1,>=0.6 in ./env/lib/python3.8/site-packages (from black==19.10b0) (0.8.0)
+Requirement already satisfied: click>=6.5 in ./env/lib/python3.8/site-packages (from black==19.10b0) (7.1.2)
+Requirement already satisfied: appdirs in ./env/lib/python3.8/site-packages (from black==19.10b0) (1.4.4)
+Requirement already satisfied: typed-ast>=1.4.0 in ./env/lib/python3.8/site-packages (from black==19.10b0) (1.4.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: certifi==2020.4.5.2 in ./env/lib/python3.8/site-packages (2020.4.5.2)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: cffi==1.14.0 in ./env/lib/python3.8/site-packages (1.14.0)
+Requirement already satisfied: pycparser in ./env/lib/python3.8/site-packages (from cffi==1.14.0) (2.20)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: chardet==3.0.4 in ./env/lib/python3.8/site-packages (3.0.4)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: click==7.1.2 in ./env/lib/python3.8/site-packages (7.1.2)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: colorama==0.4.3 in ./env/lib/python3.8/site-packages (0.4.3)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: coverage==5.1 in ./env/lib/python3.8/site-packages (5.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: databases==0.3.2 in ./env/lib/python3.8/site-packages (0.3.2)
+Requirement already satisfied: sqlalchemy in ./env/lib/python3.8/site-packages (from databases==0.3.2) (1.3.17)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: dnspython==1.16.0 in ./env/lib/python3.8/site-packages (1.16.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: docutils==0.16 in ./env/lib/python3.8/site-packages (0.16)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: email-validator==1.1.1 in ./env/lib/python3.8/site-packages (1.1.1)
+Requirement already satisfied: idna>=2.0.0 in ./env/lib/python3.8/site-packages (from email-validator==1.1.1) (2.9)
+Requirement already satisfied: dnspython>=1.15.0 in ./env/lib/python3.8/site-packages (from email-validator==1.1.1) (1.16.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: fastapi==0.55.1 in ./env/lib/python3.8/site-packages (0.55.1)
+Requirement already satisfied: pydantic<2.0.0,>=0.32.2 in ./env/lib/python3.8/site-packages (from fastapi==0.55.1) (1.5.1)
+Requirement already satisfied: starlette==0.13.2 in ./env/lib/python3.8/site-packages (from fastapi==0.55.1) (0.13.2)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: flake8==3.8.2 in ./env/lib/python3.8/site-packages (3.8.2)
+Requirement already satisfied: mccabe<0.7.0,>=0.6.0 in ./env/lib/python3.8/site-packages (from flake8==3.8.2) (0.6.1)
+Requirement already satisfied: pyflakes<2.3.0,>=2.2.0 in ./env/lib/python3.8/site-packages (from flake8==3.8.2) (2.2.0)
+Requirement already satisfied: pycodestyle<2.7.0,>=2.6.0a1 in ./env/lib/python3.8/site-packages (from flake8==3.8.2) (2.6.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: Flask==1.1.2 in ./env/lib/python3.8/site-packages (1.1.2)
+Requirement already satisfied: click>=5.1 in ./env/lib/python3.8/site-packages (from Flask==1.1.2) (7.1.2)
+Requirement already satisfied: Jinja2>=2.10.1 in ./env/lib/python3.8/site-packages (from Flask==1.1.2) (2.11.2)
+Requirement already satisfied: Werkzeug>=0.15 in ./env/lib/python3.8/site-packages (from Flask==1.1.2) (1.0.1)
+Requirement already satisfied: itsdangerous>=0.24 in ./env/lib/python3.8/site-packages (from Flask==1.1.2) (1.1.0)
+Requirement already satisfied: MarkupSafe>=0.23 in ./env/lib/python3.8/site-packages (from Jinja2>=2.10.1->Flask==1.1.2) (1.1.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: flit==2.3.0 in ./env/lib/python3.8/site-packages (2.3.0)
+Requirement already satisfied: pytoml in ./env/lib/python3.8/site-packages (from flit==2.3.0) (0.1.21)
+Requirement already satisfied: requests in ./env/lib/python3.8/site-packages (from flit==2.3.0) (2.23.0)
+Requirement already satisfied: docutils in ./env/lib/python3.8/site-packages (from flit==2.3.0) (0.16)
+Requirement already satisfied: flit_core>=2.3.0 in ./env/lib/python3.8/site-packages (from flit==2.3.0) (2.3.0)
+Requirement already satisfied: certifi>=2017.4.17 in ./env/lib/python3.8/site-packages (from requests->flit==2.3.0) (2020.4.5.2)
+Requirement already satisfied: chardet<4,>=3.0.2 in ./env/lib/python3.8/site-packages (from requests->flit==2.3.0) (3.0.4)
+Requirement already satisfied: urllib3!=1.25.0,!=1.25.1,<1.26,>=1.21.1 in ./env/lib/python3.8/site-packages (from requests->flit==2.3.0) (1.25.9)
+Requirement already satisfied: idna<3,>=2.5 in ./env/lib/python3.8/site-packages (from requests->flit==2.3.0) (2.9)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: flit-core==2.3.0 in ./env/lib/python3.8/site-packages (2.3.0)
+Requirement already satisfied: pytoml in ./env/lib/python3.8/site-packages (from flit-core==2.3.0) (0.1.21)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: future==0.18.2 in ./env/lib/python3.8/site-packages (0.18.2)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: graphene==2.1.8 in ./env/lib/python3.8/site-packages (2.1.8)
+Requirement already satisfied: aniso8601<=7,>=3 in ./env/lib/python3.8/site-packages (from graphene==2.1.8) (7.0.0)
+Requirement already satisfied: graphql-relay<3,>=2 in ./env/lib/python3.8/site-packages (from graphene==2.1.8) (2.0.1)
+Requirement already satisfied: graphql-core<3,>=2.1 in ./env/lib/python3.8/site-packages (from graphene==2.1.8) (2.3.2)
+Requirement already satisfied: six<2,>=1.10.0 in ./env/lib/python3.8/site-packages (from graphene==2.1.8) (1.15.0)
+Requirement already satisfied: rx<2,>=1.6 in ./env/lib/python3.8/site-packages (from graphql-core<3,>=2.1->graphene==2.1.8) (1.6.1)
+Requirement already satisfied: promise<3,>=2.3 in ./env/lib/python3.8/site-packages (from graphql-core<3,>=2.1->graphene==2.1.8) (2.3)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: graphql-core==2.3.2 in ./env/lib/python3.8/site-packages (2.3.2)
+Requirement already satisfied: six>=1.10.0 in ./env/lib/python3.8/site-packages (from graphql-core==2.3.2) (1.15.0)
+Requirement already satisfied: rx<2,>=1.6 in ./env/lib/python3.8/site-packages (from graphql-core==2.3.2) (1.6.1)
+Requirement already satisfied: promise<3,>=2.3 in ./env/lib/python3.8/site-packages (from graphql-core==2.3.2) (2.3)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: graphql-relay==2.0.1 in ./env/lib/python3.8/site-packages (2.0.1)
+Requirement already satisfied: graphql-core<3,>=2.2 in ./env/lib/python3.8/site-packages (from graphql-relay==2.0.1) (2.3.2)
+Requirement already satisfied: six>=1.12 in ./env/lib/python3.8/site-packages (from graphql-relay==2.0.1) (1.15.0)
+Requirement already satisfied: promise<3,>=2.2 in ./env/lib/python3.8/site-packages (from graphql-relay==2.0.1) (2.3)
+Requirement already satisfied: rx<2,>=1.6 in ./env/lib/python3.8/site-packages (from graphql-core<3,>=2.2->graphql-relay==2.0.1) (1.6.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: h11==0.9.0 in ./env/lib/python3.8/site-packages (0.9.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: idna==2.9 in ./env/lib/python3.8/site-packages (2.9)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting importlib-metadata==1.6.1
+  Using cached importlib_metadata-1.6.1-py2.py3-none-any.whl (31 kB)
+Requirement already satisfied: zipp>=0.5 in ./env/lib/python3.8/site-packages (from importlib-metadata==1.6.1) (3.1.0)
+Installing collected packages: importlib-metadata
+  Attempting uninstall: importlib-metadata
+    Found existing installation: importlib-metadata 1.7.0
+    Uninstalling importlib-metadata-1.7.0:
+      Successfully uninstalled importlib-metadata-1.7.0
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+markdown 3.7 requires importlib-metadata>=4.4; python_version < "3.10", but you have importlib-metadata 1.6.1 which is incompatible.
+Successfully installed importlib-metadata-1.6.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: isort==4.3.21 in ./env/lib/python3.8/site-packages (4.3.21)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: itsdangerous==1.1.0 in ./env/lib/python3.8/site-packages (1.1.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: Jinja2==2.11.2 in ./env/lib/python3.8/site-packages (2.11.2)
+Requirement already satisfied: MarkupSafe>=0.23 in ./env/lib/python3.8/site-packages (from Jinja2==2.11.2) (1.1.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: joblib==0.15.1 in ./env/lib/python3.8/site-packages (0.15.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: livereload==2.6.2 in ./env/lib/python3.8/site-packages (2.6.2)
+Requirement already satisfied: six in ./env/lib/python3.8/site-packages (from livereload==2.6.2) (1.15.0)
+Requirement already satisfied: tornado in ./env/lib/python3.8/site-packages (from livereload==2.6.2) (6.0.4)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: lunr==0.5.8 in ./env/lib/python3.8/site-packages (0.5.8)
+Requirement already satisfied: future>=0.16.0 in ./env/lib/python3.8/site-packages (from lunr==0.5.8) (0.18.2)
+Requirement already satisfied: six>=1.11.0 in ./env/lib/python3.8/site-packages (from lunr==0.5.8) (1.15.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting Markdown==3.2.2
+  Using cached Markdown-3.2.2-py3-none-any.whl (88 kB)
+Installing collected packages: Markdown
+  Attempting uninstall: Markdown
+    Found existing installation: Markdown 3.7
+    Uninstalling Markdown-3.7:
+      Successfully uninstalled Markdown-3.7
+Successfully installed Markdown-3.2.2
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: markdown-include==0.5.1 in ./env/lib/python3.8/site-packages (0.5.1)
+Requirement already satisfied: markdown in ./env/lib/python3.8/site-packages (from markdown-include==0.5.1) (3.2.2)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: MarkupSafe==1.1.1 in ./env/lib/python3.8/site-packages (1.1.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: mccabe==0.6.1 in ./env/lib/python3.8/site-packages (0.6.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: mkdocs==1.1.2 in ./env/lib/python3.8/site-packages (1.1.2)
+Requirement already satisfied: Markdown>=3.2.1 in ./env/lib/python3.8/site-packages (from mkdocs==1.1.2) (3.2.2)
+Requirement already satisfied: tornado>=5.0 in ./env/lib/python3.8/site-packages (from mkdocs==1.1.2) (6.0.4)
+Requirement already satisfied: livereload>=2.5.1 in ./env/lib/python3.8/site-packages (from mkdocs==1.1.2) (2.6.2)
+Requirement already satisfied: lunr[languages]==0.5.8 in ./env/lib/python3.8/site-packages (from mkdocs==1.1.2) (0.5.8)
+Requirement already satisfied: PyYAML>=3.10 in ./env/lib/python3.8/site-packages (from mkdocs==1.1.2) (5.3.1)
+Requirement already satisfied: click>=3.3 in ./env/lib/python3.8/site-packages (from mkdocs==1.1.2) (7.1.2)
+Requirement already satisfied: Jinja2>=2.10.1 in ./env/lib/python3.8/site-packages (from mkdocs==1.1.2) (2.11.2)
+Requirement already satisfied: future>=0.16.0 in ./env/lib/python3.8/site-packages (from lunr[languages]==0.5.8->mkdocs==1.1.2) (0.18.2)
+Requirement already satisfied: six>=1.11.0 in ./env/lib/python3.8/site-packages (from lunr[languages]==0.5.8->mkdocs==1.1.2) (1.15.0)
+Requirement already satisfied: nltk>=3.2.5 in ./env/lib/python3.8/site-packages (from lunr[languages]==0.5.8->mkdocs==1.1.2) (3.5)
+Requirement already satisfied: MarkupSafe>=0.23 in ./env/lib/python3.8/site-packages (from Jinja2>=2.10.1->mkdocs==1.1.2) (1.1.1)
+Requirement already satisfied: joblib in ./env/lib/python3.8/site-packages (from nltk>=3.2.5->lunr[languages]==0.5.8->mkdocs==1.1.2) (0.15.1)
+Requirement already satisfied: regex in ./env/lib/python3.8/site-packages (from nltk>=3.2.5->lunr[languages]==0.5.8->mkdocs==1.1.2) (2020.6.8)
+Requirement already satisfied: tqdm in ./env/lib/python3.8/site-packages (from nltk>=3.2.5->lunr[languages]==0.5.8->mkdocs==1.1.2) (4.46.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: mkdocs-material==5.2.3 in ./env/lib/python3.8/site-packages (5.2.3)
+Requirement already satisfied: mkdocs-material-extensions>=1.0 in ./env/lib/python3.8/site-packages (from mkdocs-material==5.2.3) (1.0)
+Requirement already satisfied: Pygments>=2.4 in ./env/lib/python3.8/site-packages (from mkdocs-material==5.2.3) (2.6.1)
+Requirement already satisfied: mkdocs>=1.1 in ./env/lib/python3.8/site-packages (from mkdocs-material==5.2.3) (1.1.2)
+Requirement already satisfied: markdown>=3.2 in ./env/lib/python3.8/site-packages (from mkdocs-material==5.2.3) (3.2.2)
+Requirement already satisfied: pymdown-extensions>=7.0 in ./env/lib/python3.8/site-packages (from mkdocs-material==5.2.3) (7.1)
+Requirement already satisfied: click>=3.3 in ./env/lib/python3.8/site-packages (from mkdocs>=1.1->mkdocs-material==5.2.3) (7.1.2)
+Requirement already satisfied: livereload>=2.5.1 in ./env/lib/python3.8/site-packages (from mkdocs>=1.1->mkdocs-material==5.2.3) (2.6.2)
+Requirement already satisfied: lunr[languages]==0.5.8 in ./env/lib/python3.8/site-packages (from mkdocs>=1.1->mkdocs-material==5.2.3) (0.5.8)
+Requirement already satisfied: Jinja2>=2.10.1 in ./env/lib/python3.8/site-packages (from mkdocs>=1.1->mkdocs-material==5.2.3) (2.11.2)
+Requirement already satisfied: tornado>=5.0 in ./env/lib/python3.8/site-packages (from mkdocs>=1.1->mkdocs-material==5.2.3) (6.0.4)
+Requirement already satisfied: PyYAML>=3.10 in ./env/lib/python3.8/site-packages (from mkdocs>=1.1->mkdocs-material==5.2.3) (5.3.1)
+Requirement already satisfied: future>=0.16.0 in ./env/lib/python3.8/site-packages (from lunr[languages]==0.5.8->mkdocs>=1.1->mkdocs-material==5.2.3) (0.18.2)
+Requirement already satisfied: six>=1.11.0 in ./env/lib/python3.8/site-packages (from lunr[languages]==0.5.8->mkdocs>=1.1->mkdocs-material==5.2.3) (1.15.0)
+Requirement already satisfied: nltk>=3.2.5 in ./env/lib/python3.8/site-packages (from lunr[languages]==0.5.8->mkdocs>=1.1->mkdocs-material==5.2.3) (3.5)
+Requirement already satisfied: MarkupSafe>=0.23 in ./env/lib/python3.8/site-packages (from Jinja2>=2.10.1->mkdocs>=1.1->mkdocs-material==5.2.3) (1.1.1)
+Requirement already satisfied: joblib in ./env/lib/python3.8/site-packages (from nltk>=3.2.5->lunr[languages]==0.5.8->mkdocs>=1.1->mkdocs-material==5.2.3) (0.15.1)
+Requirement already satisfied: regex in ./env/lib/python3.8/site-packages (from nltk>=3.2.5->lunr[languages]==0.5.8->mkdocs>=1.1->mkdocs-material==5.2.3) (2020.6.8)
+Requirement already satisfied: tqdm in ./env/lib/python3.8/site-packages (from nltk>=3.2.5->lunr[languages]==0.5.8->mkdocs>=1.1->mkdocs-material==5.2.3) (4.46.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: mkdocs-material-extensions==1.0 in ./env/lib/python3.8/site-packages (1.0)
+Requirement already satisfied: mkdocs-material>=5.0.0 in ./env/lib/python3.8/site-packages (from mkdocs-material-extensions==1.0) (5.2.3)
+Requirement already satisfied: markdown>=3.2 in ./env/lib/python3.8/site-packages (from mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (3.2.2)
+Requirement already satisfied: Pygments>=2.4 in ./env/lib/python3.8/site-packages (from mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (2.6.1)
+Requirement already satisfied: pymdown-extensions>=7.0 in ./env/lib/python3.8/site-packages (from mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (7.1)
+Requirement already satisfied: mkdocs>=1.1 in ./env/lib/python3.8/site-packages (from mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (1.1.2)
+Requirement already satisfied: livereload>=2.5.1 in ./env/lib/python3.8/site-packages (from mkdocs>=1.1->mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (2.6.2)
+Requirement already satisfied: tornado>=5.0 in ./env/lib/python3.8/site-packages (from mkdocs>=1.1->mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (6.0.4)
+Requirement already satisfied: click>=3.3 in ./env/lib/python3.8/site-packages (from mkdocs>=1.1->mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (7.1.2)
+Requirement already satisfied: Jinja2>=2.10.1 in ./env/lib/python3.8/site-packages (from mkdocs>=1.1->mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (2.11.2)
+Requirement already satisfied: lunr[languages]==0.5.8 in ./env/lib/python3.8/site-packages (from mkdocs>=1.1->mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (0.5.8)
+Requirement already satisfied: PyYAML>=3.10 in ./env/lib/python3.8/site-packages (from mkdocs>=1.1->mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (5.3.1)
+Requirement already satisfied: future>=0.16.0 in ./env/lib/python3.8/site-packages (from lunr[languages]==0.5.8->mkdocs>=1.1->mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (0.18.2)
+Requirement already satisfied: six>=1.11.0 in ./env/lib/python3.8/site-packages (from lunr[languages]==0.5.8->mkdocs>=1.1->mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (1.15.0)
+Requirement already satisfied: nltk>=3.2.5 in ./env/lib/python3.8/site-packages (from lunr[languages]==0.5.8->mkdocs>=1.1->mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (3.5)
+Requirement already satisfied: MarkupSafe>=0.23 in ./env/lib/python3.8/site-packages (from Jinja2>=2.10.1->mkdocs>=1.1->mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (1.1.1)
+Requirement already satisfied: joblib in ./env/lib/python3.8/site-packages (from nltk>=3.2.5->lunr[languages]==0.5.8->mkdocs>=1.1->mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (0.15.1)
+Requirement already satisfied: regex in ./env/lib/python3.8/site-packages (from nltk>=3.2.5->lunr[languages]==0.5.8->mkdocs>=1.1->mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (2020.6.8)
+Requirement already satisfied: tqdm in ./env/lib/python3.8/site-packages (from nltk>=3.2.5->lunr[languages]==0.5.8->mkdocs>=1.1->mkdocs-material>=5.0.0->mkdocs-material-extensions==1.0) (4.46.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: more-itertools==8.3.0 in ./env/lib/python3.8/site-packages (8.3.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: mypy==0.780 in ./env/lib/python3.8/site-packages (0.780)
+Requirement already satisfied: typed-ast<1.5.0,>=1.4.0 in ./env/lib/python3.8/site-packages (from mypy==0.780) (1.4.1)
+Requirement already satisfied: mypy-extensions<0.5.0,>=0.4.3 in ./env/lib/python3.8/site-packages (from mypy==0.780) (0.4.3)
+Requirement already satisfied: typing-extensions>=3.7.4 in ./env/lib/python3.8/site-packages (from mypy==0.780) (3.7.4.2)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: mypy-extensions==0.4.3 in ./env/lib/python3.8/site-packages (0.4.3)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: nltk==3.5 in ./env/lib/python3.8/site-packages (3.5)
+Requirement already satisfied: click in ./env/lib/python3.8/site-packages (from nltk==3.5) (7.1.2)
+Requirement already satisfied: joblib in ./env/lib/python3.8/site-packages (from nltk==3.5) (0.15.1)
+Requirement already satisfied: regex in ./env/lib/python3.8/site-packages (from nltk==3.5) (2020.6.8)
+Requirement already satisfied: tqdm in ./env/lib/python3.8/site-packages (from nltk==3.5) (4.46.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: orjson==3.0.2 in ./env/lib/python3.8/site-packages (3.0.2)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: packaging==20.4 in ./env/lib/python3.8/site-packages (20.4)
+Requirement already satisfied: pyparsing>=2.0.2 in ./env/lib/python3.8/site-packages (from packaging==20.4) (2.4.7)
+Requirement already satisfied: six in ./env/lib/python3.8/site-packages (from packaging==20.4) (1.15.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: passlib==1.7.2 in ./env/lib/python3.8/site-packages (1.7.2)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pathspec==0.8.0 in ./env/lib/python3.8/site-packages (0.8.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: peewee==3.13.3 in ./env/lib/python3.8/site-packages (3.13.3)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pluggy==0.13.1 in ./env/lib/python3.8/site-packages (0.13.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: promise==2.3 in ./env/lib/python3.8/site-packages (2.3)
+Requirement already satisfied: six in ./env/lib/python3.8/site-packages (from promise==2.3) (1.15.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: py==1.8.1 in ./env/lib/python3.8/site-packages (1.8.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pycodestyle==2.6.0 in ./env/lib/python3.8/site-packages (2.6.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pycparser==2.20 in ./env/lib/python3.8/site-packages (2.20)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pydantic==1.5.1 in ./env/lib/python3.8/site-packages (1.5.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pyflakes==2.2.0 in ./env/lib/python3.8/site-packages (2.2.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: Pygments==2.6.1 in ./env/lib/python3.8/site-packages (2.6.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: PyJWT==1.7.1 in ./env/lib/python3.8/site-packages (1.7.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pymdown-extensions==7.1 in ./env/lib/python3.8/site-packages (7.1)
+Requirement already satisfied: Markdown>=3.2 in ./env/lib/python3.8/site-packages (from pymdown-extensions==7.1) (3.2.2)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pyparsing==2.4.7 in ./env/lib/python3.8/site-packages (2.4.7)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pytest==5.4.3 in ./env/lib/python3.8/site-packages (5.4.3)
+Requirement already satisfied: packaging in ./env/lib/python3.8/site-packages (from pytest==5.4.3) (20.4)
+Requirement already satisfied: more-itertools>=4.0.0 in ./env/lib/python3.8/site-packages (from pytest==5.4.3) (8.3.0)
+Requirement already satisfied: py>=1.5.0 in ./env/lib/python3.8/site-packages (from pytest==5.4.3) (1.8.1)
+Requirement already satisfied: pluggy<1.0,>=0.12 in ./env/lib/python3.8/site-packages (from pytest==5.4.3) (0.13.1)
+Requirement already satisfied: attrs>=17.4.0 in ./env/lib/python3.8/site-packages (from pytest==5.4.3) (19.3.0)
+Requirement already satisfied: wcwidth in ./env/lib/python3.8/site-packages (from pytest==5.4.3) (0.2.4)
+Requirement already satisfied: six in ./env/lib/python3.8/site-packages (from packaging->pytest==5.4.3) (1.15.0)
+Requirement already satisfied: pyparsing>=2.0.2 in ./env/lib/python3.8/site-packages (from packaging->pytest==5.4.3) (2.4.7)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pytest-cov==2.9.0 in ./env/lib/python3.8/site-packages (2.9.0)
+Requirement already satisfied: coverage>=4.4 in ./env/lib/python3.8/site-packages (from pytest-cov==2.9.0) (5.1)
+Requirement already satisfied: pytest>=3.6 in ./env/lib/python3.8/site-packages (from pytest-cov==2.9.0) (5.4.3)
+Requirement already satisfied: wcwidth in ./env/lib/python3.8/site-packages (from pytest>=3.6->pytest-cov==2.9.0) (0.2.4)
+Requirement already satisfied: py>=1.5.0 in ./env/lib/python3.8/site-packages (from pytest>=3.6->pytest-cov==2.9.0) (1.8.1)
+Requirement already satisfied: more-itertools>=4.0.0 in ./env/lib/python3.8/site-packages (from pytest>=3.6->pytest-cov==2.9.0) (8.3.0)
+Requirement already satisfied: pluggy<1.0,>=0.12 in ./env/lib/python3.8/site-packages (from pytest>=3.6->pytest-cov==2.9.0) (0.13.1)
+Requirement already satisfied: packaging in ./env/lib/python3.8/site-packages (from pytest>=3.6->pytest-cov==2.9.0) (20.4)
+Requirement already satisfied: attrs>=17.4.0 in ./env/lib/python3.8/site-packages (from pytest>=3.6->pytest-cov==2.9.0) (19.3.0)
+Requirement already satisfied: pyparsing>=2.0.2 in ./env/lib/python3.8/site-packages (from packaging->pytest>=3.6->pytest-cov==2.9.0) (2.4.7)
+Requirement already satisfied: six in ./env/lib/python3.8/site-packages (from packaging->pytest>=3.6->pytest-cov==2.9.0) (1.15.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: python-multipart==0.0.5 in ./env/lib/python3.8/site-packages (0.0.5)
+Requirement already satisfied: six>=1.4.0 in ./env/lib/python3.8/site-packages (from python-multipart==0.0.5) (1.15.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pytoml==0.1.21 in ./env/lib/python3.8/site-packages (0.1.21)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: PyYAML==5.3.1 in ./env/lib/python3.8/site-packages (5.3.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: regex==2020.6.8 in ./env/lib/python3.8/site-packages (2020.6.8)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: requests==2.23.0 in ./env/lib/python3.8/site-packages (2.23.0)
+Requirement already satisfied: urllib3!=1.25.0,!=1.25.1,<1.26,>=1.21.1 in ./env/lib/python3.8/site-packages (from requests==2.23.0) (1.25.9)
+Requirement already satisfied: chardet<4,>=3.0.2 in ./env/lib/python3.8/site-packages (from requests==2.23.0) (3.0.4)
+Requirement already satisfied: idna<3,>=2.5 in ./env/lib/python3.8/site-packages (from requests==2.23.0) (2.9)
+Requirement already satisfied: certifi>=2017.4.17 in ./env/lib/python3.8/site-packages (from requests==2.23.0) (2020.4.5.2)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: Rx==1.6.1 in ./env/lib/python3.8/site-packages (1.6.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: shellingham==1.3.2 in ./env/lib/python3.8/site-packages (1.3.2)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: six==1.15.0 in ./env/lib/python3.8/site-packages (1.15.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: SQLAlchemy==1.3.17 in ./env/lib/python3.8/site-packages (1.3.17)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: starlette==0.13.2 in ./env/lib/python3.8/site-packages (0.13.2)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: toml==0.10.1 in ./env/lib/python3.8/site-packages (0.10.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: tornado==6.0.4 in ./env/lib/python3.8/site-packages (6.0.4)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: tqdm==4.46.1 in ./env/lib/python3.8/site-packages (4.46.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: typed-ast==1.4.1 in ./env/lib/python3.8/site-packages (1.4.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: typer==0.2.1 in ./env/lib/python3.8/site-packages (0.2.1)
+Requirement already satisfied: click<7.2.0,>=7.1.1 in ./env/lib/python3.8/site-packages (from typer==0.2.1) (7.1.2)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: typer-cli==0.0.9 in ./env/lib/python3.8/site-packages (0.0.9)
+Requirement already satisfied: colorama<0.5.0,>=0.4.3 in ./env/lib/python3.8/site-packages (from typer-cli==0.0.9) (0.4.3)
+Requirement already satisfied: importlib_metadata<2.0,>=1.5 in ./env/lib/python3.8/site-packages (from typer-cli==0.0.9) (1.6.1)
+Requirement already satisfied: typer<0.3.0,>=0.2.1 in ./env/lib/python3.8/site-packages (from typer-cli==0.0.9) (0.2.1)
+Requirement already satisfied: shellingham<2.0.0,>=1.3.2 in ./env/lib/python3.8/site-packages (from typer-cli==0.0.9) (1.3.2)
+Requirement already satisfied: zipp>=0.5 in ./env/lib/python3.8/site-packages (from importlib_metadata<2.0,>=1.5->typer-cli==0.0.9) (3.1.0)
+Requirement already satisfied: click<7.2.0,>=7.1.1 in ./env/lib/python3.8/site-packages (from typer<0.3.0,>=0.2.1->typer-cli==0.0.9) (7.1.2)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: typing-extensions==3.7.4.2 in ./env/lib/python3.8/site-packages (3.7.4.2)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: ujson==3.0.0 in ./env/lib/python3.8/site-packages (3.0.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: urllib3==1.25.9 in ./env/lib/python3.8/site-packages (1.25.9)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: uvicorn==0.11.5 in ./env/lib/python3.8/site-packages (0.11.5)
+Requirement already satisfied: uvloop>=0.14.0 in ./env/lib/python3.8/site-packages (from uvicorn==0.11.5) (0.22.1)
+Requirement already satisfied: httptools==0.1.* in ./env/lib/python3.8/site-packages (from uvicorn==0.11.5) (0.1.2)
+Requirement already satisfied: h11<0.10,>=0.8 in ./env/lib/python3.8/site-packages (from uvicorn==0.11.5) (0.9.0)
+Requirement already satisfied: websockets==8.* in ./env/lib/python3.8/site-packages (from uvicorn==0.11.5) (8.1)
+Requirement already satisfied: click==7.* in ./env/lib/python3.8/site-packages (from uvicorn==0.11.5) (7.1.2)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: wcwidth==0.2.4 in ./env/lib/python3.8/site-packages (0.2.4)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: websockets==8.1 in ./env/lib/python3.8/site-packages (8.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: Werkzeug==1.0.1 in ./env/lib/python3.8/site-packages (1.0.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: zipp==3.1.0 in ./env/lib/python3.8/site-packages (3.1.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+
+EXIT_CODE=0

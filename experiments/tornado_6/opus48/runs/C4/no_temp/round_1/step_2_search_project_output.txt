@@ -1,0 +1,19 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./maint/test/appengine/py27/tornado/ioloop.py:187:    # In Python 3, _ioloop_for_asyncio maps from asyncio loops to IOLoops.
+./maint/test/appengine/py27/tornado/ioloop.py:188:    _ioloop_for_asyncio = weakref.WeakKeyDictionary()
+./maint/test/appengine/py27/tornado/ioloop.py:289:                return IOLoop._ioloop_for_asyncio[loop]
+./maint/test/appengine/py27/tornado/platform/asyncio.py:41:        IOLoop._ioloop_for_asyncio[asyncio_loop] = self
+./maint/test/appengine/py27/tornado/test/asyncio_test.py:140:        orig_count = len(IOLoop._ioloop_for_asyncio)
+./maint/test/appengine/py27/tornado/test/asyncio_test.py:145:        new_count = len(IOLoop._ioloop_for_asyncio) - orig_count
+./maint/test/appengine/py27/tornado/test/asyncio_test.py:149:        orig_count = len(IOLoop._ioloop_for_asyncio)
+./maint/test/appengine/py27/tornado/test/asyncio_test.py:157:        new_count = len(IOLoop._ioloop_for_asyncio) - orig_count
+./tornado/ioloop.py:187:    # In Python 3, _ioloop_for_asyncio maps from asyncio loops to IOLoops.
+./tornado/ioloop.py:188:    _ioloop_for_asyncio = weakref.WeakKeyDictionary()
+./tornado/ioloop.py:289:                return IOLoop._ioloop_for_asyncio[loop]
+./tornado/platform/asyncio.py:41:        IOLoop._ioloop_for_asyncio[asyncio_loop] = self
+./tornado/test/asyncio_test.py:140:        orig_count = len(IOLoop._ioloop_for_asyncio)
+./tornado/test/asyncio_test.py:145:        new_count = len(IOLoop._ioloop_for_asyncio) - orig_count
+./tornado/test/asyncio_test.py:149:        orig_count = len(IOLoop._ioloop_for_asyncio)
+./tornado/test/asyncio_test.py:157:        new_count = len(IOLoop._ioloop_for_asyncio) - orig_count
+
+EXIT_CODE=0

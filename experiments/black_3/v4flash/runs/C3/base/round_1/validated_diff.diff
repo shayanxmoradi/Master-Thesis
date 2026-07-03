@@ -1,0 +1,40 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/black.py b/black.py
+index d9348a3..6ae6baf 100644
+--- a/black.py
++++ b/black.py
+@@ -251,9 +251,8 @@ def read_pyproject_toml(
+     try:
+         config = parse_pyproject_toml(value)
+     except (toml.TomlDecodeError, OSError) as e:
+-        raise click.FileError(
+-            filename=value, hint=f"Error reading configuration file: {e}"
+-        )
++        click.secho(f"Error: Could not open file {value}: Error reading configuration file: {e}", err=True, fg="red")
++        ctx.exit(2)
+ 
+     if not config:
+         return None
+diff --git a/tests/test_black.py b/tests/test_black.py
+index acbaade..7a4a3bb 100644
+--- a/tests/test_black.py
++++ b/tests/test_black.py
+@@ -1645,6 +1645,16 @@ class BlackTestCase(unittest.TestCase):
+                 raise result.exception
+             self.assertEqual(result.exit_code, 0)
+ 
++    def test_invalid_config_return_code(self) -> None:
++        tmp_file = Path(black.dump_to_file())
++        try:
++            tmp_config = Path(black.dump_to_file())
++            tmp_config.unlink()
++            args = ["--config", str(tmp_config), str(tmp_file)]
++            self.invokeBlack(args, exit_code=2, ignore_config=False)
++        finally:
++            tmp_file.unlink()
++
+ 
+ class BlackDTestCase(AioHTTPTestCase):
+     async def get_application(self) -> web.Application:
+
+EXIT_CODE=0

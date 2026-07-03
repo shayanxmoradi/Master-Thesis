@@ -1,0 +1,178 @@
+CASE_ID=validation_pipeline_youtubedl1_gpt51_simple_v1
+CONDITION=C0
+TEMPERATURE_LABEL=base
+ROUND=1
+MODEL_REQUESTED=gpt-5.1
+VALIDATION_DIR=/home/workspace/validation_pipeline_youtubedl1_gpt51_simple_v1_gpt51_C0_base_r1/project
+PATCH_ORIGINAL=validation_pipeline_youtubedl1_gpt51_simple_v1_C0_base_round1_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "youtube_dl/utils.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 2,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "read_or_match_failed:youtube_dl/utils.py:TypeError",
+      "no_anchor_match:youtube_dl/utils.py:@@ -219,7 +219,15 @@ def write_json_file(obj, fn):",
+      "read_or_match_failed:youtube_dl/utils.py:TypeError",
+      "no_anchor_match:youtube_dl/utils.py:@@ -231,10 +239,13 @@ def write_json_file(obj, fn):"
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+index 3cb6a26..4afd802 100644
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -219,7 +219,15 @@ def write_json_file(obj, fn):
+             'encoding': 'utf-8',
+         })
+ 
+-    tf = tempfile.NamedTemporaryFile(**compat_kwargs(args))
++    # On Windows, NamedTemporaryFile cannot be reopened if delete=False and
++    # the handle is still open. Use mkstemp instead for better compatibility.
++    if sys.platform == 'win32':
++        fd, tempname = tempfile.mkstemp(
++            suffix=args.get('suffix'),
++            prefix=args.get('prefix'),
++            dir=args.get('dir'))
++        os.close(fd)
++        tf = open(tempname, args.get('mode'), encoding=args.get('encoding') if 'encoding' in args else None)
+ 
+     try:
+         with tf:
+@@ -231,7 +239,12 @@ def write_json_file(obj, fn):
+                 os.unlink(fn)
+             except OSError:
+                 pass
+-        os.rename(tf.name, fn)
++        # tf may be a file object (when using mkstemp) or a NamedTemporaryFile
++        tmp_name = tf.name if hasattr(tf, 'name') else tempname
++        os.rename(tmp_name, fn)
+     except Exception:
+         try:
+-            os.remove(tf.name)
++            tmp_name = tf.name if hasattr(tf, 'name') else tempname
++            os.remove(tmp_name)
+         except OSError:
+             pass
+         raise
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -219,7 +219,15 @@ def write_json_file(obj, fn):
+             'encoding': 'utf-8',
+         })
+
+-    tf = tempfile.NamedTemporaryFile(**compat_kwargs(args))
++    # On Windows, NamedTemporaryFile cannot be reopened if delete=False and
++    # the handle is still open. Use mkstemp instead for better compatibility.
++    if sys.platform == 'win32':
++        fd, tempname = tempfile.mkstemp(
++            suffix=args.get('suffix'),
++            prefix=args.get('prefix'),
++            dir=args.get('dir'))
++        os.close(fd)
++        tf = open(tempname, args.get('mode'), encoding=args.get('encoding') if 'encoding' in args else None)
+
+     try:
+         with tf:
+@@ -231,10 +239,13 @@ def write_json_file(obj, fn):
+                 os.unlink(fn)
+             except OSError:
+                 pass
+-        os.rename(tf.name, fn)
++        # tf may be a file object (when using mkstemp) or a NamedTemporaryFile
++        tmp_name = tf.name if hasattr(tf, 'name') else tempname
++        os.rename(tmp_name, fn)
+     except Exception:
+         try:
+-            os.remove(tf.name)
++            tmp_name = tf.name if hasattr(tf, 'name') else tempname
++            os.remove(tmp_name)
+         except OSError:
+             pass
+         raise
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+/home/workspace/validation_pipeline_youtubedl1_gpt51_simple_v1_gpt51_C0_base_r1/project/youtube_dl/extractor/pandatv.py:39: SyntaxWarning: "is not" with a literal. Did you mean "!="?
+  if error_code is not 0:
+Traceback (most recent call last):
+  File "/tmp/test_youtubedl1_selected.py", line 9, in <module>
+    assert match_str("is_live", info_false) is False
+AssertionError
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+/home/workspace/validation_pipeline_youtubedl1_gpt51_simple_v1_gpt51_C0_base_r1/project/youtube_dl/extractor/pandatv.py:39: SyntaxWarning: "is not" with a literal. Did you mean "!="?
+  if error_code is not 0:
+Traceback (most recent call last):
+  File "/tmp/test_youtubedl1_selected.py", line 9, in <module>
+    assert match_str("is_live", info_false) is False
+AssertionError
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+/home/workspace/validation_pipeline_youtubedl1_gpt51_simple_v1_gpt51_C0_base_r1/project/youtube_dl/extractor/pandatv.py:39: SyntaxWarning: "is not" with a literal. Did you mean "!="?
+  if error_code is not 0:
+Traceback (most recent call last):
+  File "/tmp/test_youtubedl1_selected.py", line 9, in <module>
+    assert match_str("is_live", info_false) is False
+AssertionError
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+EXIT_CODE=0
+
+----- AFTER_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+/home/workspace/validation_pipeline_youtubedl1_gpt51_simple_v1_gpt51_C0_base_r1/project/youtube_dl/extractor/pandatv.py:39: SyntaxWarning: "is not" with a literal. Did you mean "!="?
+  if error_code is not 0:
+Traceback (most recent call last):
+  File "/tmp/test_youtubedl1_selected.py", line 9, in <module>
+    assert match_str("is_live", info_false) is False
+AssertionError
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+/home/workspace/validation_pipeline_youtubedl1_gpt51_simple_v1_gpt51_C0_base_r1/project/youtube_dl/extractor/pandatv.py:39: SyntaxWarning: "is not" with a literal. Did you mean "!="?
+  if error_code is not 0:
+Traceback (most recent call last):
+  File "/tmp/test_youtubedl1_selected.py", line 9, in <module>
+    assert match_str("is_live", info_false) is False
+AssertionError
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+/home/workspace/validation_pipeline_youtubedl1_gpt51_simple_v1_gpt51_C0_base_r1/project/youtube_dl/extractor/pandatv.py:39: SyntaxWarning: "is not" with a literal. Did you mean "!="?
+  if error_code is not 0:
+Traceback (most recent call last):
+  File "/tmp/test_youtubedl1_selected.py", line 9, in <module>
+    assert match_str("is_live", info_false) is False
+AssertionError
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+APPLY_MODE=default
+APPLY_EXIT_CODE=0
+VALIDATION_STATUS=failed
+FAILURE_TYPE=failed_tests
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

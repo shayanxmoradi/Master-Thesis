@@ -1,0 +1,84 @@
+{
+  "count": 13,
+  "items": [
+    {
+      "type": "many_arguments",
+      "line": 1579,
+      "name": "websocket_connect",
+      "value": 9,
+      "limit": 6
+    },
+    {
+      "type": "long_function",
+      "line": 1124,
+      "name": "_receive_frame",
+      "value": 82,
+      "limit": 80
+    },
+    {
+      "type": "many_branches",
+      "line": 1124,
+      "name": "_receive_frame",
+      "value": 21,
+      "limit": 12
+    },
+    {
+      "type": "many_returns",
+      "line": 1207,
+      "name": "_handle_message",
+      "value": 7,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 1207,
+      "name": "_handle_message",
+      "value": 15,
+      "limit": 12
+    },
+    {
+      "type": "many_arguments",
+      "line": 1358,
+      "name": "__init__",
+      "value": 8,
+      "limit": 6
+    },
+    {
+      "type": "broad_except",
+      "line": 650,
+      "detail": "Exception"
+    },
+    {
+      "type": "broad_except",
+      "line": 955,
+      "detail": "Exception"
+    },
+    {
+      "type": "todo_fixme",
+      "line": 399,
+      "detail": "# TODO: Add wbits option."
+    },
+    {
+      "type": "todo_fixme",
+      "line": 595,
+      "detail": "# TODO: for uncaught exceptions after the handshake,"
+    },
+    {
+      "type": "todo_fixme",
+      "line": 925,
+      "detail": "# TODO: negotiate parameters if compression_options"
+    },
+    {
+      "type": "todo_fixme",
+      "line": 1017,
+      "detail": "# TODO: handle invalid parameters gracefully"
+    },
+    {
+      "type": "todo_fixme",
+      "line": 1398,
+      "detail": "# TODO: set server parameters for deflate extension"
+    }
+  ]
+}
+
+EXIT_CODE=0

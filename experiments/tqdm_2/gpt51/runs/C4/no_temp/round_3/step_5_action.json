@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/tqdm/std.py b/tqdm/std.py\n--- a/tqdm/std.py\n+++ b/tqdm/std.py\n@@ -1,4 +1,4 @@\n-/root/.bashrc: line 1: unexpected EOF while looking for matching `\"'\n+\"\"\"\n Customisable progressbar decorator for iterators.\n Includes a default (x)range iterator printing to stderr.\n \n@@ -69,10 +69,11 @@\n         self.locks = [lk for lk in [cls.mp_lock, cls.th_lock] if lk is not None]\n \n     def acquire(self, *a, **k):\n         for lock in self.locks:\n             lock.acquire(*a, **k)\n \n     def release(self):\n-        for lock \n+        # Release in inverse order of acquisition\n+        for lock in self.locks[::-1]:\n+            lock.release()\n@@\n class Bar(object):\n@@\n     @staticmethod\n     def format_meter(n, total, elapsed, ncols=None, prefix='', ascii=False,\n                      unit='it', unit_scale=False, rate=None, bar_format=None,\n                      postfix=None, unit_divisor=1000, **extra_kwargs):\n@@\n-        # sanity check: total\n-        if total and n >= (total + 0.5):  # allow float imprecision (#849)\n+        # sanity check: total\n+        # NOTE: ``total`` may be ``0`` (a valid value but falsey). We must\n+        # explicitly check for ``None`` rather than relying on truthiness.\n+        if total is not None and n >= (total + 0.5):  # allow float imprecision (#849)\n             total = None\n"
+  }
+}

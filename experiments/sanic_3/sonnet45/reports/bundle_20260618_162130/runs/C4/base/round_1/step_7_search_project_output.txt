@@ -1,0 +1,4 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./sanic/app.py:864:        if netloc is None and external:
+
+EXIT_CODE=0

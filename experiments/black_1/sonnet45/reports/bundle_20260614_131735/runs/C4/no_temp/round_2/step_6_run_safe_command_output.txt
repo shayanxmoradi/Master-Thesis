@@ -1,0 +1,12 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+5:from concurrent.futures import Executor, ProcessPoolExecutor
+301:    except (toml.TomlDecodeError, OSError) as e:
+557:        reformat_many(
+612:def reformat_many(
+615:    """Reformat multiple files using a ProcessPoolExecutor."""
+621:    executor = ProcessPoolExecutor(max_workers=worker_count)
+650:    (Use ProcessPoolExecutors for actual parallelism.)
+5721:        except OSError as e:
+6316:    except OSError:
+
+EXIT_CODE=0

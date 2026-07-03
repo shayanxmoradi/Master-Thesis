@@ -1,0 +1,15 @@
+--- a/sanic/log.py
++++ b/sanic/log.py
+@@ -8,6 +8,12 @@
+     disable_existing_loggers=False,
+     loggers={
+         "root": {"level": "INFO", "handlers": ["console"]},
++        "sanic.root": {
++            "level": "INFO",
++            "handlers": ["console"],
++            "propagate": True,
++            "qualname": "sanic.root",
++        },
+         "sanic.error": {
+             "level": "INFO",
+             "handlers": ["error_console"],

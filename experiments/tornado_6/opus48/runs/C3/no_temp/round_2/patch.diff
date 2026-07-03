@@ -1,0 +1,11 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -286,6 +286,7 @@ class IOLoop(Configurable):
+             IOLoop._ioloop_for_asyncio[asyncio_loop] = self
+         super(IOLoop, self).initialize(**kwargs)
+         try:
++            self._cleared = False
+             self._setup_logging()
+         except (AttributeError, TypeError):
+             pass

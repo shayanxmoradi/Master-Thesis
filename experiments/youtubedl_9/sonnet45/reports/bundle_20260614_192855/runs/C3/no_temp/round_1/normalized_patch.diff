@@ -1,0 +1,20 @@
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -1003,7 +1003,7 @@ class YoutubeDL(object):
+                 if format_spec in ('-1', 'all'):
+                     def selector_function(formats):
+                         for f in formats:
+-                            yield f
++                            yield f
+                 elif format_spec == 'best':
+                     def selector_function(formats):
+                         if formats:
+@@ -1138,6 +1138,6 @@ class YoutubeDL(object):
+         def _build_format_selector(tokens):
+             def syntax_error(note, start):
+                 message = (
+-                    'Invalid format specification: '
++                    'Invalid format specification: '
+                     '{0}\n\t{1}\n\t{2}^'.format(note, format_spec, ' ' * start[1]))
+                 return SyntaxError(message)

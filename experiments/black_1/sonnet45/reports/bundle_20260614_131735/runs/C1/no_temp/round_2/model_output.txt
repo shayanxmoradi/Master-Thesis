@@ -1,0 +1,43 @@
+I need to analyze the buggy black.py file to find the bug. The file appears to be truncated, but I can see there's an incomplete line near the end of the visible portion:
+
+```python
+                chang
+```
+
+This looks like `changed` was truncated. Let me look at the context more carefully.
+
+Looking at the `schedule_formatting` function, after processing done tasks, there should be logic to track changed files and update the cache. The line `chang` appears to be a truncation of `changed = Changed.YES` or similar.
+
+Based on the context of the function, after `else:` block (when task succeeded), the code should be:
+```python
+changed = Changed.YES
+```
+
+And then after the while loop, there should be cache writing logic.
+
+Let me look at what the complete logic should be. In `reformat_one`, when a file is formatted, `changed = Changed.YES`. In `schedule_formatting`, the task returns a bool (whether the file was changed), so:
+
+```python
+else:
+    changed = Changed.YES if task.result() else Changed.NO
+    # then cache handling
+    sources_to_cache.append(src)
+```
+
+Based on the pattern from `reformat_one` and the variable `sources_to_cache`, the fix should complete the truncated `chang` to properly handle the result.
+
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -434,7 +434,9 @@ async def schedule_formatting(
+             elif task.exception():
+                 report.failed(src, str(task.exception()))
+             else:
+-                chang
++                changed = Changed.YES if task.result() else Changed.NO
++                report.done(src, changed)
++                if changed is Changed.YES:
++                    sources_to_cache.append(src)
+         pending = tasks.keys()
+     if cancelled:
+         if sys.version_info >= (3, 8):

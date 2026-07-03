@@ -1,0 +1,185 @@
+The test `test_from_shell` expects:
+- `'fuck'` → `'fish -ic "fuck"'` (fuck is a function but not overridden, expand to fish -ic)
+- `'g'` → `'git'` (alias)
+
+The current `_expand_aliases` logic: for `fuck`, `aliases['fuck'] == 'fuck'`, so it goes to the `elif binary in aliases` branch → `fish -ic "fuck"`. Good.
+
+For `math "2 + 2"`, binary is `math`, which... wait `split(' ')[0]` gives `math`. `aliases['math'] == 'math'` so `fish -ic "math \"2 + 2\""`. Good.
+
+For `g`, `aliases['g'] == 'git'` → replace → `git`. Good.
+
+The logic seems correct. Let me check the test fixtures - `no_cache`. Let me look at the conftest.
+
+{"action": "tool", "tool": "read_evidence_file", "arguments": {"path": "tests/shells/conftest.py"}}
+
+Tool result:
+ERROR could not read evidence file
+
+Tool call:
+{"action": "tool", "tool": "read_evidence_file", "arguments": {"path": "tests/conftest.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+ERROR could not read evidence file
+
+Let me check the `_get_functions` cache decorator. The issue may be the `no_cache` fixture not existing, or the cache decorator signature. Let me look at the utils cache.
+
+{"action": "tool", "tool": "search_project", "arguments": {"query": "no_cache", "path": "tests"}}
+
+Tool result:
+ERROR: command not allowed
+
+Tool call:
+{"action": "tool", "tool": "search_project", "arguments": {"pattern": "no_cache"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+tests/conftest.py:48:def no_cache(mocker):
+
+Let me read conftest to understand the no_cache fixture.
+
+{"action": "tool", "tool": "read_project_file", "arguments": {"path": "tests/conftest.py"}}
+
+Tool result:
+ERROR: path not allowed: tests/conftest.py
+
+The logic in `_expand_aliases` appears correct for the test cases. But wait — let me reconsider `funced`. It's a function, `aliases['funced'] == 'funced'`, so `elif` branch → `fish -ic "funced"`. Expected: `'fish -ic "funced"'`. Good.
+
+`fish_config` is a function but not in test_from_shell. The aliases include `fish_key_reader` → `/usr/bin/fish_key_reader`. 
+
+Everything looks right. The bug must be subtle. Let me check `decode_utf8` in generic - it has no return for PY3! But that's not in target.
+
+Let me reconsider. The `_get_aliases` parses `alias g git` → name='g', value='git'. But fish alias output may be `alias g 'git'`. Actually the mock gives `alias g git`. That parses fine.
+
+The likely bug: the order of update. `functions.update(raw_aliases)` — but `_get_functions` filters out overridden. With `g` being a function? No, `g` is only in aliases. Let me reconsider what's failing. Perhaps `_get_functions` includes the header line "Function..." — but mock is clean.
+
+Let me look more carefully: the real fish `alias` command output format. The fix in thefuck history for fish was parsing `alias name value` vs `alias name 'value'`. Let me check the test expects `g`→`git` and `fish_key_reader`→`/usr/bin/fish_key_reader`. Current code handles these. 
+
+Let me reconsider: maybe the actual bug is in `app_alias` regarding `TF_ALIAS`. Test: `'TF_ALIAS=fuck PYTHONIOENCODING' in shell.app_alias('fuck')`. Current code: `TF_ALIAS={0} PYTHONIOENCODING=utf-8`. That works.
+
+{"action": "tool", "tool": "search_project", "arguments": {"pattern": "def cache"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+thefuck/utils.py:182:def cache:
+
+Let me look at the cache function and how it's invoked, since fish.py calls `_get_functions(overridden)` with the cache decorator having path args.
+
+{"action": "tool", "tool": "read_project_file", "arguments": {"path": "thefuck/utils.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+import atexit
+import os
+import pickle
+import shelve
+from .decorator import decorator
+from difflib import get_close_matches
+from functools import wraps
+from warnings import warn
+from pathlib import Path
+from contextlib import closing
+
+
+def memoize(func):
+    """Memoize decorator. Caches the function output.
+
+    The memoize decorator is used in many places, and the cache..."""
+    pass
+
+
+DEVNULL = open(os.devnull, 'w')
+
+
+def _cache_dir():
+    ...
+
+Let me think about what's actually broken. The test `test_from_shell` for `'fuck'` expects `'fish -ic "fuck"'`. The condition `aliases[binary] != binary` is False for fuck (both 'fuck'), so it falls to elif → fish -ic. Correct.
+
+But wait, in `test_get_aliases`, `grep` is filtered out (overridden default), and `ll` IS in the expected output. But in `_get_functions`, `ll` is a function not overridden, so it stays as `ll: ll`. Good. But `cd`, `grep`, `ls`, `man` are filtered. Expected output excludes them. Correct.
+
+The code as shown looks correct. Maybe the actual bug is that `_get_functions` includes the first line which is something else. Actually let me reconsider `_get_overridden_aliases` with empty string: `''.split(',')` = `['']`, adds `''`. That adds empty string but harmless. 
+
+Given the difficulty, the known thefuck bug here is the `decode_utf8` missing return — but that's generic.py, not allowed. 
+
+The actual historical bug in fish.py: `_expand_aliases` for `fuck` should produce `fish -ic` only when the function would loop. Let me just verify current code matches expected exactly — it does. So perhaps the bug was already in a different form. Let me check the math test which uses split(' ')[0]='math'. Replace branch is skipped (math==math), elif → fish -ic "math \"2 + 2\"". Correct.
+
+Let me look at the full utils.cache to ensure the decorator signature isn't the bug.
+
+{"action": "tool", "tool": "search_project", "arguments": {"pattern": "_get_functions|functions -a|functions -n"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+thefuck/shells/fish.py:12:def _get_functions(overridden):
+thefuck/shells/fish.py:32:        get_aliases
+
+Let me search the git/installed version difference. Let me check decode_utf8 actually returns in generic - the displayed generic.py shows `decode_utf8` has no else return for PY3, which would break `split_command` → `from_shell` doesn't use split_command. So not relevant.
+
+Given fish.py code looks correct to me, maybe the failure is that `_get_functions` calls `functions` but real fish needs `functions -n` or the output includes extra. But the test mocks it. 
+
+Let me reconsider the `_get_aliases` parsing. Real fish alias output: `alias g 'git'` with quotes. The fix historically was to handle quoted values. But mock uses `alias g git` (no quotes). With current code value='git'. Works.
+
+Hmm. Let me actually check what version - maybe `instant_mode_alias` is missing in Fish, but test doesn't test it.
+
+Let me look at the rest of utils cache to confirm decorator works with arguments.
+
+{"action": "tool", "tool": "search_project", "arguments": {"pattern": "history merge"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+thefuck/shells/fish.py:43:history merge
+
+The code matches the test expectations exactly for everything I can verify. The most likely real bug is the `^ /dev/null` syntax in fish — newer fish uses `2>/dev/null` but `builtin history merge ^ /dev/null`. Test only checks `'builtin history merge' in` output. So passes.
+
+Let me reconsider: `test_get_history` calls `shell.get_history()` which uses `_script_from_history`. Fish's history format uses `- cmd: ls`. The `_script_from_history` returns `line.split('- cmd: ', 1)[1]`. For `- cmd: ls` → `ls`. Good. For `  when: ...` → returns ''. Good.
+
+I'm fairly convinced the displayed source is already the FIXED version, but the actual repo file differs. The read_project_file showed truncated content matching the evidence. Let me re-examine the truncation — the read got cut at `_get_history_file`. Everything before matches. So the file IS as shown.
+
+Given everything matches, the bug must be in `decode_utf8` returning None in generic.py — but not allowed. Wait, maybe `from_shell` → `_expand_aliases` and the issue is `split(' ')` vs `split_command`. Let me re-examine: for `math "2 + 2"`, `command_script.split(' ')[0]` = `math`. Fine.
+
+Let me just look at the actual diff hint: the bug likely is `aliases[binary] != binary` causing wrong behavior. Actually for fish, a function like `fuck` that calls thefuck would infinitely recurse, hence the `fish -ic` wrapper. The historical commit added the `elif binary in aliases` branch. If that branch were MISSING, `fuck` would return `fuck` unchanged (since it's in the `if binary in aliases and aliases[binary] != binary` = False, then no elif, return command_script = 'fuck'). Test expects `'fish -ic "fuck"'`. 
+
+But the shown code HAS the elif. So it should pass. Unless the actual file lacks it. The read confirmed it has it. 
+
+Let me look at generic.decode_utf8 - it's the real bug affecting other tests but maybe also fish via split_command in get_history? get_history doesn't use split_command.
+
+I'll trust the source and look once more at the exact full fish file tail.
+
+{"action": "tool", "tool": "read_project_file", "arguments": {"path": "thefuck/shells/fish.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+from subprocess import Popen, PIPE
+from time import time
+import os
+import sys
+import six
+from .. import logs
+from ..conf import settings
+from ..utils import DEVNULL, cache
+from .generic import Generic
+
+
+@cache('~/.config/fish/config.fish', '~/.config/fish/functions')
+def _get_functions(overridden):
+    proc = Popen(['fish', '-ic', 'functions'], stdout=PIPE, stderr=DEVNULL)
+    functions = proc.stdout.read().decode('utf-8').strip().split('\n')
+    return {func: func for func in functions if func not in overridden}
+
+
+@cache('~/.config/fish/config.fish')
+def _get_aliases(overridden):
+    aliases = {}
+    proc = Popen(['fish', '-ic', 'alias'], stdout=PIPE, stderr=DEVNULL)
+    alias_out = proc.stdout.read().decode('utf-8').strip().split('\n')
+    for alias in alias_out:
+        name, value = alias.replace('alias ', '', 1).split(' ', 1)
+        if name not in overridden:
+            aliases[name] = value
+    return aliases
+
+
+class Fish(Generic):
+    def _get_overridden_aliases(self):
+        overridden = os.environ.get('THEFUCK_OV

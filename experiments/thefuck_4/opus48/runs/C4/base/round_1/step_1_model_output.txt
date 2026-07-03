@@ -1,0 +1,13 @@
+Looking at the test, the expected functions exclude `cd`, `grep`, `man`, `ls` (the overridden ones). The test `test_get_aliases` expects functions like `fish_config`, `fuck`, etc., but NOT `cd`, `grep`, `history`... wait, `history` is there.
+
+The `_get_functions` returns all functions including overridden ones since the cache fixture is `no_cache`. Looking at the Popen output - it returns `cd\nfish_config\nfuck\n...`. The expected dict excludes `cd`, `grep`, `ls`, `man`, `ll` is there but `ll` is in expected... 
+
+Expected has: fish_config, fuck, funced, funcsave, history, ll, math, popd, pushd, ruby. Missing from Popen output: cd, grep, ls, man (the overridden defaults). So `_get_functions` filtering by overridden works.
+
+But there's an issue: the functions list parsing. The `functions` command output is fine. Let me check the `_get_aliases` — alias parsing seems fine.
+
+Let me run the test to see the actual failure.
+
+```json
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cd /tmp && python -c \"print('check')\""}}
+```

@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py\n--- a/youtube_dl/utils.py\n+++ b/youtube_dl/utils.py\n@@ -2564,7 +2564,7 @@\n     UNARY_OPERATORS = {\n-        '': lambda v: v is not None,\n-        '!': lambda v: v is None,\n+        '': lambda v: bool(v),\n+        '!': lambda v: not v,\n     }"
+  }
+}

@@ -1,0 +1,22 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -283,6 +283,9 @@
+             try:
+                 loop = asyncio.get_event_loop()
+             except (RuntimeError, AssertionError):
+                 if not instance:
+                     return None
+                 raise
++            for closed_loop in [l for l in IOLoop._ioloop_for_asyncio
++                                if l.is_closed()]:
++                del IOLoop._ioloop_for_asyncio[closed_loop]
+             try:
+                 return IOLoop._ioloop_for_asyncio[loop]
+             except KeyError:
+                 if instance:
+                     from tornado.platform.asyncio import AsyncIOMainLoop
+                     current = AsyncIOMainLoop(make_current=True)
+                 else:
+                     current = None
+         return current

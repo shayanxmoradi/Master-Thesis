@@ -1,0 +1,22 @@
+The previous patch attempted to address potential mutability issues by converting `LOGGING_CONFIG_DEFAULTS` into a callable that returns a deep copy. However, this approach caused a `TypeError` because the tests expected `LOGGING_CONFIG_DEFAULTS` to be a dictionary, not a function. The validation feedback showed a `KeyError: 'sanic.root'` at the line `modified_config['loggers']['sanic.root']['level'] = 'DEBUG'` in `tests/test_logging.py`.
+
+Upon closer inspection of `sanic/log.py`, the `LOGGING_CONFIG_DEFAULTS['loggers']` dictionary contains a key `"root"` but *not* a key `"sanic.root"`. The `logger` variable in `sanic/log.py` is initialized with `logging.getLogger("sanic.root")`, and the failing test explicitly attempts to configure the `"sanic.root"` logger. This indicates a mismatch between the intended logger (`"sanic.root"`) and the configuration provided in `LOGGING_CONFIG_DEFAULTS` (which configures the generic `root` logger).
+
+The most direct fix for the `KeyError: 'sanic.root'` is to update `LOGGING_CONFIG_DEFAULTS` to explicitly define the `"sanic.root"` logger, aligning it with how the logger is obtained and configured in the application and tests. By changing the key `"root"` to `"sanic.root"` within the `loggers` dictionary, the configuration will correctly apply to the `sanic.root` logger, resolving the `KeyError`.
+
+This fix addresses the immediate `KeyError` reported by the test failure.
+
+```diff
+--- a/sanic/log.py
++++ b/sanic/log.py
+@@ -9,7 +9,7 @@
+     version=1,
+     disable_existing_loggers=False,
+     loggers={
+-        "root": {"level": "INFO", "handlers": ["console"]},
++        "sanic.root": {"level": "INFO", "handlers": ["console"]},
+         "sanic.error": {
+             "level": "INFO",
+             "handlers": ["error_console"],
+
+```

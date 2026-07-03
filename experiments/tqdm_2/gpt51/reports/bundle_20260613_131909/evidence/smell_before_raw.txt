@@ -1,0 +1,105 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+{
+  "count": 15,
+  "items": [
+    {
+      "type": "long_function",
+      "line": 311,
+      "name": "format_meter",
+      "value": 201,
+      "limit": 80
+    },
+    {
+      "type": "many_arguments",
+      "line": 311,
+      "name": "format_meter",
+      "value": 12,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 311,
+      "name": "format_meter",
+      "value": 30,
+      "limit": 12
+    },
+    {
+      "type": "long_function",
+      "line": 623,
+      "name": "pandas",
+      "value": 162,
+      "limit": 80
+    },
+    {
+      "type": "many_branches",
+      "line": 623,
+      "name": "pandas",
+      "value": 29,
+      "limit": 12
+    },
+    {
+      "type": "long_function",
+      "line": 786,
+      "name": "__init__",
+      "value": 248,
+      "limit": 80
+    },
+    {
+      "type": "many_arguments",
+      "line": 786,
+      "name": "__init__",
+      "value": 24,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 786,
+      "name": "__init__",
+      "value": 37,
+      "limit": 12
+    },
+    {
+      "type": "long_function",
+      "line": 1076,
+      "name": "__iter__",
+      "value": 84,
+      "limit": 80
+    },
+    {
+      "type": "many_branches",
+      "line": 1076,
+      "name": "__iter__",
+      "value": 15,
+      "limit": 12
+    },
+    {
+      "type": "many_branches",
+      "line": 1161,
+      "name": "update",
+      "value": 13,
+      "limit": 12
+    },
+    {
+      "type": "broad_except",
+      "line": 527,
+      "detail": "Exception"
+    },
+    {
+      "type": "todo_fixme",
+      "line": 562,
+      "detail": "# TODO: check this doesn't overwrite another fixed bar"
+    },
+    {
+      "type": "todo_fixme",
+      "line": 661,
+      "detail": "except ImportError:  # TODO: pandas>0.25.2"
+    },
+    {
+      "type": "todo_fixme",
+      "line": 1400,
+      "detail": "# TODO: private method"
+    }
+  ]
+}
+
+EXIT_CODE=0

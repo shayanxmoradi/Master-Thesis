@@ -1,0 +1,34 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+            # replace the parameter in the URL with the supplied value
+            replacement_regex = "(<{}.*?>)".format(name)
+
+            out = re.sub(replacement_regex, supplied_param, out)
+
+        # parse the remainder of the keyword arguments into a querystring
+        query_string = urlencode(kwargs, doseq=True) if kwargs else ""
+        # scheme://netloc/path;parameters?query#fragment
+        out = urlunparse((scheme, netloc, out, "", query_string, anchor))
+
+        return out
+
+    # -------------------------------------------------------------------- #
+    # Request Handling
+    # -------------------------------------------------------------------- #
+
+    def converted_response_type(self, response):
+        """
+        No implementation provided.
+        """
+        pass
+
+    async def handle_request(self, request, write_callback, stream_callback):
+        """Take a request from the HTTP Server and return a response object
+        to be sent back The HTTP Server only expects a response object, so
+        exception handling must be done here
+
+        :param request: HTTP Request object
+        :param write_callback: Synchronous response function to be
+            called with the response as the only argument
+        :param stream_callback: Coroutine that handles streaming a
+
+EXIT_CODE=0

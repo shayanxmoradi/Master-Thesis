@@ -1,0 +1,44 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/test/test_InfoExtractor.py b/test/test_InfoExtractor.py
+index 8a372d2c9..7b31d5198 100644
+--- a/test/test_InfoExtractor.py
++++ b/test/test_InfoExtractor.py
+@@ -493,9 +493,20 @@ jwplayer("mediaplayer").setup({"abouttext":"Visit Indie DB","aboutlink":"http:\/
+         _TEST_CASES = [
+             (
+                 # https://github.com/rg3/youtube-dl/issues/13919
++                # Also tests duplicate representation ids, see
++                # https://github.com/rg3/youtube-dl/issues/15111
+                 'float_duration',
+                 'http://unknown/manifest.mpd',
+                 [{
++                    'manifest_url': 'http://unknown/manifest.mpd',
++                    'ext': 'm4a',
++                    'format_id': '318597',
++                    'format_note': 'DASH audio',
++                    'protocol': 'http_dash_segments',
++                    'acodec': 'mp4a.40.2',
++                    'vcodec': 'none',
++                    'tbr': 61.587,
++                }, {
+                     'manifest_url': 'http://unknown/manifest.mpd',
+                     'ext': 'mp4',
+                     'format_id': '318597',
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+index 3b79b8cb4..af4d6d6c5 100644
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -1786,7 +1786,10 @@ class InfoExtractor(object):
+                             r = int(s.get('r', 0))
+                             ms_info['total_number'] += 1 + r
+                             ms_info['s'].append({
+-                                't': int(s.get('t', 0)),
++                                't': int(s.get('t', 0)) if s.get('t') is not None else (
++                                    ms_info['s'][-1]['t'] + ms_info['s'][-1]['d'] * (ms_info['s'][-1]['r'] + 1)
++                                    if ms_info['s'] else 0
++                                ),
+                                 # @d is mandatory (see [1, 5.3.9.6.2, Table 17, page 60])
+                                 'd': int(s.attrib['d']),
+                                 'r': r,
+
+EXIT_CODE=0

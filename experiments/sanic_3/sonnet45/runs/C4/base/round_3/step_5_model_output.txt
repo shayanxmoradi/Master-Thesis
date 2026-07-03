@@ -1,0 +1,25 @@
+Looking at the issue, the problem is that when `_external=True` and a `host` is set for the route, the `netloc` should be populated from the route's host but it's not. The URL being generated is `http:///example.com/hello` instead of `http://example.com/hello`.
+
+The issue is that when `external=True` and `netloc` ends up empty (or None), but the route has a host, the netloc isn't being set from the route's host.
+
+Let me look more carefully at the code:
+
+1. `netloc = kwargs.pop("_server", None)` - None since not passed
+2. `if netloc is None and external: netloc = self.config.get("SERVER_NAME", "")` - becomes ""
+3. The netloc remains "" but should be "example.com"
+
+The route has `host="example.com"` - we need to use that when netloc is empty. Let me look at where `uri, route = self.router.find_route_by_view_name(view_name, **kw)` is called and what the route object contains.
+
+The route should have a host attribute. So when netloc is empty and the route has a host, we should use that.
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'host' sanic/app.py | head -50"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '840,870p' sanic/app.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"from sanic.router import Router; r = Router(); help(r.find_route_by_view_name)\" 2>&1 | head -20"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'find_route_by_view_name\\|class Route\\|\\.host' sanic/router.py | head -40"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'host' sanic/router.py | head -40"}}
+
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/sanic/app.py b/sanic/app.py\n--- a/sanic/app.py\n+++ b/sanic/app.py\n@@ -864,6 +864,9 @@ class Sanic:\n         netloc = kwargs.pop(\"_server\", None)\n         if netloc is None and external:\n             netloc = self.config.get(\"SERVER_NAME\", \"\")\n+        if not netloc and route.host:\n+            netloc = route.host\n \n         if external:\n             if not scheme:\n"}}

@@ -1,0 +1,14 @@
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -62,7 +62,7 @@
+         :arg float body_timeout: how long to wait while reading body (seconds)
+         :arg bool decompress: if true, decode incoming
+             ``Content-Encoding: gzip``
+         """
+-        self.no_keep_alive = n
++        self.no_keep_alive = no_keep_alive
+         self.chunk_size = chunk_size or 65536
+         self.max_header_size = max_header_size or 65536
+         self.header_timeout = header_timeout
+         self.max_body_size = max_body_size

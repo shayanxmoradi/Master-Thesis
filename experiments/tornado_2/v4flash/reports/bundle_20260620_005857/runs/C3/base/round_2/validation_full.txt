@@ -1,0 +1,138 @@
+CASE_ID=validation_pipeline_tornado2_deepseekv4flash_simple_v1
+CONDITION=C3
+TEMPERATURE_LABEL=base
+ROUND=2
+MODEL_REQUESTED=deepseek-v4-flash
+VALIDATION_DIR=/home/workspace/validation_pipeline_tornado2_deepseekv4flash_simple_v1_deepseekv4flash_C3_base_r2/project
+PATCH_ORIGINAL=validation_pipeline_tornado2_deepseekv4flash_simple_v1_C3_base_round2_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "tornado/http1connection.py"
+  ],
+  "hunks": 1,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 1,
+    "hunks_reanchored": 1,
+    "warnings": []
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -374,13 +374,14 @@ class HTTP1Connection(httputil.HTTPConnection):
+             self._response_start_line = start_line
+             lines.append(utf8("HTTP/1.1 %d %s" % (start_line[1], start_line[2])))
+             self._chunking_output = (
+-                # TODO: should this use
+-                # self._request_start_line.version or
+-                # start_line.version?
+-                self._request_start_line.version == "HTTP/1.1"
+-                # 1xx, 204 and 304 responses have no body (not even a zero-length
+-                # body), and so should not have either Content-Length or
+-                # Transfer-Encoding headers.
++                (
++                    self._request_start_line.version == "HTTP/1.1"
++                    or self._request_headers.get("Transfer-Encoding", "").lower()
++                    == "chunked"
++                )
++                # 1xx, 204 and 304 responses have no body (not even a zero-length
++                # body), and so should not have either Content-Length or
++                # Transfer-Encoding headers.
+                 and start_line.code not in (204, 304)
+                 and (start_line.code < 100 or start_line.code >= 200)
+                 # No need to chunk the output if a Content-Length is specified.
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -400,13 +400,14 @@ class HTTP1Connection(httputil.HTTPConnection):
+             self._response_start_line = start_line
+             lines.append(utf8("HTTP/1.1 %d %s" % (start_line[1], start_line[2])))
+             self._chunking_output = (
+-                # TODO: should this use
+-                # self._request_start_line.version or
+-                # start_line.version?
+-                self._request_start_line.version == "HTTP/1.1"
+-                # 1xx, 204 and 304 responses have no body (not even a zero-length
+-                # body), and so should not have either Content-Length or
+-                # Transfer-Encoding headers.
++                (
++                    self._request_start_line.version == "HTTP/1.1"
++                    or self._request_headers.get("Transfer-Encoding", "").lower()
++                    == "chunked"
++                )
++                # 1xx, 204 and 304 responses have no body (not even a zero-length
++                # body), and so should not have either Content-Length or
++                # Transfer-Encoding headers.
+                 and start_line.code not in (204, 304)
+                 and (start_line.code < 100 or start_line.code >= 200)
+                 # No need to chunk the output if a Content-Length is specified.
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_tornado2_selected.py", line 24, in <module>
+    assert conn._chunking_output is True, "chunked PUT requests must use chunked output framing"
+AssertionError: chunked PUT requests must use chunked output framing
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_tornado2_selected.py", line 24, in <module>
+    assert conn._chunking_output is True, "chunked PUT requests must use chunked output framing"
+AssertionError: chunked PUT requests must use chunked output framing
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_tornado2_selected.py", line 24, in <module>
+    assert conn._chunking_output is True, "chunked PUT requests must use chunked output framing"
+AssertionError: chunked PUT requests must use chunked output framing
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+EXIT_CODE=0
+
+----- AFTER_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_tornado2_selected.py", line 24, in <module>
+    assert conn._chunking_output is True, "chunked PUT requests must use chunked output framing"
+AssertionError: chunked PUT requests must use chunked output framing
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_tornado2_selected.py", line 24, in <module>
+    assert conn._chunking_output is True, "chunked PUT requests must use chunked output framing"
+AssertionError: chunked PUT requests must use chunked output framing
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_tornado2_selected.py", line 24, in <module>
+    assert conn._chunking_output is True, "chunked PUT requests must use chunked output framing"
+AssertionError: chunked PUT requests must use chunked output framing
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+APPLY_MODE=default
+APPLY_EXIT_CODE=0
+VALIDATION_STATUS=failed
+FAILURE_TYPE=failed_tests
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

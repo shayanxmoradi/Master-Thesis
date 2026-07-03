@@ -1,0 +1,141 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+1963:                        elif 'segment_urls' in representation_ms_info and 's' in representation_ms_info:
+1964:                            # No media template
+1965:                            # Example: https://www.youtube.com/watch?v=iXZV5uAYMJI
+1966:                            # or any YouTube dashsegments video
+1967:                            fragments = []
+1968:                            segment_index = 0
+1969:                            timescale = representation_ms_info['timescale']
+1970:                            for s in representation_ms_info['s']:
+1971:                                duration = float_or_none(s['d'], timescale)
+1972:                                for r in range(s.get('r', 0) + 1):
+1973:                                    segment_uri = representation_ms_info['segment_urls'][segment_index]
+1974:                                    fragments.append({
+1975:                                        location_key(segment_uri): segment_uri,
+1976:                                        'duration': duration,
+1977:                                    })
+1978:                                    segment_index += 1
+1979:                            representation_ms_info['fragments'] = fragments
+1980:                        elif 'segment_urls' in representation_ms_info:
+1981:                            # Segment URLs with no SegmentTimeline
+1982:                            # Example: https://www.seznam.cz/zpravy/clanek/cesko-zasahne-vitr-o-sile-vichrice-muze-byt-i-zivotu-nebezpecny-39091
+1983:                            # https://github.com/rg3/youtube-dl/pull/14844
+1984:                            fragments = []
+1985:                            segment_duration = float_or_none(
+1986:                                representation_ms_info['segment_duration'],
+1987:                                representation_ms_info['timescale']) if 'segment_duration' in representation_ms_info else None
+1988:                            for segment_url in representation_ms_info['segment_urls']:
+1989:                                fragment = {
+1990:                                    location_key(segment_url): segment_url,
+1991:                                }
+1992:                                if segment_duration:
+1993:                                    fragment['duration'] = segment_duration
+1994:                                fragments.append(fragment)
+1995:                            representation_ms_info['fragments'] = fragments
+1996:                        # NB: MPD manifest may contain direct URLs to unfragmented media.
+1997:                        # No fragments key is present in this case.
+1998:                        if 'fragments' in representation_ms_info:
+1999:                            f.update({
+2000:                                'fragment_base_url': base_url,
+2001:                                'fragments': [],
+2002:                                'protocol': 'http_dash_segments',
+2003:                            })
+2004:                            if 'initialization_url' in representation_ms_info:
+2005:                                initialization_url = representation_ms_info['initialization_url']
+2006:                                if not f.get('url'):
+2007:                                    f['url'] = initialization_url
+2008:                                f['fragments'].append({location_key(initialization_url): initialization_url})
+2009:                            f['fragments'].extend(representation_ms_info['fragments'])
+2010:                        try:
+2011:                            existing_format = next(
+2012:                                fo for fo in formats
+2013:                                if fo['format_id'] == representation_id)
+2014:                        except StopIteration:
+2015:                            full_info = formats_dict.get(representation_id, {}).copy()
+2016:                            full_info.update(f)
+2017:                            formats.append(full_info)
+2018:                        else:
+2019:                            existing_format.update(f)
+2020:                    else:
+2021:                        self.report_warning('Unknown MIME type %s in DASH manifest' % mime_type)
+2022:        return formats
+2023:
+2024:    def _extract_ism_formats(self, ism_url, video_id, ism_id=None, note=None, errnote=None, fatal=True):
+2025:        res = self._download_webpage_handle(
+2026:            ism_url, video_id,
+2027:            note=note or 'Downloading ISM manifest',
+2028:            errnote=errnote or 'Failed to download ISM manifest',
+2029:            fatal=fatal)
+2030:        if res is False:
+2031:            return []
+2032:        ism, urlh = res
+2033:
+2034:        return self._parse_ism_formats(
+2035:            compat_etree_fromstring(ism.encode('utf-8')), urlh.geturl(), ism_id)
+2036:
+2037:    def _parse_ism_formats(self, ism_doc, ism_url, ism_id=None):
+2038:        """
+2039:        Parse formats from ISM manifest.
+2040:        References:
+2041:         1. [MS-SSTR]: Smooth Streaming Protocol,
+2042:            https://msdn.microsoft.com/en-us/library/ff469518.aspx
+2043:        """
+2044:        if ism_doc.get('IsLive') == 'TRUE' or ism_doc.find('Protection') is not None:
+2045:            return []
+2046:
+2047:        duration = int(ism_doc.attrib['Duration'])
+2048:        timescale = int_or_none(ism_doc.get('TimeScale')) or 10000000
+2049:
+2050:        formats = []
+2051:        for stream in ism_doc.findall('StreamIndex'):
+2052:            stream_type = stream.get('Type')
+2053:            if stream_type not in ('video', 'audio'):
+2054:                continue
+2055:            url_pattern = stream.attrib['Url']
+2056:            stream_timescale = int_or_none(stream.get('TimeScale')) or timescale
+2057:            stream_name = stream.get('Name')
+2058:            for track in stream.findall('QualityLevel'):
+2059:                fourcc = track.get('FourCC')
+2060:                # TODO: add support for WVC1 and WMAP
+2061:                if fourcc not in ('H264', 'AVC1', 'AACL'):
+2062:                    self.report_warning('%s is not a supported codec' % fourcc)
+2063:                    continue
+2064:                tbr = int(track.attrib['Bitrate']) // 1000
+2065:                # [1] does not mention Width and Height attributes. However,
+2066:                # they're often present while MaxWidth and MaxHeight are
+2067:                # missing, so should be used as fallbacks
+2068:                width = int_or_none(track.get('MaxWidth') or track.get('Width'))
+2069:                height = int_or_none(track.get('MaxHeight') or track.get('Height'))
+2070:                sampling_rate = int_or_none(track.get('SamplingRate'))
+2071:
+2072:                track_url_pattern = re.sub(r'{[Bb]itrate}', track.attrib['Bitrate'], url_pattern)
+2073:                track_url_pattern = compat_urlparse.urljoin(ism_url, track_url_pattern)
+2074:
+2075:                fragments = []
+2076:                fragment_ctx = {
+2077:                    'time': 0,
+2078:                }
+2079:                stream_fragments = stream.findall('c')
+2080:                for stream_fragment_index, stream_fragment in enumerate(stream_fragments):
+2081:                    fragment_ctx['time'] = int_or_none(stream_fragment.get('t')) or fragment_ctx['time']
+2082:                    fragment_repeat = int_or_none(stream_fragment.get('r')) or 1
+2083:                    fragment_ctx['duration'] = int_or_none(stream_fragment.get('d'))
+2084:                    if not fragment_ctx['duration']:
+2085:                        try:
+2086:                            next_fragment_time = int(stream_fragment[stream_fragment_index + 1].attrib['t'])
+2087:                        except IndexError:
+2088:                            next_fragment_time = duration
+2089:                        fragment_ctx['duration'] = (next_fragment_time - fragment_ctx['time']) / fragment_repeat
+2090:                    for _ in range(fragment_repeat):
+2091:                        fragments.append({
+2092:                            'url': re.sub(r'{start[ _]time}', compat_str(fragment_ctx['time']), track_url_pattern),
+2093:                            'duration': fragment_ctx['duration'] / stream_timescale,
+2094:                        })
+2095:                        fragment_ctx['time'] += fragment_ctx['duration']
+2096:
+2097:                format_id = []
+2098:                if ism_id:
+2099:                    format_id.append(ism_id)
+2100:                if stream_name:
+
+EXIT_CODE=0

@@ -1,0 +1,28 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -52,6 +52,7 @@
+     orderedSet,
+     parse_codecs,
+     parse_duration,
++    parse_mpd_attributes,
+     parse_iso8601,
+     parse_m3u8_attributes,
+     RegexNotFoundError,
+@@ -263,6 +264,16 @@
+     def working(cls):
+         """Getter method for _WORKING."""
+         return cls._WORKING
++
++    @staticmethod
++    def _parse_mpd_attributes(attributes_str):
++        """Parse a string of MPD attributes into a dict.
++
++        Kept for backward compatibility; delegates to utils.parse_mpd_attributes.
++        """
++        if not attributes_str:
++            return {}
++        return parse_mpd_attributes(attributes_str)
+
+     def initialize(self):
+         """Initializes an instance (authentication, etc)."""

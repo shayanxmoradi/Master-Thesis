@@ -1,0 +1,43 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -283,7 +283,12 @@
+         responses: Dict[Union[int, str], Dict[str, Any]] = None,
+         default_response_class: Optional[Type[Response]] = None,
+     ) -> None:
++        if tags is None:
++            tags = []
++        if dependencies is None:
++            dependencies = []
+         if prefix:
++            assert isinstance(prefix, str), "A path prefix must be a string"
+             assert prefix.startswith("/"), "A path prefix must start with '/'"
+             assert not prefix.endswith(
+                 "/"
+@@ -295,17 +300,20 @@
+                 if path is not None and not path:
+                     raise Exception(
+                         f"Prefix and path cannot be both empty (path operation: {name})"
+                     )
+         if responses is None:
+             responses = {}
+         for route in router.routes:
+             if isinstance(route, APIRoute):
+                 combined_responses = {**responses, **route.responses}
++                route_tags = list(route.tags or [])
++                if tags:
++                    route_tags = route_tags + list(tags)
+                 self.add_api_route(
+                     prefix + route.path,
+                     route.endpoint,
+                     response_model=route.response_model,
+                     status_code=route.status_code,
+-                    tags=(route.tags or []) + (tags or []),
+-                    dependencies=list(dependencies or [])
+-                    + list(route.dependencies or []),
++                    tags=route_tags,
++                    dependencies=list(dependencies)
++                    + list(route.dependencies or []),
+                     summary=route.summary,
+                     description=route.description,
+                     response_description=route.response_description,

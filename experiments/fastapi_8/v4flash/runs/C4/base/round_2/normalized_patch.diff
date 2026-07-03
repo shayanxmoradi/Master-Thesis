@@ -1,0 +1,24 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -346,9 +346,11 @@ class APIRouter(routing.Router):
+         response_model_by_alias: bool = True,
+         response_model_skip_defaults: bool = False,
+         include_in_schema: bool = True,
+         response_class: Type[Response] = None,
++        route_class: Type[APIRoute] = None,
+         name: str = None,
+     ) -> None:
+-        route = self.route_class(
++        route_class = route_class or self.route_class
++        route = route_class(
+             path,
+             endpoint=endpoint,
+@@ -397,6 +399,7 @@ class APIRouter(routing.Router):
+                 include_in_schema=route.include_in_schema,
+                 response_class=route.response_class or default_response_class,
+                 name=route.name,
++                route_class=type(route),
+             )
+         elif isinstance(route, routing.Route):
+             self.add_route(

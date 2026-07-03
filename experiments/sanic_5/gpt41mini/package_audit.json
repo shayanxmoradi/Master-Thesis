@@ -1,0 +1,35 @@
+{
+  "package": "validation_pipeline_sanic_5_gpt41mini_full_c4_40_v1.zip",
+  "case_id": "sanic_5_gpt41mini_full_c4_40_v1",
+  "model": "gpt-4.1-mini",
+  "target_file": "sanic/log.py",
+  "temperatures": [
+    0.0,
+    0.7
+  ],
+  "tool_temperatures": [
+    0.0,
+    0.7
+  ],
+  "direct_conditions": [
+    "C0",
+    "C1",
+    "C2",
+    "C3"
+  ],
+  "c4_max_calls_total": 40,
+  "planned_repair_calls_max_total": 48,
+  "test_model_preflight_temperatures": [
+    0.0,
+    0.7
+  ],
+  "api_pause_after_success_seconds": 20,
+  "parser_version": "json_first_index_safe_malformed_hunk_reanchor",
+  "checks": [
+    "py_compile_runner",
+    "py_compile_server",
+    "py_compile_parser_selftest",
+    "parser_selftest",
+    "config_selftest"
+  ]
+}

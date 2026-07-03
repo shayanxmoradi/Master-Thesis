@@ -1,0 +1,120 @@
+CASE_ID=validation_pipeline_tornado2_deepseekv4flash_simple_v1
+CONDITION=C3
+TEMPERATURE_LABEL=base
+ROUND=1
+MODEL_REQUESTED=deepseek-v4-flash
+VALIDATION_DIR=/home/workspace/validation_pipeline_tornado2_deepseekv4flash_simple_v1_deepseekv4flash_C3_base_r1/project
+PATCH_ORIGINAL=validation_pipeline_tornado2_deepseekv4flash_simple_v1_C3_base_round1_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "tornado/http1connection.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 2,
+    "hunks_reanchored": 2,
+    "warnings": []
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -288,9 +288,10 @@ class HTTP1Connection(httputil.HTTPConnection):
+             self._chunking_output = (
+                 start_line.method in ("POST", "PUT", "PATCH")
+                 and "Content-Length" not in headers
+-                and "Transfer-Encoding" not in headers
++                and ( "Transfer-Encoding" not in headers
++                     or headers.get("Transfer-Encoding", "").lower() == "chunked" )
+             )
+         else:
+             assert isinstance(start_line, httputil.ResponseStartLine)
+@@ -324,7 +325,8 @@ class HTTP1Connection(httputil.HTTPConnection):
+                 headers["Connection"] = "Keep-Alive"
+         if self._chunking_output:
+-            headers["Transfer-Encoding"] = "chunked"
++            if "Transfer-Encoding" not in headers:
++                headers["Transfer-Encoding"] = "chunked"
+         if not self.is_client and (
+             self._request_start_line.method == "HEAD"
+             or cast(httputil.ResponseStartLine, start_line).code == 304
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -391,7 +391,8 @@ class HTTP1Connection(httputil.HTTPConnection):
+             self._chunking_output = (
+                 start_line.method in ("POST", "PUT", "PATCH")
+                 and "Content-Length" not in headers
+-                and "Transfer-Encoding" not in headers
++                and ( "Transfer-Encoding" not in headers
++                     or headers.get("Transfer-Encoding", "").lower() == "chunked" )
+             )
+         else:
+             assert isinstance(start_line, httputil.ResponseStartLine)
+@@ -429,6 +429,7 @@ class HTTP1Connection(httputil.HTTPConnection):
+                 headers["Connection"] = "Keep-Alive"
+         if self._chunking_output:
+-            headers["Transfer-Encoding"] = "chunked"
++            if "Transfer-Encoding" not in headers:
++                headers["Transfer-Encoding"] = "chunked"
+         if not self.is_client and (
+             self._request_start_line.method == "HEAD"
+             or cast(httputil.ResponseStartLine, start_line).code == 304
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_tornado2_selected.py", line 24, in <module>
+    assert conn._chunking_output is True, "chunked PUT requests must use chunked output framing"
+AssertionError: chunked PUT requests must use chunked output framing
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_tornado2_selected.py", line 24, in <module>
+    assert conn._chunking_output is True, "chunked PUT requests must use chunked output framing"
+AssertionError: chunked PUT requests must use chunked output framing
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_tornado2_selected.py", line 24, in <module>
+    assert conn._chunking_output is True, "chunked PUT requests must use chunked output framing"
+AssertionError: chunked PUT requests must use chunked output framing
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+EXIT_CODE=0
+
+----- AFTER_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+TEST_EXIT_CODE_0=0
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+TEST_EXIT_CODE_1=0
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+TEST_EXIT_CODE_2=0
+
+EXIT_CODE=0
+
+APPLY_MODE=default
+APPLY_EXIT_CODE=0
+VALIDATION_STATUS=passed
+FAILURE_TYPE=none
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

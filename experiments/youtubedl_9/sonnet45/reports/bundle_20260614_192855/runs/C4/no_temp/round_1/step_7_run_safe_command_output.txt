@@ -1,0 +1,18 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+755:                def iter_playlistitems(format):
+856:    def _build_format_filter(self, filter_spec):
+913:    def build_format_selector(self, format_spec):
+934:        def _parse_format_selection(tokens, endwith=[]):
+984:                def selector_function(formats):
+994:                def selector_function(formats):
+1003:                def selector_function(formats):
+1052:                def _merge(formats_info):
+1084:                def selector_function(formats):
+1091:            def final_selector(formats):
+1267:        format_selector = self.build_format_selector(req_format)
+1497:                    def compatible_formats(formats):
+1706:    def format_resolution(format, default='unknown'):
+1722:    def _format_note(self, fdict):
+1772:    def list_formats(self, info_dict):
+
+EXIT_CODE=0

@@ -1,0 +1,47 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+index 8f61ea50..8743682f 100644
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -16,7 +16,7 @@ from fastapi.exceptions import RequestValidationError, WebSocketRequestValidatio
+ from fastapi.utils import create_cloned_field, generate_operation_id_for_path
+ from pydantic import BaseConfig, BaseModel, Schema
+ from pydantic.error_wrappers import ErrorWrapper, ValidationError
+-from pydantic.fields import Field
++from pydantic.fields import Field, ModelField
+ from pydantic.utils import lenient_issubclass
+ from starlette import routing
+ from starlette.concurrency import run_in_threadpool
+@@ -216,14 +216,13 @@ class APIRoute(routing.Route):
+         self.response_model = response_model
+         if self.response_model:
+             response_name = "Response_" + self.unique_id
+-            self.response_field: Optional[Field] = Field(
++            self.response_field: Optional[ModelField] = ModelField(
+                 name=response_name,
+                 type_=self.response_model,
+                 class_validators={},
+                 default=None,
+                 required=False,
+                 model_config=BaseConfig,
+-                schema=Schema(None),
+             )
+             # Create a clone of the field, so that a Pydantic submodel is not returned
+             # as is just because it's an instance of a subclass of a more limited class
+@@ -260,14 +259,13 @@ class APIRoute(routing.Route):
+                     model, BaseModel
+                 ), "A response model must be a Pydantic model"
+                 response_name = f"Response_{additional_status_code}_{self.unique_id}"
+-                response_field = Field(
++                response_field = ModelField(
+                     name=response_name,
+                     type_=model,
+                     class_validators=None,
+                     default=None,
+                     required=False,
+                     model_config=BaseConfig,
+-                    schema=Schema(None),
+                 )
+                 response_fields[additional_status_code] = response_field
+         if response_fields:
+
+EXIT_CODE=0

@@ -1,0 +1,160 @@
+CASE_ID=validation_pipeline_luigi1_gpt51_simple_v1
+CONDITION=C2
+TEMPERATURE_LABEL=base
+ROUND=2
+MODEL_REQUESTED=gpt-5.1
+VALIDATION_DIR=/home/workspace/validation_pipeline_luigi1_gpt51_simple_v1_gpt51_C2_base_r2/project
+PATCH_ORIGINAL=validation_pipeline_luigi1_gpt51_simple_v1_C2_base_round2_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "luigi/server.py"
+  ],
+  "hunks": 3,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 3,
+    "hunks_reanchored": 3,
+    "warnings": []
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -23,6 +23,7 @@
+ # Author Yeseul Park (yeseul.park@navercorp.com)
+ #
+ 
++from __future__ import print_function
+ import atexit
+ import datetime
+ import json
+@@ -40,6 +41,10 @@
+ 
+ from luigi import Config, parameter
+ from luigi.scheduler import Scheduler, RPC_METHODS
++
++# Ensure compatibility with older versions of tornado where escape lives in
++# tornado.escape rather than being re-exported on tornado.web.
++import tornado.escape
+ 
+ logger = logging.getLogger("luigi.server")
+@@ -205,7 +210,7 @@
+     """
+     Runs one instance of the API server.
+     """
+-    if scheduler is None:
++    if scheduler is None:
+         scheduler = Scheduler()
+ 
+     # load scheduler state
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -36,6 +36,7 @@
+ # Author Yeseul Park (yeseul.park@navercorp.com)
+ #
+
++from __future__ import print_function
+ import atexit
+ import datetime
+ import json
+@@ -53,5 +53,9 @@
+
+ from luigi import Config, parameter
+ from luigi.scheduler import Scheduler, RPC_METHODS
++
++# Ensure compatibility with older versions of tornado where escape lives in
++# tornado.escape rather than being re-exported on tornado.web.
++import tornado.escape
+
+ logger = logging.getLogger("luigi.server")
+@@ -323,7 +323,7 @@
+     """
+     Runs one instance of the API server.
+     """
+-    if scheduler is None:
++    if scheduler is None:
+         scheduler = Scheduler()
+
+     # load scheduler state
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_pipeline_luigi1_gpt51_simple_v1_gpt51_C2_base_r2/project/luigi/server.py", line 284, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_pipeline_luigi1_gpt51_simple_v1_gpt51_C2_base_r2/project/luigi/server.py", line 284, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_pipeline_luigi1_gpt51_simple_v1_gpt51_C2_base_r2/project/luigi/server.py", line 284, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+EXIT_CODE=0
+
+----- AFTER_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_pipeline_luigi1_gpt51_simple_v1_gpt51_C2_base_r2/project/luigi/server.py", line 289, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_pipeline_luigi1_gpt51_simple_v1_gpt51_C2_base_r2/project/luigi/server.py", line 289, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_pipeline_luigi1_gpt51_simple_v1_gpt51_C2_base_r2/project/luigi/server.py", line 289, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+APPLY_MODE=default
+APPLY_EXIT_CODE=0
+VALIDATION_STATUS=failed
+FAILURE_TYPE=failed_tests
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

@@ -1,0 +1,39 @@
+Looking at the bug, I need to identify what's wrong. The file is truncated at the end with `newline=new` which suggests a truncation issue in the display, but the actual bug I need to find is in the logic.
+
+Let me analyze the `reformat_one` function:
+
+```python
+if (write_back is WriteBack.YES and changed is not Changed.CACHED) or (
+    write_back is WriteBack.CHECK and changed is Changed.NO
+):
+    write_cache(cache, [src], mode)
+```
+
+The cache is only read when `write_back != WriteBack.DIFF`, but when `write_back` is `WriteBack.NO`, it reads the cache but never writes it back. This means if a file is already formatted correctly (`Changed.NO`), it won't be cached when using `WriteBack.NO`.
+
+The fix should also include `WriteBack.NO` in the condition for writing cache:
+
+```python
+if (write_back in (WriteBack.YES, WriteBack.NO) and changed is not Changed.CACHED) or (
+    write_back is WriteBack.CHECK and changed is Changed.NO
+):
+```
+
+Wait, let me reconsider. When `write_back` is `WriteBack.NO` and the file hasn't changed, we should still cache the result. The current condition only writes cache for `WriteBack.YES` (when changed) or `WriteBack.CHECK` (when not changed). For `WriteBack.NO`, it never writes to cache.
+
+The fix should be to add `WriteBack.NO` to the condition:
+
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -440,7 +440,7 @@ def reformat_one(
+             if changed is not Changed.CACHED and format_file_in_place(
+                 src, fast=fast, write_back=write_back, mode=mode
+             ):
+                 changed = Changed.YES
+             if (write_back is WriteBack.YES and changed is not Changed.CACHED) or (
+-                write_back is WriteBack.CHECK and changed is Changed.NO
++                write_back is WriteBack.CHECK and changed is Changed.NO
+             ):
+                 write_cache(cache, [src], mode)
+         report.done(src, changed)

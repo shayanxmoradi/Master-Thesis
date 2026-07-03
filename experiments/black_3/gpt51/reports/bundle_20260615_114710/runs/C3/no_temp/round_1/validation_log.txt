@@ -1,0 +1,177 @@
+CASE_ID=validation_pipeline_black3_gpt51_simple_v1
+CONDITION=C3
+TEMPERATURE_LABEL=no_temp
+ROUND=1
+MODEL_REQUESTED=gpt-5.1
+VALIDATION_DIR=/home/workspace/validation_pipeline_black3_gpt51_simple_v1_gpt51_C3_no_temp_r1/project
+PATCH_ORIGINAL=validation_pipeline_black3_gpt51_simple_v1_C3_no_temp_round1_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": false,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "black.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 2,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "read_or_match_failed:black.py:TypeError",
+      "no_anchor_match:black.py:@@ -178,9 +178,17 @@",
+      "read_or_match_failed:black.py:TypeError",
+      "no_anchor_match:black.py:@@ -228,6 +236,7 @@"
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -178,9 +178,17 @@
+     if not value:
+         value = find_pyproject_toml(ctx.params.get("src", ()))
+         if value is None:
+-            return None
+-
+-    try:
++            # No configuration file found; nothing to do.
++            return None
++
++    # If a path was explicitly provided (value is not None here), but it doesn't
++    # exist, behave like Click would for invalid file arguments and raise a
++    # FileError with a helpful message.  This ensures a consistent, predictable
++    # exit code for invalid configuration paths.
++    if not os.path.exists(value):
++        raise click.FileError(filename=value, hint="Configuration file not found.")
++
++    try:
+         config = parse_pyproject_toml(value)
+     except (toml.TomlDecodeError, OSError) as e:
+         raise click.FileError(
+@@ -228,6 +236,7 @@
+         "Don't write the files back, just output a diff for each file on stdout.",
+ )
+ @click.option(
++    "--fast/--safe",
+     "--fast/--safe",
+     is_flag=True,
+     help="If --fast given, skip temporary sanity checks. [default: --safe]",
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -178,9 +178,17 @@
+     if not value:
+         value = find_pyproject_toml(ctx.params.get("src", ()))
+         if value is None:
+-            return None
+-
+-    try:
++            # No configuration file found; nothing to do.
++            return None
++
++    # If a path was explicitly provided (value is not None here), but it doesn't
++    # exist, behave like Click would for invalid file arguments and raise a
++    # FileError with a helpful message.  This ensures a consistent, predictable
++    # exit code for invalid configuration paths.
++    if not os.path.exists(value):
++        raise click.FileError(filename=value, hint="Configuration file not found.")
++
++    try:
+         config = parse_pyproject_toml(value)
+     except (toml.TomlDecodeError, OSError) as e:
+         raise click.FileError(
+@@ -228,6 +236,7 @@
+         "Don't write the files back, just output a diff for each file on stdout.",
+ )
+ @click.option(
++    "--fast/--safe",
+     "--fast/--safe",
+     is_flag=True,
+     help="If --fast given, skip temporary sanity checks. [default: --safe]",
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_invalid_config_return_code (tests.test_black.BlackTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_black3_gpt51_simple_v1_gpt51_C3_no_temp_r1/project/tests/test_black.py", line 1654, in test_invalid_config_return_code
+    self.invokeBlack(args, exit_code=2, ignore_config=False)
+  File "/home/workspace/validation_pipeline_black3_gpt51_simple_v1_gpt51_C3_no_temp_r1/project/tests/test_black.py", line 162, in invokeBlack
+    self.assertEqual(result.exit_code, exit_code, msg=runner.stderr_bytes.decode())
+AssertionError: 1 != 2 : Error: Could not open file /tmp/blk_ajbex6p4.log: Error reading configuration file: [Errno 2] No such file or directory: '/tmp/blk_ajbex6p4.log'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.009s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_invalid_config_return_code (tests.test_black.BlackTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_black3_gpt51_simple_v1_gpt51_C3_no_temp_r1/project/tests/test_black.py", line 1654, in test_invalid_config_return_code
+    self.invokeBlack(args, exit_code=2, ignore_config=False)
+  File "/home/workspace/validation_pipeline_black3_gpt51_simple_v1_gpt51_C3_no_temp_r1/project/tests/test_black.py", line 162, in invokeBlack
+    self.assertEqual(result.exit_code, exit_code, msg=runner.stderr_bytes.decode())
+AssertionError: 1 != 2 : Error: Could not open file /tmp/blk_bv3vpxd2.log: Error reading configuration file: [Errno 2] No such file or directory: '/tmp/blk_bv3vpxd2.log'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.010s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_invalid_config_return_code (tests.test_black.BlackTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_black3_gpt51_simple_v1_gpt51_C3_no_temp_r1/project/tests/test_black.py", line 1654, in test_invalid_config_return_code
+    self.invokeBlack(args, exit_code=2, ignore_config=False)
+  File "/home/workspace/validation_pipeline_black3_gpt51_simple_v1_gpt51_C3_no_temp_r1/project/tests/test_black.py", line 162, in invokeBlack
+    self.assertEqual(result.exit_code, exit_code, msg=runner.stderr_bytes.decode())
+AssertionError: 1 != 2 : Error: Could not open file /tmp/blk_76x1i5gj.log: Error reading configuration file: [Errno 2] No such file or directory: '/tmp/blk_76x1i5gj.log'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.005s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: patch failed: black.py:228
+error: black.py: patch does not apply
+
+EXIT_CODE=1
+
+----- CHECK_P0 -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: a/black.py: No such file or directory
+
+EXIT_CODE=1
+
+----- AFTER_TESTS -----
+AFTER_TESTS_NOT_RUN
+APPLY_MODE=none
+APPLY_EXIT_CODE=1
+VALIDATION_STATUS=failed
+FAILURE_TYPE=patch_not_applicable
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

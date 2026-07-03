@@ -1,0 +1,17 @@
+Looking at the test, `_get_functions` should filter out `fuck`, `fish_config`, etc. The test expects `get_aliases` to NOT include `cd`, `grep`, `ls`, `man` (the defaults/overridden), and to include the functions list filtered.
+
+The function list includes: `cd, fish_config, fuck, funced, funcsave, grep, history, ll, ls, man, math, popd, pushd, ruby`.
+
+Expected aliases dict: `fish_config, fuck, funced, funcsave, history, ll, math, popd, pushd, ruby` plus aliases `g, fish_key_reader`. So `cd, grep, ls, man` removed (overridden defaults).
+
+The current `_get_functions` filters with `if func not in overridden`. That should work... but wait, `fuck` is included in expected output but `fuck` is also a function. The default overridden set is `{cd, grep, ls, man, open}`. So `fuck` stays. That matches.
+
+The issue: the test mocks return functions as a single newline string. The current code returns `func: func`. Looks right.
+
+Let me check `_get_aliases` - it splits on `'\n'`. Hmm, that seems fine. But the bug might be the `functions` cache returns a fresh dict but `functions.update` mutates the cached object. Actually with `no_cache` fixture, that's mocked out.
+
+Let me look more carefully - the test expects `g: git` from `alias g git`. The split `name, value = alias.replace('alias ', '', 1).split(' ', 1)` → `g`, `git`. OK.
+
+Let me check the actual failure by reading the file context for differences.
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cd / && bash bugsinpy_run_test.sh 2>&1 | tail -40"}}

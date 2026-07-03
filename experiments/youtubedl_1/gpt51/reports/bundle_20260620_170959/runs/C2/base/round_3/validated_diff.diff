@@ -1,0 +1,29 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+index 027d12785..ac261c359 100644
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -186,6 +186,12 @@ DATE_FORMATS_MONTH_FIRST.extend([
+ PACKED_CODES_RE = r"}\('(.+)',(\d+),(\d+),'([^']+)'\.split\('\|'\)"
+ 
+ 
++def get_filesystem_encoding():
++    encoding = sys.getfilesystemencoding()
++    if not encoding:
++        encoding = preferredencoding()
++    return encoding
++
+ def preferredencoding():
+     """Get preferred encoding.
+ 
+@@ -206,7 +212,7 @@ def write_json_file(obj, fn):
+ 
+     fn = encodeFilename(fn)
+     if sys.version_info < (3, 0) and sys.platform != 'win32':
+-        encoding = get_filesystem_encoding()
++        encoding = getfilesystemencoding()
+         # os.path.basename returns a bytes object, but NamedTemporaryFile
+         # will fail if the filename contains non ascii characters unless we
+         # use a unicode object
+
+EXIT_CODE=0

@@ -1,0 +1,1 @@
+We need to get more details on the assertion error. Let's run the test command to see the full traceback.{"action":"tool","tool":"run_safe_command","arguments":{"command":"cd /project && bash bugsinpy_run_test.sh 2>&1"}}

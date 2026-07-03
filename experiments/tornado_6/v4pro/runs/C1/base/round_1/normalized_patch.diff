@@ -1,0 +1,11 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -155,5 +155,7 @@ class IOLoop(object):
+     def add_handler(self, fd, handler, events):
++        if fd in self._handlers:
++            raise ValueError("fd %s already registered" % fd)
+         self._handlers[fd] = handler
+         self._impl.register(fd, events | self.ERROR)
+
+     def update_handler(self, fd, events):

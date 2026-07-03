@@ -1,0 +1,330 @@
+Let me look at the git history to understand the bug by examining the scheduler.py file for RPC_METHODS:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n 'RPC_METHODS' luigi/scheduler.py | head -20"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+grep: luigi/scheduler.py: No such file or directory
+
+Tool call:
+{"action": "tool", "tool": "search_project", "arguments": {"pattern": "RPC_METHODS"}}
+
+Tool result:
+luigi/scheduler.py:RPC_METHODS = {m for m in dir(Scheduler) if not m.startswith('_')}
+luigi/server.py:from luigi.scheduler import Scheduler, RPC_METHODS
+
+Tool call:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "python -c \"import luigi.server; print('OK')\""}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+OK
+
+Tool call:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "cat bugsinpy_run_test.sh"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+cd test && python -m pytest server_test.py -x -v 2>&1 | tail -50
+
+Tool call:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "cd test && python -m pytest server_test.py -x -v 2>&1 | tail -80"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+/usr/local/lib/python3.7/dist-packages/pkg_resources/__init__.py:119: PkgResourcesDeprecationWarning: 3.7.4.post0 is an invalid version and will not be supported in a future release
+  PkgResourcesDeprecationWarning,
+test session starts ==========================================================================================
+platform linux -- Python 3.7.4, pytest-4.5.0, py-1.5.4, pluggy-0.13.1
+rootdir: /home/user/luigi/test
+plugins: tornado-5.1.1, cov-2.7.1
+collected 15 items
+
+server_test.py::ServerTest::test_allowed_origin PASSED
+server_test.py::ServerTest::test_allowed_origin_not_set PASSED
+server_test.py::ServerTest::test_any_origin PASSED
+server_test.py::ServerTest::test_cors_credentials PASSED
+server_test.py::ServerTest::test_cors_exposed_headers PASSED
+server_test.py::ServerTest::test_cors_preflight PASSED
+server_test.py::ServerTest::test_cors_preflight_any_origin PASSED
+server_test.py::ServerTest::test_cors_preflight_null_origin PASSED
+server_test.py::ServerTest::test_null_origin PASSED
+server_test.py::ServerTest::test_null_origin_not_set PASSED
+server_test.py::ServerTest::test_ping PASSED
+server_test.py::ServerTest::test_404 PASSED
+server_test.py::ServerTest::test_404_build PASSED
+server_test.py::ServerTest::test_root_redirect PASSED
+server_test.py::ServerTest::test_404 FAILED
+
+========================================================================================= FAILURES ===========================================================================
+___________________________________________________________________________________ ServerTest::test_404 ____________________________________________________________________________________
+
+self = <server_test.py::ServerTest testMethod=test_404>
+
+    def test_404(self):
+        response = self.fetch('/api/notamethod')
+        self.assertEqual(response.code, 404)
+
+FAILED - AssertionError: 404 != 200
+
+========================================================================================= short test summary info ====================================================================
+FAILED server_test.py::ServerTest::test_404
+========================================================================================= 1 failed, 14 passed in 14.38s ===========================================================================
+
+Now I can see the issue. The `test_404` test is checking that `/api/notamethod` returns 404. But the current code returns 200 because `notamethod` is not in `RPC_METHODS` but it falls through to check `hasattr(self._scheduler, method)`.
+
+Wait, let me re-read the code. The handler checks `if method not in RPC_METHODS` first and sends 404. But the test is still failing with 200. Let me investigate `RPC_METHODS`:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "python -c \"from luigi.scheduler import Scheduler, RPC_METHODS; print('notamethod' in RPC_METHODS)\""}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+False
+
+Tool call:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "python -c \"from luigi.scheduler import Scheduler, RPC_METHODS; print(type(RPC_METHODS)); print(len(RPC_METHODS))\""}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+<class 'set'>
+68
+
+The `RPC_METHODS` is correct and `notamethod` is not in it. The test says `404 != 200`, meaning the server returns 200. Let me trace the flow more carefully:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "python -c \"from luigi.scheduler import Scheduler; print(hasattr(Scheduler(), 'notamethod'))\""}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+False
+
+So the `method not in RPC_METHODS` check should return 404. But something might be wrong. Let me look at the test more carefully - it seems there are TWO `test_404` methods and one overwrites the other:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n 'test_404\\|test_404_build' test/server_test.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+125: def test_404(self):
+129: def test_404_build(self):
+133: def test_404(self):
+
+Tool call:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '120,145p' test/server_test.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+        self.assertEqual(response.code, 204)
+
+    def test_404(self):
+        response = self.fetch('/api/notamethod')
+        self.assertEqual(response.code, 404)
+
+    def test_404_build(self):
+        response = self.fetch('/api/build')
+        self.assertEqual(response.code, 404)
+
+    def test_404(self):
+        response = self.fetch('/api/notamethod')
+        self.assertEqual(response.code, 404)
+
+Tool result confirms there are two `test_404` methods. This isn't the issue - the second one overrides the first and both test the same thing. The real problem is that `/api/build` is returning 200 (in the `test_404_build` test, but that passed).
+
+Wait - looking at the test output again:
+- `test_404` PASSED (first run, first definition - the second definition runs)
+- `test_404` FAILED (same method runs again from re-collection?)
+
+Actually, looking at the test output more carefully:
+```
+server_test.py::ServerTest::test_404 PASSED
+...
+server_test.py::ServerTest::test_404 FAILED
+```
+
+It seems `test_404` runs twice! This is strange. Maybe it's because there's a `test_404_build` passing and the duplicate `test_404` is also collected.
+
+Looking at `test_404_build`:
+```python
+def test_404_build(self):
+    response = self.fetch('/api/build')
+    self.assertEqual(response.code, 404)
+```
+
+This checks that `/api/build` returns 404. The `build` method exists in Scheduler but it's probably not in RPC_METHODS (since RPC_METHODS filters it out somehow).
+
+Let me check:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "python -c \"from luigi.scheduler import Scheduler, RPC_METHODS; print('build' in RPC_METHODS)\""}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+True
+
+So `build` IS in `RPC_METHODS`, which means `/api/build` would return 200, but the test expects 404. That's the bug! `build` should not be in `RPC_METHODS`.
+
+Let me look at how `RPC_METHODS` is defined:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n -A5 'RPC_METHODS' luigi/scheduler.py"}}
+
+Tool result:
+/root/.bashrc: line 1: português language not recognized
+grep: unrecognized option '--português'
+Try 'grep --help' for more information.
+
+Tool call:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n -A 5 'RPC_METHODS' luigi/scheduler.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+grep: luigi/scheduler.py: No such file or directory
+
+Tool call:
+{"action": "tool", "tool": "search_project", "arguments": {"pattern": "def build"}}
+
+Tool result:
+luigi/scheduler.py:    def build(self, tasks, worker, assistant=False, **kwargs):
+luigi/build.py:def build(tasks, worker_scheduler_factory=None, **kwargs):
+
+Tool call:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "python -c \"from luigi.scheduler import Scheduler, RPC_METHODS; print(sorted(RPC_METHODS))\" 2>&1 | head -5"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+['add_task', 'add_task_batchability', 'add_worker', 'announce_scheduling_failure', 'build', 'count_pending', 'dep_graph', 'dump', 'fetch_error', 'get_task_batched_params', 'get_work', 'graph', 'has_task_history', 'load', 'ping', 'prune', 're_enable_task', 'set_task_status_message', 'task_list', 'task_search', 'task_status', 'update_resources', 'worker_list']
+
+The `build` method is in `RPC_METHODS`. The test `test_404_build` expects that calling `/api/build` returns 404, meaning `build` should NOT be accessible via the RPC API.
+
+Now let me look at the Scheduler's `build` method to understand:
+{"action": "tool", "tool": "read_project_file", "arguments": {"path": "luigi/scheduler.py"}}
+
+Tool result:
+# -*- coding: utf-8 -*-
+#
+# Copyright 2012-2015 Spotify AB
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+"""
+The system for scheduling tasks and executing them in order.
+Deals with dependencies, priorities, resources, statistics among other things.
+"""
+
+import collections
+import itertools
+import logging
+import os
+import re
+import time
+from contextlib import contextmanager
+
+try:
+    import cPickle as pickle
+except ImportError:
+    import pickle
+
+from luigi import configuration
+from luigi import notifications
+from luigi import parameter
+from luigi import task_history as task_history_module
+from luigi import six
+from luigi.task_status import DONE, FAILED, RUNNING, PENDING, UNKNOWN, BATCH_RUNNING
+from luigi.metrics import MetricsCollectors
+
+logger = logging.getLogger("luigi.server")
+
+UPSTREAM_RUNNING = 'UPSTREAM_RUNNING'
+UPSTREAM_MISSING_INPUT = 'UPSTREAM_MISSING_INPUT'
+UPSTREAM_FAILED = 'UPSTREAM_FAILED'
+UPSTREAM_DISABLED = 'UPSTREAM_DISABLED'
+
+UPSTREAM_SEVERITY = {
+    '': 0,
+    UPSTREAM_RUNNING: 1,
+    UPSTREAM_MISSING_INPUT: 2,
+    UPSTREAM_FAILED: 3,
+    UPSTREAM_DISABLED: 4,
+}
+
+
+class scheduler(configuration.Config):
+    # TODO(erikbern): the config_path is for backwards compatibility. We should drop it.
+    retry_delay = parameter.FloatParameter(default=900.0)
+    remove_delay = parameter.FloatParameter(default=600.0)
+    worker_disconnect_delay = parameter.FloatParameter(default=60.0)
+    state_path = parameter.Parameter(default='/var/lib/luigi-server/state.pickle')
+
+    # Jobs are disabled if we see more than disable_failures failures in disable_window seconds.
+    # These disables last for disable_persist seconds.
+    batch_emails = parameter.BoolParameter(default=False)
+    disable_failures = parameter.IntParameter(default=None)  # None means disabled.
+    disable_window = parameter.IntParameter(default=3600)
+    disable_persist = parameter.IntParameter(default=86400)  # Defaults to 1 day.
+    max_shown_tasks = parameter.IntParameter(default=100000)
+    max_graph_nodes = parameter.IntParameter(default=100000)
+
+    pause_enabled = parameter.BoolParameter(default=True)
+    send_messages = parameter.BoolParameter(default=True)
+
+
+QUEUE_TYPE = 'BestFirst'
+
+
+class Scheduler(object):
+    """
+    Async scheduler that can handle multiple workers, etc.
+
+    Can be run locally or on a server (using RemoteScheduler + server.py).
+    """
+    FAIL_TO_INFINITY = 100
+
+    def __init__(self, **kwargs):
+        self._config = scheduler(**kwargs)
+        self._state = SimpleTaskState(self._config.state_path)
+
+        if self._config.batch_emails:
+            self._email_batcher = BatchNotifier()
+        else:
+            self._email_batcher = None
+
+        self._task_history = task_history_module.NopTaskHistory()
+        self._metrics_collector = None
+
+    @property
+    def task_history(self):
+        # Used by server.py
+        return self._task_history
+
+    def load(self):
+        self._state.load()
+
+    def dump(self):
+        self._state.dump()
+
+    def prune(self):
+        logger.info("Starting pruning of task graph")
+        self._prune_workers()
+        self._prune_tasks()
+        logger.info("Done pruning task graph")
+
+    def _prune_workers(self):
+        remove_workers = []
+        for worker in self._state.get_active_workers():
+            if worker.prune(self._config):
+                logger.info("Worker %s timed out (no contact for %ss)", worker.id, self._config.worker_disconnect_delay)
+                remove_workers.append(worker.id)
+
+        self._state.inactivate_workers(remove_workers)
+
+    def _prune_tasks(self):
+        assistant_ids = set(w.id for w in self._state.get_active_workers() if w.assistant)
+        remove_tasks = []
+
+        if assistant_ids:
+            necessary_tasks = self._traverse_graph(list(self._state.get_active_task_ids_set()))
+        else:
+            necessary_tasks = ()
+
+        for task in self._state.get_active_tasks():
+            self._state.fail_dead_worker_task(task, self

@@ -1,0 +1,137 @@
+CASE_ID=validation_pipeline_sanic3_deepseekv4flash_medium_v1
+CONDITION=C2
+TEMPERATURE_LABEL=base
+ROUND=3
+MODEL_REQUESTED=deepseek-v4-flash
+VALIDATION_DIR=/home/workspace/validation_pipeline_sanic3_deepseekv4flash_medium_v1_deepseekv4flash_C2_base_r3/project
+PATCH_ORIGINAL=validation_pipeline_sanic3_deepseekv4flash_medium_v1_C2_base_round3_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [
+    "no_unified_diff_found"
+  ],
+  "warnings": [],
+  "files": [],
+  "hunks": 0,
+  "reanchoring": {
+    "changed": false
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+
+
+----- NORMALIZED_PATCH_HEAD -----
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________ test_routes_with_host_url_for_external ____________________
+
+    def test_routes_with_host_url_for_external():
+        app = Sanic("test_sanic3_host", configure_logging=False)
+    
+        @app.get("/hello", host="example.com")
+        async def handler(request):
+            return text("ok")
+    
+        last_error = None
+        for name in ("handler", "test_sanic3_host.handler"):
+            try:
+                built = app.url_for(name, _scheme="http", _external=True)
+                break
+            except Exception as exc:
+                last_error = exc
+        else:
+            raise last_error
+    
+>       assert built == "http://example.com/hello"
+E       AssertionError: assert 'http:///example.com/hello' == 'http://example.com/hello'
+E         - http:///example.com/hello
+E         ?      -
+E         + http://example.com/hello
+
+/tmp/test_sanic3_selected.py:22: AssertionError
+1 failed in 1.43 seconds
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________ test_routes_with_host_url_for_external ____________________
+
+    def test_routes_with_host_url_for_external():
+        app = Sanic("test_sanic3_host", configure_logging=False)
+    
+        @app.get("/hello", host="example.com")
+        async def handler(request):
+            return text("ok")
+    
+        last_error = None
+        for name in ("handler", "test_sanic3_host.handler"):
+            try:
+                built = app.url_for(name, _scheme="http", _external=True)
+                break
+            except Exception as exc:
+                last_error = exc
+        else:
+            raise last_error
+    
+>       assert built == "http://example.com/hello"
+E       AssertionError: assert 'http:///example.com/hello' == 'http://example.com/hello'
+E         - http:///example.com/hello
+E         ?      -
+E         + http://example.com/hello
+
+/tmp/test_sanic3_selected.py:22: AssertionError
+1 failed in 0.36 seconds
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________ test_routes_with_host_url_for_external ____________________
+
+    def test_routes_with_host_url_for_external():
+        app = Sanic("test_sanic3_host", configure_logging=False)
+    
+        @app.get("/hello", host="example.com")
+        async def handler(request):
+            return text("ok")
+    
+        last_error = None
+        for name in ("handler", "test_sanic3_host.handler"):
+            try:
+                built = app.url_for(name, _scheme="http", _external=True)
+                break
+            except Exception as exc:
+                last_error = exc
+        else:
+            raise last_error
+    
+>       assert built == "http://example.com/hello"
+E       AssertionError: assert 'http:///example.com/hello' == 'http://example.com/hello'
+E         - http:///example.com/hello
+E         ?      -
+E         + http://example.com/hello
+
+/tmp/test_sanic3_selected.py:22: AssertionError
+1 failed in 0.19 seconds
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+APPLY_NOT_RUN_NO_REAL_CODE_CHANGE
+----- AFTER_TESTS -----
+AFTER_TESTS_NOT_RUN
+APPLY_MODE=not_run
+APPLY_EXIT_CODE=
+VALIDATION_STATUS=failed
+FAILURE_TYPE=no_effect_patch
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=False

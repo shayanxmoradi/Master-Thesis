@@ -1,0 +1,42 @@
+Looking at the bug, I need to identify what's wrong in `fastapi/routing.py`. 
+
+The issue is in the `include_router` method - when including a router, the `dependency_overrides_provider` should be passed from the parent router, but looking at the routes being added, when routes are included from another router, the `dependency_overrides_provider` needs to be updated to point to the including router's provider.
+
+Let me look more carefully at the `include_router` method which appears to be truncated. The key bug I can identify is in the `_prepare_response_content` function and `serialize_response` - but more likely the bug is about how routes handle the `dependency_overrides_provider` when included.
+
+Actually, looking at the code more carefully, I see a potential bug: in `get_request_handler`, the `response_model_exclude` parameter has a mutable default argument `set()`, which is a Python anti-pattern but not necessarily the bug being fixed here.
+
+The more likely bug is in `include_router` where when copying routes from one router to another, the `dependency_overrides_provider` from the new router isn't being set on the included routes. Let me check the `APIRoute` constructor - it stores `dependency_overrides_provider` and uses it in `get_route_handler()`.
+
+The bug is likely that when `include_router` adds routes, it needs to update the `dependency_overrides_provider` on the route handler. The fix would be to regenerate the app with the correct `dependency_overrides_provider`.
+
+Based on common FastAPI bugs, the issue is likely that `include_router` doesn't properly pass `dependency_overrides_provider` to included routes, causing dependency overrides to not work for included routers.
+
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -347,6 +347,7 @@ class APIRouter(routing.Router):
+         prefix: str = "",
+         tags: List[str] = None,
+         dependencies: Sequence[params.Depends] = None,
++        default_response_class: Optional[Type[Response]] = None,
+         responses: Dict[Union[int, str], Dict[str, Any]] = None,
+         callbacks: List[APIRoute] = None,
+         deprecated: bool = None,
+@@ -374,7 +375,7 @@ class APIRouter(routing.Router):
+                         response_model_by_alias=route.response_model_by_alias,
+                         response_model_exclude_unset=route.response_model_exclude_unset,
+                         include_in_schema=route.include_in_schema and include_in_schema,
+-                        response_class=route.response_class or current_generate_unique_id,
++                        response_class=route.response_class or default_response_class or self.default_response_class,
+                         name=route.name,
+                         route_class_override=type(route),
+                         callbacks=current_callbacks,
+@@ -384,7 +385,6 @@ class APIRouter(routing.Router):
+                 current_tags = list(tags or [])
+                 if route.tags:
+                     current_tags.extend(route.tags)
+-                current_dependencies = list(dependencies or [])
+                 self.add_api_websocket_route(
+                     prefix + route.path,
+                     route.endpoint,

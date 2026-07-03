@@ -1,0 +1,98 @@
+{
+  "case_id": "sanic_5_gpt41mini_full_c4_40_v1",
+  "project": "sanic",
+  "bug_id": 5,
+  "model": "gpt-4.1-mini",
+  "model_tag": "gpt41mini",
+  "provider_base_url": "https://api.gapgpt.app/v1",
+  "container_name": "bip38",
+  "target_file": "sanic/log.py",
+  "repository_url": "https://github.com/sanic-org/sanic.git",
+  "repository_checkout": "e3a27c2cc485d57aa1ff87d9f69098e4ab12727e",
+  "project_dir": "/home/workspace/validation_case/sanic_5_gpt41mini_full_c4_40_v1/sanic",
+  "fallback_project_dirs": [
+    "/home/workspace/selector_v25/work/sanic_5"
+  ],
+  "mcp_url": "http://127.0.0.1:8000/mcp",
+  "conditions": [
+    "C0",
+    "C1",
+    "C2",
+    "C3",
+    "C4"
+  ],
+  "direct_conditions": [
+    "C0",
+    "C1",
+    "C2",
+    "C3"
+  ],
+  "temperatures": [
+    0.0,
+    0.7
+  ],
+  "tool_temperatures": [
+    0.0,
+    0.7
+  ],
+  "max_rounds": 2,
+  "max_tool_steps": 10,
+  "api_max_retries": 5,
+  "api_retry_initial_seconds": 40,
+  "api_retry_multiplier": 2,
+  "api_retry_max_seconds": 180,
+  "test_commands": [
+    "python -m pytest -q tests/test_logging.py::test_logging_modified_root_logger_config"
+  ],
+  "evidence_limits": {
+    "source_chars": 20000,
+    "test_chars": 7000,
+    "runtime_chars": 6000,
+    "static_chars": 2500,
+    "tool_observation_chars": 3000
+  },
+  "c4_force_patch_on_last_step": true,
+  "test_files": [
+    "tests/test_logging.py"
+  ],
+  "quality_checks": {
+    "pylint": true,
+    "cyclomatic_complexity": true,
+    "maintainability_index": true,
+    "lizard": true,
+    "code_smell_scan": true
+  },
+  "code_smell_rules": {
+    "long_function_lines": 80,
+    "many_arguments": 6,
+    "many_returns": 6,
+    "many_branches": 12,
+    "broad_except": true,
+    "bare_except": true,
+    "todo_fixme": true,
+    "print_statements": true
+  },
+  "guards": {
+    "before_tests_must_fail": true,
+    "process_probe_patch_must_apply": true,
+    "reject_no_effect_patch": true
+  },
+  "target_files": [
+    "sanic/log.py"
+  ],
+  "fixed_commit_id": "b63c06c75a54752d7f3115d3c635580db44b8399",
+  "official_patch_url": "https://raw.githubusercontent.com/soarsmu/BugsInPy/master/projects/sanic/bugs/5/bug_patch.txt",
+  "c4_stop_when_patch_passes": true,
+  "official_patch_local": "case_data/bug_patch.txt",
+  "c4_direct_evidence_in_prompt": true,
+  "c4_accept_raw_patch_at_any_step": true,
+  "c4_repository_file_path_guard": true,
+  "experiment_note": "Sanic bug 5 full C0-C4 experiment for gpt-4.1-mini. Direct conditions C0-C3 run at temperatures 0.0 and 0.7. C4 runs two rounds with ten model-call steps per temperature and stops early when validation passes. Parser guards and both temperature API preflight are checked before the main run.",
+  "c4_model_calls_max_per_temperature": 20,
+  "c4_model_calls_max_total": 40,
+  "planned_repair_calls_max_total": 48,
+  "patch_parser_version": "json_first_index_safe_malformed_hunk_reanchor",
+  "api_pause_after_success_seconds": 20,
+  "planned_test_model_calls": 2,
+  "package_version": "gpt41mini_full_c4_40_v1_verified"
+}

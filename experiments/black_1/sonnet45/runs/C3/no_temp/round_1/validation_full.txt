@@ -1,0 +1,188 @@
+CASE_ID=validation_pipeline_black1_claudesonnet45_medium_v1
+CONDITION=C3
+TEMPERATURE_LABEL=no_temp
+ROUND=1
+MODEL_REQUESTED=claude-sonnet-4-5-20250929
+VALIDATION_DIR=/home/workspace/validation_pipeline_black1_claudesonnet45_medium_v1_claudesonnet4520250929_C3_no_temp_r1/project
+PATCH_ORIGINAL=validation_pipeline_black1_claudesonnet45_medium_v1_C3_no_temp_round1_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "black.py"
+  ],
+  "hunks": 1,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 1,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "read_or_match_failed:black.py:TypeError",
+      "no_anchor_match:black.py:@@ -444,21 +444,31 @@ def reformat_many("
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -444,13 +444,20 @@ def reformat_many(
+     loop = asyncio.get_event_loop()
+     worker_count = os.cpu_count()
+     if sys.platform == "win32":
+         # Work around https://bugs.python.org/issue26903
+         worker_count = min(worker_count, 61)
+-    executor = ProcessPoolExecutor(max_workers=worker_count)
++    try:
++        executor = ProcessPoolExecutor(max_workers=worker_count)
++        # Installing the executor in the loop so that shutdown waits for it
++        # on loop close, which is needed on Python 3.9+.
++    except (ImportError, OSError):
++        # We arrive here if the underlying system does not support multi-processing
++        # like in AWS Lambda or Termux, in which case we gracefully fallback to
++        # a ThreadPoolExecutor with just a single worker (more workers would not do us
++        # any good due to the global interpreter lock).
++        executor = None
+     try:
+         loop.run_until_complete(
+             schedule_formatting(
+                 sources=sources,
+                 fast=fast,
+                 write_back=write_back,
+                 mode=mode,
+                 report=report,
+                 loop=loop,
+                 executor=executor,
+             )
+         )
+     finally:
+         shutdown(loop)
+-        executor.shutdown()
++        if executor:
++            executor.shutdown()
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -444,21 +444,31 @@ def reformat_many(
+     loop = asyncio.get_event_loop()
+     worker_count = os.cpu_count()
+     if sys.platform == "win32":
+         # Work around https://bugs.python.org/issue26903
+         worker_count = min(worker_count, 61)
+-    executor = ProcessPoolExecutor(max_workers=worker_count)
++    try:
++        executor = ProcessPoolExecutor(max_workers=worker_count)
++        # Installing the executor in the loop so that shutdown waits for it
++        # on loop close, which is needed on Python 3.9+.
++    except (ImportError, OSError):
++        # We arrive here if the underlying system does not support multi-processing
++        # like in AWS Lambda or Termux, in which case we gracefully fallback to
++        # a ThreadPoolExecutor with just a single worker (more workers would not do us
++        # any good due to the global interpreter lock).
++        executor = None
+     try:
+         loop.run_until_complete(
+             schedule_formatting(
+                 sources=sources,
+                 fast=fast,
+                 write_back=write_back,
+                 mode=mode,
+                 report=report,
+                 loop=loop,
+                 executor=executor,
+             )
+         )
+     finally:
+         shutdown(loop)
+-        executor.shutdown()
++        if executor:
++            executor.shutdown()
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_works_in_mono_process_only_environment (tests.test_black.BlackTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.8/unittest/mock.py", line 1325, in patched
+    return func(*newargs, **newkeywargs)
+  File "/home/workspace/validation_pipeline_black1_claudesonnet45_medium_v1_claudesonnet4520250929_C3_no_temp_r1/project/tests/test_black.py", line 1288, in test_works_in_mono_process_only_environment
+    self.invokeBlack([str(workspace)])
+  File "/home/workspace/validation_pipeline_black1_claudesonnet45_medium_v1_claudesonnet4520250929_C3_no_temp_r1/project/tests/test_black.py", line 162, in invokeBlack
+    self.assertEqual(result.exit_code, exit_code, msg=runner.stderr_bytes.decode())
+AssertionError: 1 != 0 : 
+
+----------------------------------------------------------------------
+Ran 1 test in 0.021s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_works_in_mono_process_only_environment (tests.test_black.BlackTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.8/unittest/mock.py", line 1325, in patched
+    return func(*newargs, **newkeywargs)
+  File "/home/workspace/validation_pipeline_black1_claudesonnet45_medium_v1_claudesonnet4520250929_C3_no_temp_r1/project/tests/test_black.py", line 1288, in test_works_in_mono_process_only_environment
+    self.invokeBlack([str(workspace)])
+  File "/home/workspace/validation_pipeline_black1_claudesonnet45_medium_v1_claudesonnet4520250929_C3_no_temp_r1/project/tests/test_black.py", line 162, in invokeBlack
+    self.assertEqual(result.exit_code, exit_code, msg=runner.stderr_bytes.decode())
+AssertionError: 1 != 0 : 
+
+----------------------------------------------------------------------
+Ran 1 test in 0.030s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_works_in_mono_process_only_environment (tests.test_black.BlackTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.8/unittest/mock.py", line 1325, in patched
+    return func(*newargs, **newkeywargs)
+  File "/home/workspace/validation_pipeline_black1_claudesonnet45_medium_v1_claudesonnet4520250929_C3_no_temp_r1/project/tests/test_black.py", line 1288, in test_works_in_mono_process_only_environment
+    self.invokeBlack([str(workspace)])
+  File "/home/workspace/validation_pipeline_black1_claudesonnet45_medium_v1_claudesonnet4520250929_C3_no_temp_r1/project/tests/test_black.py", line 162, in invokeBlack
+    self.assertEqual(result.exit_code, exit_code, msg=runner.stderr_bytes.decode())
+AssertionError: 1 != 0 : 
+
+----------------------------------------------------------------------
+Ran 1 test in 0.026s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: patch failed: black.py:444
+error: black.py: patch does not apply
+
+EXIT_CODE=1
+
+----- CHECK_P0 -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: a/black.py: No such file or directory
+
+EXIT_CODE=1
+
+----- AFTER_TESTS -----
+AFTER_TESTS_NOT_RUN
+APPLY_MODE=none
+APPLY_EXIT_CODE=1
+VALIDATION_STATUS=failed
+FAILURE_TYPE=patch_not_applicable
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

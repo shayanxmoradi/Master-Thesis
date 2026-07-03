@@ -1,0 +1,11 @@
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -246,6 +246,6 @@
+                     # TODO: client delegates will get headers_received twice
+                     # in the case of a 100-continue.  Document or change?
+-                    await self._read_message(delegate)
++                    return await self._read_message(delegate)
+             else:
+                 if headers.get("Expect") == "100-continue" and not self._write_finished:
+                     self.stream.write(b"HTTP/1.1 100 (Continue)\r\n\r\n")

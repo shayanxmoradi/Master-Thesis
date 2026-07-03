@@ -1,0 +1,14 @@
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -717,6 +717,9 @@
+ def handle_youtubedl_headers(headers):
+     filtered_headers = headers
+
+-    if 'Youtubedl-no-compression' in filtered_headers:
++    # Header dicts may be case-insensitive in practice, but we treat them
++    # as plain dicts here. Look up the special header in a
++    # case-insensitive way to avoid missing it due to casing differences.
++    if any(k.lower() == 'youtubedl-no-compression' for k in filtered_headers):
+         filtered_headers = dict((k, v) for k, v in filtered_headers.items() if k.lower() != 'accept-encoding')
+         del filtered_headers['Youtubedl-no-compression']

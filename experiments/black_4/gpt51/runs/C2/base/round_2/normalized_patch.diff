@@ -1,0 +1,38 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -337,7 +337,13 @@
+         versions = detect_target_versions(src_node)
+     normalize_fmt_off(src_node)
+     lines = LineGenerator(
+-        remove_u_prefix="unicode_literals" in future_imports
++        # NOTE: `lib2to3_parse()` above uses `src_contents.lstrip()` which strips
++        # leading whitespace that might contain a `from __future__ import ...`
++        # statement.  `get_future_imports()` operates on that stripped AST, so
++        # looking for `"unicode_literals"` there can be wrong when the future
++        # import lives on the first line.  To avoid inserting extra blank lines
++        # before the first statement, base `remove_u_prefix` solely on target
++        # versions here.
+         or supports_feature(versions, Feature.UNICODE_LITERALS),
+         is_pyi=mode.is_pyi,
+         normalize_strings=mode.string_normalization,
+@@ -587,8 +593,17 @@
+
+ def lib2to3_parse(src_txt: str, target_versions: Iterable[TargetVersion] = ()) -> Node:
+     """Given a string with source, return the lib2to3 Node."""
+-    if src_txt[-1:] != "\n":
+-        src_txt += "\n"
++    # lib2to3's tokenizer/parser is sensitive to leading indentation on the
++    # first line: if the first line is indented, it's considered an INDENT that
++    # must be matched by a corresponding DEDENT.  However, Black is typically
++    # asked to format *modules*, which should not start with indentation.  At
++    # the same time we must not silently drop leading blank lines as that would
++    # change the source.  So strip only leading blank lines (containing
++    # whitespace but no other characters) while preserving at least one
++    # newline, and keep the rest of the file unchanged.
++    src_txt = re.sub(r"^(?:[ \t\f\v]*\n)+", "\n", src_txt)
++    if src_txt[-1:] != "\n":
++        src_txt += "\n"
+
+     for grammar in get_grammars(set(target_versions)):
+         drv = driver.Driver(grammar, pytree.convert)

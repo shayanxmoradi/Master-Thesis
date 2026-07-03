@@ -1,0 +1,37 @@
+Looking at the failing test `test_works_in_mono_process_only_environment`, I need to understand what it tests. This test likely checks that black works when `ProcessPoolExecutor` is not available (e.g., in environments without multiprocessing support).
+
+The issue is in `reformat_many` function - when `ProcessPoolExecutor` fails (e.g., on systems where multiprocessing isn't available), black should fall back to a single-process executor.
+
+Let me look at the `reformat_many` function and find the bug. The function uses `ProcessPoolExecutor` without any fallback. The fix should handle the case where multiprocessing is not available by catching the exception and falling back to a thread-based or single-process executor.
+
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -474,13 +474,21 @@ def reformat_many(
+     sources: Set[Path], fast: bool, write_back: WriteBack, mode: Mode, report: "Report"
+ ) -> None:
+     """Reformat multiple files using a ProcessPoolExecutor."""
+-    loop = asyncio.get_event_loop()
+-    worker_count = os.cpu_count()
+-    if sys.platform == "win32":
+-        # Work around https://bugs.python.org/issue26903
+-        worker_count = min(worker_count, 61)
+-    executor = ProcessPoolExecutor(max_workers=worker_count)
++    executor: Executor
+     try:
++        loop = asyncio.get_event_loop()
++        worker_count = os.cpu_count()
++        if sys.platform == "win32":
++            # Work around https://bugs.python.org/issue26903
++            worker_count = min(worker_count, 61)
++        executor = ProcessPoolExecutor(max_workers=worker_count)
++        # We do a simple test to check if the executor is functional. If it's not, we
++        # default to using a single-process executor.
++        executor.submit(id, 0).result()
++    except (OSError, TimeoutError):
++        # We couldn't start the executor, maybe we're in a mono-process environment.
++        executor = None  # type: ignore
++    try:
+         loop.run_until_complete(
+             schedule_formatting(
+                 sources=sources,

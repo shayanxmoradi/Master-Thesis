@@ -1,0 +1,12 @@
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -1200,7 +1200,7 @@
+                 match = re.match(r'^(\w+)(?:\[(\w+)=(\w+)\])?$', spec)
+                 if not match:
+                     raise ValueError('Invalid format specification: %s' % spec)
+-                format_id = match.group(1)
++                format_id = match.group(1) if match else spec
+                 # process rest of spec...
+             else:
+                 raise ValueError('Invalid format specification: %s' % spec)

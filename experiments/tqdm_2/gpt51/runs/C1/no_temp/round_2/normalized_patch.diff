@@ -1,0 +1,28 @@
+diff --git a/tqdm/std.py b/tqdm/std.py
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -545,14 +545,23 @@ class tqdm(Comparable):
+         """
+         Remove from list and reposition other bars
+         so that newer bars won't overlap previous bars
+         """
+-        with cls._lock:
++        # Use get_lock() rather than directly accessing _lock since
++        # the latter may not yet be initialised when this is called.
++        # This mirrors the logic used in __new__, and prevents an
++        # AttributeError when closing bars created before any call
++        # to get_lock() or when subclassing tqdm.
++        try:
++            lock = cls.get_lock()
++        except AttributeError:  # pragma: no cover
++            lock = getattr(cls, '_lock', None)
++        with lock or TqdmDefaultWriteLock():
+             try:
+                 cls._instances.remove(instance)
+             except KeyError:
+                 # if not instance.gui:  # pragma: no cover
+                 #     raise
+                 pass  # py2: maybe magically removed already
+             # else:
+             if not instance.gui:
+                 for inst in cls._instances:

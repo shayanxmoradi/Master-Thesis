@@ -1,0 +1,178 @@
+CASE_ID=validation_pipeline_black4_gpt51_simple_v2
+CONDITION=C2
+TEMPERATURE_LABEL=base
+ROUND=2
+MODEL_REQUESTED=gpt-5.1
+VALIDATION_DIR=/home/workspace/validation_pipeline_black4_gpt51_simple_v2_gpt51_C2_base_r2/project
+PATCH_ORIGINAL=validation_pipeline_black4_gpt51_simple_v2_C2_base_round2_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "black.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 2,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "read_or_match_failed:black.py:TypeError",
+      "no_anchor_match:black.py:@@ -337,7 +337,13 @@",
+      "read_or_match_failed:black.py:TypeError",
+      "no_anchor_match:black.py:@@ -587,8 +593,17 @@"
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -337,7 +337,13 @@
+         versions = detect_target_versions(src_node)
+     normalize_fmt_off(src_node)
+     lines = LineGenerator(
+-        remove_u_prefix="unicode_literals" in future_imports
++        # NOTE: `lib2to3_parse()` above uses `src_contents.lstrip()` which strips
++        # leading whitespace that might contain a `from __future__ import ...`
++        # statement.  `get_future_imports()` operates on that stripped AST, so
++        # looking for `"unicode_literals"` there can be wrong when the future
++        # import lives on the first line.  To avoid inserting extra blank lines
++        # before the first statement, base `remove_u_prefix` solely on target
++        # versions here.
+         or supports_feature(versions, Feature.UNICODE_LITERALS),
+         is_pyi=mode.is_pyi,
+         normalize_strings=mode.string_normalization,
+@@ -587,8 +593,16 @@
+ 
+ def lib2to3_parse(src_txt: str, target_versions: Iterable[TargetVersion] = ()) -> Node:
+     """Given a string with source, return the lib2to3 Node."""
+-    if src_txt[-1:] != "\n":
+-        src_txt += "\n"
++    # lib2to3's tokenizer/parser is sensitive to leading indentation on the
++    # first line: if the first line is indented, it's considered an INDENT that
++    # must be matched by a corresponding DEDENT.  However, Black is typically
++    # asked to format *modules*, which should not start with indentation.  At
++    # the same time we must not silently drop leading blank lines as that would
++    # change the source.  So strip only leading blank lines (containing
++    # whitespace but no other characters) while preserving at least one
++    # newline, and keep the rest of the file unchanged.
++    src_txt = re.sub(r"^(?:[ \t\f\v]*\n)+", "\n", src_txt)
++    if src_txt[-1:] != "\n":
++        src_txt += "\n"
+ 
+     for grammar in get_grammars(set(target_versions)):
+         drv = driver.Driver(grammar, pytree.convert)
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -337,7 +337,13 @@
+         versions = detect_target_versions(src_node)
+     normalize_fmt_off(src_node)
+     lines = LineGenerator(
+-        remove_u_prefix="unicode_literals" in future_imports
++        # NOTE: `lib2to3_parse()` above uses `src_contents.lstrip()` which strips
++        # leading whitespace that might contain a `from __future__ import ...`
++        # statement.  `get_future_imports()` operates on that stripped AST, so
++        # looking for `"unicode_literals"` there can be wrong when the future
++        # import lives on the first line.  To avoid inserting extra blank lines
++        # before the first statement, base `remove_u_prefix` solely on target
++        # versions here.
+         or supports_feature(versions, Feature.UNICODE_LITERALS),
+         is_pyi=mode.is_pyi,
+         normalize_strings=mode.string_normalization,
+@@ -587,8 +593,17 @@
+
+ def lib2to3_parse(src_txt: str, target_versions: Iterable[TargetVersion] = ()) -> Node:
+     """Given a string with source, return the lib2to3 Node."""
+-    if src_txt[-1:] != "\n":
+-        src_txt += "\n"
++    # lib2to3's tokenizer/parser is sensitive to leading indentation on the
++    # first line: if the first line is indented, it's considered an INDENT that
++    # must be matched by a corresponding DEDENT.  However, Black is typically
++    # asked to format *modules*, which should not start with indentation.  At
++    # the same time we must not silently drop leading blank lines as that would
++    # change the source.  So strip only leading blank lines (containing
++    # whitespace but no other characters) while preserving at least one
++    # newline, and keep the rest of the file unchanged.
++    src_txt = re.sub(r"^(?:[ \t\f\v]*\n)+", "\n", src_txt)
++    if src_txt[-1:] != "\n":
++        src_txt += "\n"
+
+     for grammar in get_grammars(set(target_versions)):
+         drv = driver.Driver(grammar, pytree.convert)
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_black4_selected.py", line 9, in <module>
+    assert before == 0, "Black inserted empty lines before the first line"
+AssertionError: Black inserted empty lines before the first line
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_black4_selected.py", line 9, in <module>
+    assert before == 0, "Black inserted empty lines before the first line"
+AssertionError: Black inserted empty lines before the first line
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_black4_selected.py", line 9, in <module>
+    assert before == 0, "Black inserted empty lines before the first line"
+AssertionError: Black inserted empty lines before the first line
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+EXIT_CODE=0
+
+----- AFTER_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_black4_selected.py", line 1, in <module>
+    from black import EmptyLineTracker, Line, Leaf, token
+  File "/home/workspace/validation_pipeline_black4_gpt51_simple_v2_gpt51_C2_base_r2/project/black.py", line 729
+    or supports_feature(versions, Feature.UNICODE_LITERALS),
+    ^
+SyntaxError: invalid syntax
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_black4_selected.py", line 1, in <module>
+    from black import EmptyLineTracker, Line, Leaf, token
+  File "/home/workspace/validation_pipeline_black4_gpt51_simple_v2_gpt51_C2_base_r2/project/black.py", line 729
+    or supports_feature(versions, Feature.UNICODE_LITERALS),
+    ^
+SyntaxError: invalid syntax
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_black4_selected.py", line 1, in <module>
+    from black import EmptyLineTracker, Line, Leaf, token
+  File "/home/workspace/validation_pipeline_black4_gpt51_simple_v2_gpt51_C2_base_r2/project/black.py", line 729
+    or supports_feature(versions, Feature.UNICODE_LITERALS),
+    ^
+SyntaxError: invalid syntax
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+APPLY_MODE=default
+APPLY_EXIT_CODE=0
+VALIDATION_STATUS=failed
+FAILURE_TYPE=failed_tests
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

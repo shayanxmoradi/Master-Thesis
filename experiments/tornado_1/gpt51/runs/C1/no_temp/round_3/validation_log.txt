@@ -1,0 +1,214 @@
+CASE_ID=validation_pipeline_tornado1_gpt51_medium_v1
+CONDITION=C1
+TEMPERATURE_LABEL=no_temp
+ROUND=3
+MODEL_REQUESTED=gpt-5.1
+VALIDATION_DIR=/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C1_no_temp_r3/project
+PATCH_ORIGINAL=validation_pipeline_tornado1_gpt51_medium_v1_C1_no_temp_round3_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "tornado/websocket.py"
+  ],
+  "hunks": 1,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 1,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "no_anchor_match:tornado/websocket.py:@@ -1318,6 +1318,27 @@"
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/tornado/websocket.py b/tornado/websocket.py
+--- a/tornado/websocket.py
++++ b/tornado/websocket.py
+@@ -1318,6 +1318,26 @@
+         return self._compression_options
+ 
+     def is_closing(self) -> bool:
++        # ``_waiting`` holds Futures for various in-flight operations which
++        # should not be cancelled prematurely.  However, prior to the close
++        # handshake starting we may have outstanding read operations which
++        # must be cancelled so the close handshake can progress.  If a write
++        # failure has already closed the stream, cancelling these Futures can
++        # raise ``CancelledError`` into user coroutines that are awaiting a
++        # message.  To avoid this, treat the connection as closing as soon as
++        # ``self._final_result`` is resolved (i.e. the close handshake has
++        # begun) instead of waiting until the underlying stream is fully
++        # closed.  This mirrors the expectations of public APIs like
++        # ``WebSocketHandler.write_message`` and ``WebSocketClientConnection``
++        # which check ``is_closing()`` before sending.
++        #
++        # Without this check a race can happen:
++        # 1. Application awaits ``read_message()``.
++        # 2. A write fails, triggering ``_abort()``, which sets the final
++        #    result and starts closing the stream.
++        # 3. Application calls ``write_message()`` again before the stream is
++        #    fully closed and does not see the connection as closing.
++        if self._final_result is not None and self._final_result.done():
++            return True
+         return self._stream is None or self._stream.closed() or self._closing
+ 
+     def set_nodelay(self, value: bool) -> None:
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/tornado/websocket.py b/tornado/websocket.py
+--- a/tornado/websocket.py
++++ b/tornado/websocket.py
+@@ -1318,6 +1318,27 @@
+         return self._compression_options
+
+     def is_closing(self) -> bool:
++        # ``_waiting`` holds Futures for various in-flight operations which
++        # should not be cancelled prematurely.  However, prior to the close
++        # handshake starting we may have outstanding read operations which
++        # must be cancelled so the close handshake can progress.  If a write
++        # failure has already closed the stream, cancelling these Futures can
++        # raise ``CancelledError`` into user coroutines that are awaiting a
++        # message.  To avoid this, treat the connection as closing as soon as
++        # ``self._final_result`` is resolved (i.e. the close handshake has
++        # begun) instead of waiting until the underlying stream is fully
++        # closed.  This mirrors the expectations of public APIs like
++        # ``WebSocketHandler.write_message`` and ``WebSocketClientConnection``
++        # which check ``is_closing()`` before sending.
++        #
++        # Without this check a race can happen:
++        # 1. Application awaits ``read_message()``.
++        # 2. A write fails, triggering ``_abort()``, which sets the final
++        #    result and starts closing the stream.
++        # 3. Application calls ``write_message()`` again before the stream is
++        #    fully closed and does not see the connection as closing.
++        if self._final_result is not None and self._final_result.done():
++            return True
+         return self._stream is None or self._stream.closed() or self._closing
+
+     def set_nodelay(self, value: bool) -> None:
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+ERROR:tornado.application:Uncaught exception GET /nodelay (127.0.0.1)
+HTTPServerRequest(protocol='http', host='127.0.0.1:44483', method='GET', uri='/nodelay', version='HTTP/1.1', remote_ip='127.0.0.1')
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C1_no_temp_r3/project/tornado/websocket.py", line 952, in _accept_connection
+    open_result = handler.open(*handler.open_args, **handler.open_kwargs)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C1_no_temp_r3/project/tornado/test/websocket_test.py", line 203, in open
+    self.set_nodelay(True)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C1_no_temp_r3/project/tornado/websocket.py", line 561, in set_nodelay
+    assert self.stream is not None
+AssertionError
+======================================================================
+FAIL: test_nodelay (tornado.test.websocket_test.WebSocketTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C1_no_temp_r3/project/tornado/testing.py", line 98, in __call__
+    result = self.orig_method(*args, **kwargs)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C1_no_temp_r3/project/tornado/testing.py", line 594, in post_coroutine
+    return self.io_loop.run_sync(
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C1_no_temp_r3/project/tornado/ioloop.py", line 532, in run_sync
+    return future_cell[0].result()
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C1_no_temp_r3/project/tornado/gen.py", line 742, in run
+    yielded = self.gen.send(value)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C1_no_temp_r3/project/tornado/test/websocket_test.py", line 576, in test_nodelay
+    self.assertEqual(res, "hello")
+AssertionError: None != 'hello'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.017s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+ERROR:tornado.application:Uncaught exception GET /nodelay (127.0.0.1)
+HTTPServerRequest(protocol='http', host='127.0.0.1:33799', method='GET', uri='/nodelay', version='HTTP/1.1', remote_ip='127.0.0.1')
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C1_no_temp_r3/project/tornado/websocket.py", line 952, in _accept_connection
+    open_result = handler.open(*handler.open_args, **handler.open_kwargs)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C1_no_temp_r3/project/tornado/test/websocket_test.py", line 203, in open
+    self.set_nodelay(True)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C1_no_temp_r3/project/tornado/websocket.py", line 561, in set_nodelay
+    assert self.stream is not None
+AssertionError
+======================================================================
+FAIL: test_nodelay (tornado.test.websocket_test.WebSocketTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C1_no_temp_r3/project/tornado/testing.py", line 98, in __call__
+    result = self.orig_method(*args, **kwargs)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C1_no_temp_r3/project/tornado/testing.py", line 594, in post_coroutine
+    return self.io_loop.run_sync(
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C1_no_temp_r3/project/tornado/ioloop.py", line 532, in run_sync
+    return future_cell[0].result()
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C1_no_temp_r3/project/tornado/gen.py", line 742, in run
+    yielded = self.gen.send(value)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C1_no_temp_r3/project/tornado/test/websocket_test.py", line 576, in test_nodelay
+    self.assertEqual(res, "hello")
+AssertionError: None != 'hello'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.020s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+ERROR:tornado.application:Uncaught exception GET /nodelay (127.0.0.1)
+HTTPServerRequest(protocol='http', host='127.0.0.1:32795', method='GET', uri='/nodelay', version='HTTP/1.1', remote_ip='127.0.0.1')
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C1_no_temp_r3/project/tornado/websocket.py", line 952, in _accept_connection
+    open_result = handler.open(*handler.open_args, **handler.open_kwargs)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C1_no_temp_r3/project/tornado/test/websocket_test.py", line 203, in open
+    self.set_nodelay(True)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C1_no_temp_r3/project/tornado/websocket.py", line 561, in set_nodelay
+    assert self.stream is not None
+AssertionError
+======================================================================
+FAIL: test_nodelay (tornado.test.websocket_test.WebSocketTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C1_no_temp_r3/project/tornado/testing.py", line 98, in __call__
+    result = self.orig_method(*args, **kwargs)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C1_no_temp_r3/project/tornado/testing.py", line 594, in post_coroutine
+    return self.io_loop.run_sync(
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C1_no_temp_r3/project/tornado/ioloop.py", line 532, in run_sync
+    return future_cell[0].result()
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C1_no_temp_r3/project/tornado/gen.py", line 742, in run
+    yielded = self.gen.send(value)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C1_no_temp_r3/project/tornado/test/websocket_test.py", line 576, in test_nodelay
+    self.assertEqual(res, "hello")
+AssertionError: None != 'hello'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.018s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+error: patch failed: tornado/websocket.py:1318
+error: tornado/websocket.py: patch does not apply
+
+EXIT_CODE=1
+
+----- CHECK_P0 -----
+error: a/tornado/websocket.py: No such file or directory
+
+EXIT_CODE=1
+
+----- AFTER_TESTS -----
+AFTER_TESTS_NOT_RUN
+APPLY_MODE=none
+APPLY_EXIT_CODE=1
+VALIDATION_STATUS=failed
+FAILURE_TYPE=patch_not_applicable
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

@@ -1,0 +1,22 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./docs/sanic/request_data.rst:157:- `url_for`: Just like `sanic.Sanic.url_for`, but automatically determine `scheme` and `netloc` base on the request. Since this method is aiming to generate correct schema & netloc, `_external` is implied.
+./sanic/app.py:863:        netloc = kwargs.pop("_server", None)
+./sanic/app.py:864:        if netloc is None and external:
+./sanic/app.py:865:            netloc = self.config.get("SERVER_NAME", "")
+./sanic/app.py:869:                if ":" in netloc[:8]:
+./sanic/app.py:870:                    scheme = netloc[:8].split(":", 1)[0]
+./sanic/app.py:874:            if "://" in netloc[:8]:
+./sanic/app.py:875:                netloc = netloc.split("://", 1)[-1]
+./sanic/app.py:922:        # scheme://netloc/path;parameters?query#fragment
+./sanic/app.py:923:        out = urlunparse((scheme, netloc, out, "", query_string, anchor))
+./sanic/request.py:518:        `scheme` and `netloc` base on the request. Since this method is aiming
+./sanic/request.py:519:        to generate correct schema & netloc, `_external` is implied.
+./sanic/request.py:539:            netloc = host
+./sanic/request.py:541:            netloc = "{}:{}".format(host, port)
+./sanic/request.py:544:            view_name, _external=True, _scheme=scheme, _server=netloc, **kwargs
+./tests/test_requests.py:1039:    assert parsed.netloc == request.host
+./tests/test_requests.py:1065:    assert parsed.netloc == request.host
+./tests/test_requests.py:1100:    assert parsed.netloc == request.host
+./tests/test_requests.py:1135:    assert parsed.netloc == request.host
+
+EXIT_CODE=0

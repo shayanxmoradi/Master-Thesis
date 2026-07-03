@@ -1,0 +1,12 @@
+diff --git a/tqdm/std.py b/tqdm/std.py
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -464,7 +464,7 @@ class tqdm(Comparable):
+                 # auto-remove colon for empty `desc`
+                 if not prefix:
+                     bar_format = bar_format.replace("{desc}: ", '')
+-            else:
++            elif bar_format is None:
+                 bar_format = "{l_bar}{bar}{r_bar}"
+
+             full_bar = FormatReplace()

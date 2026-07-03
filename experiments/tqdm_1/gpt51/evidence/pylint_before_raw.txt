@@ -1,0 +1,109 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+[
+    {
+        "type": "convention",
+        "module": "tqdm.contrib",
+        "obj": "DummyTqdmFile.write",
+        "line": 18,
+        "column": 4,
+        "endLine": 18,
+        "endColumn": 13,
+        "path": "tqdm/contrib/__init__.py",
+        "symbol": "missing-function-docstring",
+        "message": "Missing function or method docstring",
+        "message-id": "C0116"
+    },
+    {
+        "type": "convention",
+        "module": "tqdm.contrib",
+        "obj": "tenumerate",
+        "line": 34,
+        "column": 8,
+        "endLine": 34,
+        "endColumn": 26,
+        "path": "tqdm/contrib/__init__.py",
+        "symbol": "import-outside-toplevel",
+        "message": "Import outside toplevel (numpy)",
+        "message-id": "C0415"
+    },
+    {
+        "type": "refactor",
+        "module": "tqdm.contrib",
+        "obj": "_tzip",
+        "line": 54,
+        "column": 4,
+        "endLine": 55,
+        "endColumn": 15,
+        "path": "tqdm/contrib/__init__.py",
+        "symbol": "use-yield-from",
+        "message": "Use 'yield from' directly instead of yielding each element one by one",
+        "message-id": "R1737"
+    },
+    {
+        "type": "convention",
+        "module": "tqdm.contrib",
+        "obj": "tzip",
+        "line": 72,
+        "column": 4,
+        "endLine": 72,
+        "endColumn": 12,
+        "path": "tqdm/contrib/__init__.py",
+        "symbol": "missing-function-docstring",
+        "message": "Missing function or method docstring",
+        "message-id": "C0116"
+    },
+    {
+        "type": "convention",
+        "module": "tqdm.contrib",
+        "obj": "tmap",
+        "line": 76,
+        "column": 4,
+        "endLine": 76,
+        "endColumn": 12,
+        "path": "tqdm/contrib/__init__.py",
+        "symbol": "missing-function-docstring",
+        "message": "Missing function or method docstring",
+        "message-id": "C0116"
+    },
+    {
+        "type": "convention",
+        "module": "tqdm.contrib",
+        "obj": "",
+        "line": 9,
+        "column": 0,
+        "endLine": 9,
+        "endColumn": 25,
+        "path": "tqdm/contrib/__init__.py",
+        "symbol": "wrong-import-order",
+        "message": "standard import \"copy.deepcopy\" should be placed before first party imports \"tqdm.tqdm\", \"tqdm.auto.tqdm\", \"tqdm.utils.ObjectWrapper\" ",
+        "message-id": "C0411"
+    },
+    {
+        "type": "convention",
+        "module": "tqdm.contrib",
+        "obj": "",
+        "line": 10,
+        "column": 0,
+        "endLine": 10,
+        "endColumn": 16,
+        "path": "tqdm/contrib/__init__.py",
+        "symbol": "wrong-import-order",
+        "message": "standard import \"functools\" should be placed before first party imports \"tqdm.tqdm\", \"tqdm.auto.tqdm\", \"tqdm.utils.ObjectWrapper\" ",
+        "message-id": "C0411"
+    },
+    {
+        "type": "convention",
+        "module": "tqdm.contrib",
+        "obj": "",
+        "line": 11,
+        "column": 0,
+        "endLine": 11,
+        "endColumn": 10,
+        "path": "tqdm/contrib/__init__.py",
+        "symbol": "wrong-import-order",
+        "message": "standard import \"sys\" should be placed before first party imports \"tqdm.tqdm\", \"tqdm.auto.tqdm\", \"tqdm.utils.ObjectWrapper\" ",
+        "message-id": "C0411"
+    }
+]
+
+EXIT_CODE=0

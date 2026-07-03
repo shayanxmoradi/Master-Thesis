@@ -1,0 +1,17 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/black.py b/black.py
+index f7022d8..802b8a6 100644
+--- a/black.py
++++ b/black.py
+@@ -2,6 +2,9 @@ import ast
+ import asyncio
+ from concurrent.futures import Executor, ProcessPoolExecutor
+ from contextlib import contextmanager
++@contextmanager
++def nullcontext():
++    yield
+ from datetime import datetime
+ from enum import Enum
+ from functools import lru_cache, partial, wraps
+
+EXIT_CODE=0

@@ -1,0 +1,9 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -X,Y +X,Y @@
+ def format_file_in_place(src, fast, mode, write_back, lock=None):
+     ...
++    if src_contents == dst_contents:
++        return False
+     ...

@@ -1,0 +1,24 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/luigi/server.py b/luigi/server.py
+index 3cb77ed..f886eb2 100644
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -38,6 +38,7 @@ See :doc:`/central_scheduler` for more info.
+ import atexit
+ import datetime
+ import json
++import calendar
+ import logging
+ import os
+ import signal
+@@ -237,7 +238,7 @@ def from_utc(utcTime, fmt=None):
+         except ValueError:
+             pass
+         else:
+-            date = int(time.mktime(time_struct.timetuple()))
++            date = int(calendar.timegm(time_struct.timetuple()))
+             return date
+     else:
+         raise ValueError("No UTC format matches {}".format(utcTime))
+
+EXIT_CODE=0

@@ -1,0 +1,16 @@
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -327,6 +327,12 @@
+         For backwards compatibility it is allowed but deprecated to
+         skip `write_headers` and instead call `write()` with a
+         pre-encoded header block.
++
++        When using chunked transfer-encoding (i.e. after calling
++        ``write_headers`` with a method that implies chunked output),
++        all body data must pass through this method so it can be
++        framed properly. Calling ``stream.write`` directly in this
++        case will violate HTTP semantics.
+         """
+         future = None
+         if self.stream.closed():

@@ -1,0 +1,16 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/black.py b/black.py
+index f7022d8..b40bdf0 100644
+--- a/black.py
++++ b/black.py
+@@ -384,7 +384,7 @@ def main(
+     fast: bool,
+     pyi: bool,
+     py36: bool,
+-    skip_string_normalization: bool,
++    skip_string_normalization: bool = False,
+     quiet: bool,
+     verbose: bool,
+     include: str,
+
+EXIT_CODE=0

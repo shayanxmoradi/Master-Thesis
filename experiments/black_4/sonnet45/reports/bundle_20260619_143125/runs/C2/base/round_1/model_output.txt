@@ -1,0 +1,72 @@
+I need to find the bug related to "Black inserted empty lines before the first line". This is in the `EmptyLineTracker` or related logic in `black.py`.
+
+Let me look at the `maybe_empty_lines` method and related code. The issue is likely in the `EmptyLineTracker` class where it tracks empty lines before/after code blocks.
+
+The bug is in `format_str` function - the `after` variable starts at 0, but when processing the first line, `before` empty lines might be incorrectly added. Let me look more carefully.
+
+The issue is in `format_str`:
+```python
+after = 0
+for current_line in lines.visit(src_node):
+    for _ in range(after):
+        dst_contents.append(str(empty_line))
+    before, after = elt.maybe_empty_lines(current_line)
+    for _ in range(before):
+        dst_contents.append(str(empty_line))
+```
+
+The `before` value from `maybe_empty_lines` for the first line shouldn't add empty lines at the start. Let me look at `maybe_empty_lines` in the `EmptyLineTracker` class.
+
+The `EmptyLineTracker` has a `previous_line` that starts as `None`. When processing the first line, `before` should be 0. But there might be a bug where it returns non-zero `before` for the first line.
+
+Looking at the `_maybe_empty_lines` method - when `self.previous_line` is `None` (first line), it should return `(0, 0)`. Let me check the actual implementation in the truncated source.
+
+The fix should be in `EmptyLineTracker.maybe_empty_lines` to ensure that when it's the first line (no previous line), `before` is set to 0.
+
+Looking at the typical black source, the fix is:
+
+```python
+def maybe_empty_lines(self, current_line: Line) -> Tuple[int, int]:
+    ...
+    before, after = self._maybe_empty_lines(current_line)
+    before = (
+        # Black special-cases the first line
+        0
+        if self.previous_line is None
+        else before - self.previous_after
+    )
+    ...
+```
+
+The bug is that `before` is not zeroed out for the first line. The fix should ensure `before = 0` when `self.previous_line is None`.
+
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -1,7 +1,7 @@
+ import ast
+ import asyncio
+ from concurrent.futures import Executor, ProcessPoolExecutor
+ from contextlib import contextmanager
+ from datetime import datetime
+ from enum import Enum
+ from functools import lru_cache, partial, wraps
+--- a/black.py
++++ b/black.py
+@@ -2799,10 +2799,13 @@ class EmptyLineTracker:
+     def maybe_empty_lines(self, current_line: Line) -> Tuple[int, int]:
+         """Return the number of extra empty lines before and after the `current_line`.
+ 
+         This is for separating `def`, `class`, and `@decorator` blocks.
+         An empty line is worth `self.empty_line`.
+         """
+         before, after = self._maybe_empty_lines(current_line)
+-        before = before - self.previous_after
++        before = (
++            0
++            if self.previous_line is None
++            else before - self.previous_after
++        )
+         self.previous_after = after
+         self.previous_line = current_line
+         return before, after

@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/tornado/websocket.py b/tornado/websocket.py\n--- a/tornado/websocket.py\n+++ b/tornado/websocket.py\n@@ -73,5 +73,6 @@\n class WebSocketError(Exception):\n     pass\n \n \n-class WebSoc\n+class WebSoc\n+\n"
+  }
+}

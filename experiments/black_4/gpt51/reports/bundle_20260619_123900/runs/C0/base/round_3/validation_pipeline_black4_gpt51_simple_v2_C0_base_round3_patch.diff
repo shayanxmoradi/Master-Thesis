@@ -1,0 +1,12 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -251,7 +251,7 @@
+     fast: bool,
+     pyi: bool,
+     py36: bool,
+-    skip_string_normalization: bool,
++    skip_string_normalization: bool = False,
+     quiet: bool,
+     verbose: bool,
+     include: str,

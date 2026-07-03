@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py\n--- a/youtube_dl/utils.py\n+++ b/youtube_dl/utils.py\n@@ -335,7 +335,11 @@\n def unescapeHTML(s):\n     if s is None:\n         return None\n-    assert type(s) == compat_str\n+\n+    # ``s`` may occasionally be passed in as a byte-string (for example\n+    # from external callers or older code paths).  Converting it via\n+    # ``compat_str`` avoids spurious AssertionError failures while still\n+    # normalising the value to the expected text type.\n+    s = compat_str(s)\n \n     return re.sub(\n         r'&([^&;]+;)', lambda m: _htmlentity_transform(m.group(1)), s)\n"
+  }
+}

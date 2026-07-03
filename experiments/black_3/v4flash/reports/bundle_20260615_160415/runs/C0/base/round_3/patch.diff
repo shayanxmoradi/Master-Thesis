@@ -1,0 +1,14 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -890,6 +890,9 @@
+     if src.suffix == ".pyi":
+         mode = replace(mode, is_pyi=True)
+ 
++    # Guard against files that may have been deleted (e.g., broken symlinks)
++    if not src.exists():
++        return False
++
+     then = datetime.utcfromtimestamp(src.stat().st_mtime)
+     with open(src, "rb") as buf:
+         src_contents, encoding, newline = decode_bytes(buf.read())

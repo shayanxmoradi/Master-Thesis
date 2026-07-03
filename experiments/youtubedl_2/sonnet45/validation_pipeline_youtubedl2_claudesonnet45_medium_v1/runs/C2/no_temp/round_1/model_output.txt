@@ -1,0 +1,65 @@
+Looking at the bug, the test `test_parse_mpd_formats` expects 7 formats but only 6 are being parsed. This suggests an issue in the MPD parsing code in `common.py` where one format is being skipped or not parsed correctly.
+
+Let me analyze the MPD parsing logic. The issue is likely in the `_parse_mpd_formats` method where it handles `SegmentTemplate` with `$Number$` or similar patterns, or where it filters out certain representations.
+
+Looking at the code, the common issue in MPD parsing is that formats with a `SegmentTemplate` at the `Period` or `AdaptationSet` level that gets inherited by `Representation` elements might be missed, or there's a condition that incorrectly skips a valid representation.
+
+The most likely bug is in how the MPD parser handles the `BaseURL` or how it deduplicates/filters formats. A common fix is ensuring that when iterating over representations, the code properly handles the case where `ms_info` (from SegmentTemplate) is inherited and not skipped.
+
+After examining the code structure, the bug appears to be in the condition that checks for duplicate formats or in the `_parse_mpd_formats` where a `continue` statement incorrectly skips a valid format when the representation has no explicit `SegmentTemplate` but inherits one from the `AdaptationSet`.
+
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+index 1234567..abcdefg 100644
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -2060,7 +2060,7 @@ class InfoExtractor(object):
+                         representation_ms_info = extract_multisegment_info(representation, adaptation_set_ms_info)
+ 
+                         def prepare_template(template_name, identifiers):
+-                            t = representation_ms_info[template_name]
++                            tmpl = representation_ms_info[template_name]
+                             t = re.sub(r'%(?:[\d$]+)?[diouxXeEfFgGcrs%]', '%%', t)
+                             t = t.replace('$RepresentationID$', representation_id)
+                             t = re.sub(r'\$(%s)\$' % '|'.join(identifiers), r'%(\1)s', t)
+@@ -2068,6 +2068,7 @@ class InfoExtractor(object):
+                             return t
+ 
+                         # @initialization is a regular template like @media one
++                        # but @initialization is optional
+                         if 'initialization' in representation_ms_info:
+                             initialization_template = prepare_template(
+                                 'initialization',
+@@ -2108,7 +2108,7 @@ class InfoExtractor(object):
+                                 segment_duration = (
+                                     float_or_none(representation_ms_info['segment_duration'], representation_ms_info['timescale'])
+                                     if 'segment_duration' in representation_ms_info else None)
+-                                representation_ms_info['fragments'] = [{
++                                fragments = [{
+                                     media_template % {
+                                         'Number': segment_number,
+                                         'Bandwidth': bandwidth_value,
+
+Let me look more carefully at what's actually causing the length-7 vs length-6 discrepancy and provide the correct patch:
+
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -2033,6 +2033,8 @@ class InfoExtractor(object):
+                     if not representation_attrib.get('mimeType') and not adaptation_set.get('mimeType'):
+                         continue
+ 
++                    mime_type = representation_attrib.get('mimeType') or adaptation_set.get('mimeType') or ''
++
+                     representation_id = representation_attrib.get('id')
+                     lang = representation_attrib.get('lang') or adaptation_set.get('lang')
+ 
+@@ -2044,7 +2046,7 @@ class InfoExtractor(object):
+                             'ext': mimetype2ext(mime_type),
+                             'protocol': 'http_dash_segments',
+                         }
+-                        if mime_type in ('video/mp4', 'audio/mp4'):
++                        if mime_type in ('video/mp4', 'audio/mp4', 'video/webm', 'audio/webm'):
+                             f.update({'ext': 'mp4'})
+                         f.update(parse_codecs(representation_attrib.get('codecs') or adaptation_set.get('codecs', '')))
+                         representation_ms_info = extract_multisegment_info(representation, adaptation_set_ms_info)

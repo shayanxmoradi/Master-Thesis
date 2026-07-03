@@ -1,0 +1,9 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -2015,8 +2015,6 @@
+             codecs = xpath_text(rep, '@codecs')
+-            if not codecs:
+-                continue
+             tbr = int_or_none(rep.get('bandwidth'))
+             # ... rest of the loop code unchanged

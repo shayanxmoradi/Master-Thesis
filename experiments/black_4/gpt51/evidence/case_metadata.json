@@ -1,0 +1,18 @@
+{
+  "case_id": "validation_pipeline_black4_gpt51_simple_v2",
+  "project": "black",
+  "bug_id": 4,
+  "model": "gpt-5.1",
+  "target_file": "black.py",
+  "target_files": [
+    "black.py"
+  ],
+  "test_commands": [
+    "bash bugsinpy_run_test.sh"
+  ],
+  "temperatures": [
+    null
+  ],
+  "repository_checkout": "65ea568e3301951f26e0e3b98f6d5dc80132e917",
+  "fixed_commit_id": "c7495b9aa098ef7a358fc74556359d21c6a4ba11"
+}

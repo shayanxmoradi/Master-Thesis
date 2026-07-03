@@ -1,0 +1,29 @@
+Looking at the test failure, the test `test_invalid_config_return_code` expects a return code of 2 when an invalid config file is provided, but it's getting return code 1.
+
+The error message shows: "Error: Could not open file /tmp/blk_xxx.log: Error reading configuration file: [Errno 2] No such file or directory"
+
+This means the config file doesn't exist, and the `read_pyproject_toml` function is raising a `click.FileError`. The issue is in the `read_pyproject_toml` function - when a `click.FileError` is raised, Click exits with code 1, but the test expects exit code 2.
+
+Looking at the `read_pyproject_toml` function:
+```python
+if not value:
+    value = find_pyproject_toml(ctx.params.get("src", ()))
+    if value is None:
+        return None
+```
+
+The problem is that when `value` is provided (a path to a non-existent file), `find_pyproject_toml` is not called. But the `OSError` is caught and a `click.FileError` is raised which exits with code 1.
+
+The test expects exit code 2. Looking at the `main` function, it calls `ctx.exit(2)` for various error conditions. The fix should be to raise a `click.BadParameter` or use `ctx.exit(2)` instead of `click.FileError`.
+
+Wait, let me look more carefully. The `click.FileError` exits with code 1. The test expects 2. We need to change how the error is handled so it exits with code 2.
+
+The fix is to change the `read_pyproject_toml` to use `raise click.BadParameter` or handle it differently. But looking at the config option - it has `exists=False` which means Click won't automatically check if the file exists.
+
+The fix should change `click.FileError` (which exits with code 1) to something that causes exit code 2. One approach: use `raise click.BadOptionUsage` or call the error handling differently.
+
+Actually, looking at the `--config` option definition: `exists=False`. The test passes a non-existent file. The `OSError` (file not found) is caught and raises `click.FileError`. We need to exit with code 2 instead of 1.
+
+The fix: change `raise click.FileError(...)` to use `ctx.fail(...)` which exits with code 2, or we need to restructure to call `ctx.exit(2)`.
+
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/black.py b/black.py\n--- a/black.py\n+++ b/black.py\n@@ -220,9 +220,7 @@ def read_pyproject_toml(\n     try:\n         config = parse_pyproject_toml(value)\n     except (toml.TomlDecodeError, OSError) as e:\n-        raise click.FileError(\n-            filename=value, hint=f\"Error reading configuration file: {e}\"\n-        )\n+        raise click.BadParameter(f\"Error reading configuration file: {e}\", param_hint=\"'--config'\")\n \n     if not config:\n         return None\n"}}

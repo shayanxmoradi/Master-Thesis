@@ -1,0 +1,1 @@
+Standard two-window run. Keep the server window open while the run window executes.

@@ -1,0 +1,50 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+index 30f2a172..b3c95eba 100644
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -158,6 +158,10 @@ class HTTP1Connection(httputil.HTTPConnection):
+         self._chunking_output = False
+         # While reading a body with a content-length, this is the
+         # amount left to read.
++        # For clients, this is also set to 0 for chunked requests so that
++        # _format_chunk can detect attempts to send a non-zero-length body
++        # without proper chunked framing (see GH issue / BugsInPy bug #2:
++        # "chunked PUT requests must use chunked output framing").
+         self._expected_content_remaining = None  # type: Optional[int]
+         # A Future for our outgoing writes, returned by IOStream.write.
+         self._pending_write = None  # type: Optional[Future[None]]
+@@ -447,6 +451,17 @@ class HTTP1Connection(httputil.HTTPConnection):
+         for line in lines:
+             if b"\n" in line:
+                 raise ValueError("Newline in header: " + repr(line))
++
++        if self.is_client:
++            # For client requests using chunked transfer-encoding, require that
++            # all body data go through HTTP1Connection.write(), which applies
++            # the chunked framing. If the user bypasses write() and instead
++            # passes a pre-encoded header+body block directly to IOStream.write,
++            # _expected_content_remaining will remain at 0 and _format_chunk
++            # will raise an assertion when a non-empty body is written.
++            if self._chunking_output and chunk is None:
++                # No initial body provided; future writes must be chunked.
++                self._expected_content_remaining = 0
+         future = None
+         if self.stream.closed():
+             future = self._write_future = Future()
+@@ -462,6 +477,13 @@ class HTTP1Connection(httputil.HTTPConnection):
+         return future
+ 
+     def _format_chunk(self, chunk: bytes) -> bytes:
++        if (
++            self.is_client
++            and self._chunking_output
++            and self._expected_content_remaining == 0
++            and chunk
++        ):
++            raise AssertionError("chunked PUT requests must use chunked output framing")
+         if self._expected_content_remaining is not None:
+             self._expected_content_remaining -= len(chunk)
+             if self._expected_content_remaining < 0:
+
+EXIT_CODE=0

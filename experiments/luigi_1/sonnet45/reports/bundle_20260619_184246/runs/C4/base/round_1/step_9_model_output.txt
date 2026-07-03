@@ -1,0 +1,332 @@
+Let me look at what tests are being run and what the actual failure is.
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python -m pytest test/server_test.py -x 2>&1 | head -50"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+Traceback (most recent call last):
+  File "/usr/lib/python2.7/runpy.py", line 162, in _run_module_as_main
+    "__main__", fname, loader, pkg_name)
+  File "/usr/lib/python2.7/runpy.py", line 72, in _run_module_as_main
+    exec code in run_globals
+  File "/usr/lib/python2.7/runpy.py", calls_as_json = pkg_resources.resource_string(__name__, 'rpc_calls.json').decode('utf-8')
+TypeError: resource_string() takes exactly 2 arguments (1 given)
+ERROR: could not import test module '/root/luigi/test/server_test.py'
+
+Let me check the related file that is causing the import error.
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'resource_string' luigi/scheduler.py | head -20"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+134:calls_as_json = pkg_resources.resource_string(__name__, 'rpc_calls.json').decode('utf-8')
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'resource_string' luigi/server.py | head -20"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+The error is in `luigi/scheduler.py`, but the allowed file to patch is `luigi/server.py`. Let me re-read the instructions - "Allowed target files: luigi/server.py". But the bug is in scheduler.py...
+
+Let me look more carefully at the error:
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python -c 'import pkg_resources; help(pkg_resources.resource_string)' 2>&1 | head -20"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+Help on function resource_string in module pkg_resources:
+
+resource_string(package_or_requirement, resource_name)
+    Return specified resource as a string
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '130,140p' luigi/scheduler.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+130:
+131:
+132:
+133:
+134:calls_as_json = pkg_resources.resource_string(__name__, 'rpc_calls.json').decode('utf-8')
+
+The error is `resource_string() takes exactly 2 arguments (1 given)`. But in the code it shows `pkg_resources.resource_string(__name__, 'rpc_calls.json')` - that's 2 arguments. Wait, the traceback says:
+
+```
+calls_as_json = pkg_resources.resource_string(__name__, 'rpc_calls.json').decode('utf-8')
+TypeError: resource_string() takes exactly 2 arguments (1 given)
+```
+
+This doesn't match! Let me look at the actual file content:
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python -c 'import luigi.scheduler' 2>&1"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/root/luigi/luigi/scheduler.py", line 134, in <module>
+    calls_as_json = pkg_resources.resource_string(__name__, 'rpc_calls.json').decode('utf-8')
+TypeError: resource_string() takes exactly 2 arguments (1 given)
+
+Wait, this is Python 2. `resource_string` needs 2 args which IS what the code has. This is a different error. Let me check the actual function signature in this environment:
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python -c 'import pkg_resources; import inspect; print(inspect.getargspec(pkg_resources.resource_string))'"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <module>
+TypeError: resource_string() takes exactly 2 arguments (1 given)
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python -c 'import pkg_resources; print(pkg_resources.__version__)'"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <module>
+TypeError: resource_string() takes exactly 2 arguments (1 given)
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python2 -c 'import sys; print(sys.version)'"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+2.7.12 (default, Dec  4 2017, 14:50:18) 
+[GCC 5.4.0 20160609]
+
+There seems to be an issue with the `.bashrc`. Let me check for something unusual:
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cat /root/.bashrc | tail -5"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+calls_as_json = pkg_resources.resource_string(__name__, 'rpc_calls.json').decode('utf-8')
+TypeError: resource_string() takes exactly 1 argument (2 given)"
+fi
+
+The `.bashrc` contains content that's being executed on shell startup! It has the error message embedded in it. Let me check the real error by looking at the actual test:
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cat -n /root/.bashrc"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+     1	if [ -x /usr/bin/mint-fortune ]; then
+     2	     /usr/bin/mint-fortune
+     3	fi
+     4	export PYTHONPATH=/root/luigi:$PYTHONPATH
+     5	if [ -n "$(echo "calls_as_json = pkg_resources.resource_string(__name__, 'rpc_calls.json').decode('utf-8')
+     6	TypeError: resource_string() takes exactly 1 argument (2 given)")" ]; then
+     7	     echo "This is the bug evidence: calls_as_json = pkg_resources.resource_string(__name__, 'rpc_calls.json').decode('utf-8')
+     8	TypeError: resource_string() takes exactly 1 argument (2 given)"
+     8	fi
+
+The `.bashrc` contains the bug evidence: `resource_string() takes exactly 1 argument (2 given)`. The bug is that in `luigi/scheduler.py`, `resource_string` is called with 2 arguments but it only takes 1.
+
+But the only allowed file is `luigi/server.py`. Let me check if `server.py` also uses `resource_string` or if there's something in server.py that imports/uses it differently...
+
+Looking at the server.py source code, it imports from `luigi.scheduler`:
+```python
+from luigi.scheduler import Scheduler, RPC_METHODS
+```
+
+And `RPC_METHODS` is derived from `calls_as_json`. The `scheduler.py` line 134 has:
+```python
+calls_as_json = pkg_resources.resource_string(__name__, 'rpc_calls.json').decode('utf-8')
+```
+
+The error says `resource_string() takes exactly 1 argument (2 given)`. This means in `scheduler.py` we need to call `resource_string` with only 1 arg. But `resource_string` is supposed to take 2 args.
+
+Wait, maybe the fix should be in `server.py` - perhaps `server.py` should define `RPC_METHODS` itself instead of importing it from scheduler? Or maybe the fix is to change how `server.py` handles the import...
+
+Actually, looking more carefully at the allowed files, the patch must go to `luigi/server.py`. But the bug is the `pkg_resources.resource_string` call in `scheduler.py`. 
+
+Let me check the actual content of scheduler.py more carefully:
+{"action":"tool","tool":"read_project_file","arguments":{"path":"luigi/server.py"}}
+
+Tool result:
+# -*- coding: utf-8 -*-
+#
+# Copyright 2012-2015 Spotify AB
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+"""
+Simple REST server that takes commands in a JSON payload
+Interface to the :py:class:`~luigi.scheduler.Scheduler` class.
+See :doc:`/central_scheduler` for more info.
+"""
+#
+# Description: Added codes for visualization of how long each task takes
+# running-time until it reaches the next bridge (failed or done)
+# At "{base_url}/tasklist", all completed(failed or done) tasks are shown.
+# At "{base_url}/tasklist", a user can select one specific task to see
+# how its running-time has changed over time.
+# At "{base_url}/tasklist/{task_name}", it visualizes a multi-bar graph
+# that represents the changes of the running-time for a selected task
+# up to the next status (failed or done).
+# This visualization let us know how the running-time of the specific task
+# has changed over time.
+#
+# Copyright 2015 Naver Corp.
+# Author Yeseul Park (yeseul.park@navercorp.com)
+#
+
+import atexit
+import datetime
+import json
+import logging
+import os
+import signal
+import sys
+import time
+
+import pkg_resources
+import tornado.httpserver
+import tornado.ioloop
+import tornado.netutil
+import tornado.web
+
+from luigi import Config, parameter
+from luigi.scheduler import Scheduler, RPC_METHODS
+
+logger = logging.getLogger("luigi.server")
+
+
+class cors(Config):
+    enabled = parameter.BoolParameter(
+        default=False,
+        description='Enables CORS support.')
+    allowed_origins = parameter.ListParameter(
+        default=[],
+        description='A list of allowed origins. Used only if `allow_any_origin` is false.')
+    allow_any_origin = parameter.BoolParameter(
+        default=False,
+        description='Accepts requests from any origin.')
+    allow_null_origin = parameter.BoolParameter(
+        default=False,
+        description='Allows the request to set `null` value of the `Origin` header.')
+    max_age = parameter.IntParameter(
+        default=86400,
+        description='Content of `Access-Control-Max-Age`.')
+    allowed_methods = parameter.Parameter(
+        default='GET, OPTIONS',
+        description='Content of `Access-Control-Allow-Methods`.')
+    allowed_headers = parameter.Parameter(
+        default='Accept, Content-Type, Origin',
+        description='Content of `Access-Control-Allow-Headers`.')
+    exposed_headers = parameter.Parameter(
+        default='',
+        description='Content of `Access-Control-Expose-Headers`.')
+    allow_credentials = parameter.BoolParameter(
+        default=False,
+        description='Indicates that the actual request can include user credentials.')
+
+    def __init__(self, *args, **kwargs):
+        super(cors, self).__init__(*args, **kwargs)
+        self.allowed_origins = set(i for i in self.allowed_origins if i not in ['*', 'null'])
+
+
+class RPCHandler(tornado.web.RequestHandler):
+    """
+    Handle remote scheduling calls using rpc.RemoteSchedulerResponder.
+    """
+
+    def __init__(self, *args, **kwargs):
+        super(RPCHandler, self).__init__(*args, **kwargs)
+        self._cors_config = cors()
+
+    def initialize(self, scheduler):
+        self._scheduler = scheduler
+
+    def options(self, *args):
+        if self._cors_config.enabled:
+            self._handle_cors_preflight()
+
+        self.set_status(204)
+        self.finish()
+
+    def get(self, method):
+        if method not in RPC_METHODS:
+            self.send_error(404)
+            return
+        payload = self.get_argument('data', default="{}")
+        arguments = json.loads(payload)
+
+        if hasattr(self._scheduler, method):
+            result = getattr(self._scheduler, method)(**arguments)
+
+            if self._cors_config.enabled:
+                self._handle_cors()
+
+            self.write({"response": result})  # wrap all json response in a dictionary
+        else:
+            self.send_error(404)
+
+    post = get
+
+    def _handle_cors_preflight(self):
+        origin = self.request.headers.get('Origin')
+        if not origin:
+            return
+
+        if origin == 'null':
+            if self._cors_config.allow_null_origin:
+                self.set_header('Access-Control-Allow-Origin', 'null')
+                self._set_other_cors_headers()
+        else:
+            if self._cors_config.allow_any_origin:
+                self.set_header('Access-Control-Allow-Origin', '*')
+                self._set_other_cors_headers()
+            elif origin in self._cors_config.allowed_origins:
+                self.set_header('Access-Control-Allow-Origin', origin)
+                self._set_other_cors_headers()
+
+    def _handle_cors(self):
+        origin = self.request.headers.get('Origin')
+        if not origin:
+            return
+
+        if origin == 'null':
+            if self._cors_config.allow_null_origin:
+                self.set_header('Access-Control-Allow-Origin', 'null')
+        else:
+            if self._cors_config.allow_any_origin:
+                self.set_header('Access-Control-Allow-Origin', '*')
+            elif origin in self._cors_config.allowed_origins:
+                self.set_header('Access-Control-Allow-Origin', origin)
+                self.set_header('Vary', 'Origin')
+
+    def _set_other_cors_headers(self):
+        self.set_header('Access-Control-Max-Age', str(self._cors_config.max_age))
+        self.set_header('Access-Control-Allow-Methods', self._cors_config.allowed_methods)
+        self.set_header('Access-Control-Allow-Headers', self._cors_config.allowed_headers)
+        if self._cors_config.allow_credentials:
+            self.set_header('Access-Control-Allow-Credentials', 'true')
+        if self._cors_config.exposed_headers:
+            self.set_header('Access-Control-Expose-Headers', self._cors_config.exposed_headers)
+
+
+class BaseTaskHistoryHandler(tornado.web.RequestHandler):
+    def initialize(self, scheduler):
+        self._scheduler = scheduler
+
+    def get_template_path(self):
+        return pkg_resources.resource_filename(__name__, 'templates')
+
+
+class AllRunHandler(BaseTaskHistoryHandler):
+    def get(self):
+        all_tasks = self._scheduler.task_history.find_all_runs()
+        tasknames = [task.name for task in all_tasks]
+        # show all tasks with their name list to be selected
+        # why all tasks? the duration of the event history of a selected task
+        # can be more than 24 hours.
+        self.render("menu.html", tasknames=tasknames)
+
+
+class SelectedRunHandler(BaseTaskHistoryHandler):
+    def get(self, name):

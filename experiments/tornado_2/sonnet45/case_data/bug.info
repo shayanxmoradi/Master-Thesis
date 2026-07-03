@@ -1,0 +1,10 @@
+project=tornado
+bug_id=2
+difficulty=simple
+target_files=tornado/http1connection.py
+primary_target_file=tornado/http1connection.py
+test_file=tornado/test/httpclient_test.py
+buggy_commit_id=2ca8821d006f6693f920a4b183a3a7c985a5c8ad
+fixed_commit_id=4f486a4aec746e9d66441600ee3b0743228b061c
+official_run_test=python -m unittest -q tornado.test.httpclient_test.HTTPClientCommonTestCase.test_redirect_put_without_body
+selected_test=HTTP1Connection chunked PUT request framing regression

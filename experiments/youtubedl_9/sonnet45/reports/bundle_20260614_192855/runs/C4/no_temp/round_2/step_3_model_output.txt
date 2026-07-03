@@ -1,0 +1,276 @@
+Let me read the test file more carefully and look at the relevant format selection code.
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cd /home/user/youtube-dl && python -m unittest -q test.test_YoutubeDL.TestFormatSelection.test_youtube_format_selection 2>&1 | head -50"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+ERROR: test_youtube_format_selection (test.test_YoutubeDL.TestFormatSelection)
+Traceback (most recent call last):
+  File "/home/user/youtube-dl/test/test_YoutubeDL.py", line 284, in test_youtube_format_selection
+    self.assertEqual(downloaded['ext'], 'mp4')
+  File "/home/user/youtube-dl/youtube_dl/YoutubeDL.py", line 1209, in build_format_selector
+    raise SyntaxError('Invalid format specification')
+
+Ran 1 test in 0.066s
+FAILED (errors=1)
+
+ 
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cd /home/user/youtube-dl && sed -n '270,300p' test/test_YoutubeDL.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+        ydl = YDL({'format': 'bestvideo+bestaudio'})
+        info_dict = _make_result(formats, is_live=True)
+        ydl.process_ie_result(info_dict.copy())
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['ext'], 'mp4')
+
+        ydl = YDL({'format': 'bestvideo+bestaudio/best'})
+        info_dict = _make_result(formats, is_live=True)
+        ydl.process_ie_result(info_dict.copy())
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['ext'], 'mp4')
+
+    def test_youtube_format_selection(self):
+        order = [
+            'webm/720', 'mp4/720',
+            'webm/480', 'mp4/480',
+            'webm/360', 'mp4/360',
+            'webm/240', 'mp4/240',
+            'webm/144', 'mp4/144',
+        ]
+
+        for f1id, f2id in zip(order, order[1:]):
+            ext1, res1 = f1id.split('/')
+            ext2, res2 = f2id.split('/')
+
+            formats = [
+                {'format_id': f2id, 'ext': ext2, 'height': int(res2), 'url': TEST_URL},
+                {'format_id': f1id, 'ext': ext1, 'height': int(res1), 'url': TEST_URL},
+            ]
+
+            info_dict = _make_result(formats)
+            ydl = YDL({'format': 'bestvideo'})
+            ie = YoutubeIE(ydl)
+            ie._sort_formats(info_dict['formats'])
+            ydl.process_ie_result(info_dict.copy())
+            downloaded = ydl.downloaded_info_dicts[0]
+            self.assertEqual(downloaded['format_id'], f1id)
+
+            info_dict = _make_result(formats)
+            ydl = YDL({'format': 'best[ext=mp4]'})
+            ie = YoutubeIE(ydl)
+            ie._sort_formats(info_dict['formats'])
+            ydl.process_ie_result(info_dict.copy())
+            downloaded = ydl.downloaded_info_dicts[0]
+            self.assertEqual(downloaded['format_id'], f2id)
+
+Now I need to look at line 1209 in YoutubeDL.py:
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cd /home/user/youtube-dl && sed -n '1150,1300p' youtube_dl/YoutubeDL.py"}}
+
+Tool result:
+"/root/.bashrc: line 1: unexpected EOF while looking for matching `\"'"
+1150	    def build_format_selector(self, format_spec):
+1150	    def build_format_selector(self, format_spec):
+1151	        def syntax_error(note, start):
+1151	        def syntax_error(note, start):
+1152	            message = (
+1152	            message = (
+1153	                'Invalid format specification: '
+1153	                'Invalid format specification: '
+1154	                '\n\t{0}\n\t{1}^'.format(format_spec, ' ' * start[1]))
+1154	                '\n\t{0}\n\t{1}^'.format(format_spec, ' ' * start[1]))
+1155	        return SyntaxError(message, (None, None, None, format_spec))
+1155	        return SyntaxError(message, (None, None, None, format_spec))
+1156	        return SyntaxError(message, (None, None, None, format_spec))
+1156	        return SyntaxError(message, (None, None, None, format_spec))
+1157	
+1157	
+1158	        PICKFIRST = 'PICKFIRST'
+1158	        PICKFIRST = 'PICKFIRST'
+1159	        MERGE = 'MERGE'
+1159	        MERGE = 'MERGE'
+1160	        SINGLE = 'SINGLE'
+1160	        SINGLE = 'SINGLE'
+1161	        GROUP = 'GROUP'
+1161	        GROUP = 'GROUP'
+1162	        FormatSelector = collections.namedtuple('FormatSelector', ['type', 'selector', 'filters'])
+1162	        FormatSelector = collections.namedtuple('FormatSelector', ['type', 'selector', 'filters'])
+1163	
+1163	
+1164	        def check_formats(formats):
+1164	        def check_formats(formats):
+1165	        def check_formats(formats):
+1165	        def check_formats(formats):
+1166	            for f in formats:
+1166	            for f in formats:
+1167	                if active:
+1167	                if active:
+1168	                    yield f
+1168	                    yield f
+1169	
+1169	
+1170	        def _parse_filter(tokens):
+1170	        def _parse_filter(tokens):
+1171	        def _parse_filter(tokens):
+1171	        def _parse_filter(tokens):
+1172	            filter_parts = []
+1172	            filter_parts = []
+1173	            for type, string, start, _, _ in tokens:
+1173	            for type, string, start, _, _ in tokens:
+1174	                if type == tokenize.OP and string == ']':
+1174	                if type == tokenize.OP and string == ']':
+1175	                    return ''.join(filter_parts)
+1175	                    return ''.join(filter_parts)
+1176	                else:
+1176	                    else:
+1177	                    filter_parts.append(string)
+1177	                    filter_parts.append(string)
+1178	            raise syntax_error(...)
+1178	            raise syntax_error(...)
+1179	
+1179	
+1180	        def _parse_format_selection(tokens, inside_merge=False, inside_choice=False, inside_group=False):
+1180	        def _parse_format_selection(tokens, inside_merge=False, inside_choice=False, inside_group=False):
+1181	        def _parse_format_selection(tokens, inside_merge=False, inside_choice=False, inside_group=False):
+1181	        def _parse_format_selection(tokens, inside_merge=False, inside_choice=False, inside_group=False):
+1182	            selectors = []
+1182	            selectors = []
+1183	            current_selector = None
+1183	            current_selector = None
+1184	            for type, string, start, _, _ in tokens:
+1184	            for type, string, start, _, _ in tokens:
+1185	                # ENCODING is only defined in python 3.x
+1185	                # ENCODING is only defined in python 3.x
+1186	                if type == getattr(tokenize, 'ENCODING', None):
+1186	                    if type == getattr(tokenize, 'ENCODING', None):
+1186	                if type == getattr(tokenize, 'ENCODING', None):
+1186	                    if type == getattr(tokenize, 'ENCODING', None):
+1187	                    continue
+1187	                    continue
+1188	                elif type == tokenize.NAME:
+1188	                elif type == tokenize.NAME:
+1189	                    if current_selector:
+1189	                    if current_selector:
+1190	                        raise syntax_error('Unexpected token, could not parse format specification.', start)
+1191	                    else:
+1192	                        current_selector = FormatSelector(SINGLE, string, [])
+1193	                elif type == tokenize.OP:
+1194	                    if string == ')':
+1195	                        if not inside_group:
+1196	                            # Leave the group
+1197	                            break
+1198	                        # Now we're inside the group, so don't break
+1199	                    elif string == '(':
+1200	                        if current_selector:
+1201	                            raise syntax_error('Unexpected token, could not parse format specification.', start)
+1202	                        group = _parse_format_selection(tokens, inside_group=True)
+1203	                        current_selector = FormatSelector(GROUP, group, [])
+1204	                    elif string == '[':
+1205	                        if not current_selector:
+1206	                            current_selector = FormatSelector(SINGLE, 'best', [])
+1207	                        filter_parsed = _parse_filter(tokens)
+1208	                        current_selector = FormatSelector(current_selector.type, current_selector.selector, current_selector.filters + [filter_parsed])
+1209	                    elif string == ',':
+1209	                    elif string == ',':
+1210	                        if inside_merge:
+1210	                        if inside_merge:
+1211	                            break
+1211	                            break
+1212	                        if current_selector is None:
+1212	                        if current_selector is None:
+1213	                            raise syntax_error('Unexpected token, could not parse format specification.', start)
+1213	                            raise syntax_error('Unexpected token, could not parse format specification.', start)
+1214	                        selectors.append(current_selector)
+1214	                        selectors.append(current_selector)
+1215	                        current_selector = None
+1215	                        current_selector = None
+1216	                    elif string == '/':
+1216	                    elif string == '/':
+1217	                    elif string == '/':
+1217	                    elif string == '/':
+1218	                        if current_selector is None:
+1218	                        if current_selector is None:
+1219	                            raise syntax_error('Unexpected token, could not parse format specification.', start)
+1219	                            raise syntax_error('Unexpected token, could not parse format specification.', start)
+1220	                        first_choice = current_selector
+1220	                        first_choice = current_selector
+1221	                        second_choice = _parse_format_selection(tokens, inside_choice=True)
+1221	                        second_choice = _parse_format_selection(tokens, inside_choice=True)
+1222	                        current_selector = FormatSelector(PICKFIRST, (first_choice, second_choice), [])
+1222	                        current_selector = FormatSelector(PICKFIRST, (first_choice, second_choice), [])
+1223	                    elif string == '+':
+1223	                    elif string == '+':
+1224	                    elif string == '+':
+1224	                    elif string == '+':
+1225	                        if current_selector is None:
+1225	                        if current_selector is None:
+1226	                            raise syntax_error('Unexpected token, could not parse format specification.', start)
+1226	                            raise syntax_error('Unexpected token, could not parse format specification.', start)
+1227	                        video_selector = current_selector
+1227	                        video_selector = current_selector
+1228	                        audio_selector = _parse_format_selection(tokens, inside_merge=True)
+1228	                        audio_selector = _parse_format_selection(tokens, inside_merge=True)
+1229	                        current_selector = FormatSelector(MERGE, (video_selector, audio_selector), [])
+1229	                        current_selector = FormatSelector(MERGE, (video_selector, audio_selector), [])
+1230	                    else:
+1230	                    else:
+1231	                        raise syntax_error('Operator not recognized', start)
+1231	                        raise syntax_error('Operator not recognized', start)
+1232	                elif type == tokenize.ENDMARKER:
+1232	                elif type == tokenize.ENDMARKER:
+1233	                    break
+1233	                    break
+1234	                else:
+1234	                    else:
+1235	                    raise SyntaxError('Invalid format specification')
+1235	                    raise SyntaxError('Invalid format specification')
+1236	            if current_selector:
+1236	            if current_selector:
+1237	                selectors.append(current_selector)
+1237	                selectors.append(current_selector)
+1238	            return selectors
+1238	            return selectors
+1239	
+1239	
+1240	        def _build_format_filter(filter_spec):
+1240	        def _build_format_filter(filter_spec):
+
+ 
+
+The source file appears to have duplicate lines. Let me look at the actual file more carefully:
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cd /home/user/youtube-dl && cat -n youtube_dl/YoutubeDL.py | sed -n '1150,1240p'"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+  1150	    def build_format_selector(self, format_spec):
+  1151	        def syntax_error(note, start):
+  1152	            message = (
+  1153	                'Invalid format specification: '
+  1154	                '\n\t{0}\n\t{1}^'.format(format_spec, ' ' * start[1]))
+  1155	        return SyntaxError(message, (None, None, None, format_spec))
+  1156	        return SyntaxError(message, (None, None, None, format_spec))
+  1157	
+  1158	        PICKFIRST = 'PICKFIRST'
+  1159	        MERGE = 'MERGE'
+1160	        SINGLE = 'SINGLE'
+  1161	        GROUP = 'GROUP'
+  1162	        FormatSelector = collections.namedtuple('FormatSelector', ['type', 'selector', 'filters'])
+  1163	
+  1164	        def check_formats(formats):
+  1165	        def check_formats(formats):
+  1166	            for f in formats:
+  1167	                if active:
+  1168	                    yield f
+  1169	
+  1170	        def _parse_filter(tokens):
+  1171	        def _parse_filter(tokens):
+  1172	            filter_parts = []
+  1173	            for type, string, start, _, _ in tokens:
+  1174	                if type == tokenize.OP and string == ']':
+  1175	                    return ''.join(filter_parts)
+  1176	                else:
+  1177	                    filter_parts.append(string)
+  1178	            raise syntax_error(...)
+  1179	
+  1180	        def _parse_format_selection(tokens, inside_merge=False, inside_choice=False, inside_group=False):
+  1181	        def _

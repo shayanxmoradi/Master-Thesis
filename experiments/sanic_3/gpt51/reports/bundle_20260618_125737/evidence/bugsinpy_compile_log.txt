@@ -1,0 +1,4 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+This is not a checkout project folder
+
+EXIT_CODE=0

@@ -1,0 +1,34 @@
+Looking at the code, I can see a bug in the `_read_message` method. When reading a server-side (non-client) request body, the code uses `resp_start_line.code` but `resp_start_line` is only defined in the `if self.is_client:` branch. When `self.is_client` is `False`, `resp_start_line` would be undefined, causing a `NameError`.
+
+The fix is to use `0` for the code when not a client (as the comment suggests with the ternary-like pattern already in the code), but looking more carefully, the code does:
+
+```python
+body_future = self._read_body(
+    resp_start_line.code if self.is_client else 0, headers, delegate
+)
+```
+
+This looks correct syntactically. Let me re-examine...
+
+Actually the issue is that `resp_start_line` might not be defined at all if `self.is_client` is False - it's only assigned in the `if self.is_client:` block. In Python, if the `if self.is_client:` branch is not taken, `resp_start_line` is never defined, but since the ternary checks `if self.is_client` again, it should be fine...
+
+Wait, looking more carefully at the truncated file and the `_read_chunked_body` - the file appears truncated. Let me look at another potential bug: in `write_headers`, when `not self.is_client` and checking `self._request_start_line.method == "HEAD"`, if `_request_start_line` is None this would fail. But there's an assert above.
+
+The actual bug appears to be that `resp_start_line` could be referenced before assignment. If an exception occurs before the `if self.is_client:` block sets `resp_start_line`, and then somehow reaches the `resp_start_line.code if self.is_client else 0` line... Actually the real fix needed: when `is_client=False`, `resp_start_line` is never defined but it's in a conditional, so it's fine at runtime. 
+
+Looking at the `_can_keep_alive` for HTTP/1.0, there seems to be a logic bug - it should return `False` if no content-length/chunked/HEAD/GET, not just check keep-alive header.
+
+The bug is that `_can_keep_alive` returns `False` at the end for HTTP/1.0 without content-length, but the condition is wrong - it should return `False` if connection_header != "keep-alive" when there's no way to determine body end.
+
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -454,7 +454,7 @@ class HTTP1Connection(httputil.HTTPConnection):
+         if start_line.version == "HTTP/1.1":
+             return connection_header != "close"
+         elif (
+-            "Content-Length" in headers
++            "Content-Length" in headers or "Transfer-Encoding" in headers
+             or headers.get("Transfer-Encoding", "").lower() == "chunked"
+             or getattr(start_line, "method", None) in ("HEAD", "GET")
+         ):

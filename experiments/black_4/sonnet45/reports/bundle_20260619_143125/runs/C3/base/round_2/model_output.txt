@@ -1,0 +1,35 @@
+I need to find the bug related to "Black inserted empty lines before the first line". This is in the `EmptyLineTracker` class's `maybe_empty_lines` method. Let me analyze the code to find where empty lines before the first line might be incorrectly inserted.
+
+The issue is likely in the `maybe_empty_lines` or `_maybe_empty_lines` method of `EmptyLineTracker`. When processing the first line of a file, Black should not insert empty lines before it.
+
+Looking at the `format_str` function, it uses `lstrip()` on the source content, but the issue is in `EmptyLineTracker`. The `before` value returned by `elt.maybe_empty_lines(current_line)` should be 0 for the first line.
+
+The bug is in `EmptyLineTracker._maybe_empty_lines` - it needs to track whether it's seen the first non-empty line and return 0 `before` lines for it.
+
+Looking at typical black source, the `EmptyLineTracker` should have a check like:
+```python
+if self.previous_line is None:
+    return 0, 0
+```
+
+But the bug might be that it's not properly handling this case. Let me look at the `format_str` function more carefully - it calls `src_contents.lstrip()` which removes leading whitespace/newlines, so the parsed source shouldn't have leading empty lines.
+
+The real issue is likely in `EmptyLineTracker.maybe_empty_lines` where `before` lines are added. The fix should ensure no empty lines are emitted before the very first line.
+
+Looking at the code flow in `format_str`, the `before` variable from `elt.maybe_empty_lines(current_line)` could be non-zero for the first line. The fix should be to not emit `before` lines when it's the very first line being processed.
+
+The fix should be in `EmptyLineTracker._maybe_empty_lines` to return `(0, 0)` when `self.previous_line is None`.
+
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -2866,6 +2866,9 @@ class EmptyLineTracker:
+         if a preceding empty line.
+         """
+         if isinstance(current_line.leaves[0], Leaf):
++            # Don't insert empty lines before the first line in the file.
++            if self.previous_line is None:
++                return 0, 0
+             # Consume the first leaf's extra newlines.
+             first_leaf = current_line.leaves[0]
+             before = first_leaf.prefix.count("\n")

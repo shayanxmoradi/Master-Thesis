@@ -1,0 +1,29 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -394,6 +394,25 @@ class APIRouter(routing.Router):
+                     current_tags = list(tags or [])
+                     if route.tags:
+                         current_tags.extend(route.tags)
++                    current_dependencies = list(dependencies or [])
++                    if route.dependencies:
++                        current_dependencies.extend(route.dependencies)
++                    self.add_api_websocket_route(
++                        prefix + route.path,
++                        route.endpoint,
++                        dependencies=current_dependencies,
++                        name=route.name,
++                    )
++                elif isinstance(route, routing.WebSocketRoute):
++                    current_dependencies = list(dependencies or [])
++                    self.add_websocket_route(
++                        prefix + route.path, route.endpoint, name=route.name
++                    )
++            for route in router.routes:
++                if isinstance(route, APIRoute):
++                    current_tags = list(tags or [])
++                    if route.tags:
++                        current_tags.extend(route.tags)
+                     current_dependencies = list(dependencies or [])
+                     if route.dependencies:
+                         current_dependencies.extend(route.dependencies)

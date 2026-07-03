@@ -1,0 +1,32 @@
+```diff
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -1030,7 +1030,7 @@ def normalize_numeric_literal(leaf: Leaf) -> None:
+     """Normalizes numeric (float, int, and complex) literals.
+
+     All letters used in the representation are made lowercase (as in "0xab" instead of "0xAB"),
+     all dots are removed for exponent parts (as in "1e+12 instead of 1.E+12),
+     and complex numbers are always formatted with "j" without a space before it.
+     """
+     text = leaf.value.lower()
+     if text.startswith(("0x", "0X")):
+         # Leave hex values as they are
+         pass
+     elif text.startswith(("0o", "0O")):
+         # Leave octal values as they are
+         pass
+     elif text.startswith(("0b", "0B")):
+         # Leave binary values as they are
+         pass
+     elif text.startswith("0") and not text.startswith(("0x", "0o", "0b")):
+         # Remove leading zeros from numbers that are not hex, octal, or binary
+         # This handles e.g. 0.5 -> .5, 0e10 -> e10, 00 -> 0
+         # but keeps 0x, 0o, 0b prefixes intact
+         # Strip leading zeros (but keep at least one digit)
+         stripped = text.lstrip("0o", "0b")):
+             text = text[1:]
++        if text and text[0] == ".":
++            text = "0" + text
+     return text
+```

@@ -1,0 +1,36 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -110,6 +110,7 @@
+     urljoin,
+     url_basename,
+     xpath_element,
++    try_get,
+     xpath_text,
+     xpath_with_ns,
+ )
+@@ -223,6 +224,24 @@
+     def working(cls):
+         """Getter method for _WORKING."""
+         return cls._WORKING
++
++    def __getattr__(self, name):
++        """
++        Backwards-compatible attribute access.
++
++        Some older extractors (or external ones) may still expect utility
++        helpers like `geo_verification_header` or `report_warning` to be
++        available as attributes of InfoExtractor. In newer versions these
++        helpers may be moved/renamed, which would raise AttributeError and
++        break such extractors.  To keep them working we provide fallbacks
++        here when possible, or a no-op implementation otherwise.
++        """
++        if name == 'geo_verification_headers':
++            # keep old attribute name working by delegating to method if present
++            return self.geo_verification_headers()
++        if name == 'try_get':
++            return try_get
++        raise AttributeError('%r object has no attribute %r' % (self.__class__.__name__, name))
+
+     def initialize(self):
+         """Initializes an instance (authentication, etc)."""

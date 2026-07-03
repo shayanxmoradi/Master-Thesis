@@ -1,0 +1,24 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+index 8f61ea50..061072e2 100644
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -79,7 +79,16 @@ def get_app(
+ ) -> Callable:
+     assert dependant.call is not None, "dependant.call must be a function"
+     is_coroutine = asyncio.iscoroutinefunction(dependant.call)
+-    is_body_form = body_field and isinstance(body_field.schema, params.Form)
++    # ``body_field.schema`` may be ``None`` for some custom route classes or
++    # dependency configurations. Calling ``isinstance`` with ``None`` as the
++    # second argument raises an ``AttributeError`` (it tries to access
++    # ``__mro__``). Guard access to ``body_field.schema`` so ``isinstance`` is
++    # only evaluated when a schema object is actually present.
++    is_body_form = bool(
++        body_field
++        and getattr(body_field, "schema", None) is not None
++        and isinstance(body_field.schema, params.Form)
++    )
+ 
+     async def app(request: Request) -> Response:
+         try:
+
+EXIT_CODE=0

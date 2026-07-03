@@ -1,0 +1,89 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+index b90935e1..c548be2a 100644
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -131,7 +131,7 @@ def get_request_handler(
+     response_model_exclude: Union[SetIntStr, DictIntStrAny] = set(),
+     response_model_by_alias: bool = True,
+     response_model_exclude_unset: bool = False,
+-    dependency_overrides_provider: Any = None,
++    dependency_overrides_provider: Any = None,  # type: ignore
+ ) -> Callable:
+     assert dependant.call is not None, "dependant.call must be a function"
+     is_coroutine = asyncio.iscoroutinefunction(dependant.call)
+@@ -341,6 +341,10 @@ class APIRoute(routing.Route):
+         self.callbacks = callbacks
+         self.app = request_response(self.get_route_handler())
+ 
++    def update_dependency_overrides_provider(self, dependency_overrides_provider: Any) -> None:
++        self.dependency_overrides_provider = dependency_overrides_provider
++        self.app = request_response(self.get_route_handler())
++
+     def get_route_handler(self) -> Callable:
+         return get_request_handler(
+             dependant=self.dependant,
+@@ -379,6 +383,15 @@ class APIRouter(routing.Router):
+         self.route_class = route_class
+         self.default_response_class = default_response_class
+ 
++    def _update_dependency_overrides_provider(self, dependency_overrides_provider: Any) -> None:
++        self.dependency_overrides_provider = dependency_overrides_provider
++        for route in self.routes:
++            if isinstance(route, APIRoute):
++                route.update_dependency_overrides_provider(dependency_overrides_provider)
++            elif isinstance(route, APIWebSocketRoute):
++                route.dependency_overrides_provider = dependency_overrides_provider
++                route.app = websocket_session(get_websocket_app(dependant=route.dependant, dependency_overrides_provider=dependency_overrides_provider))
++
+     def add_api_route(
+         self,
+         path: str,
+diff --git a/tests/test_ws_router.py b/tests/test_ws_router.py
+index fd19e650..dd045612 100644
+--- a/tests/test_ws_router.py
++++ b/tests/test_ws_router.py
+@@ -1,4 +1,4 @@
+-from fastapi import APIRouter, FastAPI, WebSocket
++from fastapi import APIRouter, Depends, FastAPI, WebSocket
+ from fastapi.testclient import TestClient
+ 
+ router = APIRouter()
+@@ -34,6 +34,19 @@ async def routerindex(websocket: WebSocket):
+     await websocket.close()
+ 
+ 
++async def ws_dependency():
++    return "Socket Dependency"
++
++
++@router.websocket("/router-ws-depends/")
++async def router_ws_decorator_depends(
++    websocket: WebSocket, data=Depends(ws_dependency)
++):
++    await websocket.accept()
++    await websocket.send_text(data)
++    await websocket.close()
++
++
+ app.include_router(router)
+ app.include_router(prefix_router, prefix="/prefix")
+ 
+@@ -64,3 +77,16 @@ def test_router2():
+     with client.websocket_connect("/router2") as websocket:
+         data = websocket.receive_text()
+         assert data == "Hello, router!"
++
++
++def test_router_ws_depends():
++    client = TestClient(app)
++    with client.websocket_connect("/router-ws-depends/") as websocket:
++        assert websocket.receive_text() == "Socket Dependency"
++
++
++def test_router_ws_depends_with_override():
++    client = TestClient(app)
++    app.dependency_overrides[ws_dependency] = lambda: "Override"
++    with client.websocket_connect("/router-ws-depends/") as websocket:
++        assert websocket.receive_text() == "Override"
+
+EXIT_CODE=0

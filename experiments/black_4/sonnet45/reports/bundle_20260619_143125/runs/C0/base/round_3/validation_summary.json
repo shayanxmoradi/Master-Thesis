@@ -1,0 +1,58 @@
+{
+  "case_id": "validation_pipeline_black4_claudesonnet45_simple_v1",
+  "condition": "C0",
+  "temperature_label": "base",
+  "round_id": 3,
+  "model_requested": "claude-sonnet-4-5-20250929",
+  "validation_status": "failed",
+  "failure_type": "patch_not_applicable",
+  "patch_file": "validation_pipeline_black4_claudesonnet45_simple_v1_C0_base_round3_patch.diff",
+  "normalized_patch_file": "normalized_patch.diff",
+  "patch_bytes": 771,
+  "normalized_patch_bytes": 770,
+  "patch_format": {
+    "changed": true,
+    "errors": [],
+    "warnings": [],
+    "files": [
+      "black.py"
+    ],
+    "hunks": 2,
+    "reanchoring": {
+      "changed": false,
+      "hunks_checked": 2,
+      "hunks_reanchored": 0,
+      "warnings": [
+        "read_or_match_failed:black.py:TypeError",
+        "no_anchor_match:black.py:@@ -453,7 +453,7 @@ def format_file_in_place(",
+        "read_or_match_failed:black.py:TypeError",
+        "no_anchor_match:black.py:@@ -450,7 +450,7 @@ def format_file_in_place("
+      ]
+    }
+  },
+  "apply_mode": "none",
+  "apply_exit_code": 1,
+  "before_test_exit_codes": [
+    1,
+    1,
+    1
+  ],
+  "after_test_exit_codes": [],
+  "manual_edit": "none",
+  "code_quality": {
+    "before_pylint_messages": "",
+    "after_pylint_messages": "",
+    "before_smell_count": "",
+    "after_smell_count": "",
+    "before_cc_max": "",
+    "after_cc_max": "",
+    "before_cc_mean": "",
+    "after_cc_mean": "",
+    "before_maintainability_index": "",
+    "after_maintainability_index": "",
+    "before_tests_fail": true,
+    "patch_has_real_code_change": true,
+    "patch_normalized": true,
+    "patch_format_errors": ""
+  }
+}

@@ -1,0 +1,7 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -276,2 +276,3 @@
+         if (not country_code and
+                 self._GEO_BYPASS and
++                self._downloader.params.get('geo_bypass', True)):

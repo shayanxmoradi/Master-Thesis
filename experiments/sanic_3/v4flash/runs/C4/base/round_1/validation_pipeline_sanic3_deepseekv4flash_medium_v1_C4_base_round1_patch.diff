@@ -1,0 +1,4 @@
+The previous patch did not fix the issue. The test output still shows `'http:///example.com/hello'`. This indicates that netloc remains empty even with the added condition. Let's examine the full `url_for` method to understand how the final URL is built. I will read the remaining lines.
+
+json
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '890,930p' sanic/app.py"}}

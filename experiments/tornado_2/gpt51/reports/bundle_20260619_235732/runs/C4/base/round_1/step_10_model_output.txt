@@ -1,0 +1,80 @@
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -62,7 +62,7 @@ class HTTP1ConnectionParameters(object):
+         :arg float body_timeout: how long to wait while reading body (seconds)
+         :arg bool decompress: if true, decode incoming
+             ``Content-Encoding: gzip``
+         """
+-        self.no_keep_alive = n
++        self.no_keep_alive = no_keep_alive
+         self.chunk_size = chunk_size or 65536
+         self.max_header_size = max_header_size or 65536
+         self.header_timeout = header_timeout
+@@ -394,7 +394,65 @@ class HTTP1Connection(httputil.HTTPConnection):
+             # chunk ends with \r\n
+             crlf = await self.stream.read_bytes(2)
+             assert crlf == b"\r\n"
+ 
+-    async def _read_body_until_close(
+-        self, delegate: httputil.HTTPMessageDelegate
+-    ) -> N
++    async def _read_body_until_close(
++        self, delegate: httputil.HTTPMessageDelegate
++    ) -> None:
++        """Read a body whose length is unknown until the stream closes."""
++
++        while True:
++            try:
++                body = await self.stream.read_bytes(
++                    self.params.chunk_size, partial=True
++                )
++            except iostream.StreamClosedError:
++                break
++
++            if not body:
++                break
++
++            if not self._write_finished or self.is_client:
++                with _ExceptionLoggingContext(app_log):
++                    ret = delegate.data_received(body)
++                    if ret is not None:
++                        await ret
++
++
++class _GzipMessageDelegate(httputil.HTTPMessageDelegate):
++    def __init__(self, delegate: httputil.HTTPMessageDelegate, chunk_size: int) -> None:
++        self._delegate = delegate
++        self._decompressor = GzipDecompressor()
++        self._chunk_size = chunk_size
++
++    def headers_received(
++        self,
++        start_line: Union[httputil.RequestStartLine, httputil.ResponseStartLine],
++        headers: httputil.HTTPHeaders,
++    ) -> Optional[Awaitable[None]]:
++        return self._delegate.headers_received(start_line, headers)
++
++    def data_received(self, chunk: bytes) -> Optional[Awaitable[None]]:
++        data = self._decompressor.decompress(chunk)
++        if data:
++            return self._delegate.data_received(data)
++        return None
++
++    def finish(self) -> None:
++        data = self._decompressor.decompress(b"")
++        if data:
++            # The decompressor returned unused data. In theory this shouldn't
++            # happen, but in practice it can if the gzip payload has trailing
++            # garbage. Deliver it to the delegate for backwards compatibility.
++            self._delegate.data_received(data)
++        self._delegate.finish()
++
++    def on_connection_close(self) -> None:
++        self._delegate.on_connection_close()
++
++    def detach(self) -> None:
++        # HTTP1Connection only wraps the delegate for `read_response`, which
++        # is client-side only. Detach is only used server-side (e.g. for
++        # websockets). This method exists only to satisfy the interface.
++        return self._delegate.detach()

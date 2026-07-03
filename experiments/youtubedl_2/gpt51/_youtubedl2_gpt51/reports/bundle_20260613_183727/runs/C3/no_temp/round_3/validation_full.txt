@@ -1,0 +1,206 @@
+CASE_ID=validation_pipeline_youtubedl2_gpt51_medium_v1
+CONDITION=C3
+TEMPERATURE_LABEL=no_temp
+ROUND=3
+MODEL_REQUESTED=gpt-5.1
+VALIDATION_DIR=/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C3_no_temp_r3/project
+PATCH_ORIGINAL=validation_pipeline_youtubedl2_gpt51_medium_v1_C3_no_temp_round3_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "youtube_dl/extractor/common.py"
+  ],
+  "hunks": 8,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 8,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "read_or_match_failed:youtube_dl/extractor/common.py:TypeError",
+      "no_anchor_match:youtube_dl/extractor/common.py:@@ -13,6 +13,7 @@",
+      "read_or_match_failed:youtube_dl/extractor/common.py:TypeError",
+      "no_anchor_match:youtube_dl/extractor/common.py:@@ -1452,7 +1453,7 @@",
+      "read_or_match_failed:youtube_dl/extractor/common.py:TypeError",
+      "no_anchor_match:youtube_dl/extractor/common.py:@@ -1463,7 +1464,12 @@",
+      "read_or_match_failed:youtube_dl/extractor/common.py:TypeError",
+      "no_anchor_match:youtube_dl/extractor/common.py:@@ -1474,7 +1480,7 @@",
+      "read_or_match_failed:youtube_dl/extractor/common.py:TypeError",
+      "no_anchor_match:youtube_dl/extractor/common.py:@@ -1495,7 +1501,25 @@",
+      "read_or_match_failed:youtube_dl/extractor/common.py:TypeError",
+      "no_anchor_match:youtube_dl/extractor/common.py:@@ -1505,7 +1526,7 @@",
+      "read_or_match_failed:youtube_dl/extractor/common.py:TypeError",
+      "no_anchor_match:youtube_dl/extractor/common.py:@@ -1517,7 +1538,12 @@",
+      "read_or_match_failed:youtube_dl/extractor/common.py:TypeError",
+      "no_anchor_match:youtube_dl/extractor/common.py:@@ -1527,6 +1553,6 @@"
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -13,6 +13,7 @@
+ import socket
+ import sys
+ import time
++import itertools
+ import math
+ 
+ from ..compat import (
+@@ -1452,7 +1453,7 @@
+         def extract_multivariant_playlist(self, adaptation_set, set_lang, set_qualities):
+             # 5.3.6.2 External Subtitles
+             # See https://en.as.com/meristation_en/2021/04/02/guides/1617356552_848085.html
+-            representations = adaptation_set.findall(_add_ns('Representation'))
++            representations = list(adaptation_set.findall(_add_ns('Representation')))
+             if not representations:
+                 return [], []
+ 
+@@ -1463,7 +1464,12 @@
+             # 5.3.4.1 Overview
+             # Codecs are associated with an AdaptationSet and can be overridden by a Representation's @codecs.
+             codecs = adaptation_set.get('codecs')
+-            scan_all_tracks = len(representations) == 1 and not set_lang and not set_qualities
++            # When there is only one representation, we used to only scan that
++            # single track. However, mpd files may list a single
++            # <Representation> that implies multiple tracks (e.g. by
++            # @codecs or other attributes). In that case we must also scan
++            # for embedded audio/video streams to produce all formats.
++            scan_all_tracks = not set_lang and not set_qualities
+ 
+             def tracks_for_representation(representation, stream_type):
+                 mime_type = representation.get('mimeType') or adaptation_set.get('mimeType')
+@@ -1474,7 +1480,7 @@
+                         'lang': lang,
+                         'quality': quality,
+                     })
+-                if scan_all_tracks:
++                if scan_all_tracks and representation in representations:
+                     return [{
+                         'type': stream_type,
+                
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -13,6 +13,7 @@
+ import socket
+ import sys
+ import time
++import itertools
+ import math
+
+ from ..compat import (
+@@ -1452,7 +1453,7 @@
+         def extract_multivariant_playlist(self, adaptation_set, set_lang, set_qualities):
+             # 5.3.6.2 External Subtitles
+             # See https://en.as.com/meristation_en/2021/04/02/guides/1617356552_848085.html
+-            representations = adaptation_set.findall(_add_ns('Representation'))
++            representations = list(adaptation_set.findall(_add_ns('Representation')))
+             if not representations:
+                 return [], []
+
+@@ -1463,7 +1464,12 @@
+             # 5.3.4.1 Overview
+             # Codecs are associated with an AdaptationSet and can be overridden by a Representation's @codecs.
+             codecs = adaptation_set.get('codecs')
+-            scan_all_tracks = len(representations) == 1 and not set_lang and not set_qualities
++            # When there is only one representation, we used to only scan that
++            # single track. However, mpd files may list a single
++            # <Representation> that implies multiple tracks (e.g. by
++            # @codecs or other attributes). In that case we must also scan
++            # for embedded audio/video streams to produce all formats.
++            scan_all_tracks = not set_lang and not set_qualities
+
+             def tracks_for_representation(representation, stream_type):
+                 mime_type = representation.get('mimeType') or adaptation_set.get('mimeType')
+@@ -1474,7 +1480,7 @@
+                         'lang': lang,
+                         'quality': quality,
+                     })
+-                if scan_all_tracks:
++                if scan_all_tracks and representation in representations:
+                     return [{
+                         'type': stream_type,
+                   
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_parse_mpd_formats (test.test_InfoExtractor.TestInfoExtractor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C3_no_temp_r3/project/test/test_InfoExtractor.py", line 668, in test_parse_mpd_formats
+    expect_value(self, formats, expected_formats, None)
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C3_no_temp_r3/project/test/helper.py", line 137, in expect_value
+    self.assertEqual(
+AssertionError: 7 != 6 : Expect a list of length 7, but got a list of length 6 for field None
+
+----------------------------------------------------------------------
+Ran 1 test in 0.037s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_parse_mpd_formats (test.test_InfoExtractor.TestInfoExtractor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C3_no_temp_r3/project/test/test_InfoExtractor.py", line 668, in test_parse_mpd_formats
+    expect_value(self, formats, expected_formats, None)
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C3_no_temp_r3/project/test/helper.py", line 137, in expect_value
+    self.assertEqual(
+AssertionError: 7 != 6 : Expect a list of length 7, but got a list of length 6 for field None
+
+----------------------------------------------------------------------
+Ran 1 test in 0.138s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_parse_mpd_formats (test.test_InfoExtractor.TestInfoExtractor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C3_no_temp_r3/project/test/test_InfoExtractor.py", line 668, in test_parse_mpd_formats
+    expect_value(self, formats, expected_formats, None)
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C3_no_temp_r3/project/test/helper.py", line 137, in expect_value
+    self.assertEqual(
+AssertionError: 7 != 6 : Expect a list of length 7, but got a list of length 6 for field None
+
+----------------------------------------------------------------------
+Ran 1 test in 0.036s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: patch failed: youtube_dl/extractor/common.py:1452
+error: youtube_dl/extractor/common.py: patch does not apply
+
+EXIT_CODE=1
+
+----- CHECK_P0 -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: a/youtube_dl/extractor/common.py: No such file or directory
+
+EXIT_CODE=1
+
+----- AFTER_TESTS -----
+AFTER_TESTS_NOT_RUN
+APPLY_MODE=none
+APPLY_EXIT_CODE=1
+VALIDATION_STATUS=failed
+FAILURE_TYPE=patch_not_applicable
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

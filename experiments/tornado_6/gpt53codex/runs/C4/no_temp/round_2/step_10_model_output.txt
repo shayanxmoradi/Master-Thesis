@@ -1,0 +1,34 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -1332,6 +1332,12 @@ class BaseAsyncIOLoop(IOLoop):
+         self.handlers = {}
+         self.asyncio_loop = asyncio_loop
+         self.selector_loop = selector_loop
++        self._timers = set()
++
++    def _register_timer(self, handle):
++        self._timers.add(handle)
++        return handle
+ 
+     def close(self, all_fds=False):
+         self.closing = True
++        for timeout in list(self._timers):
++            timeout.cancel()
++        self._timers.clear()
+         for fd in list(self.handlers):
+             fileobj, handler_func = self.handlers[fd]
+             self.remove_handler(fd)
+@@ -1409,7 +1415,10 @@ class BaseAsyncIOLoop(IOLoop):
+         # skip the common code path.
+         self._on_timeout(self._timeout_counter)
+ 
+-        return self.asyncio_loop.call_at(deadline, self._on_timeout, self._timeout_counter)
++        return self._register_timer(
++            self.asyncio_loop.call_at(
++                deadline, self._on_timeout, self._timeout_counter))
+ 
+     def remove_timeout(self, timeout):
+         if timeout is not None:
+             timeout.cancel()
++            self._timers.discard(timeout)

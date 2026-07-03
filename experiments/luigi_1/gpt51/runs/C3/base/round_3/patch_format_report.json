@@ -1,0 +1,17 @@
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "luigi/server.py"
+  ],
+  "hunks": 4,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 4,
+    "hunks_reanchored": 3,
+    "warnings": [
+      "no_anchor_match:luigi/server.py:@@ -22,6 +22,7 @@ See :doc:`/central_scheduler` for more info."
+    ]
+  }
+}

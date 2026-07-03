@@ -1,0 +1,18 @@
+{
+  "case_id": "validation_pipeline_thefuck4_claudeopus48_medium_v1",
+  "project": "thefuck",
+  "bug_id": 4,
+  "model": "claude-opus-4-8",
+  "target_file": "thefuck/shells/fish.py",
+  "target_files": [
+    "thefuck/shells/fish.py"
+  ],
+  "test_commands": [
+    "bash bugsinpy_run_test.sh"
+  ],
+  "temperatures": [
+    null
+  ],
+  "repository_checkout": "68949a592248913b52bfd50036893553153fcddb",
+  "fixed_commit_id": "8db3cf604865e559090412ce80b0640e290ad83a"
+}

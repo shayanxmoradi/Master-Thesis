@@ -1,0 +1,17 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -338,11 +338,11 @@ class InfoExtractor(object):
+             country_code = self._downloader.params.get('geo_bypass_country', None)
+             # If there is no explicit country for geo bypass specified and
+             # the extractor is known to be geo restricted let's fake IP
+             # as X-Forwarded-For right away.
+             if (not country_code and
+                     self._GEO_BYPASS and
+-                    self._GEO_COUNTRIES):
+-                country_code = random.choice(self._GEO_COUNTRIES)
++                    countries):
++                country_code = random.choice(countries)
+             if country_code:
+                 self._x_forwarded_for_ip = GeoUtils.random_ipv4(country_code)
+                 if self._downloader.params.get('verbose', False):

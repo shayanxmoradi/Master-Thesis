@@ -1,0 +1,55 @@
+Looking at the code, I need to understand the bug. The `RPC_METHODS` dict stores `rpc_func` (the client-side wrapper), but in `server.py`, the `get` method checks `if method not in RPC_METHODS` and then calls `getattr(self._scheduler, method)`. 
+
+The issue is that `RPC_METHODS[fn_name] = rpc_func` stores the RPC client function, but the check `method not in RPC_METHODS` is used as a whitelist. This seems correct.
+
+Let me look more carefully at the bug. The test is failing - let me check what tests are being run and what the actual error might be.
+
+Looking at the `get` method in `RPCHandler`:
+```python
+def get(self, method):
+    if method not in RPC_METHODS:
+        self.send_error(404)
+        return
+    payload = self.get_argument('data', default="{}")
+    arguments = json.loads(payload)
+
+    if hasattr(self._scheduler, method):
+        result = getattr(self._scheduler, method)(**arguments)
+        ...
+        self.write({"response": result})
+    else:
+        self.send_error(404)
+```
+
+The `post = get` line assigns the function directly. But `get` uses `self` implicitly. When Tornado calls `post`, it should work fine since it's a method alias.
+
+Wait - looking at `post = get` - this is set at class level, so `post` becomes the same function as `get`. That should work.
+
+Let me reconsider. The issue might be that the `_cors_config` is initialized in `__init__` but `initialize` is called after. Actually, `initialize` sets `_scheduler` but `__init__` sets `_cors_config`. That looks fine.
+
+Actually, the bug might be that `post = get` is defined at class level, meaning `post` is the unbound `get` function. When `post` is called, it behaves exactly like `get` - this should be fine in Python 3.
+
+Wait - I need to look at what `method` parameter receives. The route is `/api/(.*)` - so `method` gets everything after `/api/`. This should work.
+
+The `RPC_METHODS` dict - the keys are function names. The check `method not in RPC_METHODS` should work.
+
+Let me check if there's a `luigi.six` import issue or something else structural. The test imports `from luigi.six.moves.urllib.parse` - this suggests `luigi.six` exists.
+
+The bug might be simpler - the `from_utc` function has a `for...else` construct where the `else` clause raises. This is actually correct Python.
+
+Looking again at server.py more carefully - everything seems syntactically correct. The issue might be in `post = get` where it needs to be a proper method definition to handle the `method` argument correctly.
+
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -115,7 +115,9 @@ class RPCHandler(tornado.web.RequestHandler):
+             self.write({"response": result})  # wrap all json response in a dictionary
+         else:
+             self.send_error(404)
+ 
+-    post = get
++    def post(self, method):
++        return self.get(method)
+ 
+     def _handle_cors_preflight(self):
+         origin = self.request.headers.get('Origin')

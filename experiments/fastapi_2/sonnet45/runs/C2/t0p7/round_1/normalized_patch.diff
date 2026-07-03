@@ -1,0 +1,41 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -223,6 +223,7 @@ class APIWebSocketRoute(routing.WebSocketRoute):
+         self.path = path
+         self.endpoint = endpoint
+         self.name = get_name(endpoint) if name is None else name
++        self.dependency_overrides_provider = dependency_overrides_provider
+         self.dependant = get_dependant(path=path, call=self.endpoint)
+         self.app = websocket_session(
+             get_websocket_app(
+@@ -231,6 +231,18 @@ class APIWebSocketRoute(routing.WebSocketRoute):
+             )
+         )
+         self.path_regex, self.path_format, self.param_convertors = compile_path(path)
++
++    def get_websocket_handler(self) -> Callable:
++        return get_websocket_app(
++            dependant=self.dependant,
++            dependency_overrides_provider=self.dependency_overrides_provider,
++        )
++
++    def _update_dependency_overrides_provider(
++        self, dependency_overrides_provider: Any
++    ) -> None:
++        self.dependency_overrides_provider = dependency_overrides_provider
++        self.app = websocket_session(self.get_websocket_handler())
+
+
+ class APIRoute(routing.Route):
+@@ -464,6 +477,10 @@ class APIRouter(routing.Router):
+                         current_route.dependency_overrides_provider = (
+                             self.dependency_overrides_provider
+                         )
++                    if isinstance(current_route, APIWebSocketRoute):
++                        current_route._update_dependency_overrides_provider(
++                            self.dependency_overrides_provider
++                        )
+                     self.routes.append(current_route)
+                 elif isinstance(current_route, routing.Route):
+                     self.routes.append(current_route)

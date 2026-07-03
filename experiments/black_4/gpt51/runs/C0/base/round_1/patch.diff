@@ -1,0 +1,18 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -156,6 +156,15 @@
+         return ".".join(parts)
+ 
+ 
++def supports_feature(target_versions: Set[TargetVersion], feature: Feature) -> bool:
++    if not target_versions:
++        # If no explicit target versions are provided, we don't know which
++        # features are supported so we conservatively return False. Rely on
++        # per-file auto-detection elsewhere instead of raising errors here.
++        return False
++
++    return all(feature in VERSION_TO_FEATURES[version] for version in target_versions)
++
+ def supports_feature(target_versions: Set[TargetVersion], feature: Feature) -> bool:
+     return all(feature in VERSION_TO_FEATURES[version] for version in target_versions)

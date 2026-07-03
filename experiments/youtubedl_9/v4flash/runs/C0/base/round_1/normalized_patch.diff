@@ -1,0 +1,58 @@
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -2 +2 @@
+-#!/usr/bin/env python
++#!/usr/bin/env python3
+@@ -5 +5 @@ from __future__ import absolute_import, unicode_literals
+-from __future__ import absolute_import, unicode_literals
++from __future__ import absolute_import, unicode_literals, print_function
+@@ -7 +7 @@ import collections
+-import collections
++import collections
+@@ -12 +12 @@ import io
+-import io
++import io
+@@ -15 +15 @@ import locale
+-import locale
++import locale
+@@ -17 +17 @@ import os
+-import os
++import os
+@@ -19 +19 @@ import re
+-import re
++import re
+@@ -22 +22 @@ import socket
+-import socket
++import socket
+@@ -import socket
+@@ -24 +24 @@ import time
+-import time
++import time
+@@ -25 +25 @@ import tokenize
+-import tokenize
++import traceback
+@@ -39,0 +39 @@ from .compat import (
++from .compat import (
+@@ -44,0 +44 @@ from .utils import (
++from .utils import (
+@@ -49,0 +49,2 @@ from .cache import Cache
++from .Cache
++from .cache import Cache
+@@ -54,0 +54 @@ from .downloader.rtmp import rtmpdump_version
++from .downloader.rtmp import rtmpdump_version
+@@ -59,0 +59 @@ from .postprocessor import (
++from .postprocessor import (
+@@ -64,0 +64 @@ from .version import __version__
++from .version import __version__
+@@ -69,0 +69 @@ class YoutubeDL(object):
++class YoutubeDL(object):
+@@ -74 +74 @@ class YoutubeDL(object):
+-    """YoutubeDL class YoutubeDL(object):
++    class YoutubeDL(object):
+@@ -79 +79 @@ class YoutubeDL(object):
+-        class YoutubeDL(object):
++        class YoutubeDL(object):
+@@ -84 +84 @@ class YoutubeDL(object):
+-            class YoutubeDL(object):
++            class YoutubeDL(object):

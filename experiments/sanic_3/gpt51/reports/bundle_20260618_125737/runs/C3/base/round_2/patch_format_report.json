@@ -1,0 +1,19 @@
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "sanic/app.py"
+  ],
+  "hunks": 3,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 3,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "no_anchor_match:sanic/app.py:@@ -499,9 +499,9 @@",
+      "no_anchor_match:sanic/app.py:@@ -507,9 +507,16 @@",
+      "no_anchor_match:sanic/app.py:@@ -518,8 +525,8 @@"
+    ]
+  }
+}

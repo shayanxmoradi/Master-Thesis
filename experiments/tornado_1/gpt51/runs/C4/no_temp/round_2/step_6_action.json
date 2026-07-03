@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/tornado/websocket.py b/tornado/websocket.py\n--- a/tornado/websocket.py\n+++ b/tornado/websocket.py\n@@ -120,4 +120,9 @@ _default_max_message_size = 10 * 1024 * 1024\n class WebSocketError(Exception):\n     pass\n \n \n-class WebSoc\n+class WebSocketClosedError(WebSocketError):\n+    \"\"\"Raised by operations on a closed connection.\n+\n+    .. versionadded:: 3.2\n+    \"\"\"\n+\n+    pass\n"
+  }
+}

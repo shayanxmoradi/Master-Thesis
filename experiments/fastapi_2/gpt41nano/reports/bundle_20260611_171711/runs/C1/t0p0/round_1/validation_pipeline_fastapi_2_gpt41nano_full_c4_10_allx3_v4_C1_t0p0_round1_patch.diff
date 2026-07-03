@@ -1,0 +1,11 @@
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -398,7 +398,11 @@
+-        self.app = request_response(self.get_route_handler())
++        self.app = request_response(self.get_route_handler())
++        # Avoid re-assigning the route instance as the app to prevent AttributeError
++        # when calling route.app. Use a different attribute name.
++        self.route_app = self.app
++        # Overwrite the route's __call__ to delegate to the new attribute
++        self.__call__ = self.route_app 
++

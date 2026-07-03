@@ -1,0 +1,38 @@
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -60,8 +60,8 @@
+         :arg float body_timeout: how long to wait while reading body (seconds)
+         :arg bool decompress: if true, decode incoming
+             ``Content-Encoding: gzip``
+         """
+-        self.no_keep_alive = n
++        self.no_keep_alive = no_keep_alive
+         self.chunk_size = chunk_size or 65536
+         self.max_header_size = max_header_size or 65536
+         self.header_timeout = header_timeout
+@@ -369,7 +369,21 @@
+             # chunk ends with \r\n
+             crlf = await self.stream.read_bytes(2)
+             assert crlf == b"\r\n"
+
+-    async def _read_body_until_close(
+-        self, delegate: httputil.HTTPMessageDelegate
+-    ) -> N
++    async def _read_body_until_close(
++        self, delegate: httputil.HTTPMessageDelegate
++    ) -> None:
++        while True:
++            try:
++                body = await self.stream.read_bytes(
++                    self.params.chunk_size, partial=True
++                )
++            except iostream.StreamClosedError:
++                break
++            if not body:
++                break
++            if not self._write_finished or self.is_client:
++                with _ExceptionLoggingContext(app_log):
++                    ret = delegate.data_received(body)
++                    if ret is not None:
++                        await ret

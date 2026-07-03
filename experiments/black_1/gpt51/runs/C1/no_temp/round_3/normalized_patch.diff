@@ -1,0 +1,20 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -409,7 +409,13 @@
+             if task.cancelled():
+                 cancelled.append(task)
+             elif task.exception():
+-                report.failed(src, str(task.exception()))
++                report.failed(src, "".join(traceback.format_exception_only(type(task.exception()), task.exception())).strip())
+             else:
+-                chang
+-...[truncated]
++                changed = Changed.YES if task.result() else Changed.NO
++                if changed is Changed.YES:
++                    sources_to_cache.append(src)
++                report.done(src, changed)
++        pending = tasks.keys()
++
++    if write_back != WriteBack.DIFF and sources_to_cache:
++        write_cache(cache, sources_to_cache, mode)

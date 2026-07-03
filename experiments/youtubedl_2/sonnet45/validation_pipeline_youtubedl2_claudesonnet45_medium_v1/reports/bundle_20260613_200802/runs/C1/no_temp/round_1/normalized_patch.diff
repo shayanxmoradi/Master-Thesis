@@ -1,0 +1,14 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -342,9 +342,9 @@ class InfoExtractor(object):
+         This method will be used for initial geo bypass mechanism initialization
+         during the instance initialization with _GEO_COUNTRIES.
+
+         You may also manually call it from extractor's code if geo countries
+         information is not available beforehand (e.g. obtained during
+         extraction) or due to some another reason.
+         """
+         if not self._x_forwarded_for_ip:
+-            country_code = self._downloader.params.get('geo_bypass_country', None)
++            country_code = self._downloader.params.get('geo_bypass_country', None) if self._downloader else None

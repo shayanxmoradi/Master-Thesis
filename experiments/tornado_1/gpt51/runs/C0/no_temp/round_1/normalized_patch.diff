@@ -1,0 +1,31 @@
+diff --git a/tornado/websocket.py b/tornado/websocket.py
+--- a/tornado/websocket.py
++++ b/tornado/websocket.py
+@@ -315,7 +315,10 @@
+         .. versionchanged:: 4.0
+
+         """
+-        parsed_origin = urlparse(origin)
++        # origin may be None when the client does not send this header
++        # (non-browser clients, some tests, etc.). In this case we
++        # accept the request.
++        parsed_origin = urlparse(origin) if origin is not None else None
+         origin = parsed_origin.netloc
+         origin = origin.lower()
+
+@@ -547,6 +547,9 @@
+     def set_nodelay(self, value: bool) -> None:
+         """Set the no-delay flag for this stream.
+
++        if self.stream is None:
++            return
++
+         By default, small messages may be delayed and/or combined to minimize
+         the number of packets sent.  This can sometimes cause 200-500ms delays
+         due to the interaction between Nagle's algorithm and TCP delayed
+@@ -338,4 +344,4 @@
+
+         .. versionadded:: 4.0
+         """
+-        self.stream.set_nodelay(value)
++        self.stream.set_nodelay(value)

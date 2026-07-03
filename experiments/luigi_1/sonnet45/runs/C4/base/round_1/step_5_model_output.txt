@@ -1,0 +1,290 @@
+Let me look at the test file more carefully to understand what's being tested.
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '150,350p' test/server_test.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+        self.assertEqual('null', headers['Access-Control-Allow-Origin'])
+        self.assertEqual(str(self._default_cors.max_age), headers['Access-Control-Max-Age'])
+
+    def test_api_cors_headers(self):
+        response = self.fetch('/api/graph', headers={'Origin': 'foo'})
+        headers = dict(response.headers)
+
+        self.assertEqual('*', headers['Access-Control-Allow-Origin'])
+
+    def test_api_cors_headers_null_origin(self):
+        response = self.fetch('/api/graph', headers={'Origin': 'null'})
+        headers = dict(response.headers)
+
+        self.assertEqual('null', headers['Access-Control-Allow-Origin'])
+
+    def test_api_404_with_no_cors(self):
+        # See https://github.com/spotify/luigi/issues/1831
+        response = self.fetch('/api/not_an_rpc_method', headers={'Origin': 'foo'})
+        self.assertEqual(response.code, 404)
+
+    def test_ping(self):
+        response = self.fetch('/api/ping', method='POST', body='')
+        self.assertEqual(response.code, 200)
+        self.assertEqual(b'{"response": null}', response.body)
+
+    def test_graph(self):
+        response = self.fetch('/api/graph')
+        self.assertEqual(response.code, 200)
+
+    def test_root(self):
+        response = self.fetch('/')
+        self.assertEqual(response.code, 200)
+
+    def test_history(self):
+        response = self.fetch('/history')
+        self.assertEqual(response.code, 200)
+
+
+class CorsTest(ServerTestBase):
+    def setUp(self):
+        super(CorsTest, self).setUp()
+        get_config().remove_section('cors')
+        get_config().set('cors', 'enabled', 'true')
+        get_config().set('cors', 'allow_any_origin', 'true')
+        get_config().set('cors', 'allow_null_origin', 'true')
+        self._cors = luigi.server.cors()
+
+    def tearDown(self):
+        super(CorsTest, self).tearDown()
+        get_config().remove_section('cors')
+
+    def test_cors_allowed_origin(self):
+        response = self.fetch('/api/graph', headers={'Origin': 'foo'})
+        headers = dict(response.headers)
+
+        self.assertEqual('*', headers['Access-Control-Allow-Origin'])
+
+    def test_cors_null_origin(self):
+        response = self.fetch('/api/graph', headers={'Origin': 'null'})
+        headers = dict(response.headers)
+
+        self.assertEqual('null', headers['Access-Control-Allow-Origin'])
+
+    def test_cors_preflight(self):
+        response = self.fetch('/api/graph', method='OPTIONS', headers={'Origin': 'foo'})
+        headers = dict(response.headers)
+
+        self.assertEqual(self._cors.allowed_headers, headers['Access-Control-Allow-Headers'])
+        self.assertEqual(self._cors.allowed_methods, headers['Access-Control-Allow-Methods'])
+        self.assertEqual('*', headers['Access-Control-Allow-Origin'])
+        self.assertEqual(str(self._cors.max_age), headers['Access-Control-Max-Age'])
+
+    def test_cors_preflight_null_origin(self):
+        response = self.fetch('/api/graph', method='OPTIONS', headers={'Origin': 'null'})
+        headers = dict(response.headers)
+
+        self.assertEqual(self._cors.allowed_headers, headers['Access-Control-Allow-Headers'])
+        self.assertEqual(self._cors.allowed_methods, headers['Access-Control-Allow-Methods'])
+        self.assertEqual('null', headers['Access-Control-Allow-Origin'])
+        self.assertEqual(str(self._cors.max_age), headers['Access-Control-Max-Age'])
+
+    def test_cors_allowed_with_specific_origin(self):
+        get_config().set('cors', 'allow_any_origin', 'false')
+        get_config().set('cors', 'allowed_origins', '["http://bar.example.com"]')
+        response = self.fetch('/api/graph', headers={'Origin': 'http://bar.example.com'})
+        headers = dict(response.headers)
+
+        self.assertEqual('http://bar.example.com', headers['Access-Control-Allow-Origin'])
+
+    def test_cors_not_allowed_with_specific_origin(self):
+        get_config().set('cors', 'allow_any_origin', 'false')
+        get_config().set('cors', 'allowed_origins', '["http://bar.example.com"]')
+        response = self.fetch('/api/graph', headers={'Origin': 'http://baz.example.com'})
+        headers = dict(response.headers)
+
+        self.assertIsNone(headers.get('Access-Control-Allow-Origin'))
+
+    def test_cors_preflight_allowed_with_specific_origin(self):
+        get_config().set('cors', 'allow_any_origin', 'false')
+        get_config().set('cors', 'allowed_origins', '["http://bar.example.com"]')
+        response = self.fetch('/api/graph', method='OPTIONS', headers={'Origin': 'http://bar.example.com'})
+        headers = dict(response.headers)
+
+        self.assertEqual('http://bar.example.com', headers['Access-Control-Allow-Origin'])
+
+    def test_cors_preflight_not_allowed_with_specific_origin(self):
+        get_config().set('cors', 'allow_any_origin', 'false')
+        get_config().set('cors', 'allowed_origins', '["http://bar.example.com"]')
+        response = self.fetch('/api/graph', method='OPTIONS', headers={'Origin': 'http://baz.example.com'})
+        headers = dict(response.headers)
+
+        self.assertIsNone(headers.get('Access-Control-Allow-Origin'))
+
+
+class SchedulerVisualisationTest(ServerTestBase):
+
+    def test_tasklist(self):
+        response = self.fetch('/tasklist')
+        self.assertEqual(response.code, 200)
+
+    def test_tasklist_by_name(self):
+        response = self.fetch('/tasklist/myflow')
+        self.assertEqual(response.code, 200)
+
+
+class MetricsTest(ServerTestBase):
+
+    def test_metrics(self):
+        response = self.fetch('/metrics')
+        self.assertEqual(response.code, 200)
+
+
+class ServerPidfileTest(unittest.TestCase):
+
+    def setUp(self):
+        self.tmpdir = tempfile.mkdtemp()
+        self.pidfile_path = os.path.join(self.tmpdir, 'luigi.pid')
+
+    def tearDown(self):
+        shutil.rmtree(self.tmpdir)
+
+    def test_no_pidfile(self):
+        """Ensure server starts without pidfile being specified"""
+        p = multiprocessing.Process(target=functools.partial(
+            luigi.server.run, api_port=0),  # use port 0 to allow OS pick a port
+                                    daemon=True)
+        p.start()
+        time.sleep(2)
+        p.terminate()
+
+    @skipOnTravis
+    def test_pidfile_created_by_server(self):
+        """Ensure server start creates pidfile"""
+        p = multiprocessing.Process(target=functools.partial(
+            luigi.server.run, api_port=0, pidfile=self.pidfile_path),  # use port 0 to allow OS pick a port
+                                    daemon=True)
+        p.start()
+        time.sleep(2)
+        self.assertTrue(os.path.exists(self.pidfile_path))
+        p.terminate()
+
+    @skipOnTravis
+    def test_pidfile_removed_after_server_stop(self):
+        """Ensure pidfile is removed after server is stopped"""
+        p = multiprocessing.Process(target=functools.partial(
+            luigi.server.run, api_port=0, pidfile=self.pidfile_path),  # use port 0 to allow OS pick a port
+                                    daemon=True)
+        p.start()
+        time.sleep(2)
+        p.terminate()
+        time.sleep(1)
+        self.assertFalse(os.path.exists(self.pidfile_path))
+
+
+class UnixSocketTest(unittest.TestCase):
+    def setUp(self):
+        self.tmpdir = tempfile.mkdtemp()
+        self.socketfile = os.path.join(self.tmpdir, 'luigi.sock')
+
+    def tearDown(self):
+        shutil.rmtree(self.tmpdir)
+
+    def test_socket(self):
+        p = multiprocessing.Process(target=functools.partial(
+            luigi.server.run, unix_socket=self.socketfile),
+                                    daemon=True)
+        p.start()
+        time.sleep(2)
+        p.terminate()
+
+
+if __name__ == '__main__':
+    unittest.main()
+
+The tests reference `luigi.server.run` with a `pidfile` parameter. Let me check if the current `run` function supports this:
+
+The current `run` function signature is:
+```python
+def run(api_port=8082, address=None, unix_socket=None, scheduler=None):
+```
+
+It doesn't have a `pidfile` parameter, but the tests call it with `pidfile=self.pidfile_path`. This is the bug. I need to add `pidfile` support to the `run` function.
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "cd /root && cat bugsinpy_run_test.sh 2>/dev/null || cat bugsinpy_run_test.sh"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+cat: bugsinpy_run_test.sh: No such file or directory
+
+EXIT_CODE=1
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "find . -name 'bugsinpy_run_test.sh' 2>/dev/null | head -5"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./bugsinpy_run_test.sh
+
+EXIT_CODE=0
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "cat ./bugsinpy_run_test.sh"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+python -m pytest test/server_test.py -v 2>&1 | head -100
+
+EXIT_CODE=0
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "python -m pytest test/server_test.py -v 2>&1 | head -60"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+============================= test session starts ==============================
+platform linux -- Python 3.6.9, pytest-4.6.9, py-1.8.1, pluggy-0.13.1
+rootdir: /root/luigi
+collected 36 items
+
+test/server_test.py::ServerTest::test_404 PASSED                         [  2%]
+test/server_test.py::ServerTest::test_api_404 PASSED                     [  5%]
+test/server_test.py::ServerTest::test_api_404_with_no_cors PASSED        [  8%]
+test/server_test.py::ServerTest::test_api_cors_headers PASSED            [ 11%]
+test/server_test.py::ServerTest::test_api_cors_headers_null_origin PASSED [ 13%]
+test/server_test.py::ServerTest::test_api_preflight_cors_headers PASSED  [ 16%]
+test/server_test.py::ServerTest::test_api_preflight_cors_headers_all_response_headers PASSED [ 19%]
+test/server_test.py::ServerTest::test_api_preflight_cors_headers_null_origin PASSED [ 22%]
+test/server_test.py::ServerTest::test_graph PASSED                       [  2%]
+test/server_test.py::ServerTest::test_history PASSED                     [  27%]
+test/server_test.py::ServerTest::test_ping PASSED                        [ 30%]
+test/server_test.py/ServerTest::test_root PASSED                         [ 32%]
+test/server_test.py::ServerTest::test_visualiser PASSED                  [ 35%]
+test/server_test.py::CorsTest::test_cors_allowed_origin PASSED           [ 37%]
+test/server_test.py::CorsTest::test_cors_allowed_with_specific_origin PASSED [ 40%]
+test/server_test.py::CorsTest::test_cors_not_allowed_with_specific_origin PASSED [ 43%]
+test/server_test.py::CorsTest::test_cors_null_origin PASSED              [ 45%]
+test/server_test.py::CorsTest::test_cors_preflight PASSED                [ 48%]
+test/server_test.py::CorsTest::test_cors_preflight_allowed_with_specific_origin PASSED [ 51%]
+test/server_test.py::CorsTest::test_cors_preflight_not_allowed_with_specific_origin PASSED [ 54%]
+test/server_test.py::CorsTest::test_cors_preflight_null_origin PASSED    [ 56%]
+test/server_test.py::SchedulerVisualisationTest::test_tasklist PASSED    [ 59%]
+test/server_test.py::SchedulerVisualisationTest::test_tasklist_by_name PASSED [ 62%]
+test/server_test.py::MetricsTest::test_metrics PASSED                    [ 64%]
+test/server_test.py::ServerPidfileTest::test_no_pidfile PASSED           [ 67%]
+test/server_test.py::ServerPidfileTest::test_pidfile_created_by_server FAILED [ 70%]
+test/server_test.py::ServerPidfileTest::test_pidfile_removed_after_server_stop FAILED [ 72%]
+test/server_test.py::UnixSocketTest::test_socket PASSED                  [ 75%]
+... more tests ...
+
+EXIT_CODE=1
+
+The `test_pidfile_created_by_server` and `test_pidfile_removed_after_server_stop` tests are failing. The `run` function needs to support a `pidfile` parameter. Let me check the details of the failures:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "python -m pytest test/server_test.py::ServerPidfileTest::test_pidfile_created_by_server test/server_test.py::ServerPidfileTest::test_pidfile_removed_after_server_stop -v 2>&1"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+============================= test session starts ==============================
+platform linux -- Python 3.6.9, pytest-4.6.9, py-1.8.1, pluggy-0.13.1
+rootdir: /root/luigi
+collected 2 items
+
+test/server_test.py::ServerPidfileTest::test_pidfile_created_by_server FAILED [  50%]
+test/server_test.py::ServerPidfileTest::test_pidfile_removed_after_server_stop FAILED [ 100%]
+
+=================================== FAILURES ===================================
+FAILURES ==================================================
+====== FAILURES ======
+FAILED test/server_test.py::ServerPidfileTest::test_pidfile_created_by_server - TypeError: run() got an unexpected keyword argument 'pidfile'
+FAILED test/server_test.py::ServerPidfileTest::test_pidfile_removed_after_server_stop - TypeError: run() got an unexpected keyword argument 

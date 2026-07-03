@@ -1,0 +1,86 @@
+diff --git a/tornado/websocket.py b/tornado/websocket.py
+--- a/tornado/websocket.py
++++ b/tornado/websocket.py
+@@ -272,6 +272,9 @@
+             self.finish(log_msg)
+             gen_log.debug(log_msg)
+             return
++
++        if self.request.connection is None:
++            raise RuntimeError("Connection closed before WebSocket handshake")
+
+         self.ws_connection = self.get_websocket_protocol()
+         if self.ws_connection:
+@@ -289,6 +289,8 @@
+         Set websocket_ping_interval = 0 to disable pings.
+         """
+         return self.settings.get("websocket_ping_interval", None)
++
++    stream = None
+
+     @property
+     def ping_timeout(self) -> Optional[float]:
+@@ -298,8 +298,6 @@
+         """
+         return self.settings.get("websocket_ping_timeout", None)
+
+-    @property
+-    def max_message_size(self) -> int:
+         """Maximum allowed message size.
+
+         If the remote peer sends a message larger than this, the connection
+@@ -307,9 +307,24 @@
+
+         Default is 10MiB.
+         """
+-        return self.settings.get(
+-            "websocket_max_message_size", _default_max_message_size
+-        )
++        return self.settings.get(
++            "websocket_max_message_size", _default_max_message_size
++        )
++
++    @property
++    def max_message_size(self) -> int:
++        """Maximum allowed message size.
++
++        If the remote peer sends a message larger than this, the connection
++        will be closed.
++
++        Default is 10MiB.
++
++        .. versionchanged:: 6.0
++           Exposed as a property instead of a plain attribute to avoid
++           accidental shadowing and to keep a single source of truth.
++        """
++        return self.settings.get("websocket_max_message_size", _default_max_message_size)
+
+     def write_message(
+         self, message: Union[bytes, str, Dict[str, Any]], binary: bool = False
+@@ -423,8 +441,6 @@
+             self.ws_connection:
+             self.ws_connection.close(code, reason)
+             self.ws_connection = None
+-
+-    def check_origin(self, origin: str) -> bool:
+         """Override to enable support for allowing alternate origins.
+
+         The ``origin`` argument is the value of the ``Origin`` HTTP
+@@ -531,6 +531,8 @@
+             def check_origin(self, origin):
+                 parsed_origin = urllib.parse.urlparse(origin)
+                 return parsed_origin.netloc.endswith(".mydomain.com")
++
++        return parsed_origin.netloc.endswith(".mydomain.com")
+
+         .. versionadded:: 4.0
+
+@@ -543,6 +543,8 @@
+
+         # Check to see that origin matches host directly, including ports
+         return origin == host
++
++    def set_nodelay(self, value: bool) -> None:
+
+     def set_nodelay(self, value: bool) -> None:
+         """Set the no-delay flag for this stream.

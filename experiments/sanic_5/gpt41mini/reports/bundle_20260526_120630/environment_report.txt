@@ -1,0 +1,5 @@
+python
+Python 3.13.1
+
+docker
+Docker version 28.5.1, build e180ab8

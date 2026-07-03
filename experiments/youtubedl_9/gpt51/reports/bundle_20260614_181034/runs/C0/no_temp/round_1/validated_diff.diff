@@ -1,0 +1,67 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/test/test_YoutubeDL.py b/test/test_YoutubeDL.py
+index 6f374d7ea..1e4aaa559 100644
+--- a/test/test_YoutubeDL.py
++++ b/test/test_YoutubeDL.py
+@@ -245,6 +245,14 @@ class TestFormatSelection(unittest.TestCase):
+         self.assertEqual(downloaded['format_id'], '137+141')
+         self.assertEqual(downloaded['ext'], 'mp4')
+ 
++        info_dict = _make_result(list(formats_order), extractor='youtube')
++        ydl = YDL({'format': 'bestvideo[height>=999999]+bestaudio/best'})
++        yie = YoutubeIE(ydl)
++        yie._sort_formats(info_dict['formats'])
++        ydl.process_ie_result(info_dict)
++        downloaded = ydl.downloaded_info_dicts[0]
++        self.assertEqual(downloaded['format_id'], '38')
++
+         info_dict = _make_result(list(formats_order), extractor='youtube')
+         ydl = YDL({'format': '(bestvideo[ext=mp4],bestvideo[ext=webm])+bestaudio'})
+         yie = YoutubeIE(ydl)
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+index e5b46f87e..e839a1906 100755
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -271,6 +271,7 @@ class YoutubeDL(object):
+     _pps = []
+     _download_retcode = None
+     _num_downloads = None
++    _output_process = None
+     _screen_file = None
+ 
+     def __init__(self, params=None, auto_init=True):
+@@ -310,6 +311,15 @@ class YoutubeDL(object):
+                         ['fribidi', '-c', 'UTF-8'] + width_args, **sp_kwargs)
+                 self._output_channel = os.fdopen(master, 'rb')
+             except OSError as ose:
++                # Ensure these attributes are not left in a halfâ€‘initialized
++                # state when bidi workaround setup fails
++                if hasattr(self, '_output_channel'):
++                    try:
++                        self._output_channel.close()
++                    except Exception:
++                        pass
++                self._output_channel = None
++                self._output_process = None
+                 if ose.errno == 2:
+                     self.report_warning('Could not find fribidi executable, ignoring --bidi-workaround . Make sure that  fribidi  is an executable file in one of the directories in your $PATH.')
+                 else:
+@@ -397,10 +407,14 @@ class YoutubeDL(object):
+         self._progress_hooks.append(ph)
+ 
+     def _bidi_workaround(self, message):
+-        if not hasattr(self, '_output_channel'):
++        # If bidi workaround is not enabled or failed to initialize, just
++        # return the original message unchanged
++        if not getattr(self, '_output_channel', None):
++            return message
++
++        if not self._output_process:
+             return message
+ 
+-        assert hasattr(self, '_output_process')
+         assert isinstance(message, compat_str)
+         line_count = message.count('\n') + 1
+         self._output_process.stdin.write((message + '\n').encode('utf-8'))
+
+EXIT_CODE=0

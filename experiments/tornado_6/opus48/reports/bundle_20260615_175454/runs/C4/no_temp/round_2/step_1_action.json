@@ -1,0 +1,8 @@
+{
+  "action": "tool",
+  "tool": "search_project",
+  "arguments": {
+    "query": "def instance",
+    "path": "tornado/ioloop.py"
+  }
+}

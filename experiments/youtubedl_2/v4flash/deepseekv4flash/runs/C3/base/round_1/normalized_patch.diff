@@ -1,0 +1,12 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -2988,7 +2988,7 @@ class InfoExtractor(object):
+
+         already_seen = set()
+         for f in formats:
+-            key = (f.get('format_id'), f.get('language'))
++            key = (f.get('format_id'), f.get('language'), f.get('vcodec'), f.get('acodec'))
+             if key in already_seen:
+                 continue
+             already_seen.add(key)

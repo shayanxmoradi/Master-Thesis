@@ -1,0 +1,47 @@
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -656,7 +656,11 @@
+ class APIWebSocketRoute(routing.WebSocketRoute):
+     def __init__(
+-        self,
+-        path: str,
+-        endpoint: Callable,
+-        *,
+-        name: str = None,
+-        dependency_overrides_provider: Any = None,
+-    ) -> None:
+-        self.path = path
+-        self.endpoint = endpoint
+-        self.name = get_name(endpoint) if name is None else name
+-        self.dependant = get_dependant(path=path, call=self.endpoint)
+-        self.app = websocket_session(
+-            get_websocket_app(
+-                dependant=self.dependant,
+-                dependency_overrides_provider=dependency_overrides_provider,
+-            )
+-        )
+-        self.path_regex, self.path_format, self.param_convertors = compile_path(path)
++        self,
++        path: str,
++        endpoint: Callable,
++        *,
++        name: str = None,
++        dependency_overrides_provider: Any = None,
++    ) -> None:
++        self.path = path
++        self.endpoint = endpoint
++        self.name = get_name(endpoint) if name is None else name
++        self.dependant = get_dependant(path=path, call=self.endpoint)
++        self.app = websocket_session(
++            get_websocket_app(
++                dependant=self.dependant,
++                dependency_overrides_provider=dependency_overrides_provider,
++            )
++        )
++        self.path_regex, self.path_format, self.param_convertors = compile_path(path)
++        # Override the get_dependant method to inject dependency overrides
++        self.dependant = get_dependant(
++            path=path,
++            call=endpoint,
++            dependency_overrides_provider=dependency_overrides_provider,
++        )

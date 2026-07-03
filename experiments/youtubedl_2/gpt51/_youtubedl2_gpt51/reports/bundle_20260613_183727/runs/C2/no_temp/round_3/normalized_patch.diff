@@ -1,0 +1,27 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -1485,7 +1485,7 @@
+                                 'url': mpd_url,
+                                 'source_preference': -1,
+                             })
+-                            formats.extend(representation_ms_info['formats'])
++                            formats.extend(representation_ms_info.get('formats') or [])
+                             subtitles = self._merge_subtitles(
+                                 subtitles, representation_ms_info.get('subtitles'))
+                         else:
+@@ -1496,7 +1496,7 @@
+                             formats.append(f)
+
+         if not formats:
+-            self._downloader.report_warning('Empty MPD manifest')
++            self._downloader.report_warning('Empty MPD manifest')
+             return []
+
+         for f in formats:
+@@ -1507,4 +1507,4 @@
+             if not f.get('acodec'):
+                 f['acodec'] = 'none'
+
+-        return formats
++        return formats or []

@@ -1,0 +1,20 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/tqdm/contrib/__init__.py b/tqdm/contrib/__init__.py
+index 1dddacf..c85f10c 100644
+--- a/tqdm/contrib/__init__.py
++++ b/tqdm/contrib/__init__.py
+@@ -49,9 +49,10 @@ def _tzip(iter1, *iter2plus, **tqdm_kwargs):
+     ----------
+     tqdm_class  : [default: tqdm.auto.tqdm].
+     """
+-    kwargs = deepcopy(tqdm_kwargs)
++    # work on a copy so that we don't mutate the original kwargs
++    kwargs = deepcopy(tqdm_kwargs) if tqdm_kwargs else {}
+     tqdm_class = kwargs.pop("tqdm_class", tqdm_auto)
+-    for i in zip(tqdm_class(iter1, **tqdm_kwargs), *iter2plus):
++    for i in zip(tqdm_class(iter1, **kwargs), *iter2plus):
+         yield i
+ 
+ 
+
+EXIT_CODE=0

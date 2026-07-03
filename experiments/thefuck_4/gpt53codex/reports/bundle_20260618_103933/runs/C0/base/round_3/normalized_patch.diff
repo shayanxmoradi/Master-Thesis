@@ -1,0 +1,31 @@
+diff --git a/thefuck/shells/fish.py b/thefuck/shells/fish.py
+--- a/thefuck/shells/fish.py
++++ b/thefuck/shells/fish.py
+@@ -22,9 +22,14 @@ def _get_aliases(overridden):
+     aliases = {}
+     proc = Popen(['fish', '-ic', 'alias'], stdout=PIPE, stderr=DEVNULL)
+     alias_out = proc.stdout.read().decode('utf-8').strip().split('\n')
+-    for alias in alias_out:
+-        name, value = alias.replace('alias ', '', 1).split(' ', 1)
+-        if name not in overridden:
++    for alias_line in alias_out:
++        if not alias_line.startswith('alias '):
++            continue
++        parts = alias_line.replace('alias ', '', 1).split(' ', 1)
++        if len(parts) != 2:
++            continue
++        name, value = parts
++        if name and name not in overridden:
+             aliases[name] = value
+     return aliases
+
+@@ -107,8 +107,8 @@ class Fish(Generic):
+         history_file_name = self._get_history_file_name()
+         if os.path.isfile(history_file_name):
+             with open(history_file_name, 'a') as history:
+-                entry = self._get_history_line(command_script)
++                entry = self._get_history_line(command)
+                 if six.PY2:
+                     history.write(entry.encode('utf-8'))
+                 else:
+                     history.write(entry)

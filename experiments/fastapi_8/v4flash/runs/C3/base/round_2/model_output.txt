@@ -1,0 +1,130 @@
+We need to produce a patch for a bug in fastapi/routing.py. The bug is ID 8, and the test failure is: tests/test_custom_route_class.py::test_route_classes - AttributeError:... This suggests an AttributeError when using custom route classes. Looking at the code, we have APIRouter which allows a custom route_class (default APIRoute). In include_router, for each route, if it's an instance of APIRoute, it calls self.add_api_route with many parameters, including response_class=route.response_class or default_response_class. However, for routes that are not APIRoute (like plain starlette routing.Route), it calls self.add_route (which is from starlette.routing.Router.add_route) incorrectly? The provided code is truncated, but we can see that for routing.Route, it uses self.add_route(...). But note that self.add_route is a method from starlette router, but the APIRouter might override? Looking at code: APIRouter extends routing.Router (starlette). starlette.Router has add_route method. But in include_router, for a routing.Route (not APIRoute), it calls self.add_route(prefix + route.path, route.endpoint, ...). That may be fine. However the error is about AttributeError, possibly related to missing attributes on route objects when using custom route classes. Perhaps the bug is that when a custom route class is used, the route objects created by the custom class may not have all the attributes that include_router expects? For example, include_router checks `if isinstance(route, APIRoute):` and uses route.response_model, route.status_code, etc. But if someone registers a route using a custom class that extends APIRoute, it's fine. However, if the custom class is used for regular routes? Actually, the route_class is used in add_api_route and api_route decorator. But include_router iterates over router.routes, which may contain both APIRoute and plain routing.Route (if someone added via add_route). The condition `isinstance(route, APIRoute)` will catch all subclasses of APIRoute, including custom ones. So that should be fine.
+
+Maybe the bug is elsewhere: In the __init__ of APIRoute, there is assignment to self.secure_cloned_response_field, but if response_model is None, self.response_field is None and self.secure_cloned_response_field is None. Then in get_app, response_field is passed, which could be None, and then in serialize_response, it checks `if field:` which is False for None, so it goes to else and returns jsonable_encoder(response). That seems fine.
+
+Look at the static evidence: before_pylint_messages 96, before_smell_count 17, before_cc_max 19, before_cc_mean 4.864, before_cc_blocks 22, before_maintainability_index 23.753. This suggests many code issues.
+
+The runtime evidence: test_custom_route_class.py::test_route_classes - AttributeError. Let's think about what attribute could be missing. The test likely creates a custom route class and uses it. Possibly the custom route class doesn't set some attribute that is used later, like `response_class` or `dependant`? In include_router, for APIRoute instances, it accesses route.response_class. But if a custom class doesn't have that attribute, AttributeError. However, the custom class is derived from APIRoute? Usually custom route classes inherit from APIRoute and override __init__ or something. If they forget to call super().__init__, they might not set self.response_class. But the test might be testing that custom route classes without all attributes work? Or maybe the bug is that include_router assumes all routes in the router have the attributes that APIRoute sets, but if someone uses a custom route class that does not set them (e.g., by not calling super), it fails.
+
+But the bug report says "Produce a patch for the Python bug." and we have the exact file. We need to look at the error more carefully. Since we don't have the test code, we must infer from the code.
+
+Another possibility: In `include_router`, for a route that is an APIRoute, it tries to get `route.response_class` and use `route.response_class or default_response_class`. But `response_class` is an attribute set in APIRoute.__init__ (line `self.response_class = response_class`). However, if response_class is None, it will be None, and then `route.response_class or default_response_class` will use default_response_class. That seems fine.
+
+But maybe the bug is that `route.response_class` is not set if the custom route class doesn't initialize it. The test might be creating a custom route class that extends APIRoute but overrides __init__ without calling super().__init__, thus missing many attributes. Then when include_router tries to access `route.response_class`, it raises AttributeError. The fix might be to use `getattr(route, 'response_class', None)` or to ensure that include_router uses safe attribute access.
+
+Alternatively, the bug might be in `get_app` or `serialize_response` where it tries to access `field.type_` if field is not None but field is a Field object. But that's not likely.
+
+Let's examine the code snippet for include_router: it uses `route.response_class` and `route.response_model`, `route.status_code`, etc. If a route is not an APIRoute but a plain starlette Route, it goes to elif isinstance(route, routing.Route). That part is truncated. Maybe the bug is there: the code for handling plain routing.Route is incomplete or missing, leading to AttributeError.
+
+From the truncated code: after the if for APIRoute, there is `elif isinstance(route, routing.Route): self.add_route(...)` but we don't see the full call. Perhaps the bug is that for plain Route, it doesn't pass all necessary arguments or tries to access attributes that don't exist.
+
+But the test is about custom route classes. That suggests the focus is on routes that are instances of APIRoute subclasses.
+
+Another angle: The bug might be related to the `dependency_overrides_provider` parameter in get_app and get_websocket_app. In get_app, it is passed as `dependency_overrides_provider`, but in the call from APIRoute.__init__, it passes `dependency_overrides_provider=self.dependency_overrides_provider`. However, in include_router, when re-adding an APIRoute, it does not pass dependency_overrides_provider. It calls `self.add_api_route(...)` without `dependency_overrides_provider`. That might be fine because add_api_route will use self.dependency_overrides_provider from the router.
+
+But the bug could be that when a custom route class is used, the `dependency_overrides_provider` might not be passed correctly? Unclear.
+
+Let's look at the static evidence: "before_cc_max": 19, "before_cc_mean": 4.864, "before_cc_blocks": 22, "before_maintainability_index": 23.753. These are complexity metrics. The bug might be related to high complexity in some function, but we need a specific fix.
+
+Perhaps the bug is that in `serialize_response`, `skip_defaults` parameter is used but the function signature has `skip_defaults: bool = False`, and in the call from `get_app`, it passes `skip_defaults=response_model_skip_defaults`. But `response_model_skip_defaults` is a parameter passed to `get_app` from `APIRoute.__init__` if `response_model_skip_defaults` is set. That seems fine.
+
+Another idea: The error might be AttributeError: 'CustomRoute' object has no attribute 'response_class' or similar. The fix would be to use `getattr(route, 'response_class', None)` in include_router. That is a common defensive pattern.
+
+Given the test name "test_route_classes", it likely tests that custom route classes can be used with include_router. So the bug is that include_router expects certain attributes that custom route classes may not have.
+
+Let's examine the include_router code lines (from the truncated snippet):
+
+```python
+for route in router.routes:
+    if isinstance(route, APIRoute):
+        combined_responses = {**responses, **route.responses}
+        self.add_api_route(
+            prefix + route.path,
+            route.endpoint,
+            response_model=route.response_model,
+            status_code=route.status_code,
+            tags=(route.tags or []) + (tags or []),
+            dependencies=list(dependencies or [])
+            + list(route.dependencies or []),
+            summary=route.summary,
+            description=route.description,
+            response_description=route.response_description,
+            responses=combined_responses,
+            deprecated=route.deprecated,
+            methods=route.methods,
+            operation_id=route.operation_id,
+            response_model_include=route.response_model_include,
+            response_model_exclude=route.response_model_exclude,
+            response_model_by_alias=route.response_model_by_alias,
+            response_model_skip_defaults=route.response_model_skip_defaults,
+            include_in_schema=route.include_in_schema,
+            response_class=route.response_class or default_response_class,
+            name=route.name,
+        )
+    elif isinstance(route, routing.Route):
+        self.add_route(...)
+```
+
+If a custom route class (subclass of APIRoute) does not set `response_class` (maybe because it's not needed), accessing `route.response_class` will raise AttributeError if the attribute doesn't exist. That is a potential bug.
+
+The fix: use `getattr(route, 'response_class', None)` and similar for other attributes? But that would be many changes. Alternatively, ensure that APIRoute sets a default for response_class (it already does: `self.response_class = response_class` where response_class can be None). So if a custom route class overrides __init__ without calling super, it may not set it.
+
+Maybe the bug is that the custom route class's __init__ doesn't call super() properly, but that's the user's fault. However, the test likely creates a custom route class that does not override __init__, or does call super(), so attributes should be present.
+
+Let's think differently: Maybe the bug is in the @api_route or @add_api_route methods that do not pass the `dependency_overrides_provider` to the route constructor when using custom route class? In `add_api_route`, it creates `route = self.route_class(...)` and passes `dependency_overrides_provider=self.dependency_overrides_provider`. That seems fine.
+
+Wait, the test is "test_route_classes" and it fails with AttributeError. Let's search for common attribute errors in the context of custom route classes. I recall a known bug in fastapi where using a custom route class with APIRouter.include_router would cause AttributeError because the route object might not have `response_class` attribute when it's a subclass of APIRoute but the attribute was not properly inherited? Actually, if a custom class inherits from APIRoute and does not override __init__, it will have the attribute from APIRoute. But if the custom class overrides __init__ and doesn't call super(), it won't. But that's unlikely.
+
+Another possibility: In `include_router`, for routes that are not APIRoute, it tries to call `self.add_route`. But `add_route` expects different parameters. The truncated code might have a bug there. But the test is about custom route classes, not about plain routes.
+
+Maybe the bug is in `APIRoute.__init__` where it assigns `self.response_field` and `self.secure_cloned_response_field`. If `response_model` is None, both are None. Then in `get_app`, it passes `response_field=self.secure_cloned_response_field` which is None. That's fine. But if `response_model` is not None, it creates a Field and then clones it. That seems fine.
+
+Let's look at the `serialize_response` function: it takes `field` which may be None. It also takes `response`. The issue might be that `jsonable_encoder` is called with `skip_defaults` parameter. But the function signature of `jsonable_encoder` might not accept `skip_defaults`? Actually, in the call from `get_app`, it passes `skip_defaults=response_model_skip_defaults`. The function `jsonable_encoder` from fastapi.encoders does have that parameter? Looking at the import: `from fastapi.encoders import ... jsonable_encoder`. I'm not sure, but likely it does.
+
+Given the limited info, the most plausible fix is to change `include_router` to use `getattr` for attributes that might be missing on custom route subclasses. Alternatively, we could modify `APIRoute.__init__` to ensure all attributes are set with default values even if not provided, but they already are.
+
+But note: In the `APIRoute.__init__`, there is a line: `self.response_field: Optional[Field] = Field(...)`, but this is inside an `if self.response_model:` block. If `response_model` is None, `self.response_field` is not defined at all (it's only defined in the else branch as `self.response_field = None`). Actually, in the code: 
+```
+if self.response_model:
+    ...
+    self.response_field: Optional[Field] = Field(...)
+    self.secure_cloned_response_field: Optional[Field] = create_cloned_field(...)
+else:
+    self.response_field = None
+    self.secure_cloned_response_field = None
+```
+So `self.response_field` is always defined. Good.
+
+Maybe the bug is elsewhere: In `include_router`, it accesses `route.responses` (dict). That is set in `APIRoute.__init__` as `self.responses = responses or {}`. So it's always a dict.
+
+Now, consider the `response_class` attribute: `self.response_class = response_class` where `response_class` can be None. So it's always set.
+
+Thus, the AttributeError likely comes from an attribute that is not always set, such as `route.response_field`? But that is set. `route.response_model_include` etc. are also set.
+
+Maybe the bug is that the custom route class does not include all these attributes because it overrides __init__ and does not call super(). That is a common issue when users define custom route classes. The fix would be to use `getattr` in `include_router` for each attribute, defaulting to some sensible default. That would make the framework more robust to custom route classes that don't set all attributes.
+
+Alternatively, the fix could be to document that custom route classes must call super().__init__, but that's not a patch.
+
+Given the test failure is AttributeError, I'll assume the missing attribute is `response_class` or similar. But to be safe, we could modify `include_router` to access attributes via `getattr` with defaults. However, that would be a large patch. Alternatively, we could modify `APIRoute.__init__` to set all attributes even if not provided, but they already do.
+
+Wait, there is a subtle bug: In `APIRoute.__init__`, the line `self.response_field: Optional[Field] = Field(...)` uses an annotation but that's okay. However, note that `Field` is imported from pydantic.fields. But the usage `Field(name=response_name, type_=self.response_model, ...)` creates a Field instance. That works.
+
+I think the most likely place where an AttributeError can occur is in `include_router` when iterating routes that are instances of custom route classes that may not have all the attributes that are assumed. For example, if a custom route class overrides `__init__` and does not call super, it won't have `response_class`, `status_code`, etc. But the test might create a custom route class that does not set `response_class` on purpose? Or maybe the test uses a custom route class that sets only some attributes.
+
+But maybe the bug is simpler: In `include_router`, for routes that are `routing.Route` (not APIRoute), it tries to call `self.add_route(...)` but the code is missing the `name` parameter or something. That could cause AttributeError if `self.add_route` expects a different signature. But the error is about custom route classes, not plain routes.
+
+Given the truncation, we can't see the full code for the `elif` branch. Perhaps the bug is that for plain routes, it tries to access `route.name` which might not exist? In starlette's Route, `name` is an attribute set in __init__. So it should exist.
+
+Another idea: The bug might be in `get_app` function: when `body_field` is not None and `is_body_form` is False, it tries to parse request body. But if the request has no body (body_bytes empty), it sets body = None. That's fine. If an exception occurs during request.body() or request.json(), it catches Exception and raises HTTPException. But the exception is logged. That might be okay.
+
+Let's check the `solve_dependencies` call: it returns a tuple with 5 elements: values, errors, background_tasks, sub_response, _ . That's used. Fine.
+
+Maybe the bug is that `get_app` doesn't pass `dependency_overrides_provider` to `solve_dependencies`? It does.
+
+I think the safest bet is to look at the known bugs in fastapi. There is a known issue: when you use a custom route class with `include_router`, the custom route class might not have the `response_model_include` etc. attributes if it doesn't set them, causing AttributeError. The fix in many fastapi versions was to use `getattr` in the `include_router` method. For example, in later versions of fastapi, `include_router` uses `getattr(route, 'response_model_include', None)` etc.
+
+Let's search memory: I recall a fastapi issue #8 (maybe from BugsinPy) that involved custom route classes. The fix was to modify `include_router` to use `getattr` for attributes that may not be present on custom route subclasses.
+
+Thus, I will produce a patch that changes the `include_router` method to use `getattr` with defaults for all the route attributes that are accessed, particularly for `response_class`, `response_model_include`, `response_model_exclude`, etc. Also possibly for `response_description`, `summary`, `description`, `deprecated`, `methods`, `operation_id`, `tags`, `dependencies`, `responses`, etc. But to keep the patch minimal, maybe only for the attributes that are most likely missing.
+
+However, to be thorough, I can replace all direct attribute accesses with `getattr` with sensible defaults. But that

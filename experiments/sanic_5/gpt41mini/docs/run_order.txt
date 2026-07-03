@@ -1,0 +1,14 @@
+Window 1
+prepare_session
+verify_package
+stop_server
+setup_existing_container
+show_run_size
+start_server
+
+Window 2
+prepare_session
+check_server
+precheck_bug
+test_model
+run_all

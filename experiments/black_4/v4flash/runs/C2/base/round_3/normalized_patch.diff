@@ -1,0 +1,11 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -1445,6 +1445,6 @@ class EmptyLineTracker:
+         max_allowed = 1
+         if current_line.depth == 0:
+-            max_allowed = 1 if self.previous_line is None else 2
++            max_allowed = 0 if self.previous_line is None else 2
+         before = 0
+         if current_line.leaves:
+             # Consume the first leaf's whitespace prefix.

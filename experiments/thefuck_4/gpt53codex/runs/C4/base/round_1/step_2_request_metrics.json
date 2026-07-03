@@ -1,0 +1,11 @@
+{
+  "model_requested": "gpt-5.3-codex",
+  "temperature_requested": null,
+  "temperature_sent": false,
+  "attempt": 1,
+  "elapsed_seconds": 8.688,
+  "input_tokens": 3482,
+  "output_tokens": 281,
+  "total_tokens": 3763,
+  "api_call_mode": "chat_completions_messages"
+}

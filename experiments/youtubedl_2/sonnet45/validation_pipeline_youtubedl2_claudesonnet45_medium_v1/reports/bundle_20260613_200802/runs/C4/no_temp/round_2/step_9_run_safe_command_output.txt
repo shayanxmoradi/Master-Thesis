@@ -1,0 +1,154 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+2000:                                'fragment_base_url': base_url,
+2001:                                'fragments': [],
+2002:                                'protocol': 'http_dash_segments',
+2003:                            })
+2004:                            if 'initialization_url' in representation_ms_info:
+2005:                                initialization_url = representation_ms_info['initialization_url']
+2006:                                if not f.get('url'):
+2007:                                    f['url'] = initialization_url
+2008:                                f['fragments'].append({location_key(initialization_url): initialization_url})
+2009:                            f['fragments'].extend(representation_ms_info['fragments'])
+2010:                        try:
+2011:                            existing_format = next(
+2012:                                fo for fo in formats
+2013:                                if fo['format_id'] == representation_id)
+2014:                        except StopIteration:
+2015:                            full_info = formats_dict.get(representation_id, {}).copy()
+2016:                            full_info.update(f)
+2017:                            formats.append(full_info)
+2018:                        else:
+2019:                            existing_format.update(f)
+2020:                    else:
+2021:                        self.report_warning('Unknown MIME type %s in DASH manifest' % mime_type)
+2022:        return formats
+2023:
+2024:    def _extract_ism_formats(self, ism_url, video_id, ism_id=None, note=None, errnote=None, fatal=True):
+2025:        res = self._download_webpage_handle(
+2026:            ism_url, video_id,
+2027:            note=note or 'Downloading ISM manifest',
+2028:            errnote=errnote or 'Failed to download ISM manifest',
+2029:            fatal=fatal)
+2030:        if res is False:
+2031:            return []
+2032:        ism, urlh = res
+2033:
+2034:        return self._parse_ism_formats(
+2035:            compat_etree_fromstring(ism.encode('utf-8')), urlh.geturl(), ism_id)
+2036:
+2037:    def _parse_ism_formats(self, ism_doc, ism_url, ism_id=None):
+2038:        """
+2039:        Parse formats from ISM manifest.
+2040:        References:
+2041:         1. [MS-SSTR]: Smooth Streaming Protocol,
+2042:            https://msdn.microsoft.com/en-us/library/ff469518.aspx
+2043:        """
+2044:        if ism_doc.get('IsLive') == 'TRUE' or ism_doc.find('Protection') is not None:
+2045:            return []
+2046:
+2047:        duration = int(ism_doc.attrib['Duration'])
+2048:        timescale = int_or_none(ism_doc.get('TimeScale')) or 10000000
+2049:
+2050:        formats = []
+2051:        for stream in ism_doc.findall('StreamIndex'):
+2052:            stream_type = stream.get('Type')
+2053:            if stream_type not in ('video', 'audio'):
+2054:                continue
+2055:            url_pattern = stream.attrib['Url']
+2056:            stream_timescale = int_or_none(stream.get('TimeScale')) or timescale
+2057:            stream_name = stream.get('Name')
+2058:            for track in stream.findall('QualityLevel'):
+2059:                fourcc = track.get('FourCC')
+2060:                # TODO: add support for WVC1 and WMAP
+2061:                if fourcc not in ('H264', 'AVC1', 'AACL'):
+2062:                    self.report_warning('%s is not a supported codec' % fourcc)
+2063:                    continue
+2064:                tbr = int(track.attrib['Bitrate']) // 1000
+2065:                # [1] does not mention Width and Height attributes. However,
+2066:                # they're often present while MaxWidth and MaxHeight are
+2067:                # missing, so should be used as fallbacks
+2068:                width = int_or_none(track.get('MaxWidth') or track.get('Width'))
+2069:                height = int_or_none(track.get('MaxHeight') or track.get('Height'))
+2070:                sampling_rate = int_or_none(track.get('SamplingRate'))
+2071:
+2072:                track_url_pattern = re.sub(r'{[Bb]itrate}', track.attrib['Bitrate'], url_pattern)
+2073:                track_url_pattern = compat_urlparse.urljoin(ism_url, track_url_pattern)
+2074:
+2075:                fragments = []
+2076:                fragment_ctx = {
+2077:                    'time': 0,
+2078:                }
+2079:                stream_fragments = stream.findall('c')
+2080:                for stream_fragment_index, stream_fragment in enumerate(stream_fragments):
+2081:                    fragment_ctx['time'] = int_or_none(stream_fragment.get('t')) or fragment_ctx['time']
+2082:                    fragment_repeat = int_or_none(stream_fragment.get('r')) or 1
+2083:                    fragment_ctx['duration'] = int_or_none(stream_fragment.get('d'))
+2084:                    if not fragment_ctx['duration']:
+2085:                        try:
+2086:                            next_fragment_time = int(stream_fragment[stream_fragment_index + 1].attrib['t'])
+2087:                        except IndexError:
+2088:                            next_fragment_time = duration
+2089:                        fragment_ctx['duration'] = (next_fragment_time - fragment_ctx['time']) / fragment_repeat
+2090:                    for _ in range(fragment_repeat):
+2091:                        fragments.append({
+2092:                            'url': re.sub(r'{start[ _]time}', compat_str(fragment_ctx['time']), track_url_pattern),
+2093:                            'duration': fragment_ctx['duration'] / stream_timescale,
+2094:                        })
+2095:                        fragment_ctx['time'] += fragment_ctx['duration']
+2096:
+2097:                format_id = []
+2098:                if ism_id:
+2099:                    format_id.append(ism_id)
+2100:                if stream_name:
+2101:                    format_id.append(stream_name)
+2102:                format_id.append(compat_str(tbr))
+2103:
+2104:                formats.append({
+2105:                    'format_id': '-'.join(format_id),
+2106:                    'url': ism_url,
+2107:                    'manifest_url': ism_url,
+2108:                    'ext': 'ismv' if stream_type == 'video' else 'isma',
+2109:                    'width': width,
+2110:                    'height': height,
+2111:                    'tbr': tbr,
+2112:                    'asr': sampling_rate,
+2113:                    'vcodec': 'none' if stream_type == 'audio' else fourcc,
+2114:                    'acodec': 'none' if stream_type == 'video' else fourcc,
+2115:                    'protocol': 'ism',
+2116:                    'fragments': fragments,
+2117:                    '_download_params': {
+2118:                        'duration': duration,
+2119:                        'timescale': stream_timescale,
+2120:                        'width': width or 0,
+2121:                        'height': height or 0,
+2122:                        'fourcc': fourcc,
+2123:                        'codec_private_data': track.get('CodecPrivateData'),
+2124:                        'sampling_rate': sampling_rate,
+2125:                        'channels': int_or_none(track.get('Channels', 2)),
+2126:                        'bits_per_sample': int_or_none(track.get('BitsPerSample', 16)),
+2127:                        'nal_unit_length_field': int_or_none(track.get('NALUnitLengthField', 4)),
+2128:                    },
+2129:                })
+2130:        return formats
+2131:
+2132:    def _parse_html5_media_entries(self, base_url, webpage, video_id, m3u8_id=None, m3u8_entry_protocol='m3u8', mpd_id=None, preference=None):
+2133:        def absolute_url(video_url):
+2134:            return compat_urlparse.urljoin(base_url, video_url)
+2135:
+2136:        def parse_content_type(content_type):
+2137:            if not content_type:
+2138:                return {}
+2139:            ctr = re.search(r'(?P<mimetype>[^/]+/[^;]+)(?:;\s*codecs="?(?P<codecs>[^"]+))?', content_type)
+2140:            if ctr:
+2141:                mimetype, codecs = ctr.groups()
+2142:                f = parse_codecs(codecs)
+2143:                f['ext'] = mimetype2ext(mimetype)
+2144:                return f
+2145:            return {}
+2146:
+2147:        def _media_formats(src, cur_media_type, type_info={}):
+2148:            full_url = absolute_url(src)
+2149:            ext = type_info.get('ext') or determine_ext(full_url)
+2150:            if ext == 'm3u8':
+
+EXIT_CODE=0

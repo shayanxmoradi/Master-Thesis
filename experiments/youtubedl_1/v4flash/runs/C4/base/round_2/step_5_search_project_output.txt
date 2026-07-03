@@ -1,0 +1,10 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./youtube_dl/compat.py:2674:        from .utils import get_filesystem_encoding
+./youtube_dl/compat.py:2677:            env = env.decode(get_filesystem_encoding())
+./youtube_dl/compat.py:2682:            from .utils import get_filesystem_encoding
+./youtube_dl/compat.py:2683:            return v.encode(get_filesystem_encoding()) if isinstance(v, compat_str) else v
+./youtube_dl/utils.py:209:        encoding = get_filesystem_encoding()
+./youtube_dl/utils.py:1545:def get_filesystem_encoding():
+./youtube_dl/utils.py:1552:    encoding = get_filesystem_encoding()
+
+EXIT_CODE=0

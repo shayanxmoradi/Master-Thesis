@@ -1,0 +1,10 @@
+{
+  "case_id": "validation_pipeline_black1_deepseekv4flash_medium_v1",
+  "condition": "C1",
+  "temperature_label": "base",
+  "round_id": 3,
+  "model_requested": "deepseek-v4-flash",
+  "patch_file": "validation_pipeline_black1_deepseekv4flash_medium_v1_C1_base_round3_patch.diff",
+  "patch_bytes": 261,
+  "manual_edit": "none"
+}
