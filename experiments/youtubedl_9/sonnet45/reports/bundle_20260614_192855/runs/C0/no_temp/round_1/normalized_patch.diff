@@ -1,0 +1,19 @@
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -65,7 +65,6 @@ from .utils import (
+     render_table,
+     SameFileError,
+     sanitize_filename,
+-    sanitize_path,
+     std_headers,
+     subtitles_filename,
+     UnavailableVideoError,
+@@ -75,7 +75,6 @@ from .utils import (
+     write_string,
+     YoutubeDLHandler,
+     prepend_extension,
+-    replace_extension,
+     args_to_str,
+     age_restricted,
+ )

@@ -1,0 +1,57 @@
+{
+  "case_id": "validation_pipeline_thefuck16_claudeopus48_complex_v3",
+  "condition": "C1",
+  "temperature_label": "base",
+  "round_id": 2,
+  "model_requested": "claude-opus-4-8",
+  "validation_status": "failed",
+  "failure_type": "failed_tests",
+  "patch_file": "validation_pipeline_thefuck16_claudeopus48_complex_v3_C1_base_round2_patch.diff",
+  "normalized_patch_file": "normalized_patch.diff",
+  "patch_bytes": 680,
+  "normalized_patch_bytes": 681,
+  "patch_format": {
+    "changed": true,
+    "errors": [],
+    "warnings": [],
+    "files": [
+      "thefuck/shells/bash.py"
+    ],
+    "hunks": 1,
+    "reanchoring": {
+      "changed": true,
+      "hunks_checked": 1,
+      "hunks_reanchored": 1,
+      "warnings": []
+    }
+  },
+  "apply_mode": "default",
+  "apply_exit_code": 0,
+  "before_test_exit_codes": [
+    1,
+    1,
+    1
+  ],
+  "after_test_exit_codes": [
+    1,
+    1,
+    1
+  ],
+  "manual_edit": "none",
+  "code_quality": {
+    "before_pylint_messages": "",
+    "after_pylint_messages": "",
+    "before_smell_count": "",
+    "after_smell_count": "",
+    "before_cc_max": "",
+    "after_cc_max": "",
+    "before_cc_mean": "",
+    "after_cc_mean": "",
+    "before_maintainability_index": "",
+    "after_maintainability_index": "",
+    "before_tests_fail": true,
+    "patch_has_real_code_change": true,
+    "patch_normalized": true,
+    "patch_format_errors": ""
+  }
+}

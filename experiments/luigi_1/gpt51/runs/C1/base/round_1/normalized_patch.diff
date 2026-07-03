@@ -1,0 +1,31 @@
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -41,6 +41,7 @@
+ import json
+ import logging
+ import os
++import socket
+ import signal
+ import sys
+ import time
+@@ -309,7 +309,18 @@
+ def _init_api(scheduler, api_port=None, address=None, unix_socket=None):
+     api_app = app(scheduler)
+     if unix_socket is not None:
+-        api_sockets = [tornado.netutil.bind_unix_socket(unix_socket)]
++        # When using a unix socket, unlink any existing socket path if it is
++        # a socket. This mirrors what tornado.netutil.bind_unix_socket does
++        # internally but protects against stale leftovers created by older
++        # Luigi versions or external tools and avoids obscure EADDRINUSE
++        # errors on restart.
++        if os.path.exists(unix_socket):
++            try:
++                if stat.S_ISSOCK(os.stat(unix_socket).st_mode):
++                    os.unlink(unix_socket)
++            except OSError:
++                pass
++        api_sockets = [tornado.netutil.bind_unix_socket(unix_socket)]
+     else:
+         api_sockets = tornado.netutil.bind_sockets(api_port, address=address)
+     server = tornado.httpserver.HTTPServer(api_app)

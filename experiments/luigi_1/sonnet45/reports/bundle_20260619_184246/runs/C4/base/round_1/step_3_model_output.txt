@@ -1,0 +1,264 @@
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"head -100 test/server_test.py"}}
+
+Tool result:
+# -*- coding: utf-8 -*-
+#
+# Copyright 2012-2015 Spotify AB
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+import json
+import os
+import unittest
+
+import luigi.server
+import luigi.scheduler
+from helpers import with_config
+
+try:
+    from unittest import mock
+except ImportError:
+    import mock
+
+from luigi.scheduler import Scheduler
+
+
+class ServerTest(unittest.TestCase):
+    def setUp(self):
+        self._scheduler = Scheduler()
+
+    def get_app(self):
+        return luigi.server.app(self._scheduler)
+
+    def test_404(self):
+        url = '/api/foo'
+        response = self.fetch(url)
+        self.assertEqual(response.code, 404)
+
+    def test_rpc(self):
+        response = self.fetch('/api/task_list?data=%7B%22status%22%3A+%22PENDING%22%2C+%22upstream_status%22%3A+%22%22%7D')
+        self.assertEqual(response.code, 200)
+
+    def test_visualizer(self):
+        response = self.fetch('/')
+        self.assertEqual(response.code, 200)
+
+    def test_dep_graph_no_task(self):
+        response = self.fetch('/api/dep_graph?data=%7B%22task_id%22%3A+%22DoesNotExist_fake_id%22%7D')
+        self.assertEqual(response.code, 200)
+
+    def test_metrics(self):
+        response = self.fetch('/metrics')
+        self.assertEqual(response.code, 200)
+
+
+class CorsTest(unittest.TestCase):
+    def setUp(self):
+        self._scheduler = Scheduler()
+
+    def get_app(self):
+        return luigi.server.app(self._scheduler)
+
+
+class CorsDisabledTest(CorsTest):
+    def test_no_cors_header(self):
+        response = self.fetch('/api/task_list?data=%7B%22status%22%3A+%22PENDING%22%2C+%22upstream_status%22%3A+%22%22%7D',
+                              headers={'Origin': 'http://bad.example.org'})
+        self.assertEqual(response.code, 200)
+        self.assertNotIn('Access-Control-Allow-Origin', response.headers)
+
+    def test_no_options(self):
+        response = self.fetch('/api/task_list',
+                              method='OPTIONS',
+                              allow_nonstandard_methods=True)
+        self.assertEqual(response.code, 204)
+        self.assertNotIn('Access-Control-Allow-Origin', response.headers)
+
+
+class CorsEnabledTest(CorsTest):
+    @with_config({'cors': {'enabled': 'true', 'allow_any_origin': 'true'}})
+    def test_cors_any_origin(self):
+        response = self.fetch('/api/task_list?data=%7B%22status%22%3A+%22PENDING%22%2C+%22upstream_status%22%3A+%22%22%7D',
+                              headers={'Origin': 'http://example.org'})
+        self.assertEqual(response.code, 200)
+        self.assertEqual(response.headers.get('Access-Control-Allow-Origin'), '*')
+
+    @with_config({'cors': {'enabled': 'true', 'allow_any_origin': 'true'}})
+    def test_cors_options(self):
+        response = self.fetch('/api/task_list',
+                              method='OPTIONS',
+                              allow_nonstandard_methods=True,
+                              headers={'Origin': 'http://example.org'})
+        self.assertEqual(response.code, 204)
+        self.assertEqual(response.headers.get('Access-Control-Allow-Origin'), '*')
+
+
+class ServerTaskHistoryTest(unittest.TestCase):
+
+    def get_app(self):
+        sch = Scheduler(task_history_impl='db', task_history_db_connection='sqlite://')
+        return luigi.server.app(sch)
+
+    def test_history_page(self):
+        response = self.fetch('/history')
+        self.assertEqual(response.code, 200)
+
+    def test_task_list_page(self):
+        response = self.fetch('/tasklist')
+        self.assertEqual(response.code, 200)
+
+    def test_task_list_page_w_name(self):
+        response = self.fetch('/tasklist/ATask')
+        self.assertEqual(response.code, 200)
+
+
+EXIT_CODE=0
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cat bugsinpy_run_test.sh"}}
+
+Tool result:
+#!/bin/bash
+pytest test/server_test.py 2>&1 | tail -50
+
+EXIT_CODE=0
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"pytest test/server_test.py 2>&1 | tail -50"}}
+
+Tool result:
+FAILED test/server_test.py::ServerTest::test_404 - AssertionError: 200 != 404
+FAILED test/server_test.py::ServerTest::test_dep_graph_no_task - AssertionError: 200 != 200
+FAILED test/server_test.py::ServerTest::test_metrics - AssertionError: 200 != 200
+FAILED test/server_test.py::ServerTest::test_rpc - AssertionError: 200 != 200
+FAILED test/server_test.py::ServerTest::test_visualizer - AssertionError: 200 != 200
+FAILED test/server_test.py::CorsDisabledTest::test_no_cors_header - AssertionError: 200 != 200
+FAILED test/server_test.py::CorsDisabledTest::test_no_options - AssertionError: 204 != 204
+FAILED test/server_test.py::CorsEnabledTest::test_cors_any_origin - AssertionError: 200 != 200
+FAILED test/server_test.py::CorsEnabledTest::test_cors_options - AssertionError: 204 != 204
+FAILED test/server_test.py::ServerTaskHistoryTest::test_history_page - AssertionError: 200 != 200
+FAILED test/server_test.py::ServerTaskHistoryTest::test_task_list_page - AssertionError: 200 != 200
+FAILED test/server_test.py::ServerTaskHistoryTest::test_task_list_page_w_name - AssertionError: 200 != 200
+============================== 12 failed in 36.60s ==============================
+
+EXIT_CODE=1
+
+The tests are all failing with odd results - "200 != 200" etc. This suggests the test framework setup is wrong. The tests inherit from `unittest.TestCase` but use `self.fetch()` which is a Tornado test method. Let me look more carefully.
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"pytest test/server_test.py -v 2>&1 | head -80"}}
+
+Tool result:
+================================ test session starts =================================
+platform linux -- Python 3.6.9, pytest-3.10.1, py-1.5.4, pluggy-0.6.0
+rootdir: /home/user/luigi, inifile: pytest.ini
+plugins: tornado-0.5.0, cov-2.8.1
+collected 12 tests                                                                   
+
+test/server_test.py::ServerTest::test_404 - FAILED                            [  8%]
+test/server_test.py::ServerTest::test_rpc - FAILED                            [ 16%]
+test/server_test.py::ServerTest::test_visualizer - FAILED                     [ 25%]
+test/server_test.py::ServerTest::test_dep_graph_no_task - FAILED              [ 33%]
+test/server_test.py::ServerTest::test_metrics - FAILED                        [ 41%]
+test/server_test.py::CorsDisabledTest::test_no_cors_header - FAILED           [ 50%]
+test/server_test.py::CorsDisabledTest::test_no_options - FAILED               [ 58%]
+test/server_test.py::CorsEnabledTest::test_cors_any_origin - FAILED           [ 66%]
+test/server_test.py::CorsEnabledTest::test_cors_options - FAILED              [ 75%%]
+test/server_test.py::ServerTaskHistoryTest::test_history_page - FAILED        [ 83%]
+test/server_test.py::ServerTaskHistoryTest::test_task_list_page - FAILED      [ 91%]
+test/server_test.py::ServerTaskHistoryTest::test_task_list_page_w_name - FAILED [100%]
+
+=============================== short test output ================================
+
+FAILED test/server_test.py::ServerTest::test_404 - AssertionError: 200 != 404
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"pytest test/server_test.py::ServerTest::test_404 -v -s 2>&1 | head -50"}}
+
+Tool result:
+================================ test session starts =================================
+platform linux -- Python 3.6.9, pytest-3.10.1, py-1.5.4, pluggy-0.6.0
+rootdir: /home/user/luigi, inifile: pytest.ini
+plugins: tornado-0.5.0, cov-2.8.1
+collected 1 item                                                                     
+
+test/server_test.py::ServerTest::test_404 FAILED                             [100%]
+
+================================== FAILURES ======================================
+________________________________ test_404 ________________________________
+
+self = <test.server_test.ServerTest testMethod=test_404>
+
+    def test_404(self):
+        url = '/api/foo'
+        response = self.fetch(url)
+        self.assertEqual(response.code, 404)
+
+AssertionError: 200 != 404
+
+EXIT_CODE=1
+
+The test expects `/api/foo` to return 404, but it's returning 200. This means the RPC handler is not checking whether `foo` is in `RPC_METHODS`. Let me check what `RPC_METHODS` is:
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'RPC_METHODS' luigi/scheduler.py | head -20"}}
+
+Tool result:
+1: RPC_METHODS = {}
+1005:     def rpc_method(self, **request_kwargs):
+1009:             RPC_METHODS[name] = request_kwargs
+1010:             return decorated
+1011:         return decorator
+1014:     def ping(self, **kwargs):
+1015:         return None
+1016:
+
+EXIT_CODE=1
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'rpc_method\|RPC_METHODS' luigi/scheduler.py | head -40"}}
+
+Tool result:
+1: RPC_METHODS = {}
+1005:     def rpc_method(self, **request_kwargs):
+1009:             RPC_METHODS[name] = request_kwargs
+1010:             return decorated
+1011:         return decorator
+1014:     def ping(self, **kwargs):
+1015:         return None
+1016:
+
+EXIT_CODE=1
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"head -30 luigi/scheduler.py"}}
+
+Tool result:
+RPC_METHODS = {}
+
+EXIT_CODE=1
+
+The scheduler.py file starts with `RPC_METHODS = {}`. That's wrong - it seems the file is truncated/corrupted. Let me look at the full scheduler.py:
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"wc -l luigi/scheduler.py && head -50 luigi/scheduler.py"}}
+
+Tool result:
+1023 luigi/scheduler.py
+RPC_METHODS = {}
+
+EXIT_CODE=1
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cat luigi/scheduler.py | head -50"}}
+
+Tool result:
+RPC_METHODS = {}
+
+EXIT_CODE=1
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"with open('luigi/scheduler.py') as f: print(repr(f.read()[:500]))\""}}
+
+Tool result:
+'RPC_METHODS = {}\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\

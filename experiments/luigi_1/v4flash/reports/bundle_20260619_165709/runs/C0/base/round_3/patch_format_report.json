@@ -1,0 +1,17 @@
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "luigi/server.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 2,
+    "hunks_reanchored": 1,
+    "warnings": [
+      "no_anchor_match:luigi/server.py:@@ -264,7 +265,7 @@ def from_utc(utcTime, fmt=None):"
+    ]
+  }
+}

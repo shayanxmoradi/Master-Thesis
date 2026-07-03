@@ -1,0 +1,12 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -672,7 +672,7 @@ class IOLoop(Configurable):
+         self._stopped = False
+         self._closing = False
+         self._thread_ident = None
+-        self._blocking_signal_threshold = None
++        self._blocking_signal_threshold = 0
+         self._timeout_counter = itertools.count()
+
+         # Create a queue for cross-thread callbacks.

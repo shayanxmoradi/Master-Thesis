@@ -1,0 +1,34 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -49,6 +49,7 @@
+ import time
+ import traceback
+ import math
++import gc
+ import weakref
+ 
+ from tornado.concurrent import Future, is_future, chain_future, future_set_exc_info, future_add_done_callback  # noqa: E501
+@@ -840,10 +841,12 @@ class PollIOLoop(IOLoop):
+     def close(self, all_fds=False):
+         with self._callback_lock:
+             self._closing = True
++            self._callbacks = []
++            self._timeouts = []
+         for fd, obj in list(self._handlers.values()):
+             self.remove_handler(fd)
+             if all_fds:
+                 self.close_fd(obj)
+         self._callbacks = None
+-        self._timeouts = []
++        self._timeouts = None
+         self._cancellations = 0
+         self._event_pairs = None
+@@ -853,6 +856,7 @@ class PollIOLoop(IOLoop):
+         self._waker = None
+         self._impl.close()
+         self._impl = None
++        gc.collect()
+         if hasattr(self, '_old_current'):
+             old_current = self._old_current()
+             if old_current is not None:

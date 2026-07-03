@@ -1,0 +1,60 @@
+Looking at the buggy code, I need to identify the issue. The bug appears to be related to mutable default arguments (using `set()` as default parameter values), which is a common Python bug. Additionally, looking at the `serialize_response` function and other places, the `exclude` parameter defaults to `set()` which is a mutable default argument.
+
+Let me analyze the code more carefully. The main issues I can see:
+
+1. Mutable default arguments (`set()`) in function signatures - these are shared across all calls
+2. In `serialize_response`, the `exclude` defaults to `set()` 
+3. In `APIRoute.__init__`, `response_model_exclude` defaults to `set()`
+4. In `add_api_route` and `api_route`, same issue
+
+The fix should change mutable default arguments to `None` and handle them inside the function body.
+
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -38,7 +38,7 @@ def serialize_response(
+     field: Field = None,
+     response: Response,
+     include: Union[SetIntStr, DictIntStrAny] = None,
+-    exclude: Union[SetIntStr, DictIntStrAny] = set(),
++    exclude: Union[SetIntStr, DictIntStrAny] = None,
+     by_alias: bool = True,
+     skip_defaults: bool = False,
+ ) -> Any:
+@@ -53,7 +53,7 @@ def serialize_response(
+         return jsonable_encoder(
+             value,
+             include=include,
+-            exclude=exclude,
++            exclude=exclude or set(),
+             by_alias=by_alias,
+             skip_defaults=skip_defaults,
+         )
+@@ -73,7 +73,7 @@ def get_app(
+     response_model_include: Union[SetIntStr, DictIntStrAny] = None,
+-    response_model_exclude: Union[SetIntStr, DictIntStrAny] = set(),
++    response_model_exclude: Union[SetIntStr, DictIntStrAny] = None,
+     response_model_by_alias: bool = True,
+     response_model_skip_defaults: bool = False,
+     dependency_overrides_provider: Any = None,
+@@ -166,7 +166,7 @@ class APIRoute(routing.Route):
+         response_model_include: Union[SetIntStr, DictIntStrAny] = None,
+-        response_model_exclude: Union[SetIntStr, DictIntStrAny] = set(),
++        response_model_exclude: Union[SetIntStr, DictIntStrAny] = None,
+         response_model_by_alias: bool = True,
+         response_model_skip_defaults: bool = False,
+         include_in_schema: bool = True,
+@@ -278,7 +278,7 @@ class APIRouter(routing.Router):
+         response_model_include: Union[SetIntStr, DictIntStrAny] = None,
+-        response_model_exclude: Union[SetIntStr, DictIntStrAny] = set(),
++        response_model_exclude: Union[SetIntStr, DictIntStrAny] = None,
+         response_model_by_alias: bool = True,
+         response_model_skip_defaults: bool = False,
+         include_in_schema: bool = True,
+@@ -323,7 +323,7 @@ class APIRouter(routing.Router):
+         response_model_include: Union[SetIntStr, DictIntStrAny] = None,
+-        response_model_exclude: Union[SetIntStr, DictIntStrAny] = set(),
++        response_model_exclude: Union[SetIntStr, DictIntStrAny] = None,
+         response_model_by_alias: bool = True,
+         response_model_skip_defaults: bool = False,
+         include_in_schema: bool = True,

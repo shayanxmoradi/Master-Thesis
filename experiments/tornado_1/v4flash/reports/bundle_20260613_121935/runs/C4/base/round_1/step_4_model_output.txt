@@ -1,0 +1,81 @@
+Tool call:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n 'stream = None' tornado/websocket.py"}}
+
+Tool result:
+15:stream = None
+
+That's only one occurrence? It shows line 15? That seems odd. Let's see the full line around line 15. Use `sed -n '10,20p' tornado/websocket.py` to see context.
+
+But note: the line number might be from the file. Let's get the context around that line.
+
+Tool call:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '10,20p' tornado/websocket.py"}}
+
+Tool result:
+import tornado.escape
+import tornado.web
+from urllib.parse import urlparse
+import zlib
+stream = None
+
+from tornado.concurrent import Future, future_set_result_unless_cancelled
+from tornado.escape import utf8, native_str, to_unicode
+from tornado import gen, httpclient, httputil
+from tornado.ioloop import IOLoop, PeriodicCallback
+
+That's strange: there is a line `stream = None` at line 15, near the imports. That is definitely a bug: a stray `stream = None` at module level. That would override the variable `stream` in the module namespace. But later when the handler class defines `self.stream`, it's instance attribute, so module-level `stream` variable is not directly used. However, there might be a reference to `stream` (without self) somewhere in the code that should use `self.stream`. For example, in `set_nodelay`, if it accidentally uses `stream` instead of `self.stream`, that would cause issues. But we saw `set_nodelay` uses `self.stream`. But maybe there is another place.
+
+Let's search for all uses of `stream` without `self.` in the file. Use grep for `\bstream\b` but not `self.stream`. But that's complex.
+
+Better to look at the traceback: it says "AssertionError" with no message. That could be from an `assert` statement. The only `assert` in the class might be in `selected_subprotocol` property: `assert self.ws_connection is not None`. If that property is accessed before `ws_connection` is set, it raises AssertionError. When is `selected_subprotocol` called? Possibly during the handshake when the subprotocol is negotiated. In `get`, after `accept_connection`, maybe something calls `selected_subprotocol`. But `selected_subprotocol` calls `assert self.ws_connection is not None`. At that point, `self.ws_connection` is set in the `get` method before calling `accept_connection`. So it should be set.
+
+Maybe the problem is that `self.get_websocket_protocol()` returns None. Then `self.ws_connection` is None, and later something accesses `selected_subprotocol` or `is_closing` etc. That could cause AssertionError.
+
+Let's check `get_websocket_protocol`. It's not shown in the source. It's defined elsewhere. Possibly it relies on `stream` variable? But it's not the class attribute, it's the module-level `stream = None` that might interfere with the import of `stream` from `tornado.iostream`? Actually, `IOStream` is imported from `tornado.iostream`. But there is also a module-level variable `stream` that shadows it? Wait, at line 15, `stream = None` is in the module after imports. That will assign the name `stream` to None, overwriting any previous import of `stream`? But there is no import of any `stream` object. The import `from tornado.iostream import StreamClosedError, IOStream` doesn't import `stream`. So module-level `stream` is just a variable. It doesn't conflict with anything.
+
+But could there be a function that uses `stream` as a local variable and expects it to be something else? For example, `WebSocketProtocol` might have a method that references `stream` globally? Unlikely.
+
+Let's look at the test file to understand the test. Use `read_project_file` for test file.
+
+Tool call:
+{"action": "tool", "tool": "read_project_file", "arguments": {"path": "tornado/test/websocket_test.py"}}
+
+Tool result:
+```python
+import traceback
+import unittest
+import functools
+from tornado.testing import AsyncHTTPTestCase, gen_test, bind_unused_port
+from tornado.web import Application, url
+from tornado.websocket import WebSocketHandler, websocket_connect
+from tornado.escape import utf8
+
+
+class TestWebSocketHandler(WebSocketHandler):
+    def initialize(self, close_future, compression_options=None):
+        self.close_future = close_future
+        self.compression_options = compression_options
+
+    def open(self):
+        pass
+
+    def on_message(self, message):
+        self.write_message(message)
+
+    def on_close(self):
+        self.close_future.set_result(None)
+
+    def check_origin(self, origin):
+        # Allow any origin for testing.
+        return True
+
+    def get_compression_options(self):
+        return self.compression_options
+
+
+class WebSocketTest(AsyncHTTPTestCase):
+    def get_app(self):
+        self.close_future = Future()
+        return Application(
+            [
+                url(r"/", TestWebSocketHandler, dict(close_future=self.close_future

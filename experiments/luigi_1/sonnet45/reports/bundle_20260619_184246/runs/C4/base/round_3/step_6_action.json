@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "run_safe_command",
+  "arguments": {
+    "command": "cd $(find /tmp /home /root /opt -name 'luigi' -maxdepth 6 -type d 2>/dev/null | head -1 | xargs dirname 2>/dev/null) && git log --oneline -10 2>/dev/null | head -20"
+  }
+}

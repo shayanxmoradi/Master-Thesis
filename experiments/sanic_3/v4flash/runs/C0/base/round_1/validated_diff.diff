@@ -1,0 +1,16 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/sanic/app.py b/sanic/app.py
+index abdd36fb..1d64b1ff 100644
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -19,7 +19,7 @@ from sanic.asgi import ASGIApp
+ from sanic.blueprint_group import BlueprintGroup
+ from sanic.config import BASE_LOGO, Config
+ from sanic.constants import HTTP_METHODS
+-from sanic.exceptions import SanicException, ServerError, URLBuildError
++from sanic.exceptions import SanicException, URLBuildError
+ from sanic.handlers import ErrorHandler
+ from sanic.log import LOGGING_CONFIG_DEFAULTS, error_logger, logger
+ from sanic.response import HTTPResponse, StreamingHTTPResponse
+
+EXIT_CODE=0

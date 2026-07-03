@@ -1,0 +1,58 @@
+diff --git a/tornado/test/websocket_test.py b/tornado/test/websocket_test.py
+index 715ecf1e..d4b7a741 100644
+--- a/tornado/test/websocket_test.py
++++ b/tornado/test/websocket_test.py
+@@ -198,6 +198,12 @@ class ErrorInAsyncOpenHandler(TestWebSocketHandler):
+         raise Exception("boom")
+ 
+ 
++class NoDelayHandler(TestWebSocketHandler):
++    def open(self):
++        self.set_nodelay(True)
++        self.write_message("hello")
++
++
+ class WebSocketBaseTestCase(AsyncHTTPTestCase):
+     @gen.coroutine
+     def ws_connect(self, path, **kwargs):
+@@ -258,6 +264,7 @@ class WebSocketTest(WebSocketBaseTestCase):
+                 ),
+                 ("/error_in_open", ErrorInOpenHandler),
+                 ("/error_in_async_open", ErrorInAsyncOpenHandler),
++                ("/nodelay", NoDelayHandler),
+             ],
+             template_loader=DictLoader({"message.html": "<b>{{ message }}</b>"}),
+         )
+@@ -562,6 +569,12 @@ class WebSocketTest(WebSocketBaseTestCase):
+             res = yield ws.read_message()
+         self.assertIsNone(res)
+ 
++    @gen_test
++    def test_nodelay(self):
++        ws = yield self.ws_connect("/nodelay")
++        res = yield ws.read_message()
++        self.assertEqual(res, "hello")
++
+ 
+ class NativeCoroutineOnMessageHandler(TestWebSocketHandler):
+     def initialize(self, **kwargs):
+diff --git a/tornado/websocket.py b/tornado/websocket.py
+index 00d08bab..84aa10c8 100644
+--- a/tornado/websocket.py
++++ b/tornado/websocket.py
+@@ -228,6 +228,13 @@ class WebSocketHandler(tornado.web.RequestHandler):
+         self.stream = None  # type: Optional[IOStream]
+         self._on_close_called = False
+ 
++    def initialize(self, **kwargs: Any) -> None:
++        # RequestHandler.__init__ assigns self._transforms based on the HTTP
++        # request. WebSocket connections are upgraded and no longer use the
++        # HTTP body, so any output transforms must be disabled to avoid
++        # interfering with the websocket stream.
++        self._transforms = []
++
+     async def get(self, *args: Any, **kwargs: Any) -> None:
+         self.open_args = args
+         self.open_kwargs = kwargs
+
+EXIT_CODE=0

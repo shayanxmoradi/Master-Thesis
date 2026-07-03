@@ -1,0 +1,16 @@
+diff --git a/tqdm/std.py b/tqdm/std.py
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -488,5 +488,6 @@
+             res = bar_format.format(bar=full_bar, **format_dict)
+             if ncols:
+                 return disp_trim(res, ncols)
++            return res
+
+         elif bar_format:
+@@ -505,4 +505,5 @@
+             res = bar_format.format(bar=full_bar, **format_dict)
+             if ncols:
+                 return disp_trim(res, ncols)
++            return res
+         else:

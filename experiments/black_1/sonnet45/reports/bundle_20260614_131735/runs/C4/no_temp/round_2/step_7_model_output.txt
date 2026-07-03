@@ -1,0 +1,372 @@
+The test mocks `black.ProcessPoolExecutor` with side_effect=OSError(), meaning when `ProcessPoolExecutor(...)` is called it raises OSError. The test expects the formatting to still work - so there should be a fallback to a single-process execution.
+
+Let me look at the `reformat_many` function:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n 'reformat_many' black.py -A 25"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+612:def reformat_many(
+613:    sources: Set[Path], fast: bool, write_back: WriteBack, mode: Mode, report: "Report"
+614:) -> None:
+615:    """Reformat multiple files using a ProcessPoolExecutor."""
+616:    loop = asyncio.get_event_loop()
+617:    worker_count = os.cpu_count()
+618:    if sys.platform == "win32":
+619:        # Work around https://bugs.python.org/issue26903
+620:        worker_count = min(worker_count, 61)
+621:    executor = ProcessPoolExecutor(max_workers=worker_count)
+622:    try:
+623:        loop.run_until_complete(
+624:            schedule_formatting(
+625:                sources=sources,
+626:                fast=fast,
+627:                write_back=write_back,
+628:                mode=mode,
+629:                report=report,
+630:                loop=loop,
+631:                executor=executor,
+632:            )
+633:        )
+634:    finally:
+635:        shutdown(loop)
+636:        executor.shutdown()
+
+The bug is clear: when `ProcessPoolExecutor(max_workers=worker_count)` raises `OSError`, there's no fallback. The fix should catch `OSError` and fall back to using a `ThreadPoolExecutor` or just a sequential executor.
+
+Looking at similar black versions, the fix is to wrap `ProcessPoolExecutor` instantiation in a try/except and fall back to using `None` as executor (which uses the default ThreadPoolExecutor):
+{"action": "tool", "tool": "submit_patch", "arguments": {"patch_text": "diff --git a/black.py b/black.py\n--- a/black.py\n+++ b/black.py\n@@ -615,7 +615,11 @@ def reformat_many(\n     \"\"\"Reformat multiple files using a ProcessPoolExecutor.\"\"\"\n     loop = asyncio.get_event_loop()\n     worker_count = os.cpu_count()\n     if sys.platform == \"win32\":\n         # Work around https://bugs.python.org/issue26903\n         worker_count = min(worker_count, 61)\n-    executor = ProcessPoolExecutor(max_workers=worker_count)\n+    try:\n+        executor: Executor = ProcessPoolExecutor(max_workers=worker_count)\n+    except OSError:\n+        # We were unable to create a process pool (e.g. on AWS Lambda).\n+        executor = None  # type: ignore\n     try:\n         loop.run_until_complete(\n             schedule_formatting(\n"}}
+
+Tool result:
+Patching result:
+Validation failed: 
+FAIL: test_works_in_mono_process_only_environment (tests.test_black.BlackTestCase)
+Traceback (most recent call last):
+  File "/usr/lib/python3.8/unittest/mock.py", line 1325, in patched
+    return func(*args, **kwargs)
+  File "/tmp/tests/test_black.py", line 1288, in test_works_in_mono_process_only_environment
+    self.invokeBlack([str(workspace)])
+  File "/tmp/tests/test_black.py", line 122, in invokeBlack
+    self.assertEqual(result.exit_code, 0, msg=result.output)
+AssertionError: 1 != 0 : 
+
+Ran 1 test in 0.015s
+FAILED (failures=1)
+
+Hmm, the mock is on `black.ProcessPoolExecutor` with `side_effect=OSError()`. The mock patches the class itself, so `ProcessPoolExecutor(...)` raises `OSError`. My fix catches it, but the executor is set to `None` which might not work with `loop.run_in_executor(None, ...)`.
+
+Let me look at the test more carefully and check how `schedule_formatting` uses the executor:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n 'run_in_executor\\|executor' black.py | head -30"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+5:from concurrent.futures import Executor, ProcessPoolExecutor
+613:def reformat_many(
+615:    """Reformat multiple files using a ProcessPoolExecutor.\"\"\"\n     loop = asyncio.get_event_loop()\n     worker_count = os.cpu_count()\n     if sys.platform == \"win32\":\n         # Work around https://bugs.python.org/issue26903\n         worker_count = min(worker_count, 61)\n-    executor = ProcessPoolExecutor(max_workers=worker_count)\n+    try:\n+        executor: Executor = ProcessPoolExecutor(max_workers=worker_count)\n+    except OSError:\n+        # We were unable to create a process pool (e.g. on AWS Lambda).\n+        executor = None  # type: ignore\n     try:\n         loop.run_until_complete(\n             schedule_formatting(\n"}}
+
+Tool result:
+Something went wrong: bash: -c: line 1: unexpected EOF while looking for matching `"'
+
+ 
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n 'run_in_executor' black.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+672:            loop.run_in_executor(
+
+EXIT_CODE=0
+
+ 
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '660,690p' black.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+660:    if write_back == WriteBack.DIFF:
+661:        # For diff output, we need locks to ensure we don't interleave output
+662:        # from different processes.
+663:        manager = Manager()
+664:        lock = manager.Lock()
+665:    tasks = {
+666:        asyncio.ensure_future(
+667:            loop.run_in_executor(
+668:            executor, format_file_in_place, src, fast, mode, write_back, lock
+669:            )
+670:        ): src
+671:        for src in sorted(sources)
+672:    }
+
+EXIT_CODE=0
+
+The issue is that `executor=None` uses the default ThreadPoolExecutor which should work. But maybe the problem is the exit code from `invokeBlack`. Let me look at the actual error - it says exit_code=1. Let me check if `executor.shutdown()` is called on None:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '620,640p' black.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+620:    executor = ProcessPoolExecutor(max_workers=worker_count)
+621:    try:
+622:        loop.run_until_complete(
+623:            schedule_formatting(
+624:                sources=sources,
+625:                fast=fast,
+626:                write_back=write_back,
+627:                mode=mode,
+628:                report=report,
+629:                loop=loop,
+630:                executor=executor,
+631:            )
+632:        )
+633:    finally:
+634:        shutdown(loop)
+635:        executor.shutdown()
+
+The patch seems to have been partially applied. Let me check the current state:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '612,640p' black.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking file
+grep: ./docs/authors.md: No such file or directory
+...
+
+ 
+{"action": "tool", "tool": "read_project_file", "arguments": {"path": "black.py"}}
+
+Tool result:
+[File is too large to display fully. Showing first 3000 lines out of 6463 lines. Use `read_project_file` with a specific range to see more.]
+import ast
+import asyncio
+from abc import ABC, abstractmethod
+from collections import defaultdict
+from concurrent.futures import Executor, ProcessPoolExecutor
+from contextlib import contextmanager
+from datetime import datetime
+from enum import Enum
+from functools import lru_cache, partial, wraps
+import io
+import itertools
+import logging
+from multiprocessing import Manager, freeze_support
+import os
+from pathlib import Path
+import pickle
+import regex as re
+import signal
+import sys
+import tempfile
+import tokenize
+import traceback
+from typing import (
+    Any,
+    Callable,
+    Collection,
+    Dict,
+    Generator,
+    Generic,
+    Iterable,
+    Iterator,
+    List,
+    Optional,
+    Pattern,
+    Sequence,
+    Set,
+    Tuple,
+    Type,
+    TypeVar,
+    Union,
+    cast,
+    TYPE_CHECKING,
+)
+from typing_extensions import Final
+from mypy_extensions import mypyc_attr
+
+from appdirs import user_cache_dir
+from dataclasses import dataclass, field, replace
+import click
+import toml
+from typed_ast import ast3, ast27
+from pathspec import PathSpec
+
+# lib2to3 fork
+from blib2to3.pytree import Node, Leaf, type_repr
+from blib2to3 import pygram, pytree
+from blib2to3.pgen2 import driver, token
+from blib2to3.pgen2.grammar import Grammar
+from blib2to3.pgen2.parse import ParseError
+
+from _black_version import version as __version__
+
+if TYPE_CHECKING:
+    import colorama  # noqa: F401
+
+DEFAULT_LINE_LENGTH = 88
+DEFAULT_EXCLUDES = r"/(\.eggs|\.git|\.hg|\.mypy_cache|\.nox|\.tox|\.venv|\.svn|_build|buck-out|build|dist)/"  # noqa: B950
+DEFAULT_INCLUDES = r"\.pyi?$"
+CACHE_DIR = Path(user_cache_dir("black", version=__version__))
+
+STRING_PREFIX_CHARS: Final = "furbFURB"  # All possible string prefix characters.
+
+
+# types
+FileContent = str
+Encoding = str
+NewLine = str
+Depth = int
+NodeType = int
+ParserState = int
+LeafID = int
+StringID = int
+Priority = int
+Index = int
+LN = Union[Leaf, Node]
+Transformer = Callable[["Line", Collection["Feature"]], Iterator["Line"]]
+Timestamp = float
+FileSize = int
+CacheInfo = Tuple[Timestamp, FileSize]
+Cache = Dict[Path, CacheInfo]
+out = partial(click.secho, bold=True, err=True)
+err = partial(click.secho, fg="red", err=True)
+
+pygram.initialize(CACHE_DIR)
+syms = pygram.python_symbols
+
+
+class NothingChanged(UserWarning):
+    """Raised when reformatted code is the same as source."""
+
+
+class CannotTransform(Exception):
+    """Base class for errors raised by Transformers."""
+
+
+class CannotSplit(CannotTransform):
+    """A readable split that fits the allotted line length is impossible."""
+
+
+class InvalidInput(ValueError):
+    """Raised when input source code fails all parse attempts."""
+
+
+T = TypeVar("T")
+E = TypeVar("E", bound=Exception)
+
+
+class Ok(Generic[T]):
+    def __init__(self, value: T) -> None:
+        self._value = value
+
+    def ok(self) -> T:
+        return self._value
+
+
+class Err(Generic[E]):
+    def __init__(self, e: E) -> None:
+        self._e = e
+
+    def err(self) -> E:
+        return self._e
+
+
+# The 'Result' return type is used to implement an error-handling model heavily
+# influenced by that used by the Rust programming language
+# (see https://doc.rust-lang.org/book/ch09-00-error-handling.html).
+Result = Union[Ok[T], Err[E]]
+TResult = Result[T, CannotTransform]  # (T)ransform Result
+TMatchResult = TResult[Index]
+
+
+class WriteBack(Enum):
+    NO = 0
+    YES = 1
+    DIFF = 2
+    CHECK = 3
+    COLOR_DIFF = 4
+
+    @classmethod
+    def from_configuration(
+        cls, *, check: bool, diff: bool, color: bool = False
+    ) -> "WriteBack":
+        if check and not diff:
+            return cls.CHECK
+
+        if diff and color:
+            return cls.COLOR_DIFF
+
+        return cls.DIFF if diff else cls.YES
+
+
+class Changed(Enum):
+    NO = 0
+    CACHED = 1
+    YES = 2
+
+
+class TargetVersion(Enum):
+    PY27 = 2
+    PY33 = 3
+    PY34 = 4
+    PY35 = 5
+    PY36 = 6
+    PY37 = 7
+    PY38 = 8
+
+    def is_python2(self) -> bool:
+        return self is TargetVersion.PY27
+
+
+PY36_VERSIONS = {TargetVersion.PY36, TargetVersion.PY37, TargetVersion.PY38}
+
+
+class Feature(Enum):
+    # All string literals are unicode
+    UNICODE_LITERALS = 1
+    F_STRINGS = 2
+    NUMERIC_UNDERSCORES = 3
+    TRAILING_COMMA_IN_CALL = 4
+    TRAILING_COMMA_IN_DEF = 5
+    # The following two feature-flags are mutually exclusive, and exactly one should be
+    # set for every version of python.
+    ASYNC_IDENTIFIERS = 6
+    ASYNC_KEYWORDS = 7
+    ASSIGNMENT_EXPRESSIONS = 8
+    POS_ONLY_ARGUMENTS = 9
+
+
+VERSION_TO_FEATURES: Dict[TargetVersion, Set[Feature]] = {
+    TargetVersion.PY27: {Feature.ASYNC_IDENTIFIERS},
+    TargetVersion.PY33: {Feature.UNICODE_LITERALS, Feature.ASYNC_IDENTIFIERS},
+    TargetVersion.PY34: {Feature.UNICODE_LITERALS, Feature.ASYNC_IDENTIFIERS},
+    TargetVersion.PY35: {
+        Feature.UNICODE_LITERALS,
+        Feature.TRAILING_COMMA_IN_CALL,
+        Feature.ASYNC_IDENTIFIERS,
+    },
+    TargetVersion.PY36: {
+        Feature.UNICODE_LITERALS,
+        Feature.F_STRINGS,
+        Feature.NUMERIC_UNDERSCORES,
+        Feature.TRAILING_COMMA_IN_CALL,
+        Feature.TRAILING_COMMA_IN_DEF,
+        Feature.ASYNC_IDENTIFIERS,
+    },
+    TargetVersion.PY37: {
+        Feature.UNICODE_LITERALS,
+        Feature.F_STRINGS,
+        Feature.NUMERIC_UNDERSCORES,
+        Feature.TRAILING_COMMA_IN_CALL,
+        Feature.TRAILING_COMMA_IN_DEF,
+        Feature.ASYNC_KEYWORDS,
+    },
+    TargetVersion.PY38: {
+        Feature.UNICODE_LITERALS,
+        Feature.F_STRINGS,
+        Feature.NUMERIC_UNDERSCORES,
+        Feature.TRAILING_COMMA_IN_CALL,
+        Feature.TRAILING_COMMA_IN_DEF,
+        Feature.ASYNC_KEYWORDS,
+        Feature.ASSIGNMENT_EXPRESSIONS,
+        Feature.POS_ONLY_ARGUMENTS,
+    },
+}
+
+
+@dataclass
+class Mode:
+    target_versions: Set[TargetVersion] = field(default_factory

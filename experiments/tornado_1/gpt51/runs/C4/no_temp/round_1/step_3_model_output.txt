@@ -1,0 +1,1 @@
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/tornado/websocket.py b/tornado/websocket.py\nindex 5b6d3b3..4f4e0ab 100644\n--- a/tornado/websocket.py\n+++ b/tornado/websocket.py\n@@ -88,7 +88,7 @@ _default_max_message_size = 10 * 1024 * 1024\n class WebSocketError(Exception):\n     pass\n \n \n-class WebSoc\n+class WebSoc"}}

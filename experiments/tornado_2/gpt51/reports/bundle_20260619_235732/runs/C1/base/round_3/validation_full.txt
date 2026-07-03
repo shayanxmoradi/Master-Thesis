@@ -1,0 +1,181 @@
+CASE_ID=validation_pipeline_tornado2_gpt51_simple_v1
+CONDITION=C1
+TEMPERATURE_LABEL=base
+ROUND=3
+MODEL_REQUESTED=gpt-5.1
+VALIDATION_DIR=/home/workspace/validation_pipeline_tornado2_gpt51_simple_v1_gpt51_C1_base_r3/project
+PATCH_ORIGINAL=validation_pipeline_tornado2_gpt51_simple_v1_C1_base_round3_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "tornado/http1connection.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 2,
+    "hunks_reanchored": 1,
+    "warnings": [
+      "no_anchor_match:tornado/http1connection.py:@@ -417,7 +417,35 @@"
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -24,7 +24,7 @@
+ from tornado.log import gen_log, app_log
+ from tornado.util import GzipDecompressor
+ 
+-
++from typing import Any
+ from typing import cast, Optional, Type, Awaitable, Callable, Union, Tuple
+ 
+ 
+@@ -417,7 +417,32 @@
+             crlf = await self.stream.read_bytes(2)
+             assert crlf == b"\r\n"
+ 
+-    async def _read_body_until_close(
+-        self, delegate: httputil.HTTPMessageDelegate
+-    ) -> N
+-...[truncated]
++    async def _read_body_until_close(
++        self, delegate: httputil.HTTPMessageDelegate
++    ) -> None:
++        """Read the body until the server closes the connection.
++
++        This is used for responses that do not have a Content-Length and
++        are not otherwise delimited (i.e. no ``Transfer-Encoding``).
++        """
++        # Similar to _read_fixed_body and _read_chunked_body, but loops
++        # until the stream is closed.
++        while True:
++            try:
++                body = await self.stream.read_bytes(
++                    self.params.chunk_size, partial=True
++                )
++            except iostream.StreamClosedError:
++                # Normal termination of read-until-close.
++                break
++
++            if not body:
++                # No more data.
++                break
++
++            if not self._write_finished or self.is_client:
++                with _ExceptionLoggingContext(app_log):
++                    ret = delegate.data_received(body)
++                    if ret is not None:
++                        # Delegate may return a Future.
++                        await cast(Awaitable[Any], ret)
++
++        # When we reach here, the stream has been closed and there is no more
++        # body data to read.
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -36,7 +36,7 @@
+ from tornado.log import gen_log, app_log
+ from tornado.util import GzipDecompressor
+
+-
++from typing import Any
+ from typing import cast, Optional, Type, Awaitable, Callable, Union, Tuple
+
+
+@@ -417,7 +417,35 @@
+             crlf = await self.stream.read_bytes(2)
+             assert crlf == b"\r\n"
+
+-    async def _read_body_until_close(
+-        self, delegate: httputil.HTTPMessageDelegate
+-    ) -> N
+-...[truncated]
++    async def _read_body_until_close(
++        self, delegate: httputil.HTTPMessageDelegate
++    ) -> None:
++        """Read the body until the server closes the connection.
++
++        This is used for responses that do not have a Content-Length and
++        are not otherwise delimited (i.e. no ``Transfer-Encoding``).
++        """
++        # Similar to _read_fixed_body and _read_chunked_body, but loops
++        # until the stream is closed.
++        while True:
++            try:
++                body = await self.stream.read_bytes(
++                    self.params.chunk_size, partial=True
++                )
++            except iostream.StreamClosedError:
++                # Normal termination of read-until-close.
++                break
++
++            if not body:
++                # No more data.
++                break
++
++            if not self._write_finished or self.is_client:
++                with _ExceptionLoggingContext(app_log):
++                    ret = delegate.data_received(body)
++                    if ret is not None:
++                        # Delegate may return a Future.
++                        await cast(Awaitable[Any], ret)
++
++        # When we reach here, the stream has been closed and there is no more
++        # body data to read.
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_tornado2_selected.py", line 24, in <module>
+    assert conn._chunking_output is True, "chunked PUT requests must use chunked output framing"
+AssertionError: chunked PUT requests must use chunked output framing
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_tornado2_selected.py", line 24, in <module>
+    assert conn._chunking_output is True, "chunked PUT requests must use chunked output framing"
+AssertionError: chunked PUT requests must use chunked output framing
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_tornado2_selected.py", line 24, in <module>
+    assert conn._chunking_output is True, "chunked PUT requests must use chunked output framing"
+AssertionError: chunked PUT requests must use chunked output framing
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: patch failed: tornado/http1connection.py:417
+error: tornado/http1connection.py: patch does not apply
+
+EXIT_CODE=1
+
+----- CHECK_P0 -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: a/tornado/http1connection.py: No such file or directory
+
+EXIT_CODE=1
+
+----- AFTER_TESTS -----
+AFTER_TESTS_NOT_RUN
+APPLY_MODE=none
+APPLY_EXIT_CODE=1
+VALIDATION_STATUS=failed
+FAILURE_TYPE=patch_not_applicable
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

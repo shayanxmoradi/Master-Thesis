@@ -1,0 +1,10 @@
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -304,5 +304,5 @@ if sys.version_info >= (2, 7):
+     def find_xpath_attr(node, xpath, key, val=None):
+         """ Find the xpath xpath[@key=val] """
+-        assert re.match(r'^[a-zA-Z_-]+$', key)
++        assert re.match(r'^[a-zA-Z0-9_-]+$', key)
+         expr = xpath + ('[@%s]' % key if val is None else "[@%s='%s']" % (key, val))
+         return node.find(expr)

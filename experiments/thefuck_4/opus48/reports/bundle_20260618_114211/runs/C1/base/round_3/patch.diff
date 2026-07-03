@@ -1,0 +1,22 @@
+diff --git a/thefuck/shells/fish.py b/thefuck/shells/fish.py
+--- a/thefuck/shells/fish.py
++++ b/thefuck/shells/fish.py
+@@ -12,7 +12,8 @@ from .generic import Generic
+ def _get_functions(overridden):
+     proc = Popen(['fish', '-ic', 'functions'], stdout=PIPE, stderr=DEVNULL)
+     functions = proc.stdout.read().decode('utf-8').strip().split('\n')
+-    return {func: func for func in functions if func not in overridden}
++    return {func: func for func in functions
++            if func not in overridden}
+ 
+ 
+ @cache('~/.config/fish/config.fish')
+@@ -21,6 +22,8 @@ def _get_aliases(overridden):
+     proc = Popen(['fish', '-ic', 'alias'], stdout=PIPE, stderr=DEVNULL)
+     alias_out = proc.stdout.read().decode('utf-8').strip().split('\n')
+     for alias in alias_out:
++        if ' ' not in alias:
++            continue
+         name, value = alias.replace('alias ', '', 1).split(' ', 1)
+         if name not in overridden:
+             aliases[name] = value

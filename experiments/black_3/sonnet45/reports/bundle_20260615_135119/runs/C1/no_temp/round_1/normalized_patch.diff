@@ -1,0 +1,14 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -440,9 +440,9 @@ def reformat_one(
+             if changed is not Changed.CACHED and format_file_in_place(
+                 src, fast=fast, write_back=write_back, mode=mode
+             ):
+                 changed = Changed.YES
+             if (write_back is WriteBack.YES and changed is not Changed.CACHED) or (
+-                write_back is WriteBack.CHECK and changed is Changed.NO
++                write_back is WriteBack.CHECK and changed is Changed.NO
+             ):
+                 write_cache(cache, [src], mode)
+         report.done(src, changed)

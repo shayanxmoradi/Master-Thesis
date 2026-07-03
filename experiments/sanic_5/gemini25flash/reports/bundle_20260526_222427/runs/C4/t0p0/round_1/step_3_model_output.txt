@@ -1,0 +1,147 @@
+The previous patch attempted to fix the issue of `LOGGING_CONFIG_DEFAULTS` being a mutable global dictionary, which could lead to state pollution across different test runs or application instances. The fix involved replacing `LOGGING_CONFIG_DEFAULTS` with a `lambda` function that returns a deep copy of the original configuration.
+
+However, this change caused a `KeyError: 'sanic.root'` in the `test_logging_modified_root_logger_config` test. This error occurred because the test directly attempts to index `LOGGING_CONFIG_DEFAULTS` as if it were a dictionary (`modified_config['loggers']`), but the previous patch had changed `LOGGING_CONFIG_DEFAULTS` into a callable function, not a dictionary.
+
+To resolve this, the new patch must ensure that `LOGGING_CONFIG_DEFAULTS` remains a dictionary-like object that can be indexed directly, while still providing a mechanism to prevent global mutation. A common and effective pattern for this is to use a descriptor.
+
+The proposed solution involves:
+1.  Defining the immutable base logging configuration as a private module-level dictionary (`_LOGGING_CONFIG_DEFAULTS_TEMPLATE`).
+2.  Creating a `_ConfigDescriptor` class. This class acts as a descriptor, and its `__get__` method will be called whenever `LOGGING_CONFIG_DEFAULTS` is accessed.
+3.  The `__get__` method will return a `copy.deepcopy` of the `_LOGGING_CONFIG_DEFAULTS_TEMPLATE`. This ensures that every time `LOGGING_CONFIG_DEFAULTS` is accessed, a fresh, independent copy of the default configuration is provided.
+4.  `LOGGING_CONFIG_DEFAULTS` is then assigned an instance of `_ConfigDescriptor`, allowing it to function as a dynamic property that always yields a deep copy while maintaining dictionary-like access syntax in consuming code.
+
+This approach fixes the `KeyError` (because `LOGGING_CONFIG_DEFAULTS` now yields a dictionary) and addresses the original problem of mutable global defaults (because each access provides a deep copy).
+
+```diff
+--- a/sanic/log.py
++++ b/sanic/log.py
+@@ -1,6 +1,24 @@
+ import logging
+ import sys
++import copy
+ 
++# This is the immutable template for the default logging configuration.
++# It should not be modified directly.
++_LOGGING_CONFIG_DEFAULTS_TEMPLATE = dict(
++    version=1,
++    disable_existing_loggers=False,
++    loggers={
++        "root": {"level": "INFO", "handlers": ["console"]},
++        "sanic.error": {
++            "level": "INFO",
++            "handlers": ["error_console"],
++            "propagate": True,
++            "qualname": "sanic.error",
++        },
++        "sanic.access": {
++            "level": "INFO",
++            "handlers": ["access_console"],
++            "propagate": True,
++            "qualname": "sanic.access",
++        },
++    },
++    handlers={
++        "console": {
++            "class": "logging.StreamHandler",
++            "formatter": "generic",
++            "stream": sys.stdout,
++        },
++        "error_console": {
++            "class": "logging.StreamHandler",
++            "formatter": "generic",
++            "stream": sys.stderr,
++        },
++        "access_console": {
++            "class": "logging.StreamHandler",
++            "formatter": "access",
++            "stream": sys.stdout,
++        },
++    },
++    formatters={
++        "generic": {
++            "format": "%(asctime)s [%(process)d] [%(levelname)s] %(message)s",
++            "datefmt": "[%Y-%m-%d %H:%M:%S %z]",
++            "class": "logging.Formatter",
++        },
++        "access": {
++            "format": "%(asctime)s - (%(name)s)[%(levelname)s][%(host)s]: "
++            + "%(request)s %(message)s %(status)d %(byte)d",
++            "datefmt": "[%Y-%m-%d %H:%M:%S %z]",
++            "class": "logging.Formatter",
++        },
++    },
++)
+ 
+-LOGGING_CONFIG_DEFAULTS = dict(
+-    version=1,
+-    disable_existing_loggers=False,
+-    loggers={
+-        "root": {"level": "INFO", "handlers": ["console"]},
+-        "sanic.error": {
+-            "level": "INFO",
+-            "handlers": ["error_console"],
+-            "propagate": True,
+-            "qualname": "sanic.error",
+-        },
+-        "sanic.access": {
+-            "level": "INFO",
+-            "handlers": ["access_console"],
+-            "propagate": True,
+-            "qualname": "sanic.access",
+-        },
+-    },
+-    handlers={
+-        "console": {
+-            "class": "logging.StreamHandler",
+-            "formatter": "generic",
+-            "stream": sys.stdout,
+-        },
+-        "error_console": {
+-            "class": "logging.StreamHandler",
+-            "formatter": "generic",
+-            "stream": sys.stderr,
+-        },
+-        "access_console": {
+-            "class": "logging.StreamHandler",
+-            "formatter": "access",
+-            "stream": sys.stdout,
+-        },
+-    },
+-    formatters={
+-        "generic": {
+-            "format": "%(asctime)s [%(process)d] [%(levelname)s] %(message)s",
+-            "datefmt": "[%Y-%m-%d %H:%M:%S %z]",
+-            "class": "logging.Formatter",
+-        },
+-        "access": {
+-            "format": "%(asctime)s - (%(name)s)[%(levelname)s][%(host)s]: "
+-            + "%(request)s %(message)s %(status)d %(byte)d",
+-            "datefmt": "[%Y-%m-%d %H:%M:%S %z]",
+-            "class": "logging.Formatter",
+-        },
+-    },
+-)
++class _ConfigDescriptor:
++    """
++    A descriptor that, when accessed, returns a deep copy of the default
++    logging configuration template. This prevents global mutation of the
++    default configuration.
++    """
++
++    def __init__(self, default_config_dict):
++        self._default_config_dict = default_config_dict
++
++    def __get__(self, instance, owner):
++        # Return a deep copy of the template when LOGGING_CONFIG_DEFAULTS is accessed.
++        return copy.deepcopy(self._default_config_dict)
++
++# Replace the global dict with an instance of the descriptor.
++# This makes LOGGING_CONFIG_DEFAULTS behave like a property that always
++# yields a fresh, mutable deep copy of the template, while allowing
++# dictionary-like access in consuming code (e.g., LOGGING_CONFIG_DEFAULTS['key']).
++LOGGING_CONFIG_DEFAULTS = _ConfigDescriptor(_LOGGING_CONFIG_DEFAULTS_TEMPLATE)
+ 
+ 
+ logger = logging.getLogger("sanic.root")
+
+```

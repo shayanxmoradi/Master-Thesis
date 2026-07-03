@@ -1,0 +1,79 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -38,14 +38,17 @@
+     *,
+     field: Field = None,
+     response: Response,
+-    include: Union[SetIntStr, DictIntStrAny] = None,
++    include: Union[SetIntStr, DictIntStrAny] = None,
+     exclude: Union[SetIntStr, DictIntStrAny] = set(),
+     by_alias: bool = True,
+     skip_defaults: bool = False,
+ ) -> Any:
+     if field:
+         errors = []
+-        if skip_defaults and isinstance(response, BaseModel):
++        # When skip_defaults is used we need a plain data structure, not a
++        # Starlette/FastAPI Response object. Only convert to dict when the
++        # response is a Pydantic model instance.
++        if skip_defaults and isinstance(response, BaseModel):
+             response = response.dict(skip_defaults=skip_defaults)
+         value, errors_ = field.validate(response, {}, loc=("response",))
+         if isinstance(errors_, ErrorWrapper):
+@@ -61,8 +61,19 @@
+             by_alias=by_alias,
+             skip_defaults=skip_defaults,
+         )
+-    else:
+-        return jsonable_encoder(response)
++    else:
++        # For arbitrary responses (no response_model), keep Starlette Response
++        # objects as-is instead of trying to json-encode them, so users can
++        # return custom Response subclasses without errors.
++        if isinstance(response, Response):
++            return response
++        return jsonable_encoder(
++            response,
++            include=include,
++            exclude=exclude,
++            by_alias=by_alias,
++            skip_defaults=skip_defaults,
++        )
+
+
+ def get_app(
+@@ -112,9 +112,16 @@
+             else:
+                 raw_response = await run_in_threadpool(dependant.call, **values)
+             if isinstance(raw_response, Response):
++                # If the endpoint returned a Response directly, just make sure
++                # background tasks and headers from dependencies are included.
+                 if raw_response.background is None:
+                     raw_response.background = background_tasks
++                raw_response.headers.raw.extend(sub_response.headers.raw)
++                if sub_response.status_code:
++                    raw_response.status_code = sub_response.status_code
+                 return raw_response
++            # When the endpoint didn't return a Response, serialize it using
++            # the configured response model (if any) and response class.
+             response_data = serialize_response(
+                 field=response_field,
+                 response=raw_response,
+@@ -127,10 +127,13 @@
+                 content=response_data,
+                 status_code=status_code,
+                 background=background_tasks,
++            )
++            # Combine headers/status_code set by dependencies with the
++            # generated response.
++            response.headers.raw.extend(sub_response.headers.raw)
++            if sub_response.status_code:
++                response.status_code = sub_response.status_code
+             )
+-            response.headers.raw.extend(sub_response.headers.raw)
+-            if sub_response.status_code:
+-                response.status_code = sub_response.status_code
+             return response
+
+     return app

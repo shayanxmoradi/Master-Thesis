@@ -1,0 +1,16 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+index 027d12785..b56049e83 100644
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -207,6 +207,8 @@ def write_json_file(obj, fn):
+     fn = encodeFilename(fn)
+     if sys.version_info < (3, 0) and sys.platform != 'win32':
+         encoding = get_filesystem_encoding()
++        if encoding is None:
++            encoding = 'utf-8'
+         # os.path.basename returns a bytes object, but NamedTemporaryFile
+         # will fail if the filename contains non ascii characters unless we
+         # use a unicode object
+
+EXIT_CODE=0

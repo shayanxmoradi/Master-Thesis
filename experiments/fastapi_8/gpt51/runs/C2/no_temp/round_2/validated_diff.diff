@@ -1,0 +1,16 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+index 8f61ea50..4d657dfe 100644
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -325,6 +325,9 @@ class APIRouter(routing.Router):
+         self.dependency_overrides_provider = dependency_overrides_provider
+         self.route_class = route_class
+ 
++    def __repr__(self) -> str:
++        return f"{self.__class__.__name__}(routes={self.routes!r})"
++
+     def add_api_route(
+         self,
+         path: str,
+
+EXIT_CODE=0

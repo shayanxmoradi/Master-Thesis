@@ -1,0 +1,18 @@
+{
+  "case_id": "validation_pipeline_tornado1_deepseekv4flash_medium_v1",
+  "project": "tornado",
+  "bug_id": 1,
+  "model": "deepseek-v4-flash",
+  "target_file": "tornado/websocket.py",
+  "target_files": [
+    "tornado/websocket.py"
+  ],
+  "test_commands": [
+    "bash bugsinpy_run_test.sh"
+  ],
+  "temperatures": [
+    null
+  ],
+  "repository_checkout": "",
+  "fixed_commit_id": ""
+}

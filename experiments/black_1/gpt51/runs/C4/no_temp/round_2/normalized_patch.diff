@@ -1,0 +1,11 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -72,6 +72,6 @@
+ class Err(Generic[E]):
+     def __init__(self, e: E) -> None:
+         self._e = e
+
+     def err(self) -> E:
+-
++        return self._e

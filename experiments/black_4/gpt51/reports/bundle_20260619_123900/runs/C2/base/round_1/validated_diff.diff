@@ -1,0 +1,26 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/black.py b/black.py
+index f7022d8..cc72845 100644
+--- a/black.py
++++ b/black.py
+@@ -725,7 +725,18 @@ def format_str(src_contents: str, *, mode: FileMode) -> FileContent:
+         normalize_strings=mode.string_normalization,
+     )
+     elt = EmptyLineTracker(is_pyi=mode.is_pyi)
++    # Use an "empty" line with the same indentation as the first actual line.
++    # This prevents Black from introducing spurious blank lines at the top of
++    # the file when the original source starts with an indented block.
+     empty_line = Line()
++    for _line in lines.visit(src_node):
++        empty_line.depth = _line.depth
++        break
++    lines = LineGenerator(
++        remove_u_prefix=lines.remove_u_prefix,
++        is_pyi=lines.is_pyi,
++        normalize_strings=lines.normalize_strings,
++    )
+     after = 0
+     split_line_features = {
+         feature
+
+EXIT_CODE=0

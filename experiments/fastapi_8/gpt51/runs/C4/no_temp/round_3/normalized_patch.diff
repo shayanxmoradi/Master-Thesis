@@ -1,0 +1,99 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -1,7 +1,8 @@
+ import asyncio
+ import inspect
+ import logging
++import warnings
+ from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Type, Union
+
+ from fastapi import params
+ from fastapi.dependencies.models import Dependant
+@@ -76,11 +76,26 @@
+     response_model_by_alias: bool = True,
+     response_model_skip_defaults: bool = False,
+     dependency_overrides_provider: Any = None,
+ ) -> Callable:
+     assert dependant.call is not None, "dependant.call must be a function"
+-    is_coroutine = asyncio.iscoroutinefunction(dependant.call)
++    # Prefer an explicit ``endpoint`` attribute when present so that custom
++    # route classes that wrap the underlying callable still work correctly when
++    # FastAPI builds the request handler. Fall back to ``dependant.call`` for
++    # backwards compatibility.
++    call = getattr(dependant, "endpoint", dependant.call)
++    # Determine if the selected callable is a coroutine. In rare cases where
++    # ``iscoroutinefunction`` raises, fall back to using ``dependant.call``.
++    try:
++        is_coroutine = asyncio.iscoroutinefunction(call)
++    except Exception:  # pragma: no cover - defensive
++        warnings.warn(
++            "Failed to determine if endpoint is coroutine, falling back to dependant.call",
++            RuntimeWarning,
++        )
++        call = dependant.call
++        is_coroutine = asyncio.iscoroutinefunction(call)
+     is_body_form = body_field and isinstance(body_field.schema, params.Form)
+
+     async def app(request: Request) -> Response:
+         try:
+             body = None
+@@ -103,32 +103,31 @@
+             dependency_overrides_provider=dependency_overrides_provider,
+         )
+         values, errors, background_tasks, sub_response, _ = solved_result
+         if errors:
+             raise RequestValidationError(errors)
+-        else:
+-            assert dependant.call is not None, "dependant.call must be a function"
+-            if is_coroutine:
+-                raw_response = await dependant.call(**values)
+-            else:
+-                raw_response = await run_in_threadpool(dependant.call, **values)
+-            if isinstance(raw_response, Response):
+-                if raw_response.background is None:
+-                    raw_response.background = background_tasks
+-                return raw_response
+-            response_data = serialize_response(
+-                field=response_field,
+-                response=raw_response,
+-                include=response_model_include,
+-                exclude=response_model_exclude,
+-                by_alias=response_model_by_alias,
+-                skip_defaults=response_model_skip_defaults,
+-            )
+-            response = response_class(
+-                content=response_data,
+-                status_code=status_code,
+-                background=background_tasks,
+-            )
+-            response.headers.raw.extend(sub_response.headers.raw)
+-            if sub_response.status_code:
+-                response.status_code = sub_response.status_code
+-            return response
++        assert call is not None, "dependant.call must be a function"
++        if is_coroutine:
++            raw_response = await call(**values)
++        else:
++            raw_response = await run_in_threadpool(call, **values)
++        if isinstance(raw_response, Response):
++            if raw_response.background is None:
++                raw_response.background = background_tasks
++            return raw_response
++        response_data = serialize_response(
++            field=response_field,
++            response=raw_response,
++            include=response_model_include,
++            exclude=response_model_exclude,
++            by_alias=response_model_by_alias,
++            skip_defaults=response_model_skip_defaults,
++        )
++        response = response_class(
++            content=response_data,
++            status_code=status_code,
++            background=background_tasks,
++        )
++        response.headers.raw.extend(sub_response.headers.raw)
++        if sub_response.status_code:
++            response.status_code = sub_response.status_code
++        return response

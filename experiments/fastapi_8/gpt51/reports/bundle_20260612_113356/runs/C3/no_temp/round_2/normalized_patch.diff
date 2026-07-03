@@ -1,0 +1,61 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -326,6 +326,25 @@
+         self.route_class = route_class
+
+     def add_api_route(
++        self,
++        path: str,
++        endpoint: Callable,
++        *,
++        name: str = None,
++        **kwargs: Any,
++    ) -> None:
++        route = self.route_class(
++            path,
++            endpoint=endpoint,
++            name=name,
++            dependency_overrides_provider=self.dependency_overrides_provider,
++            **kwargs,
++        )
++        self.routes.append(route)
++
++    # Backwards compatible signature preserved for external callers/tests that
++    # might rely on explicit parameters instead of **kwargs.
++    def add_api_route(  # type: ignore[no-redef]
+         self,
+         path: str,
+         endpoint: Callable,
+@@ -346,10 +346,12 @@
+         response_model_by_alias: bool = True,
+         response_model_skip_defaults: bool = False,
+         include_in_schema: bool = True,
+-        response_class: Type[Response] = None,
+-        name: str = None,
+-    ) -> None:
+-        route = self.route_class(
++        response_class: Type[Response] = None,
++        name: str = None,
++    ) -> None:
++        # Delegate to the more generic implementation above to ensure custom
++        # route classes receive all the arguments they expect.
++        return self.add_api_route(  # type: ignore[misc]
+             path,
+             endpoint=endpoint,
+             response_model=response_model,
+@@ -368,11 +368,9 @@
+             response_model_by_alias=response_model_by_alias,
+             response_model_skip_defaults=response_model_skip_defaults,
+             include_in_schema=include_in_schema,
+-            response_class=response_class,
+-            name=name,
+-            dependency_overrides_provider=self.dependency_overrides_provider,
+-        )
+-        self.routes.append(route)
++            response_class=response_class,
++            name=name,
++        )
+
+     def api_route(
+         self,

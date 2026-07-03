@@ -1,0 +1,38 @@
+Looking at the error message "chunked PUT requests must use chunked output framing", I need to find where the `_chunking_output` is set for client requests.
+
+In the `write_headers` method, the chunking logic for client requests is:
+
+```python
+self._chunking_output = (
+    start_line.method in ("POST", "PUT", "PATCH")
+    and "Content-Length" not in headers
+    and "Transfer-Encoding" not in headers
+)
+```
+
+This looks correct - PUT requests without Content-Length or Transfer-Encoding should use chunked output.
+
+Wait, the test is asserting that chunked PUT requests *must* use chunked output framing. Let me look more carefully at the condition. The issue might be that when `Transfer-Encoding` IS in headers (i.e., the client explicitly set chunked transfer encoding), the `_chunking_output` is set to False, but it should still be True.
+
+Actually, looking at the condition: if `Transfer-Encoding` is already in headers, we set `_chunking_output = False`. But if the client has already set `Transfer-Encoding: chunked`, we should still be chunking. The bug is that when `Transfer-Encoding` is present in headers, we skip setting `_chunking_output = True`, but we should set it to True if `Transfer-Encoding` is `chunked`.
+
+Let me re-read the condition:
+- If `Transfer-Encoding` is NOT in headers → we add chunked and set `_chunking_output = True`
+- If `Transfer-Encoding` IS in headers → we assume the user handled it and set `_chunking_output = False`
+
+But if a user passes `Transfer-Encoding: chunked`, the output should still be formatted in chunks. The fix should be:
+
+```python
+self._chunking_output = (
+    start_line.method in ("POST", "PUT", "PATCH")
+    and "Content-Length" not in headers
+    and (
+        "Transfer-Encoding" not in headers
+        or headers.get("Transfer-Encoding").lower() == "chunked"
+    )
+)
+```
+
+Wait, but then we'd also need to not add the Transfer-Encoding header again. Let me reconsider. The real fix might be simpler - when `Transfer-Encoding: chunked` is already set by the client, we should still set `_chunking_output = True`.
+
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/tornado/http1connection.py b/tornado/http1connection.py\n--- a/tornado/http1connection.py\n+++ b/tornado/http1connection.py\n@@ -247,7 +247,8 @@ class HTTP1Connection(httputil.HTTPConnection):\n             self._chunking_output = (\n                 start_line.method in (\"POST\", \"PUT\", \"PATCH\")\n                 and \"Content-Length\" not in headers\n-                and \"Transfer-Encoding\" not in headers\n+                and (\"Transfer-Encoding\" not in headers\n+                     or headers.get(\"Transfer-Encoding\").lower() == \"chunked\")\n             )\n         else:\n             assert isinstance(start_line, httputil.ResponseStartLine)\n"}}

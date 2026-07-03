@@ -1,0 +1,39 @@
+Looking at the bug, the error shows `'http:///example.com/hello'` instead of `'http://example.com/hello'`. This means the `netloc` is empty when `_external=True` and `_server` is not provided, but `SERVER_NAME` config should be used.
+
+The truncated source shows `netloc = kwargs.pop("_server", Non...` which was cut off. The bug is likely that when `_external=True` and no `_server` is given, the code should fall back to `self.config.SERVER_NAME`, but it's not doing so correctly (or the `netloc` ends up empty).
+
+Let me look at the `url_for` method. The issue is in how `netloc` is set when `_external=True`. The code likely has:
+
+```python
+netloc = kwargs.pop("_server", None)
+if external and not netloc and self.config.get("SERVER_NAME"):
+    netloc = self.config.SERVER_NAME
+```
+
+But the bug produces `http:///example.com/hello` - this suggests `netloc` is empty string `""` while the path starts with `/example.com/hello`. Wait, actually `'http:///example.com/hello'` - the netloc is empty and path is `/example.com/hello`... 
+
+Actually looking more carefully: the URL is `http:///example.com/hello` which means scheme=`http`, netloc=``, path=`/example.com/hello`. This suggests the path itself contains `example.com/hello` prefixed with `/`.
+
+This looks like `netloc` is `None` or empty, and `out` (the uri path) already has the server name prepended incorrectly, OR the netloc should be `example.com` but isn't being set.
+
+The fix should be: when `external=True` and `netloc` is falsy, use `self.config.SERVER_NAME`.
+
+diff --git a/sanic/app.py b/sanic/app.py
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -609,7 +609,8 @@ class Sanic:
+         netloc = kwargs.pop("_server", None)
+         if external and not netloc:
+             try:
+-                netloc = self.config.SERVER_NAME
++                netloc = self.config.get("SERVER_NAME", "")
+             except AttributeError:
+                 pass
+ 
+@@ -618,6 +619,8 @@ class Sanic:
+                 scheme = "http"
+ 
+         if external:
++            if not netloc:
++                netloc = ""
+             out = urlunparse((scheme, netloc, out, "", "", anchor))

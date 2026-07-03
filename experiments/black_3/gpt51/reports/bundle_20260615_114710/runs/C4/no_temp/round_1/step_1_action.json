@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/black.py b/black.py\n--- a/black.py\n+++ b/black.py\n@@ -161,7 +161,7 @@\n def read_pyproject_toml(\n     ctx: click.Context, param: click.Parameter, value: Union[str, int, bool, None]\n ) -> Optional[str]:\n@@ -179,7 +179,12 @@\n             return None\n \n     try:\n-        config = parse_pyproject_toml(value)\n+        config = parse_pyproject_toml(value)\n     except (toml.TomlDecodeError, OSError) as e:\n-        raise click.FileError(\n-            filename=value, hint=f\"Error reading configuration file: {e}\"\n-        )\n+        # When configuration file can't be opened / parsed, exit with code 2\n+        # instead of propagating the error as internal failure. This matches\n+        # Black's expected behavior and the test suite, which asserts that an\n+        # invalid configuration results in return code 2.\n+        raise click.BadParameter(\n+            f\"Error reading configuration file: {e}\",\n+            ctx=ctx,\n+            param=param,\n+        )\n \n     if not config:\n         return None\n"
+  }
+}

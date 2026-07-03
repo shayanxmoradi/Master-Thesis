@@ -1,0 +1,303 @@
+Tool call:
+{"action": "tool", "tool": "search_project", "arguments": {"pattern": "def reformat_many"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./black.py:608:def reformat_many(
+
+Let's read that function.
+
+Tool call:
+{"action": "tool", "tool": "read_project_file", "arguments": {"path": "black.py", "start_line": 608, "end_line": 660}}
+
+Tool result:
+We can't read specific lines. But we can read the whole file again? That's too long. Let's just read the function from the file using the previous evidence. The evidence earlier included the function up to line 660? Actually the evidence in the user message included truncated content after "chang". Let's try to get the exact function body.
+
+We can use run_safe_command to grep the function.
+
+Tool call:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '608,660p' black.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+def reformat_many(
+    sources: Set[Path], fast: bool, write_back: WriteBack, mode: Mode, report: "Report"
+) -> None:
+    """Reformat multiple files using a ProcessPoolExecutor."""
+    loop = asyncio.get_event_loop()
+    worker_count = os.cpu_count()
+    if sys.platform == "win32":
+        # Work around https://bugs.python.org/issue26903
+        worker_count = min(worker_count, 61)
+    executor = ProcessPoolExecutor(max_workers=worker_count)
+    try:
+        loop.run_until_complete(
+            schedule_formatting(
+                sources=sources,
+                fast=fast,
+                write_back=write_back,
+                mode=mode,
+                report=report,
+                loop=loop,
+                executor=executor,
+            )
+        )
+    finally:
+        shutdown(loop)
+        executor.shutdown()
+
+Now we see exactly the function. The problem is that if ProcessPoolExecutor raises OSError (e.g., "Operation not permitted" or "Cannot add worker"), it will be uncaught. We need to catch that exception and fallback to sequential formatting.
+
+We should also ensure that the fallback updates the cache similarly. In reformat_one, cache read/write happens. But if we call reformat_one for each file, we need to ensure we pass the same report and fast, write_back, mode. In the fallback, we can iterate over sorted sources and call reformat_one for each.
+
+But note: the test expects that after fallback, the cache contains both files. That should work if we call reformat_one for each.
+
+Now, what about the case where write_back is WriteBack.DIFF? In reformat_many, when write_back is DIFF, it uses a manager.Lock. That also might fail? But the test uses default write_back (YES). The fallback should still work.
+
+Let's implement the patch.
+
+We'll modify reformat_many to try-except OSError around executor creation, and if caught, iterate over sources and call reformat_one.
+
+Also, we need to consider that OSError might be raised from ProcessPoolExecutor constructor or from later? The constructor is the most likely. But we can wrap the whole executor block.
+
+Better: catch OSError when creating executor, and then fallback.
+
+Also, we need to import reformat_one? It's already in the same module.
+
+Let's write the diff.
+
+We need to replace the reformat_many function.
+
+Old:
+
+def reformat_many(
+    sources: Set[Path], fast: bool, write_back: WriteBack, mode: Mode, report: "Report"
+) -> None:
+    """Reformat multiple files using a ProcessPoolExecutor."""
+    loop = asyncio.get_event_loop()
+    worker_count = os.cpu_count()
+    if sys.platform == "win32":
+        worker_count = min(worker_count, 61)
+    executor = ProcessPoolExecutor(max_workers=worker_count)
+    try:
+        loop.run_until_complete(
+            schedule_formatting(
+                sources=sources,
+                fast=fast,
+                write_back=write_back,
+                mode=mode,
+                report=report,
+                loop=loop,
+                executor=executor,
+            )
+        )
+    finally:
+        shutdown(loop)
+        executor.shutdown()
+
+New:
+
+def reformat_many(
+    sources: Set[Path], fast: bool, write_back: WriteBack, mode: Mode, report: "Report"
+) -> None:
+    """Reformat multiple files using a ProcessPoolExecutor."""
+    loop = asyncio.get_event_loop()
+    worker_count = os.cpu_count()
+    if sys.platform == "win32":
+        worker_count = min(worker_count, 61)
+    try:
+        executor = ProcessPoolExecutor(max_workers=worker_count)
+    except OSError:
+        # In some environments, multiprocessing is not available (e.g., single
+        # process only). Fall back to sequential formatting.
+        for src in sorted(sources):
+            reformat_one(src, fast=fast, write_back=write_back, mode=mode, report=report)
+        return
+    try:
+        loop.run_until_complete(
+            schedule_formatting(
+                sources=sources,
+                fast=fast,
+                write_back=write_back,
+                mode=mode,
+                report=report,
+                loop=loop,
+                executor=executor,
+            )
+        )
+    finally:
+        shutdown(loop)
+        executor.shutdown()
+
+But we need to ensure that the fallback still respects caching? The reformat_one function handles caching. However, note that in the original code, when write_back is not DIFF, cache is read and written at the level of schedule_formatting? Actually schedule_formatting reads cache and writes cache at the end? Let's check schedule_formatting. In the truncated evidence, we saw:
+
+```python
+async def schedule_formatting(
+    sources: Set[Path],
+    fast: bool,
+    write_back: WriteBack,
+    mode: Mode,
+    report: "Report",
+    loop: asyncio.AbstractEventLoop,
+    executor: Executor,
+) -> None:
+    cache: Cache = {}
+    if write_back != WriteBack.DIFF:
+        cache = read_cache(mode)
+        sources, cached = filter_cached(cache, sources)
+        for src in sorted(cached):
+            report.done(src, Changed.CACHED)
+    ...
+    # after processing, write_cache
+```
+
+In the fallback, we will call reformat_one for each source, which itself reads cache and writes cache. But note that reformat_one reads cache for each file individually, and writes cache after each file. That's fine.
+
+But there is a subtlety: In the original flow, if sources are filtered by cache, some may be marked as CACHED and skipped. In the fallback, we are iterating over all sources without filtering. That could cause some files to be reformatted even if they are already cached, which might change the behavior. However, reformat_one checks cache at the beginning: if it finds file in cache and unchanged, it sets changed = Changed.CACHED and does not format. That is fine. It will still report done with CACHED. So the fallback will still respect cache. However, it will still call reformat_one for cached files, which will do the read_cache and check. That is okay, but it might be slightly slower. But for correctness it's fine.
+
+Alternatively, we could replicate the cache filtering in the fallback. But simpler to just call reformat_one for each.
+
+One more issue: in the fallback, we are using `for src in sorted(sources):` but the original code might not sort? In schedule_formatting, sources are sorted for tasks? Actually they are sorted when creating tasks: `for src in sorted(sources)`. So sorting is fine.
+
+Now, we need to ensure that the fallback does not use the asyncio loop. The fallback is synchronous, so we don't need the loop.
+
+Also, we should consider the case where write_back is WriteBack.DIFF: In schedule_formatting, diff uses locks. In fallback, reformat_one will handle diff properly (it writes to stdout directly). That is fine.
+
+Thus the patch should fix the test.
+
+Let's also double-check the test assertion: It asserts exit code 0. Our fix should make the program exit normally after processing files sequentially.
+
+Now we need to write the patch as a unified diff.
+
+We have the exact old code from above. We'll output the diff.
+
+We must use the exact repository path black.py.
+
+Our patch should replace the function.
+
+Let's construct the patch.
+
+We need to include enough context to uniquely identify the change. We'll use three lines of context before and after.
+
+Old lines (from black.py, lines 608-630 approximately):
+
+```
+def reformat_many(
+    sources: Set[Path], fast: bool, write_back: WriteBack, mode: Mode, report: "Report"
+) -> None:
+    """Reformat multiple files using a ProcessPoolExecutor."""
+    loop = asyncio.get_event_loop()
+    worker_count = os.cpu_count()
+    if sys.platform == "win32":
+        # Work around https://bugs.python.org/issue26903
+        worker_count = min(worker_count, 61)
+    executor = ProcessPoolExecutor(max_workers=worker_count)
+    try:
+        loop.run_until_complete(
+            schedule_formatting(
+                sources=sources,
+                fast=fast,
+                write_back=write_back,
+                mode=mode,
+                report=report,
+                loop=loop,
+                executor=executor,
+            )
+        )
+    finally:
+        shutdown(loop)
+        executor.shutdown()
+```
+
+New:
+
+```
+def reformat_many(
+    sources: Set[Path], fast: bool, write_back: WriteBack, mode: Mode, report: "Report"
+) -> None:
+    """Reformat multiple files using a ProcessPoolExecutor."""
+    loop = asyncio.get_event_loop()
+    worker_count = os.cpu_count()
+    if sys.platform == "win32":
+        # Work around https://bugs.python.org/issue26903
+        worker_count = min(worker_count, 61)
+    try:
+        executor = ProcessPoolExecutor(max_workers=worker_count)
+    except OSError:
+        # In some environments, multiprocessing is not available (e.g., single
+        # process only). Fall back to sequential formatting.
+        for src in sorted(sources):
+            reformat_one(src, fast=fast, write_back=write_back, mode=mode, report=report)
+        return
+    try:
+        loop.run_until_complete(
+            schedule_formatting(
+                sources=sources,
+                fast=fast,
+                write_back=write_back,
+                mode=mode,
+                report=report,
+                loop=loop,
+                executor=executor,
+            )
+        )
+    finally:
+        shutdown(loop)
+        executor.shutdown()
+```
+
+Now we need to create a unified diff. Since we are replacing the function, we need to include the hunk with context.
+
+We'll write the diff as:
+
+```
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -608,12 +608,22 @@
+ def reformat_many(
+     sources: Set[Path], fast: bool, write_back: WriteBack, mode: Mode, report: "Report"
+ ) -> None:
+     """Reformat multiple files using a ProcessPoolExecutor."""
+     loop = asyncio.get_event_loop()
+     worker_count = os.cpu_count()
+     if sys.platform == "win32":
+         # Work around https://bugs.python.org/issue26903
+         worker_count = min(worker_count, 61)
+-    executor = ProcessPoolExecutor(max_workers=worker_count)
++    try:
++        executor = ProcessPoolExecutor(max_workers=worker_count)
++    except OSError:
++        # In some environments, multiprocessing is not available (e.g., single
++        # process only). Fall back to sequential formatting.
++        for src in sorted(sources):
++            reformat_one(src, fast=fast, write_back=write_back, mode=mode, report=report)
++        return
+     try:
+         loop.run_until_complete(
+             schedule_formatting(
+                 sources=sources,
+                 fast=fast,
+                 write_back=write_back,
+                 mode=mode,
+                 report=report,
+                 loop=loop,
+                 executor=executor,
+             )
+         )
+     finally:
+         shutdown(loop)
+         executor.shutdown()
+```
+
+Make sure indentation matches. Also, the try block for loop.run_until_complete remains as is. The finally block remains.
+
+Now we need to submit this patch.
+
+But we must also consider that we may need to import reformat_one if it's not already imported? It's defined earlier in the same file, so it's accessible.
+
+Also, note that the function signature includes the 'report' argument which is a "Report" class defined elsewhere. That's fine.
+
+Thus, this should fix the bug.
+
+Let's submit.{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/black.py b/black.py\n--- a/black.py\n+++ b/black.py\n@@ -608,12 +608,22 @@\n def reformat_many(\n     sources: Set[Path], fast: bool, write_back: WriteBack, mode: Mode, report: \"Report\"\n ) -> None:\n     \"\"\"Reformat multiple files using a ProcessPoolExecutor.\"\"\"\n     loop = asyncio.get_event_loop()\n     worker_count = os.cpu_count()\n     if sys.platform == \"

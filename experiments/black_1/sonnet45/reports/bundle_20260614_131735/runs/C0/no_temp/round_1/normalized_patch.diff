@@ -1,0 +1,19 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -454,7 +454,7 @@ async def schedule_formatting(
+             elif task.exception():
+                 report.failed(src, str(task.exception()))
+             else:
+-                changed = Changed.YES if task.result() else Changed.NO
++                changed = Changed.YES if task.result() else Changed.NO  # noqa
+                 # If the file was not changed, add it to the cache.
+                 if write_back is WriteBack.YES and changed is Changed.NO:
+                     sources_to_cache.append(src)
+@@ -461,5 +461,5 @@ async def schedule_formatting(
+                 report.done(src, changed)
+     if cancelled:
+         await asyncio.gather(*cancelled, return_exceptions=True)
+-    if sources_to_cache:
++    if sources_to_cache and write_back in (WriteBack.YES, WriteBack.CHECK):
+         write_cache(cache, sources_to_cache, mode)

@@ -1,0 +1,39 @@
+diff --git a/tqdm/std.py b/tqdm/std.py
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -99,22 +99,21 @@ class Bar(object):
+     def __format__(self, format_spec):
+         if format_spec:
+-            _type = format_spec[-1].lower()
+-            try:
+-                charset = dict(a=self.ASCII, u=self.UTF, b=self.BLANK)[_type]
+-            except KeyError:
+-                charset = self.charset
+-            else:
+-                format_spec = format_spec[:-1]
+-            if format_spec:
+-                N_BARS = int(format_spec)
++            # Separate optional type specifier from width
++            if format_spec[-1].lower() in ['a', 'u', 'b']:
++                _type = format_spec[-1].lower()
++                charset = dict(a=self.ASCII, u=self.UTF, b=self.BLANK)[_type]
++                width_spec = format_spec[:-1]
++            else:  # last character is not a type specifier, treat whole as width
++                charset = self.charset
++                width_spec = format_spec
++            if width_spec:
++                try:
++                    N_BARS = int(width_spec)
++                except ValueError:
++                    N_BARS = self.default_len
+                 if N_BARS < 0:
+                     N_BARS += self.default_len
+             else:
+                 N_BARS = self.default_len
+-            else:
+-                N_BARS = self.default_len
+-            charset = self.charset
+-            N_BARS = self.default_len
+         else:
+             charset = self.charset
+             N_BARS = self.default_len

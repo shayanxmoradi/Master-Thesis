@@ -1,0 +1,272 @@
+CASE_ID=validation_pipeline_youtubedl2_gpt51_medium_v1
+CONDITION=C4
+TEMPERATURE_LABEL=no_temp
+ROUND=1
+MODEL_REQUESTED=gpt-5.1
+VALIDATION_DIR=/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r1/project
+PATCH_ORIGINAL=validation_pipeline_youtubedl2_gpt51_medium_v1_C4_no_temp_round1_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "youtube_dl/extractor/common.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 2,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "read_or_match_failed:youtube_dl/extractor/common.py:TypeError",
+      "no_anchor_match:youtube_dl/extractor/common.py:@@ -52,6 +52,7 @@",
+      "read_or_match_failed:youtube_dl/extractor/common.py:TypeError",
+      "no_anchor_match:youtube_dl/extractor/common.py:@@ -263,6 +264,16 @@"
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -52,6 +52,7 @@
+     orderedSet,
+     parse_codecs,
+     parse_duration,
++    parse_mpd_attributes,
+     parse_iso8601,
+     parse_m3u8_attributes,
+     RegexNotFoundError,
+@@ -263,6 +264,16 @@
+     def working(cls):
+         """Getter method for _WORKING."""
+         return cls._WORKING
++
++    @staticmethod
++    def _parse_mpd_attributes(attributes_str):
++        """Parse a string of MPD attributes into a dict.
++
++        Kept for backward compatibility; delegates to utils.parse_mpd_attributes.
++        """
++        if not attributes_str:
++            return {}
++        return parse_mpd_attributes(attributes_str)
+ 
+     def initialize(self):
+         """Initializes an instance (authentication, etc)."""
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -52,6 +52,7 @@
+     orderedSet,
+     parse_codecs,
+     parse_duration,
++    parse_mpd_attributes,
+     parse_iso8601,
+     parse_m3u8_attributes,
+     RegexNotFoundError,
+@@ -263,6 +264,16 @@
+     def working(cls):
+         """Getter method for _WORKING."""
+         return cls._WORKING
++
++    @staticmethod
++    def _parse_mpd_attributes(attributes_str):
++        """Parse a string of MPD attributes into a dict.
++
++        Kept for backward compatibility; delegates to utils.parse_mpd_attributes.
++        """
++        if not attributes_str:
++            return {}
++        return parse_mpd_attributes(attributes_str)
+
+     def initialize(self):
+         """Initializes an instance (authentication, etc)."""
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_parse_mpd_formats (test.test_InfoExtractor.TestInfoExtractor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r1/project/test/test_InfoExtractor.py", line 668, in test_parse_mpd_formats
+    expect_value(self, formats, expected_formats, None)
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r1/project/test/helper.py", line 137, in expect_value
+    self.assertEqual(
+AssertionError: 7 != 6 : Expect a list of length 7, but got a list of length 6 for field None
+
+----------------------------------------------------------------------
+Ran 1 test in 0.059s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_parse_mpd_formats (test.test_InfoExtractor.TestInfoExtractor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r1/project/test/test_InfoExtractor.py", line 668, in test_parse_mpd_formats
+    expect_value(self, formats, expected_formats, None)
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r1/project/test/helper.py", line 137, in expect_value
+    self.assertEqual(
+AssertionError: 7 != 6 : Expect a list of length 7, but got a list of length 6 for field None
+
+----------------------------------------------------------------------
+Ran 1 test in 0.067s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_parse_mpd_formats (test.test_InfoExtractor.TestInfoExtractor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r1/project/test/test_InfoExtractor.py", line 668, in test_parse_mpd_formats
+    expect_value(self, formats, expected_formats, None)
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r1/project/test/helper.py", line 137, in expect_value
+    self.assertEqual(
+AssertionError: 7 != 6 : Expect a list of length 7, but got a list of length 6 for field None
+
+----------------------------------------------------------------------
+Ran 1 test in 0.034s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+EXIT_CODE=0
+
+----- AFTER_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+======================================================================
+ERROR: test_InfoExtractor (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_InfoExtractor
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r1/project/youtube_dl/extractor/__init__.py", line 4, in <module>
+    from .lazy_extractors import *
+ModuleNotFoundError: No module named 'youtube_dl.extractor.lazy_extractors'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.8/unittest/loader.py", line 154, in loadTestsFromName
+    module = __import__(module_name)
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r1/project/test/test_InfoExtractor.py", line 12, in <module>
+    from test.helper import FakeYDL, expect_dict, expect_value
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r1/project/test/helper.py", line 12, in <module>
+    import youtube_dl.extractor
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r1/project/youtube_dl/__init__.py", line 43, in <module>
+    from .extractor import gen_extractors, list_extractors
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r1/project/youtube_dl/extractor/__init__.py", line 9, in <module>
+    from .extractors import *
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r1/project/youtube_dl/extractor/extractors.py", line 4, in <module>
+    from .abc import (
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r1/project/youtube_dl/extractor/abc.py", line 5, in <module>
+    from .common import InfoExtractor
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r1/project/youtube_dl/extractor/common.py", line 36, in <module>
+    from ..utils import (
+ImportError: cannot import name 'parse_mpd_attributes' from 'youtube_dl.utils' (/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r1/project/youtube_dl/utils.py)
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+======================================================================
+ERROR: test_InfoExtractor (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_InfoExtractor
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r1/project/youtube_dl/extractor/__init__.py", line 4, in <module>
+    from .lazy_extractors import *
+ModuleNotFoundError: No module named 'youtube_dl.extractor.lazy_extractors'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.8/unittest/loader.py", line 154, in loadTestsFromName
+    module = __import__(module_name)
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r1/project/test/test_InfoExtractor.py", line 12, in <module>
+    from test.helper import FakeYDL, expect_dict, expect_value
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r1/project/test/helper.py", line 12, in <module>
+    import youtube_dl.extractor
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r1/project/youtube_dl/__init__.py", line 43, in <module>
+    from .extractor import gen_extractors, list_extractors
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r1/project/youtube_dl/extractor/__init__.py", line 9, in <module>
+    from .extractors import *
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r1/project/youtube_dl/extractor/extractors.py", line 4, in <module>
+    from .abc import (
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r1/project/youtube_dl/extractor/abc.py", line 5, in <module>
+    from .common import InfoExtractor
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r1/project/youtube_dl/extractor/common.py", line 36, in <module>
+    from ..utils import (
+ImportError: cannot import name 'parse_mpd_attributes' from 'youtube_dl.utils' (/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r1/project/youtube_dl/utils.py)
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+======================================================================
+ERROR: test_InfoExtractor (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_InfoExtractor
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r1/project/youtube_dl/extractor/__init__.py", line 4, in <module>
+    from .lazy_extractors import *
+ModuleNotFoundError: No module named 'youtube_dl.extractor.lazy_extractors'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.8/unittest/loader.py", line 154, in loadTestsFromName
+    module = __import__(module_name)
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r1/project/test/test_InfoExtractor.py", line 12, in <module>
+    from test.helper import FakeYDL, expect_dict, expect_value
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r1/project/test/helper.py", line 12, in <module>
+    import youtube_dl.extractor
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r1/project/youtube_dl/__init__.py", line 43, in <module>
+    from .extractor import gen_extractors, list_extractors
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r1/project/youtube_dl/extractor/__init__.py", line 9, in <module>
+    from .extractors import *
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r1/project/youtube_dl/extractor/extractors.py", line 4, in <module>
+    from .abc import (
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r1/project/youtube_dl/extractor/abc.py", line 5, in <module>
+    from .common import InfoExtractor
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r1/project/youtube_dl/extractor/common.py", line 36, in <module>
+    from ..utils import (
+ImportError: cannot import name 'parse_mpd_attributes' from 'youtube_dl.utils' (/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r1/project/youtube_dl/utils.py)
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+APPLY_MODE=default
+APPLY_EXIT_CODE=0
+VALIDATION_STATUS=failed
+FAILURE_TYPE=failed_tests
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

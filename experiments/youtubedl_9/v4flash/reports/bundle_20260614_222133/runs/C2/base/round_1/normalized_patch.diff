@@ -1,0 +1,6 @@
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -1801 +1801,2 @@
+         'format_note': format['format_note'] or '',
++        'format_note': format.get('format_note', '') or '',

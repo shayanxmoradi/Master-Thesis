@@ -1,0 +1,81 @@
+Looking at the test failure, the issue is that `dependency_overrides_provider` is not being passed to `APIWebSocketRoute` when websocket routes are added via the router. Let me trace through the code.
+
+In `APIRouter`, when `add_api_websocket_route` is called and routes are included, the `dependency_overrides_provider` needs to be passed to `APIWebSocketRoute`. Looking at the truncated source, I need to check how websocket routes are added.
+
+The bug is that when `APIWebSocketRoute` is created, it needs the `dependency_overrides_provider` to be set to the app (which has `dependency_overrides`), but it's likely being set to the router's `dependency_overrides_provider` which doesn't have the overrides from the app.
+
+Looking at `get_websocket_app`, it uses `dependency_overrides_provider` to resolve dependencies. The fix should ensure that when routes are included into the app, the `dependency_overrides_provider` is updated to point to the app.
+
+The real issue is in `APIWebSocketRoute` - when the route is added to the app via `include_router`, the `dependency_overrides_provider` should be updated. Looking at how `APIRoute` works vs `APIWebSocketRoute`, the websocket route stores the app handler at construction time with the `dependency_overrides_provider` baked in, so it can't be updated later.
+
+The fix is to make `get_websocket_app` look up the `dependency_overrides_provider` dynamically, or to update the websocket route when included. The simplest fix is to pass `dependency_overrides_provider` when including routes.
+
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -374,6 +374,7 @@ class APIRouter(routing.Router):
+         path: str,
+         endpoint: Callable,
+         *,
++        dependency_overrides_provider: Any = None,
+         name: str = None,
+     ) -> None:
+         self.routes.append(
+@@ -381,7 +382,7 @@ class APIRouter(routing.Router):
+                 path,
+                 endpoint=endpoint,
+                 name=name,
+-                dependency_overrides_provider=self.dependency_overrides_provider,
++                dependency_overrides_provider=dependency_overrides_provider or self.dependency_overrides_provider,
+             )
+         )
+ 
+@@ -389,6 +390,7 @@ class APIRouter(routing.Router):
+         path: str,
+         *,
+         name: str = None,
++        dependency_overrides_provider: Any = None,
+     ) -> Callable:
+         def decorator(func: Callable) -> Callable:
+             self.add_api_websocket_route(
+@@ -396,6 +398,7 @@ class APIRouter(routing.Router):
+                 func,
+                 name=name,
+             )
++            self.routes[-1].dependency_overrides_provider = dependency_overrides_provider or self.dependency_overrides_provider
+             return func
+ 
+         return decorator
+@@ -494,6 +497,14 @@ class APIRouter(routing.Router):
+                 )
+             elif isinstance(route, routing.WebSocketRoute):
+                 current_tags = list(tags or [])
++                use_dependency_overrides_provider = (
++                    dependency_overrides_provider or router.dependency_overrides_provider
++                )
++                self.add_api_websocket_route(
++                    prefix + route.path,
++                    route.endpoint,
++                    name=route.name,
++                    dependency_overrides_provider=use_dependency_overrides_provider,
++                )
+             elif isinstance(route, routing.Route):
+                 methods = list(route.methods or [])
+                 self.add_route(
+
+Wait, I need to see the full include_router method. Let me provide a more targeted fix based on what I can see:
+
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -188,7 +188,9 @@ class APIWebSocketRoute(routing.WebSocketRoute):
+         self.dependant = get_dependant(path=path, call=self.endpoint)
+         self.app = websocket_session(
+             get_websocket_app(
+-                dependant=self.dependant,
+-                dependency_overrides_provider=dependency_overrides_provider,
++                dependant=self.dependant, dependency_overrides_provider=dependency_overrides_provider,
+             )
+         )
+         self.path_regex, self.path_format, self.param_convertors = compile_path(path)
++        self.dependency_overrides_provider = dependency_overrides_provider

@@ -1,0 +1,30 @@
+Standard two-window run. Keep Window 1 open while Window 2 executes.
+
+WINDOW 1 - SERVER
+$ErrorActionPreference = "Stop"
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+cd "$HOME\Desktop\validation_pipeline_sanic3_deepseekv4flash_medium_v1"
+.\scripts\prepare_session.ps1
+.\scripts\stop_server.ps1
+.\scripts\setup_existing_container.ps1
+.\scripts\show_run_size.ps1
+.\scripts\start_server.ps1
+
+
+WINDOW 2 - RUN
+$ErrorActionPreference = "Stop"
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+cd "$HOME\Desktop\validation_pipeline_sanic3_deepseekv4flash_medium_v1"
+.\scripts\prepare_session.ps1
+.\scripts\check_server.ps1
+.\scripts\test_model.ps1
+.\scripts\run_all.ps1
+
+
+Notes:
+- check_server can show a 406/text-event-stream style response; that still means the local MCP server is reachable.
+- test_model asks for the GAPGPT API key and must print MODEL_API_OK before run_all.ps1.
+- prepare_session.ps1 must run in both windows because proxy-clearing is per PowerShell session.
+
+
+V2 fix: selected-test execution now refreshes the editable install for each validation copy and avoids sourcing /root/.bashrc. This prevents the pytest tests.conftest import-mismatch that made the official patch fail before model calls.

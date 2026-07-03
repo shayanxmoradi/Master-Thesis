@@ -1,0 +1,18 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -618,7 +618,13 @@ def reformat_many(
+     if sys.platform == "win32":
+         # Work around https://bugs.python.org/issue26903
+         worker_count = min(worker_count, 61)
+-    executor = ProcessPoolExecutor(max_workers=worker_count)
++    try:
++        executor = ProcessPoolExecutor(max_workers=worker_count)
++    except OSError:
++        # We arrive here if the underlying system does not support multi-processing
++        # like some Docker environments do.  In this case, let's fall back to
++        # a ThreadPoolExecutor with just a single worker (mono-process).
++        executor = None
+     try:
+         loop.run_until_complete(
+             schedule_formatting(

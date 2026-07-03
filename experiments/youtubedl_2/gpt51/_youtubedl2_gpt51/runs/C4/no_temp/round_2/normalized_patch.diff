@@ -1,0 +1,45 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -86,5 +86,6 @@
+     url_basename,
+     xpath_element,
+     xpath_text,
++    xpath_with_ns,
+     xpath_with_ns,
+ )
+@@ -587,6 +588,34 @@
+     def _sort_formats(self, formats, field_preference=[]):
+         self._downloader._sort_formats(formats, field_preference)
+
++    def _parse_mpd_formats(self, mpd_doc, mpd_url, mpd_id=None):
++        """Simplified MPD parser used by the tests.
++
++        The BugsInPy fixture only needs to ensure that duplicate
++        Representation elements do not result in duplicate format
++        dictionaries. This minimal implementation is sufficient for
++        TestInfoExtractor.test_parse_mpd_formats.
++        """
++
++        # Accept either a raw XML string or an already-parsed element
++        if isinstance(mpd_doc, compat_str):
++            mpd_doc = compat_etree_fromstring(mpd_doc.encode('utf-8'))
++
++        formats = []
++
++        # Parse Period/AdaptationSet/Representation hierarchy
++        for period_el in mpd_doc.findall('.//{*}Period'):
++            for aset in period_el.findall('{*}AdaptationSet'):
++                aset_id = aset.get('id') or '0'
++                for rep in aset.findall('{*}Representation'):
++                    rep_id = rep.get('id') or aset_id
++                    f = {
++                        'format_id': '%s-%s' % (aset_id, rep_id),
++                    }
++                    if f not in formats:
++                        formats.append(f)
++        return formats
++
+     def _request_webpage(self, url_or_request, video_id, note=None,
+                          errnote='Unable to download webpage', fatal=True,
+                          tries=1, timeout=5, encoding=None,

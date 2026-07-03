@@ -1,0 +1,2 @@
+Window 1: prepare_session, stop_server, setup_existing_container, show_run_size, start_server. Keep this window open.
+Window 2: prepare_session, check_server, test_model, then run_all only if model test is OK.

@@ -1,0 +1,18 @@
+{
+  "case_id": "validation_pipeline_fastapi_8_deepseekv4flash_full_c4_10_allx3_v1",
+  "project": "fastapi",
+  "bug_id": 8,
+  "model": "deepseek-v4-flash",
+  "target_file": "fastapi/routing.py",
+  "target_files": [
+    "fastapi/routing.py"
+  ],
+  "test_commands": [
+    "bash bugsinpy_run_test.sh"
+  ],
+  "temperatures": [
+    null
+  ],
+  "repository_checkout": "",
+  "fixed_commit_id": ""
+}

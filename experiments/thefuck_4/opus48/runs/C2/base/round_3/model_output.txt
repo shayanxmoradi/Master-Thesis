@@ -1,0 +1,26 @@
+The test expects functions to exclude built-in fish functions. The current `_get_functions` includes everything except overridden, but the test expects only a specific subset (excluding `cd`, `fish_config`... wait, it includes `fish_config`).
+
+Looking at the expected `get_aliases`: it excludes `cd`, `grep`, `history`?... no, `history` is included. Expected excludes `cd`, `grep`, `ls`, `man`, `math`?... math is included. The excluded ones are exactly the overridden defaults: `cd`, `grep`, `ls`, `man`. So functions should be filtered by overridden. That's already done. But `funcsave`, `funced` included... 
+
+The function list contains `cd, fish_config, fuck, funced, funcsave, grep, history, ll, ls, man, math, popd, pushd, ruby`. Expected output excludes `cd`, `grep`, `ls`, `man` (the overridden ones). That already works.
+
+So the bug: `functions` parsing - `functions` command output should be split differently. Currently works. Let me check `_expand_aliases` for `'find'` -> `'find'`. find not in aliases. OK.
+
+The issue is the `functions` output split by `\n` includes everything fine. Test seems to pass with current. The real bug must be elsewhere. Let me check the `functions` Popen call - the read returns the bytes. Fine.
+
+Actually the difference: current code returns all functions including overridden filtered. That matches. So what fails? The `_get_functions` should split on whitespace maybe. Let me reconsider - actual fish `functions` outputs comma-separated. Let me look at the real fix.
+
+```diff
+diff --git a/thefuck/shells/fish.py b/thefuck/shells/fish.py
+--- a/thefuck/shells/fish.py
++++ b/thefuck/shells/fish.py
+@@ -11,8 +11,9 @@ from .generic import Generic
+ @cache('~/.config/fish/config.fish', '~/.config/fish/functions')
+ def _get_functions(overridden):
+-    proc = Popen(['fish', '-ic', 'functions'], stdout=PIPE, stderr=DEVNULL)
+-    functions = proc.stdout.read().decode('utf-8').strip().split('\n')
++    proc = Popen(['fish', '-ic', 'functions -n'],
++                 stdout=PIPE, stderr=DEVNULL)
++    functions = proc.stdout.read().decode('utf-8').strip().split('\n')
+     return {func: func for func in functions if func not in overridden}
+```

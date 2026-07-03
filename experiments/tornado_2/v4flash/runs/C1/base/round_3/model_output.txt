@@ -1,0 +1,10 @@
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -691,7 +691,7 @@ class HTTP1Connection(httputil.HTTPConnection):
+         assert crlf == b"\r\n"
+ 
+     async def _read_body_until_close(
+         self, delegate: httputil.HTTPMessageDelegate
+-    ) -> N
++    ) -> None:

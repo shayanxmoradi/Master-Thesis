@@ -1,0 +1,1 @@
+FastAPI bug 8 medium case. Model: claude-sonnet-4-5-20250929. C0-C3 run three repetitions per condition. C4 has three repetitions and at most ten tool/model steps per repetition. The selected test is run three times for validation.

@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "run_safe_command",
+  "arguments": {
+    "command": "find . -name '*.py' -path '*/test*' | grep -i server | head -20"
+  }
+}

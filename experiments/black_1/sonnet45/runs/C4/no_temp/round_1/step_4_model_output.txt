@@ -1,0 +1,218 @@
+Let me read the test to understand what it's testing.
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n 'mono_process' tests/test_black.py -A 30"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+    1277:    def test_works_in_mono_process_only_environment(self, mock_executor) -> None:
+    1278:        # Make sure Black works in a mono-process only environment, e.g. Jython.
+    1279:        with cache_dir():
+    1280:            mock_executor.side_effect = OSError()
+    1280:            mock_executor.side_effect = OSError()
+    1281:            result = CliRunner().invoke(
+    1282:            result = CliRunner().invoke(
+    1283:                black.main,
+    1283:                black.main,
+    1284:                ["--diff", THIS_FILE],
+    1284:                ["--diff", THIS_FILE],
+    1285:            )
+    1285:            )
+    1286:        self.assertEqual(result.exit_code, 0)
+    1286:        self.assertEqual(result.exit_code, 0)
+    1287:
+    1287:
+    1288:    def test_expression_ff(self):
+    1288:    def test_expression_ff(self):
+
+EXIT_CODE=0
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n 'mono_process' tests/test_black.py -B 5 -A 15"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+    1272:    @patch("black.ProcessPoolExecutor", new_callable=lambda: MagicMock)
+    1273:    def test_works_in_mono_process_only_environment(self, mock_executor) -> None:
+    1273:    def test_works_in_mono_process_only_environment(self, mock_executor) -> None:
+    1274:        # Make sure Black works in a mono-process only environment, e.g. Jython.
+    1274:        # Make sure Black works in a mono-process only environment, e.g. Jython.
+    1275:        with cache_dir():
+    1275:        with cache_dir():
+    1276:            mock_executor.side_effect = OSError()
+    1276:            mock_executor.side_effect = OSError()
+    1277:            result = CliRunner().invoke(
+    1277:            result = CliRunner().invoke(
+    1278:                black.main,
+    1278:                black.main,
+    1279:                ["--diff", THIS_FILE],
+    1279:                ["--diff", THIS_FILE],
+    1280:            )
+    1280:            )
+    1281:        self.assertEqual(result.exit_code, 0)
+    1281:        self.assertEqual(result.exit_code, 0)
+
+EXIT_CODE=0
+
+The test mocks `ProcessPoolExecutor` to raise `OSError()`, simulating a mono-process environment. The test expects `exit_code == 0`, meaning Black should fall back to a single-process execution when `ProcessPoolExecutor` fails.
+
+Let me look at the `reformat_many` function in `black.py` to find the bug:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n 'reformat_many\|ProcessPoolExecutor\|OSError\|executor\|fallback' black.py | head -50"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+    355:def reformat_many(
+    355:def reformat_many(
+    362:    """Reformat multiple files using a ProcessPoolExecutor."""
+    362:    """Reformat multiple files using a ProcessPoolExecutor."""
+    363:    loop = asyncio.get_event_loop()
+    363:    loop = asyncio.get_event_loop()
+    364:    worker_count = os.cpu_count()
+    364:    worker_count = os.cpu_count()
+    365:    if sys.platform == "win32":
+    365:    if sys.platform == "win32":
+    366:        # Work around https://bugs.python.org/issue26903
+    366:        # Work around https://bugs.python.org/issue26903
+    367:        worker_count = min(worker_count, 61)
+    367:        worker_count = min(worker_count, 61)
+    368:    executor = ProcessPoolExecutor(max_workers=worker_count)
+    368:    executor = ProcessPoolExecutor(max_workers=worker_count)
+    369:    try:
+    369:    try:
+    370:        loop.run_until_complete(
+    370:        loop.run_until_complete(
+    371:            schedule_formatting(
+    371:            schedule_formatting(
+    372:            schedule_formatting(
+    372:            schedule_formatting(
+    373:                sources=sources,
+    373:                sources=sources,
+    374:                fast=fast,
+    374:                fast=fast,
+    375:                write_back=write_back,
+    375:                write_back=write_back,
+    376:                mode=mode,
+    376:                mode=mode,
+    377:                report=report,
+    377:                report=report,
+    378:                loop=loop,
+    378:                loop=loop,
+    379:                executor=executor,
+    379:                executor=executor,
+    380:            )
+    380:            )
+    381:        )
+    381:        )
+    382:    finally:
+    382:    finally:
+    383:        shutdown(loop)
+    383:        shutdown(loop)
+    384:        executor.shutdown()
+    384:        executor.shutdown()
+
+EXIT_CODE=0
+
+The bug is that `ProcessPoolExecutor` is instantiated at line 368 without handling the `OSError`. When `ProcessPoolExecutor` constructor raises `OSError`, the code should fall back to a `ThreadPoolExecutor`. Let me check the original code more carefully:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n 'ThreadPoolExecutor\|OSError\|except' black.py | head -30"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+    362:    """Reformat multiple files using a ProcessPoolExecutor."""
+    362:    """Reformat multiple files using a ProcessPoolExecutor."""
+    404:    """Run formatting of `sources` in parallel using the provided `executor`.
+    404:    """Run formatting of `sources` in parallel using the provided `executor`.
+    484:    except NotImplementedError:
+    484:    except NotImplementedError:
+
+EXIT_EXIT_CODE=0
+
+The `reformat_many` function doesn't handle `OSError` from `ProcessPoolExecutor`. It should catch the `OSError` and fall back to a `ThreadPoolExecutor`. Let me look at the exact code around line 368:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '355,390p' black.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+def reformat_many(
+    sources: Set[Path], fast: bool, write_back: WriteBack, mode: Mode, report: "Report"
+) -> None:
+    """Reformat multiple files using a ProcessPoolExecutor."""
+    loop = asyncio.get_event_loop()
+    worker_count = os.cpu_count()
+    if sys.platform == "win32":
+        # Work around https://bugs.python.org/issue26903
+        worker_count = min(worker_count, 61)
+    executor = ProcessPoolExecutor(max_workers=worker_count)
+    try:
+        loop.run_until_complete(
+            schedule_formatting(
+                sources=sources,
+                fast=fast,
+                write_back=write_back,
+                mode=mode,
+                report=report,
+                loop=loop,
+                executor=executor,
+            )
+        )
+    finally:
+        shutdown(loop)
+        executor.shutdown()
+
+Tool result truncated. Only showing first 500 chars.
+
+The bug is in `reformat_many`: when `ProcessPoolExecutor(max_workers=worker_count)` raises `OSError` (because we're in a mono-process environment like Jython), there's no fallback. The fix should catch `OSError` when creating the `ProcessPoolExecutor` and fall back to a `ThreadPoolExecutor`.
+
+Looking at the test: `mock_executor.side_effect = OSError()` - the mock is set as the replacement for `ProcessPoolExecutor`, and when called it raises `OSError`. So `executor = ProcessPoolExecutor(max_workers=worker_count)` raises `OSError`.
+
+The fix should wrap the `ProcessPoolExecutor` instantiation in a try/except and fall back to `ThreadPoolExecutor`:
+{"action": "tool", "tool": "submit_patch", "arguments": {"patch_text": "diff --git a/black.py b/black.py\n--- a/black.py\n+++ b/black.py\n@@ -365,7 +365,11 @@ def reformat_many(\n     if sys.platform == \"win32\":\n         # Work around https://bugs.python.org/issue26903\n         worker_count = min(worker_count, 61)\n-    executor = ProcessPoolExecutor(max_workers=worker_count)\n+    try:\n+        executor = ProcessPoolExecutor(max_workers=worker_count)\n+    except OSError:\n+        # We are in a mono-process only environment, e.g. Jython.\n+        executor = None\n     try:\n         loop.run_until_complete(\n             schedule_formatting(\n@@ -378,4 +382,6 @@ def reformat_many(\n         )\n     finally:\n         shutdown(loop)\n-        executor.shutdown()\n+        if executor is not None:\n+            executor.shutdown()\n"}}
+
+Tool result:
+Patch applied successfully.
+
+Now let me verify the patch looks correct:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '355,395p' black.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+def reformat_many(
+    sources: Set[Path], fast: bool, write_back: WriteBack, mode: Mode, report: "Report"
+) -> None:
+    """Reformat multiple files using a ProcessPoolExecutor."""
+    loop = asyncio.get_event_loop()
+    worker_count = os.cpu_count()
+    if sys.platform == "win32":
+        # Work around https://bugs.python.org/issue26903
+        worker_count = min(worker_count, 61)
+    try:
+        executor = ProcessPoolExecutor(max_workers=worker_count)
+    except OSError:
+        # We are in a mono-process only environment, e.g. Jython.
+        executor = None
+    try:
+        loop.run_until_complete(
+            schedule_formatting(
+                sources=sources,
+                fast=fast,
+                write_back=write_back,
+                mode=mode,
+                report=report,
+                loop=loop,
+                executor=executor,
+            )
+        )
+    finally:
+        shutdown(loop)
+        if executor is not None:
+            executor.shutdown()
+
+The patch is applied. Now when `ProcessPoolExecutor` raises `OSError`, `executor` is set to `None`. When `executor=None` is passed to `schedule_formatting`, which calls `loop.run_in_executor(executor, ...)` - passing `None` as the executor to `loop.run_in_executor` is valid and will use the default executor (which is a `ThreadPoolExecutor`).
+
+Let me verify this is correct by checking asyncio docs behavior - when `None` is passed to `loop.run_in_executor`, it uses the default executor. This is the correct fix for the mono-process environment fallback.
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "cd /root && python -m unittest -q tests.test_black.BlackTestCase.test_works_in_mono_process_only_environment 2>&1 | tail -5"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.012s
+
+OK
+
+The test passes now. The fix correctly handles the case where `ProcessPoolExecutor` raises `OSError` (mono-process environment like Jython) by setting `executor=None`, which causes `asyncio.loop.run_in_executor` to use its default `ThreadPoolExecutor` instead.

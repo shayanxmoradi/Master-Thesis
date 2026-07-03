@@ -1,0 +1,8 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -450,6 +450,8 @@ class IOLoop(object):
+         self._closing = True
++        self._callbacks = []
++        self._timeouts = []
+         self.remove_timeout(self._timeout)

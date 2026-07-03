@@ -1,0 +1,54 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+2593:def match_str(filter_str, dct):
+2594-    """ Filter a dictionary with a simple string syntax. Returns True (=passes filter) or false """
+2595-
+2596-    return all(
+2597-        _match_one(filter_part, dct) for filter_part in filter_str.split('&'))
+2598-
+2599-
+2600-def match_filter_func(filter_str):
+2601-    def _match_func(info_dict):
+2602-        if match_str(filter_str, info_dict):
+2603-            return None
+2604-        else:
+2605-            video_title = info_dict.get('title', info_dict.get('id', 'video'))
+2606-            return '%s does not pass filter %s, skipping ..' % (video_title, filter_str)
+2607-    return _match_func
+2608-
+2609-
+2610-def parse_dfxp_time_expr(time_expr):
+2611-    if not time_expr:
+2612-        return
+2613-
+2614-    mobj = re.match(r'^(?P<time_offset>\d+(?:\.\d+)?)s?$', time_expr)
+2615-    if mobj:
+2616-        return float(mobj.group('time_offset'))
+2617-
+2618-    mobj = re.match(r'^(\d+):(\d\d):(\d\d(?:(?:\.|:)\d+)?)$', time_expr)
+2619-    if mobj:
+2620-        return 3600 * int(mobj.group(1)) + 60 * int(mobj.group(2)) + float(mobj.group(3).replace(':', '.'))
+2621-
+2622-
+2623-def srt_subtitles_timecode(seconds):
+2624-    return '%02d:%02d:%02d,%03d' % (seconds / 3600, (seconds % 3600) / 60, seconds % 60, (seconds % 1) * 1000)
+2625-
+2626-
+2627-def dfxp2srt(dfxp_data):
+2628-    '''
+2629-    @param dfxp_data A bytes-like object containing DFXP data
+2630-    @returns A unicode object containing converted SRT data
+2631-    '''
+2632-    LEGACY_NAMESPACES = (
+2633-        (b'http://www.w3.org/ns/ttml', [
+2634-            b'http://www.w3.org/2004/11/ttaf1',
+2635-            b'http://www.w3.org/2006/04/ttaf1',
+2636-            b'http://www.w3.org/2006/10/ttaf1',
+2637-        ]),
+2638-        (b'http://www.w3.org/ns/ttml#styling', [
+2639-            b'http://www.w3.org/ns/ttml#style',
+2640-        ]),
+2641-    )
+2642-
+2643-    SUPPORTED_STYLING = [
+
+EXIT_CODE=0

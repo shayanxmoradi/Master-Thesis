@@ -1,0 +1,14 @@
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+index 82e964f..6e9d79a 100644
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -126,7 +126,7 @@ DATE_FORMATS_MONTH_FIRST.extend([
+     '%m/%d/%Y %H:%M:%S',
+ ])
+ 
+-PACKED_CODES_RE = r"}\('(.+)',(\d+),(\d+),'([^']+)'\.split\('\|'\)"
++PACKED_CODES_RE = r"}\('(.+?)',(\d+),(\d+),'([\s\S]+?)'\.split\('\|'\)"
+ 
+ 
+ def preferredencoding():
+     """Get preferred encoding.

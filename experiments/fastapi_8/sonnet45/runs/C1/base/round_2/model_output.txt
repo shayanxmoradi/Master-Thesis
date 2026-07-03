@@ -1,0 +1,28 @@
+Looking at the buggy code, I need to identify the bug. Let me analyze the `serialize_response` function and related code.
+
+The issue is in the `serialize_response` function - when `skip_defaults` is True and the response is a `BaseModel`, it converts it to a dict first, but then passes `skip_defaults` to `jsonable_encoder`. However, the real bug appears to be in the `exclude` parameter default value using a mutable default argument (`set()`), which is a common Python bug.
+
+But more importantly, looking at the `serialize_response` function more carefully:
+
+```python
+if skip_defaults and isinstance(response, BaseModel):
+    response = response.dict(skip_defaults=skip_defaults)
+```
+
+This converts `response` to a dict, but then `field.validate(response, {}, loc=("response",))` is called on the dict. The value returned from `field.validate` would be a model instance, and then `jsonable_encoder` is called with `skip_defaults=skip_defaults`. This seems like it could double-apply the skip_defaults logic.
+
+The actual bug is that when `response` is a `BaseModel` and `skip_defaults=True`, the response is converted to a dict (with defaults skipped), but then it's validated again through the field which may restore defaults. The correct approach would be to apply `skip_defaults` only at the `jsonable_encoder` stage.
+
+Looking more carefully, the bug is that `response.dict(skip_defaults=skip_defaults)` is called before field validation, which is incorrect - it should validate the original model first, then encode with skip_defaults.
+
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -37,8 +37,6 @@ def serialize_response(
+     if field:
+         errors = []
+-        if skip_defaults and isinstance(response, BaseModel):
+-            response = response.dict(skip_defaults=skip_defaults)
+         value, errors_ = field.validate(response, {}, loc=("response",))
+         if isinstance(errors_, ErrorWrapper):
+             errors.append(errors_)

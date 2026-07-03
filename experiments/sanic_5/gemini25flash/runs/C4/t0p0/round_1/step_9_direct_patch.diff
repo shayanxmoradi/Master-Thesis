@@ -1,0 +1,22 @@
+--- a/sanic/log.py
++++ b/sanic/log.py
+@@ -1,6 +1,6 @@
+ import logging
+ import sys
+-
++import copy
+ 
+ 
+ LOGGING_CONFIG_DEFAULTS = dict(
+@@ -52,6 +52,11 @@
+     },
+ )
+ 
++# Store the original default configuration in a private variable.
++_LOGGING_CONFIG_DEFAULTS_BASE = LOGGING_CONFIG_DEFAULTS
++
++# Replace the global dict with a function that returns a deep copy of the base.
++LOGGING_CONFIG_DEFAULTS = lambda: copy.deepcopy(_LOGGING_CONFIG_DEFAULTS_BASE)
+ 
+ logger = logging.getLogger("sanic.root")
+ error_logger = logging.getLogger("sanic.error")

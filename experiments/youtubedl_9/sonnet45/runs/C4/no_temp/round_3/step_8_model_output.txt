@@ -1,0 +1,342 @@
+Let me look at more of the format selector code to understand the bug:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '950,1100p' youtube_dl/YoutubeDL.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+                    elif string == '[':
+                        if not current_selector:
+                            current_selector = FormatSelector(SINGLE, 'best', [])
+                        format_filter = _parse_filter(tokens)
+                        current_selector.filters.append(format_filter)
+                    elif string == '(':
+                        if current_selector:
+                            raise syntax_error('Unexpected "("', start)
+                        group = _parse_format_selection(tokens, [')', ','])
+                        current_selector = FormatSelector(GROUP, group, [])
+                    elif string == '+':
+                        video_selector = current_selector
+                        audio_selector = _parse_format_selection(tokens, [','])
+                        current_selector = FormatSelector(MERGE, (video_selector, audio_selector), [])
+                    else:
+                        raise syntax_error('Operator not recognized: "%s"' % string, start)
+                elif type == tokenize.ENDMARKER:
+                    break
+            if current_selector:
+                selectors.append(current_selector)
+            return selectors
+
+        def _build_format_filter(filter_spec):
+            " Returns a function to filter the formats according to the filter_spec "
+            OPERATORS = {
+                '<': operator.lt,
+                '<=': operator.le,
+                '>': operator.gt,
+                '>=': operator.ge,
+                '=': operator.eq,
+                '!=': operator.ne,
+            }
+            operator_rex = re.compile(r'''(?x)\s*
+                (?P<key>width|height|tbr|abr|vbr|asr|filesize|fps)
+                \s*(?P<op>%s)(?P<none_inclusive>\s*\?)?\s*
+                (?P<value>[0-9]+(?:[.][0-9]*)?)$
+                ''' % '|'.join(map(re.escape, OPERATORS.keys())))
+            m = operator_rex.search(filter_spec)
+            if m:
+                try:
+                    comparison_value = int(m.group('value'))
+                except ValueError:
+                    comparison_value = float(m.group('value'))
+                op = OPERATORS[m.group('op')]
+            else:
+                STR_OPERATORS = {
+                    '=': operator.eq,
+                    '!=': operator.ne,
+                    '^=': lambda attr, value: attr.startswith(value),
+                    '$=': lambda attr, value: attr.endswith(value),
+                    '*=': lambda attr, value: value in attr,
+                }
+                operator_rex = re.compile(r'''(?x)\s*
+                    (?P<key>[a-z_]+)
+                    \s*(?P<op>%s)(?P<none_inclusive>\s*\?)?\s*
+                    (?P<value>[a-zA-Z0-9._-]+)\s*$
+                    ''' % '|'.join(map(re.escape, STR_OPERATORS.keys())))
+                m = operator_rex.search(filter_spec)
+                if m:
+                    comparison_value = m.group('value')
+                    op = STR_OPERATORS[m.group('op')]
+
+            if not m:
+                raise ValueError('Invalid filter specification %r' % filter_spec)
+
+            def _filter(f):
+                actual_value = f.get(m.group('key'))
+                if actual_value is None:
+                    return m.group('none_inclusive')
+                return op(actual_value, comparison_value)
+            return _filter
+
+        def _build_selector_function(selector):
+            if isinstance(selector, list):
+                fs = [_build_selector_function(s) for s in selector]
+
+                def selector_function(formats):
+                    for f in fs:
+                        for format in f(formats):
+                            yield format
+                return selector_function
+            elif selector.type == PICKFIRST:
+                fs = [_build_selector_function(s) for s in selector.selector]
+
+                def selector_function(formats):
+                    for f in fs:
+                        picked_formats = list(f(formats))
+                        if picked_formats:
+                            return picked_formats
+                    return []
+                return selector_function
+            elif selector.type == SINGLE:
+                format_spec = selector.selector
+
+                def selector_function(formats):
+                    formats = list(formats)
+                    if not formats:
+                        return
+                    if format_spec == 'all':
+                        for f in formats:
+                            yield f
+                    elif format_spec == 'best':
+                        yield formats[-1]
+                    elif format_spec == 'worst':
+                        yield formats[0]
+                    elif format_spec == 'bestaudio':
+                        audio_formats = [
+                            f for f in formats
+                            if f.get('vcodec') == 'none']
+                        if audio_formats:
+                            yield audio_formats[-1]
+                    elif format_spec == 'worstaudio':
+                        audio_formats = [
+                            f for f in formats
+                            if f.get('vcodec') == 'none']
+                        if audio_formats:
+                            yield audio_formats[0]
+                    elif format_spec == 'bestvideo':
+                        video_formats = [
+                            f for f in formats
+                            if f.get('acodec') == 'none']
+                        if video_formats:
+                            yield video_formats[-1]
+                    elif format_spec == 'worstvideo':
+                        video_formats = [
+                            f for f in formats
+                            if f.get('acodec') == 'none']
+                        if video_formats:
+                            yield video_formats[0]
+                    else:
+                        extensions = ['mp4', 'flv', 'webm', '3gp', 'm4a', 'mp3', 'ogg', 'aac', 'wav']
+                        if format_spec in extensions:
+                            filter_f = lambda f: f['ext'] == format_spec
+                        else:
+                            filter_f = lambda f: f['format_id'] == format_spec
+                        matches = list(filter(filter_f, formats))
+                        if matches:
+                            yield matches[-1]
+            elif selector.type == MERGE:
+                def _merge(formats_info):
+                    format_1, format_2 = [f['format_id'] for f in formats_info]
+                    # The first format must contain the video and the
+                    # second the audio
+                    if formats_info[0].get('vcodec') == 'none':
+                        self.report_error('The first format must '
+                                          'contain the video, try using '
+                                          '"-f %s+%s"' % (format_2, format_1))
+                        return
+                    output_ext = (
+                        formats_info[0]['ext']
+                        if self.params.get('merge_output_format') is None
+                        else self.params['merge_output_format'])
+                    return {
+                        'requested_formats': formats_info,
+                        'format': '%s+%s' % (formats_info[0].get('format'),
+                                             formats_info[1].get('format')),
+                        'format_id': '%s+%s' % (formats_info[0].get('format_id'),
+                                                formats_info[1].get('format_id')),
+                        'width': formats_info[0].get('width'),
+                        'height': formats_info[0].get('height'),
+                        'resolution': formats_info[0].get('resolution'),
+                        'fps': formats_info[0].get('fps'),
+                        'vcodec': formats_info[0].get('vcodec'),
+                        'vbr': formats_info[0].get('vbr'),
+                        'stretched_ratio': formats_info[0].get('stretched_ratio'),
+                        'acodec': formats_info[1].get('acodec'),
+                        'abr': formats_info[1].get('abr'),
+                        'ext': output_ext,
+                    }
+                video_selector, audio_selector = selector.selector
+
+                def selector_function(formats):
+                    formats = list(formats)
+                    for pair in itertools.product(video_selector(formats), audio_selector(formats)):
+                        yield _merge(pair)
+                return selector_function
+
+            if selector.filters:
+                no_filters_selector = selector_function
+                def selector_function(formats):
+                    return filter(no_filters_selector(formats), _build_format_filter(f))
+                    
+            return selector_function
+
+        def final_selector(formats):
+            return _build_selector_function(parsed_and_generated)
+
+        stream = io.BytesIO(format_spec.encode('utf-8'))
+        try:
+            tokens = list(compat_tokenize_tokenize(stream.readline))
+        except tokenize.TokenError:
+            raise syntax_error('Missing closing/opening brackets or parentheses', (0, 0))
+
+        class TokenIterator(object):
+            def __init__(self, tokens):
+                self.tokens = tokens
+                self.counter = 0
+
+            def __iter__(self):
+                return self
+
+            def __next__(self):
+                if self.counter >= len(self.tokens):
+                    raise StopIteration()
+                value = self.tokens[self.counter]
+                self.counter += 1
+                return value
+
+            next = __next__
+
+            def restore_last_token(self):
+                self.counter -= 1
+
+        parsed_and_generated = _parse_format_selection(TokenIterator(tokens))
+        return _build_selector_function(parsed_and_generated)
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+I can see the bug. In the `_build_selector_function` method, the `GROUP` type case is missing. Also, when applying filters, the `selector_function` for filters is wrong - it's using `filter()` with wrong argument order.
+
+Let me look at the GROUP handling more carefully:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n 'GROUP' youtube_dl/YoutubeDL.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+932:        GROUP = 'GROUP'
+933:        FormatSelector = collections.namedtuple('FormatSelector', ['type', 'selector', 'filters'])
+        
+        ...
+
+        959:                    current_selector = FormatSelector(GROUP, group, [])
+
+EXIT_CODE=0
+
+ 
+
+The GROUP type is parsed but not handled in `_build_selector_function`. Looking at the test, when format is `(bestvideo[ext=mp4],bestvideo[ext=webm])+bestaudio`, it parses a GROUP which should be handled.
+
+Also, I see the filter application at the end of `_build_selector_function` is wrong:
+```python
+def selector_function(formats):
+    return filter(no_filters_selector(formats), _build_format_filter(f))
+```
+This should be:
+```python
+def selector_function(formats):
+    return filter(_build_format_filter(f), no_filters_selector(formats))
+```
+
+Let me look at the exact lines:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n 'selector.type == GROUP\|selector_function.*filter\|no_filters_selector\|_build_format_filter' youtube_dl/YoutubeDL.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+1116:            if selector.filters:
+1117:                no_filters_selector = selector_function
+1118:                def selector_function(formats):
+1119:                    return filter(no_filters_selector(formats), _build_format_filter(f))
+1120:                    
+1121:            return selector_function
+
+EXIT_CODE=0
+
+ 
+
+Now I can see the issues:
+1. GROUP type is not handled in `_build_selector_function`
+2. The filter application has wrong argument order: `filter(no_filters_selector(formats), _build_format_filter(f))` should be `filter(_build_format_filter(f), no_filters_selector(formats))`
+
+Let me check the `final_selector` function and also look at the GROUP handling needs:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '1060,1130p' youtube_dl/YoutubeDL.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+            elif selector.type == MERGE:
+                def _merge(formats_info):
+                    format_1, format_2 = [f['format_id'] for f in formats_info]
+                    # The first format must contain the video and the
+                    # second the audio
+                    if formats_info[0].get('vcodec') == 'none':
+                        self.report_error('The first format must '
+                                          'contain the video, try using '
+                                          '"-f %s+%s"' % (format_2, format_1))
+                        return
+                    output_ext = (
+                        formats_info[0]['ext']
+                        if self.params.get('merge_output_format') is None
+                        else self.params['merge_output_format'])
+                    return {
+                        'requested_formats': formats_info,
+                        'format': '%s+%s' % (formats_info[0].get('format'),
+                                             formats_info[1].get('format')),
+                        'format_id': '%s+%s' % (formats_info[0].get('format_id'),
+                                                formats_info[1].get('format_id')),
+                        'width': formats_info[0].get('width'),
+                        'height': formats_info[0].get('height'),
+                        'resolution': formats_info[0].get('resolution'),
+                        'fps': formats_info[0].get('fps'),
+                        'vcodec': formats_info[0].get('vcodec'),
+                        'vbr': formats_info[0].get('vbr'),
+                        'stretched_ratio': formats_info[0].get('stretched_ratio'),
+                        'acodec': formats_info[1].get('acodec'),
+                        'abr': formats_info[1].get('abr'),
+                        'ext': output_ext,
+                    }
+                video_selector, audio_selector = selector.selector
+
+                def selector_function(formats):
+                    formats = list(formats)
+                    for pair in itertools.product(video_selector(formats), audio_selector(formats)):
+                        yield _merge(pair)
+                return selector_function
+
+            if selector.filters:
+                no_filters_selector = selector_function
+                def selector_function(formats):
+                    return filter(no_filters_selector(formats), _build_format_filter(f))
+                    
+            return selector_function
+
+        def final_selector(formats):
+            return _build_selector_function(parsed_and_generated)
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+Now I understand the two bugs:
+
+1. **Missing GROUP case** in `_build_selector_function` - the GROUP type is parsed but never handled
+2. **Wrong `filter()` argument order** - should be `filter(_build_format_filter(f), no_filters_selector(formats))` not `filter(no_filters_selector(formats), _build_format_filter(f))`
+
+Also, the `final_selector` function is wrong - it calls `_build_selector_function(parsed_and_generated)` instead of just returning the built function result.
+
+Wait, let me re-read. `build_format_selector` returns `_build_selector_function(parsed_and_generated)`. That's not `final_selector` - `final_selector` is defined but never used/returned. That's also a bug.
+
+Actually wait - let me look at the return value:

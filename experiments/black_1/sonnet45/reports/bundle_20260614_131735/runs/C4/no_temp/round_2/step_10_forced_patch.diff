@@ -1,0 +1,24 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -1,5 +1,5 @@
+ import ast
+ import asyncio
+ from abc import ABC, abstractmethod
+ from collections import defaultdict
+-from concurrent.futures import Executor, ProcessPoolExecutor
++from concurrent.futures import Executor, ProcessPoolExecutor, ThreadPoolExecutor
+@@ -615,7 +615,12 @@ def reformat_many(
+     worker_count = os.cpu_count()
+     if sys.platform == "win32":
+         # Work around https://bugs.python.org/issue26903
+         worker_count = min(worker_count, 61)
+-    executor = ProcessPoolExecutor(max_workers=worker_count)
++    try:
++        executor = ProcessPoolExecutor(max_workers=worker_count)
++    except OSError:
++        # we're in a mono-process environment, fall back to single-threaded execution
++        executor = ThreadPoolExecutor(max_workers=worker_count)
+     try:
+         loop.run_until_complete(
+             schedule_formatting(

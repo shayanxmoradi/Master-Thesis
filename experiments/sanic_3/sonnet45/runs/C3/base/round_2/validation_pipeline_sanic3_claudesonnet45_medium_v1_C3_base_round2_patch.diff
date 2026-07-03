@@ -1,0 +1,19 @@
+diff --git a/sanic/app.py b/sanic/app.py
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -609,7 +609,8 @@ class Sanic:
+         netloc = kwargs.pop("_server", None)
+         if external and not netloc:
+             try:
+-                netloc = self.config.SERVER_NAME
++                netloc = self.config.get("SERVER_NAME", "")
+             except AttributeError:
+                 pass
+ 
+@@ -618,6 +619,8 @@ class Sanic:
+                 scheme = "http"
+ 
+         if external:
++            if not netloc:
++                netloc = ""
+             out = urlunparse((scheme, netloc, out, "", "", anchor))

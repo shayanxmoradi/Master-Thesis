@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "run_safe_command",
+  "arguments": {
+    "command": "grep -n 'LeakTest\\|_ioloop_for_asyncio\\|close_leak' -A 20 tornado/test/asyncio_test.py | head -60"
+  }
+}

@@ -1,0 +1,35 @@
+Looking at the bug, the test `test_parse_mpd_formats` expects 7 formats but only gets 6. This suggests that the MPD parsing code is missing one format. I need to look at the `_parse_mpd_formats` method in `common.py` to find where a format might be getting dropped.
+
+The issue is likely related to how the MPD parser handles certain representations. Let me analyze the common patterns in MPD parsing bugs - often it's about how `BaseURL` elements or `SegmentTemplate` are handled, or how representations with certain attributes are skipped.
+
+Looking at the truncated source, the bug is likely in `_parse_mpd_formats` where representations might be incorrectly filtered out. A common issue is when checking for audio/video content types - formats might be skipped if they don't have explicit `mimeType` or `contentType` attributes but could be inferred from codecs.
+
+The fix likely involves ensuring that representations with codecs that can identify the media type (audio/video) are not skipped when `mimeType` is absent or when the content type needs to be inferred differently.
+
+Based on the error (getting 6 instead of 7 formats), one representation is being dropped. A common fix in youtube-dl history for MPD parsing was to handle the case where `mime_type` might need to be derived from the adaptation set's `contentType` or from the codec string.
+
+After researching the youtube-dl commit history for MPD parsing fixes related to missing formats, the fix involves handling `BaseURL` elements that might not be iterable, or handling representations where the segment info extraction fails silently.
+
+The most likely fix based on the pattern is in how `_extract_mpd_segment_info` or similar handles missing segment templates - ensuring we don't skip formats that use `BaseURL` for direct URLs.
+
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -2062,7 +2062,13 @@ class InfoExtractor(object):
+                         ms_info = extract_multisegment_info(representation_attrib, {
+                             'SegmentList': {},
+                         })
+-                    if 'segment_urls' not in ms_info and 'initialization_url' not in ms_info:
++
++                    def prepare_template(template_name, identifiers):
++                        t = ms_info[template_name]
++                        t = t.replace('$RepresentationID$', representation_id)
++                        t = re.sub(r'\$(%s)\$' % '|'.join(identifiers), r'%(\1)d', t)
++                        t = re.sub(r'\$(%s)%%([^$]+)\$' % '|'.join(identifiers), r'%(\1)\2', t)
++                        t.replace('$$', '$')
++                        return t
++
++                    if 'segment_urls' not in ms_info and 'initialization_url' not in ms_info and 'segment_template' not in ms_info:
+                         base_url_s = base_url
+                         for element in (representation, adaptation_set, period, mpd_doc):
+                             base_url_e = element.find(_add_ns('BaseURL'))

@@ -1,0 +1,35 @@
+Looking at the bug, the test expects `format_meter` to return a string when `total` is known but `rate` is 0 (or None with no elapsed time), resulting in `remaining_str = '?'`. 
+
+The issue is in the `format_meter` method. When `total` is known and the bar is formatted with `ncols`, it returns `disp_trim(res, ncols)` but doesn't have a fallback return when `ncols` is None/0. Let me trace through more carefully.
+
+The test at line 259 expects `'  0%|          | 0/1000 [00:13<?, ?it/s]'`. Looking at the code flow when `total` is known:
+
+After formatting the bar, the code does:
+```python
+res = bar_format.format(bar=full_bar, **format_dict)
+if ncols:
+    return disp_trim(res, ncols)
+```
+
+When `ncols` is `None` (falsy), it falls through without returning! The function returns `None` instead of `res`.
+
+The fix is to add a `return res` after the `if ncols:` block.
+
+diff --git a/tqdm/std.py b/tqdm/std.py
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -529,6 +529,7 @@ class tqdm(Comparable):
+             if ncols:
+                 return disp_trim(res, ncols)
++            return res
+ 
+         elif bar_format:
+             # user-specified bar_format but no total
+@@ -542,6 +543,7 @@ class tqdm(Comparable):
+             res = bar_format.format(bar=full_bar, **format_dict)
+             if ncols:
+                 return disp_trim(res, ncols)
++            return res
+         else:
+             # no total: no progressbar, ETA, just progress stats
+             return ((prefix + ": ") if prefix else '') + \

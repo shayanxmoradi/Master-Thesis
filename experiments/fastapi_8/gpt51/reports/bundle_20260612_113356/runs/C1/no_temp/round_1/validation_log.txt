@@ -1,0 +1,373 @@
+CASE_ID=validation_pipeline_fastapi_8_gpt51_notemp_full_c4_10_allx3_v1
+CONDITION=C1
+TEMPERATURE_LABEL=no_temp
+ROUND=1
+MODEL_REQUESTED=gpt-5.1
+VALIDATION_DIR=/home/workspace/validation_pipeline_fastapi_8_gpt51_notemp_full_c4_10_allx3_v1_gpt51_C1_no_temp_r1/project
+PATCH_ORIGINAL=validation_pipeline_fastapi_8_gpt51_notemp_full_c4_10_allx3_v1_C1_no_temp_round1_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "fastapi/routing.py"
+  ],
+  "hunks": 4,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 4,
+    "hunks_reanchored": 4,
+    "warnings": []
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -29,14 +29,17 @@
+     *,
+     field: Field = None,
+     response: Response,
+-    include: Union[SetIntStr, DictIntStrAny] = None,
++    include: Union[SetIntStr, DictIntStrAny] = None,
+     exclude: Union[SetIntStr, DictIntStrAny] = set(),
+     by_alias: bool = True,
+     skip_defaults: bool = False,
+ ) -> Any:
+     if field:
+         errors = []
+-        if skip_defaults and isinstance(response, BaseModel):
++        # When skip_defaults is used we need a plain data structure, not a
++        # Starlette/FastAPI Response object. Only convert to dict when the
++        # response is a Pydantic model instance.
++        if skip_defaults and isinstance(response, BaseModel):
+             response = response.dict(skip_defaults=skip_defaults)
+         value, errors_ = field.validate(response, {}, loc=("response",))
+         if isinstance(errors_, ErrorWrapper):
+@@ -51,7 +54,15 @@
+             by_alias=by_alias,
+             skip_defaults=skip_defaults,
+         )
+-    else:
+-        return jsonable_encoder(response)
++    else:
++        # For arbitrary responses (no response_model), keep Starlette Response
++        # objects as-is instead of trying to json-encode them, so users can
++        # return custom Response subclasses without errors.
++        if isinstance(response, Response):
++            return response
++        return jsonable_encoder(
++            response,
++            include=include,
++            exclude=exclude,
++            by_alias=by_alias,
++            skip_defaults=skip_defaults,
++        )
+ 
+ 
+ def get_app(
+@@ -106,9 +117,18 @@
+             else:
+                 raw_response = await run_in_threadpool(dependant.call, **values)
+             if isinstance(raw_response, Response):
++                # If the endpoint returned a Response directly, just make sure
++                # background tasks and headers from dependencies are included.
+                
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -38,14 +38,17 @@
+     *,
+     field: Field = None,
+     response: Response,
+-    include: Union[SetIntStr, DictIntStrAny] = None,
++    include: Union[SetIntStr, DictIntStrAny] = None,
+     exclude: Union[SetIntStr, DictIntStrAny] = set(),
+     by_alias: bool = True,
+     skip_defaults: bool = False,
+ ) -> Any:
+     if field:
+         errors = []
+-        if skip_defaults and isinstance(response, BaseModel):
++        # When skip_defaults is used we need a plain data structure, not a
++        # Starlette/FastAPI Response object. Only convert to dict when the
++        # response is a Pydantic model instance.
++        if skip_defaults and isinstance(response, BaseModel):
+             response = response.dict(skip_defaults=skip_defaults)
+         value, errors_ = field.validate(response, {}, loc=("response",))
+         if isinstance(errors_, ErrorWrapper):
+@@ -61,8 +61,19 @@
+             by_alias=by_alias,
+             skip_defaults=skip_defaults,
+         )
+-    else:
+-        return jsonable_encoder(response)
++    else:
++        # For arbitrary responses (no response_model), keep Starlette Response
++        # objects as-is instead of trying to json-encode them, so users can
++        # return custom Response subclasses without errors.
++        if isinstance(response, Response):
++            return response
++        return jsonable_encoder(
++            response,
++            include=include,
++            exclude=exclude,
++            by_alias=by_alias,
++            skip_defaults=skip_defaults,
++        )
+
+
+ def get_app(
+@@ -112,9 +112,16 @@
+             else:
+                 raw_response = await run_in_threadpool(dependant.call, **values)
+             if isinstance(raw_response, Response):
++                # If the endpoint returned a Response directly, just make sure
++                # background tasks and headers from dependencies are included.
+                 i
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-5.4.3, py-1.8.1, pluggy-0.13.1
+rootdir: /home/workspace/validation_pipeline_fastapi_8_gpt51_notemp_full_c4_10_allx3_v1_gpt51_C1_no_temp_r1/project
+plugins: cov-2.9.0
+collected 1 item
+
+tests/test_custom_route_class.py F                                       [100%]
+
+=================================== FAILURES ===================================
+______________________________ test_route_classes ______________________________
+
+    def test_route_classes():
+        routes = {}
+        r: APIRoute
+        for r in app.router.routes:
+            routes[r.path] = r
+>       assert routes["/a/"].x_type == "A"
+E       AttributeError: 'APIRoute' object has no attribute 'x_type'
+
+../../validation_case/validation_pipeline_fastapi_8_gpt51_notemp_full_c4_10_allx3_v1/fastapi/tests/test_custom_route_class.py:112: AttributeError
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+  /home/env/lib/python3.8/site-packages/aiofiles/os.py:10: DeprecationWarning: "@coroutine" decorator is deprecated since Python 3.8, use "async def" instead
+    def run(*args, loop=None, executor=None, **kwargs):
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_custom_route_class.py::test_route_classes - AttributeError:...
+======================== 1 failed, 6 warnings in 0.67s =========================
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-5.4.3, py-1.8.1, pluggy-0.13.1
+rootdir: /home/workspace/validation_pipeline_fastapi_8_gpt51_notemp_full_c4_10_allx3_v1_gpt51_C1_no_temp_r1/project
+plugins: cov-2.9.0
+collected 1 item
+
+tests/test_custom_route_class.py F                                       [100%]
+
+=================================== FAILURES ===================================
+______________________________ test_route_classes ______________________________
+
+    def test_route_classes():
+        routes = {}
+        r: APIRoute
+        for r in app.router.routes:
+            routes[r.path] = r
+>       assert routes["/a/"].x_type == "A"
+E       AttributeError: 'APIRoute' object has no attribute 'x_type'
+
+../../validation_case/validation_pipeline_fastapi_8_gpt51_notemp_full_c4_10_allx3_v1/fastapi/tests/test_custom_route_class.py:112: AttributeError
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+  /home/env/lib/python3.8/site-packages/aiofiles/os.py:10: DeprecationWarning: "@coroutine" decorator is deprecated since Python 3.8, use "async def" instead
+    def run(*args, loop=None, executor=None, **kwargs):
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_custom_route_class.py::test_route_classes - AttributeError:...
+======================== 1 failed, 6 warnings in 0.69s =========================
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-5.4.3, py-1.8.1, pluggy-0.13.1
+rootdir: /home/workspace/validation_pipeline_fastapi_8_gpt51_notemp_full_c4_10_allx3_v1_gpt51_C1_no_temp_r1/project
+plugins: cov-2.9.0
+collected 1 item
+
+tests/test_custom_route_class.py F                                       [100%]
+
+=================================== FAILURES ===================================
+______________________________ test_route_classes ______________________________
+
+    def test_route_classes():
+        routes = {}
+        r: APIRoute
+        for r in app.router.routes:
+            routes[r.path] = r
+>       assert routes["/a/"].x_type == "A"
+E       AttributeError: 'APIRoute' object has no attribute 'x_type'
+
+../../validation_case/validation_pipeline_fastapi_8_gpt51_notemp_full_c4_10_allx3_v1/fastapi/tests/test_custom_route_class.py:112: AttributeError
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+  /home/env/lib/python3.8/site-packages/aiofiles/os.py:10: DeprecationWarning: "@coroutine" decorator is deprecated since Python 3.8, use "async def" instead
+    def run(*args, loop=None, executor=None, **kwargs):
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_custom_route_class.py::test_route_classes - AttributeError:...
+======================== 1 failed, 6 warnings in 0.63s =========================
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+
+EXIT_CODE=0
+
+----- AFTER_TESTS -----
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-5.4.3, py-1.8.1, pluggy-0.13.1
+rootdir: /home/workspace/validation_pipeline_fastapi_8_gpt51_notemp_full_c4_10_allx3_v1_gpt51_C1_no_temp_r1/project
+plugins: cov-2.9.0
+collected 0 items / 1 error
+
+==================================== ERRORS ====================================
+______________ ERROR collecting tests/test_custom_route_class.py _______________
+/home/env/lib/python3.8/site-packages/_pytest/python.py:511: in _importtestmodule
+    mod = self.fspath.pyimport(ensuresyspath=importmode)
+/home/env/lib/python3.8/site-packages/py/_path/local.py:701: in pyimport
+    __import__(modname)
+<frozen importlib._bootstrap>:991: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:975: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:671: in _load_unlocked
+    ???
+/home/env/lib/python3.8/site-packages/_pytest/assertion/rewrite.py:152: in exec_module
+    exec(co, module.__dict__)
+../../validation_case/validation_pipeline_fastapi_8_gpt51_notemp_full_c4_10_allx3_v1/fastapi/tests/test_custom_route_class.py:2: in <module>
+    from fastapi import APIRouter, FastAPI
+fastapi/__init__.py:7: in <module>
+    from .applications import FastAPI
+fastapi/applications.py:3: in <module>
+    from fastapi import routing
+E     File "/home/workspace/validation_pipeline_fastapi_8_gpt51_notemp_full_c4_10_allx3_v1_gpt51_C1_no_temp_r1/project/fastapi/routing.py", line 157
+E       )
+E       ^
+E   SyntaxError: unmatched ')'
+=========================== short test summary info ============================
+ERROR tests/test_custom_route_class.py
+=============================== 1 error in 0.15s ===============================
+ERROR: not found: /home/workspace/validation_pipeline_fastapi_8_gpt51_notemp_full_c4_10_allx3_v1_gpt51_C1_no_temp_r1/project/tests/test_custom_route_class.py::test_route_classes
+(no name '/home/workspace/validation_pipeline_fastapi_8_gpt51_notemp_full_c4_10_allx3_v1_gpt51_C1_no_temp_r1/project/tests/test_custom_route_class.py::test_route_classes' in any of [<Module test_custom_route_class.py>])
+
+TEST_EXIT_CODE_0=4
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-5.4.3, py-1.8.1, pluggy-0.13.1
+rootdir: /home/workspace/validation_pipeline_fastapi_8_gpt51_notemp_full_c4_10_allx3_v1_gpt51_C1_no_temp_r1/project
+plugins: cov-2.9.0
+collected 0 items / 1 error
+
+==================================== ERRORS ====================================
+______________ ERROR collecting tests/test_custom_route_class.py _______________
+/home/env/lib/python3.8/site-packages/_pytest/python.py:511: in _importtestmodule
+    mod = self.fspath.pyimport(ensuresyspath=importmode)
+/home/env/lib/python3.8/site-packages/py/_path/local.py:701: in pyimport
+    __import__(modname)
+<frozen importlib._bootstrap>:991: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:975: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:671: in _load_unlocked
+    ???
+/home/env/lib/python3.8/site-packages/_pytest/assertion/rewrite.py:152: in exec_module
+    exec(co, module.__dict__)
+../../validation_case/validation_pipeline_fastapi_8_gpt51_notemp_full_c4_10_allx3_v1/fastapi/tests/test_custom_route_class.py:2: in <module>
+    from fastapi import APIRouter, FastAPI
+fastapi/__init__.py:7: in <module>
+    from .applications import FastAPI
+fastapi/applications.py:3: in <module>
+    from fastapi import routing
+E     File "/home/workspace/validation_pipeline_fastapi_8_gpt51_notemp_full_c4_10_allx3_v1_gpt51_C1_no_temp_r1/project/fastapi/routing.py", line 157
+E       )
+E       ^
+E   SyntaxError: unmatched ')'
+=========================== short test summary info ============================
+ERROR tests/test_custom_route_class.py
+=============================== 1 error in 0.14s ===============================
+ERROR: not found: /home/workspace/validation_pipeline_fastapi_8_gpt51_notemp_full_c4_10_allx3_v1_gpt51_C1_no_temp_r1/project/tests/test_custom_route_class.py::test_route_classes
+(no name '/home/workspace/validation_pipeline_fastapi_8_gpt51_notemp_full_c4_10_allx3_v1_gpt51_C1_no_temp_r1/project/tests/test_custom_route_class.py::test_route_classes' in any of [<Module test_custom_route_class.py>])
+
+TEST_EXIT_CODE_1=4
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-5.4.3, py-1.8.1, pluggy-0.13.1
+rootdir: /home/workspace/validation_pipeline_fastapi_8_gpt51_notemp_full_c4_10_allx3_v1_gpt51_C1_no_temp_r1/project
+plugins: cov-2.9.0
+collected 0 items / 1 error
+
+==================================== ERRORS ====================================
+______________ ERROR collecting tests/test_custom_route_class.py _______________
+/home/env/lib/python3.8/site-packages/_pytest/python.py:511: in _importtestmodule
+    mod = self.fspath.pyimport(ensuresyspath=importmode)
+/home/env/lib/python3.8/site-packages/py/_path/local.py:701: in pyimport
+    __import__(modname)
+<frozen importlib._bootstrap>:991: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:975: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:671: in _load_unlocked
+    ???
+/home/env/lib/python3.8/site-packages/_pytest/assertion/rewrite.py:152: in exec_module
+    exec(co, module.__dict__)
+../../validation_case/validation_pipeline_fastapi_8_gpt51_notemp_full_c4_10_allx3_v1/fastapi/tests/test_custom_route_class.py:2: in <module>
+    from fastapi import APIRouter, FastAPI
+fastapi/__init__.py:7: in <module>
+    from .applications import FastAPI
+fastapi/applications.py:3: in <module>
+    from fastapi import routing
+E     File "/home/workspace/validation_pipeline_fastapi_8_gpt51_notemp_full_c4_10_allx3_v1_gpt51_C1_no_temp_r1/project/fastapi/routing.py", line 157
+E       )
+E       ^
+E   SyntaxError: unmatched ')'
+=========================== short test summary info ============================
+ERROR tests/test_custom_route_class.py
+=============================== 1 error in 0.15s ===============================
+ERROR: not found: /home/workspace/validation_pipeline_fastapi_8_gpt51_notemp_full_c4_10_allx3_v1_gpt51_C1_no_temp_r1/project/tests/test_custom_route_class.py::test_route_classes
+(no name '/home/workspace/validation_pipeline_fastapi_8_gpt51_notemp_full_c4_10_allx3_v1_gpt51_C1_no_temp_r1/project/tests/test_custom_route_class.py::test_route_classes' in any of [<Module test_custom_route_class.py>])
+
+TEST_EXIT_CODE_2=4
+
+EXIT_CODE=0
+
+APPLY_MODE=default
+APPLY_EXIT_CODE=0
+VALIDATION_STATUS=failed
+FAILURE_TYPE=failed_tests
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

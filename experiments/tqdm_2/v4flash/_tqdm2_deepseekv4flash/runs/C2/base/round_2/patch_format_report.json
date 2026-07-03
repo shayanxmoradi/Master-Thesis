@@ -1,0 +1,17 @@
+{
+  "changed": false,
+  "errors": [
+    "empty_hunk"
+  ],
+  "warnings": [],
+  "files": [
+    "tqdm/std.py"
+  ],
+  "hunks": 1,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 1,
+    "hunks_reanchored": 0,
+    "warnings": []
+  }
+}

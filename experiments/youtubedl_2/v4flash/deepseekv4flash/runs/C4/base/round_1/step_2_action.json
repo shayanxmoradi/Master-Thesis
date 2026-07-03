@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "read_evidence_file",
+  "arguments": {
+    "path": "test_failure_evidence.txt"
+  }
+}

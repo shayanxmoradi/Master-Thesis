@@ -1,0 +1,71 @@
+Looking at the test, it mocks `black.ProcessPoolExecutor` with `side_effect = OSError()`, meaning when `ProcessPoolExecutor(max_workers=worker_count)` is called, it raises an `OSError`. The test expects that black falls back to single-process mode when this happens.
+
+Let me look at the `reformat_many` function more carefully from the source evidence:
+
+```python
+def reformat_many(
+    sources: Set[Path], fast: bool, write_back: WriteBack, mode: Mode, report: "Report"
+) -> None:
+    """Reformat multiple files using a ProcessPoolExecutor."""
+    loop = asyncio.get_event_loop()
+    worker_count = os.cpu_count()
+    if sys.platform == "win32":
+        # Work around https://bugs.python.org/issue26903
+        worker_count = min(worker_count, 61)
+    executor = ProcessPoolExecutor(max_workers=worker_count)
+    try:
+        loop.run_until_complete(
+            schedule_formatting(
+                sources=sources,
+                fast=fast,
+                write_back=write_back,
+                mode=mode,
+                report=report,
+                loop=loop,
+                executor=executor,
+            )
+        )
+    finally:
+        shutdown(loop)
+        executor.shutdown()
+```
+
+The bug is that when `ProcessPoolExecutor(max_workers=worker_count)` raises `OSError`, there's no fallback. The fix should catch the `OSError` and fall back to a `ThreadPoolExecutor` (or just a basic executor).
+
+```diff
+--- a/black.py
++++ b/black.py
+@@ -612,7 +612,12 @@ def reformat_many(
+     loop = asyncio.get_event_loop()
+     worker_count = os.cpu_count()
+     if sys.platform == "win32":
+         # Work around https://bugs.python.org/issue26903
+         worker_count = min(worker_count, 61)
+-    executor = ProcessPoolExecutor(max_workers=worker_count)
++    try:
++        executor = ProcessPoolExecutor(max_workers=worker_count)
++    except OSError:
++        # We were likely unable to spawn processes (e.g. on some containerized
++        # environments like repl.it).  Fall back to single-threaded execution.
++        executor = None
+     try:
+         loop.run_until_complete(
+             schedule_formatting(
+```
+
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -619,7 +619,11 @@ def reformat_many(
+     if sys.platform == "win32":
+         # Work around https://bugs.python.org/issue26903
+         worker_count = min(worker_count, 61)
+-    executor = ProcessPoolExecutor(max_workers=worker_count)
++    try:
++        executor = ProcessPoolExecutor(max_workers=worker_count)
++    except OSError:
++        # We were likely unable to spawn processes (e.g. on some containerized environments).
++        executor = None
+     try:
+         loop.run_until_complete(
+             schedule_formatting(

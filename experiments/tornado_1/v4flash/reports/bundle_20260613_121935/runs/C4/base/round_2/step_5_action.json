@@ -1,0 +1,8 @@
+{
+  "action": "tool",
+  "tool": "search_project",
+  "arguments": {
+    "pattern": "self.stream = ",
+    "path": "tornado/websocket.py"
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "case_id": "validation_pipeline_luigi1_claudesonnet45_simple_v1",
+  "project": "luigi",
+  "bug_id": 1,
+  "model": "claude-sonnet-4-5-20250929",
+  "model_tag": "claudesonnet45",
+  "provider_base_url": "https://api.gapgpt.app/v1",
+  "container_name": "bip38",
+  "target_file": "luigi/server.py",
+  "repository_url": "https://github.com/spotify/luigi",
+  "repository_checkout": "1164eb6b85b8a70f596dbb99452bec513e72c12e",
+  "project_dir": "/home/workspace/validation_case/validation_pipeline_luigi1_claudesonnet45_simple_v1/luigi",
+  "fallback_project_dirs": [],
+  "mcp_url": "http://127.0.0.1:8000/mcp",
+  "conditions": [
+    "C0",
+    "C1",
+    "C2",
+    "C3",
+    "C4"
+  ],
+  "direct_conditions": [
+    "C0",
+    "C1",
+    "C2",
+    "C3"
+  ],
+  "temperatures": [
+    null
+  ],
+  "tool_temperatures": [
+    null
+  ],
+  "max_rounds": 3,
+  "max_tool_steps": 10,
+  "api_max_retries": 4,
+  "api_retry_initial_seconds": 25,
+  "api_retry_multiplier": 2,
+  "api_retry_max_seconds": 120,
+  "test_commands": [
+    "bash bugsinpy_run_test.sh"
+  ],
+  "evidence_limits": {
+    "source_chars": 30000,
+    "test_chars": 7000,
+    "runtime_chars": 6000,
+    "static_chars": 2500,
+    "tool_observation_chars": 3000
+  },
+  "c4_force_patch_on_last_step": true,
+  "test_files": [
+    "luigi/server.py"
+  ],
+  "quality_checks": {
+    "pylint": true,
+    "cyclomatic_complexity": true,
+    "maintainability_index": true,
+    "lizard": true,
+    "code_smell_scan": true
+  },
+  "code_smell_rules": {
+    "long_function_lines": 80,
+    "many_arguments": 6,
+    "many_returns": 6,
+    "many_branches": 12,
+    "broad_except": true,
+    "bare_except": true,
+    "todo_fixme": true,
+    "print_statements": true
+  },
+  "guards": {
+    "before_tests_must_fail": true,
+    "process_probe_patch_must_apply": true,
+    "reject_no_effect_patch": true
+  },
+  "target_files": [
+    "luigi/server.py"
+  ],
+  "fixed_commit_id": "aec5dc2ed8db53fc282a0bd24aabe59031b6d1ba",
+  "official_patch_url": "https://raw.githubusercontent.com/soarsmu/BugsInPy/master/projects/luigi/bugs/1/bug_patch.txt",
+  "c4_stop_when_patch_passes": false,
+  "official_patch_local": "",
+  "c4_direct_evidence_in_prompt": true,
+  "c4_accept_raw_patch_at_any_step": true,
+  "c4_repository_file_path_guard": true,
+  "experiment_note": "luigi bug 1 simple metrics handler regression with claude-sonnet-4-5-20250929. C0-C3 run three repetitions per condition. C4 runs three independent repetitions, each with at most 10 model/tool steps. Provider-default sampling is used for all calls.",
+  "c4_model_calls_max_per_temperature": 30,
+  "c4_model_calls_max_total": 30,
+  "planned_repair_calls_max_total": 42,
+  "patch_parser_version": "json_first_index_safe_malformed_hunk_reanchor",
+  "api_pause_after_success_seconds": 20,
+  "planned_test_model_calls": 1,
+  "package_version": "validation_pipeline_luigi1_claudesonnet45_simple_v1",
+  "test_repetitions": 3,
+  "experiment_repetitions": 3,
+  "direct_repetitions": 3,
+  "c4_repetitions": 3,
+  "c4_model_calls_max_per_repetition": 10,
+  "c4_temperature_policy": "C4 uses provider-default sampling and three independent repetitions.",
+  "c4_loop_policy": "C4 has three independent repetitions. Each repetition has at most 10 model/tool steps.",
+  "uncertainty_policy": "C0-C4 are repeated three times. Each patch validation repeats the selected test three times.",
+  "checkout_method": "bugsinpy_checkout_then_explicit_commit_checkout",
+  "temperature_policy": "Provider-default sampling is used for all calls. Uncertainty is handled through three independent repetitions.",
+  "planned_condition_model_calls_max_total": 42,
+  "api_call_mode": "chat_completions_messages",
+  "temperature_values": [
+    null
+  ],
+  "direct_temperatures": [
+    null
+  ],
+  "c4_temperatures": [
+    null
+  ],
+  "case_name": "validation_pipeline_luigi1_claudesonnet45_simple_v1",
+  "selected_test_description": "MetricsHandler metrics collector configuration regression",
+  "buggy_commit_id": "1164eb6b85b8a70f596dbb99452bec513e72c12e",
+  "official_fixed_commit_id": "aec5dc2ed8db53fc282a0bd24aabe59031b6d1ba",
+  "cache_policy": "validation uses a fresh HOME and XDG_CACHE_HOME for each selected-test call"
+}

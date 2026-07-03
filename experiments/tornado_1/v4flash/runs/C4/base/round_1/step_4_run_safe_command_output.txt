@@ -1,0 +1,6 @@
+228:        self.stream = None  # type: Optional[IOStream]
+283:    stream = None
+636:        self.stream = None  # type: Optional[IOStream]
+819:    stream = None  # type: IOStream
+
+EXIT_CODE=0

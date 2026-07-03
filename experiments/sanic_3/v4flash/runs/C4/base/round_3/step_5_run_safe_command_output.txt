@@ -1,0 +1,34 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+                    msg = (
+                        'Value "{}" for parameter `{}` does not '
+                        "match pattern for type `{}`: {}".format(
+                            supplied_param, name, _type.__name__, pattern
+                        )
+                    )
+                else:
+                    msg = (
+                        'Value "{}" for parameter `{}` '
+                        "does not satisfy pattern {}".format(
+                            supplied_param, name, pattern
+                        )
+                    )
+                raise URLBuildError(msg)
+
+            # replace the parameter in the URL with the supplied value
+            replacement_regex = "(<{}.*?>)".format(name)
+
+            out = re.sub(replacement_regex, supplied_param, out)
+
+        # parse the remainder of the keyword arguments into a querystring
+        query_string = urlencode(kwargs, doseq=True) if kwargs else ""
+        # scheme://netloc/path;parameters?query#fragment
+        out = urlunparse((scheme, netloc, out, "", query_string, anchor))
+
+        return out
+
+    # -------------------------------------------------------------------- #
+    # Request Handling
+    # -------------------------------------------------------------------- #
+
+
+EXIT_CODE=0

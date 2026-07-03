@@ -1,0 +1,12 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+863:        netloc = kwargs.pop("_server", None)
+864:        if netloc is None and external:
+865:            netloc = self.config.get("SERVER_NAME", "")
+869:                if ":" in netloc[:8]:
+870:                    scheme = netloc[:8].split(":", 1)[0]
+874:            if "://" in netloc[:8]:
+875:                netloc = netloc.split("://", 1)[-1]
+922:        # scheme://netloc/path;parameters?query#fragment
+923:        out = urlunparse((scheme, netloc, out, "", query_string, anchor))
+
+EXIT_CODE=0

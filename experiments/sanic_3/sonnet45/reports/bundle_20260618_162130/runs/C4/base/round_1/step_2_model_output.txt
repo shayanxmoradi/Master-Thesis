@@ -1,0 +1,221 @@
+Looking at the error, the test expects `'http://example.com/hello'` but gets `'http:///example.com/hello'`. This suggests that in the `url_for` method, when `netloc` is being set from `_server` or `SERVER_NAME`, there's a bug where `netloc` ends up empty but the URL is still being constructed with `//`.
+
+The source is truncated. Let me search for the relevant part of the `url_for` method.
+
+{"action":"tool","tool":"search_project","arguments":{"pattern":"netloc"}}
+
+Tool result:
+sanic/app.py:567:        netloc = kwargs.pop("_server", Non
+sanic/app.py:568:        if netloc is None and external:
+sanic/app.py:569:            try:
+sanic/app.py:570:                netloc = self.config.SERVER_NAME
+sanic/app.py:573:        if external:
+sanic/app.py:574:            if not scheme:
+sanic/app.py:575:                if "://" in netloc:
+sanic/app.py:576:                    scheme = netloc.rsplit("://")[0]
+sanic/app.py:577:                    netloc = netloc.rsplit("://")[1]
+sanic/app.py:578:                else:
+sanic/app.py:579:                    scheme = "http"
+sanic/app.py:580:            return urlunparse((scheme, netloc, out, "", "", anchor))
+sanic/app.py:581:        return urlunparse(("", "", out, "", "", anchor))
+sanic/app.py:582:        return urlunparse(("", "", out, "", "", anchor))
+
+I can see the bug! There are two `return urlunparse(("", "", out, "", "", anchor))` statements at lines 581 and 582. But more importantly, looking at line 567, the source is truncated with `Non` which should be `None`. Let me look at the full area around line 567-582.
+
+{"action":"tool","tool":"search_project","arguments":{"pattern":"netloc = kwargs.pop"}}
+
+Tool result:
+sanic/app.py:567:        netloc = kwargs.pop("_server", Non
+
+The truncation shows `Non` instead of `None`. This is the bug - `netloc = kwargs.pop("_server", Non` - `None` is truncated to `Non` which would cause a `NameError`. Wait, but the error shows it returns `'http:///example.com/hello'` not a NameError. Let me look at the actual file more carefully.
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'netloc\\|_server\\|_external\\|scheme\\|urlunparse' /tmp/sanic/sanic/app.py 2>/dev/null || grep -n 'netloc\\|_server\\|_external\\|scheme\\|urlunparse' sanic/app.py 2>/dev/null | head -40"}}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+sanic/app.py:557:        # _external need SERVER_NAME in config or pass _server arg
+sanic/app.py:558:        external = kwargs.pop("_external", False)
+sanic/app.py:559:        scheme = kwargs.pop("_scheme", "")
+sanic/app.py:560:        if scheme and not external:
+sanic/app.py:561:            raise ValueError("When specifying _scheme, _external must be True")
+sanic/app.py:562:
+sanic/app.py:563:        netloc = kwargs.pop("_server", None)
+sanic/app.py:564:        if netloc is None and external:
+sanic/app.py:565:            try:
+sanic/app.py:566:                netloc = self.config.SERVER_NAME
+sanic/app.py:567:            except AttributeError:
+sanic/app.py:568:                pass
+sanic/app.py:569:
+sanic/app.py:570:        if external:
+sanic/app.py:571:            if not scheme:
+sanic/app.py:572:                if "://" in netloc:
+sanic/app.py:573:                    scheme = netloc.rsplit("://")[0]
+sanic/app.py:574:                    netloc = netloc.rsplit("://")[1]
+sanic/py:575:                else:
+sanic/app.py:576:                    scheme = "http"
+sanic/app.py:577:            return urlunparse((scheme, netloc, out, "", "", anchor))
+sanic/app.py:578:        return urlunparse(("", "", out, "", "", anchor))
+sanic/app.py:579:        return urlunparse(("", "", out, "", "", anchor))
+
+Now I can see the issue clearly! There are two identical `return` statements at lines 578 and 579. But more importantly, looking at the test failure: `'http:///example.com/hello'` vs `'http://example.com/hello'`.
+
+The issue is at line 572-574: when `netloc` contains `://`, the `rsplit` is called without a limit, so `netloc.rsplit("://")[0]` gets the scheme and `netloc.rsplit("://")[1]` gets the host. But `rsplit("://")` without a maxsplit might work... Actually the problem is `rsplit("://")[0]` returns scheme but `rsplit("://")[1]` should be fine.
+
+Wait - the test gets `http:///example.com/hello` which means `netloc` is empty and `out` starts with `/example.com/hello`. That means `netloc` was `""` and `out` has the full path including the host. 
+
+Actually the issue might be that `netloc` contains `"http://example.com"` and after `rsplit("://")[0]` we get `"http"` and `rsplit("://")[1]` we get `"example.com"` - that seems correct. But if `netloc = "example.com"` (no scheme), scheme becomes `"http"` but netloc stays as `"example.com"`. That also seems correct.
+
+Wait - looking at line 573: `scheme = netloc.rsplit("://")[0]` - this should be `netloc.split("://")[0]`. But what if `netloc` is `None`? The test passes `_server="example.com"` perhaps? Let me check the test.
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cat /tmp/test_sanic3_selected.py"}}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+import pytest
+
+from sanic import Sanic
+from sanic.exceptions import URLBuildError
+
+
+@pytest.fixture
+def app():
+    app = Sanic("app")
+    return app
+
+
+def test_url_for_with_server_name(app):
+    server_name = "example.com"
+    app.config.update({"SERVER_NAME": server_name})
+
+    @app.route("/hello")
+    def hello(request):
+        return "hello"
+
+    assert (
+        app.url_for("hello", _external=True, _scheme="http")
+        == "http://example.com/hello"
+    )
+
+Now I understand the full picture. The test sets `SERVER_NAME = "example.com"`, calls with `_external=True, _scheme="http"`. 
+
+- `external = True`
+- `scheme = "http"` 
+- Since `scheme` is set (truthy), the condition `if not scheme:` is False
+- So it goes directly to `return urlunparse((scheme, netloc, out, "", "", anchor))`
+- `netloc = "example.com"`, `scheme = "http"`, `out = "/hello"`
+
+This should produce `http://example.com/hello`. But it produces `http:///example.com/hello`, which means `netloc` is empty string `""` and `out` is `/example.com/hello`.
+
+Wait! The issue must be that `netloc` is `None` when passed to `urlunparse`. If `netloc` is `None`, `urlunparse` might treat it as empty. But `out` is `/hello`...
+
+Actually, `http:///example.com/hello` - that means scheme=`http`, netloc=`` (empty), path=`/example.com/hello`. So `out = "/example.com/hello"` and `netloc = ""`.
+
+This would happen if `_server` was `None` (not provided) and `SERVER_NAME` was used but something went wrong. OR - the `_scheme` check: `if scheme and not external: raise ValueError` - that passes since both are set. Then `netloc = kwargs.pop("_server", None)` → `None`. Then `netloc is None and external` → True, so `netloc = self.config.SERVER_NAME` = `"example.com"`. Then `if external:` → `if not scheme:` → scheme is `"http"` so this is False. Then `return urlunparse(("http", "example.com", "/hello", "", "", ""))` which should be correct...
+
+Unless the duplicate `return` line causes an issue? No, that can't be.
+
+Let me re-examine the rsplit issue. What if the bug is that `netloc.rsplit("://")[0]` should be `netloc.split("://", 1)[0]`? Let me look at a case where SERVER_NAME = "http://example.com":
+
+- `netloc = "http://example.com"`
+- `scheme = "http"` (from kwargs)
+- `if not scheme:` → False, so no splitting happens
+- return `urlunparse(("http", "http://example.com", "/hello", "", "", ""))` 
+
+That would give `http://http://example.com/hello`. But that's not the test case.
+
+For the actual test: SERVER_NAME = "example.com", _scheme="http":
+- `netloc = "example.com"`, `scheme = "http"`, `external = True`
+- `if external:` → True
+- `if not scheme:` → False (scheme is "http")
+- `return urlunparse(("http", "example.com", "/hello", "", "", ""))` = `"http://example.com/hello"` ✓
+
+This should work! Why is it failing? Let me look at what `out` actually is at this point.
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'out\\|matched_params\\|anchor\\|kwargs' sanic/app.py | head -60"}}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+sanic/app.py:510:        kw: Dict[str, str] = {}
+sanic/app.py:511:        # special static files url_for
+sanic/app.py:512:        if view_name == "static":
+sanic/app.py:513:            kw.update(name=kwargs.pop("name", "static"))
+sanic/app.py:514:        elif view_name.endswith(".static"):  # blueprint.static
+sanic/app.py:515:            kwargs.pop("name", None)
+sanic/app.py:516:            kw.update(name=view_name)
+sanic/app.py:517:
+sanic/app.py:518:        uri, route = self.router.find_route_by_view_name(view_name, **kw)
+sanic/app.py:519:        if not (uri and route):
+sanic/app.py:520:            raise URLBuildError(
+sanic/app.py:521:                "Endpoint with name `{}` was not found".format(view_name)
+sanic/app.py:522:
+sanic/app.py:522:        )
+sanic/app.py:524:        if view_name == "static" or view_name.endswith(".static"):
+sanic/app.py:525:            filename = kwargs.pop("filename", None)
+sanic/app.py:526:            # it's static folder
+sanic/app.py:527:            if "<file_uri:" in uri:
+sanic/app.py:py:528:                folder_ = uri.split("<file_uri:", 1)[0]
+sanic/app.py:529:                if folder_.endswith("/"):
+sanic/app.py:530:                    folder_ = folder_[:-1]
+sanic/app.py:531:
+sanic/app.py:532:                if filename.startswith("/"):
+sanic/app.py:533:                    filename = filename[1:]
+sanic/app.py:534:
+sanic/app.py:535:                uri = "{}/{}".format(folder_, filename)
+sanic/app.py:536:
+sanic/app.py:537:        if uri != "/" and uri.endswith("/"):
+sanic/app.py:538:            uri = uri[:-1]
+sanic/app.py:539:
+sanic/app.py:540:        out = uri
+sanic/app.py:541:
+sanic/app.py:542:        # find all the parameters we will need to build in the URL
+sanic/app.py:543:        matched_params = re.findall(self.router.parameter_pattern, uri)
+sanic/app.py:544:
+sanic/app.py:545:        # _method is only a placeholder now, don't know how to support it
+sanic/app.py:546:        kwargs.pop("_method", None)
+sanic/app.py:547:        anchor = kwargs.pop("_anchor", "")
+sanic/app.py:548:        # _external need SERVER_NAME in config or pass _server arg
+sanic/app.py:548:        external = kwargs.pop("_external", False)
+sanic/app.py:549:        scheme = kwargs.pop("_scheme", "")
+sanic/app.py:550:        if scheme and not external:
+sanic/app.py:551:            raise ValueError("When specifying _scheme, _external must be True")
+sanic/app.py:552:
+sanic/app.py:553:        netloc = kwargs.pop("_server", None)
+sanic/app.py:554:        if netloc is None and external:
+sanic/app.py:555:            try:
+sanic/app.py:556:                netloc = self.config.SERVER_NAME
+sanic/app.py:557:            except AttributeError:
+sanic/app.py:558:                pass
+sanic/app.py:559:
+sanic/app.py:560:        if external:
+sanic/app.py:561:            if not scheme:
+sanic/app.py:562:                if "://" in netloc:
+sanic/app.py:563:                    scheme = netloc.rsplit("://")[0]
+sanic/app.py:564:                    netloc = netloc.rsplit("://")[1]
+sanic/app.py:565:                else:
+sanic/app.py:566:                    scheme = "http"
+sanic/app.py:567:            return urlunparse((scheme, netloc, out, "", "", anchor))
+sanic/app.py:568:        return urlunparse(("", "", out, "", "", anchor))
+sanic/app.py:569:        return urlunparse(("", "", out, "", "", anchor))
+
+Now I can see the issue! There are TWO duplicate lines at 548:
+```
+sanic/app.py:548:        external = kwargs.pop("_external", False)
+sanic/app.py:549:        scheme = kwargs.pop("_scheme", "")
+```
+
+Wait, that's grep output showing duplicates in the line numbers. Let me count more carefully.
+
+Line 547: `anchor = kwargs.pop("_anchor", "")`
+Line 548: appears TWICE - this is odd from grep output (could be a grep artifact). 
+
+Actually the real issue is on line 563-564:
+```python
+scheme = netloc.rsplit("://")[0]
+netloc = netloc.rsplit("://")[1]
+```
+
+This code is only executed when `"://" in netloc` AND `not scheme`. In our test case, `scheme = "http"` (provided), so `not scheme` is False and we skip this block. We should return `urlunparse(("http", "example.com", "/hello", "", "", ""))`.
+
+But the test shows `http:///example.com/hello`. This means `netloc=""` and `out="/example.com/hello"`.
+
+Let me check if maybe `netloc` is `

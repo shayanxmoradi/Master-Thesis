@@ -1,0 +1,16 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/thefuck/shells/fish.py b/thefuck/shells/fish.py
+index 471df2a..d188ffd 100644
+--- a/thefuck/shells/fish.py
++++ b/thefuck/shells/fish.py
+@@ -75,7 +75,7 @@ class Fish(Generic):
+         return os.path.expanduser('~/.config/fish/fish_history')
+ 
+     def _get_history_line(self, command_script):
+-        return u'- cmd: {}\n   when: {}\n'.format(command_script, int(time()))
++        return u'- cmd: {}\n  when: {}\n'.format(command_script, int(time()))
+ 
+     def _script_from_history(self, line):
+         if '- cmd: ' in line:
+
+EXIT_CODE=0

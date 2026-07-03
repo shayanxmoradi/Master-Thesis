@@ -1,0 +1,84 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -375,7 +375,77 @@
+             if task.cancelled():
+                 cancelled.append(task)
+             elif task.exception():
+-                report.failed(src, str(task.exception()))
++                report.failed(src, str(task.exception()))
+             else:
+-                chang
+-...[truncated]
++                changed = Changed.YES if task.result() else Changed.NO
++                if changed is Changed.YES:
++                    sources_to_cache.append(src)
++                report.done(src, changed)
++        pending = tasks.keys()
++
++    if write_back != WriteBack.DIFF and sources_to_cache:
++        write_cache(cache, sources_to_cache, mode)
++
++    if cancelled:
++        raise KeyboardInterrupt
++
++
++def cancel(tasks: Iterable["asyncio.Future[bool]"]) -> None:
++    for task in tasks:
++        task.cancel()
++
++
++def shutdown(loop: asyncio.AbstractEventLoop) -> None:
++    if loop.is_closed():
++        return
++    loop.stop()
++    loop.run_forever()
++    loop.close()
++
++
++def get_cache_info(src: Path) -> CacheInfo:
++    stat = src.stat()
++    return (stat.st_mtime, stat.st_size)
++
++
++def read_cache(mode: Mode) -> Cache:
++    cache_file = CACHE_DIR / f"cache.{mode.get_cache_key()}.pickle"
++    if not cache_file.exists():
++        return {}
++    try:
++        with cache_file.open("rb") as f:
++            return pickle.load(f)
++    except Exception:
++        return {}
++
++
++def write_cache(cache: Cache, sources: Iterable[Path], mode: Mode) -> None:
++    for src in sources:
++        try:
++            cache[src.resolve()] = get_cache_info(src)
++        except OSError:
++            continue
++    CACHE_DIR.mkdir(parents=True, exist_ok=True)
++    cache_file = CACHE_DIR / f"cache.{mode.get_cache_key()}.pickle"
++    try:
++        with cache_file.open("wb") as f:
++            pickle.dump(cache, f, protocol=pickle.HIGHEST_PROTOCOL)
++    except OSError:
++        pass
++
++
++def filter_cached(cache: Cache, sources: Set[Path]) -> Tuple[Set[Path], Set[Path]]:
++    """Return (uncached, cached) subsets of sources based on the cache."""
++    uncached: Set[Path] = set()
++    cached: Set[Path] = set()
++    for src in sources:
++        try:
++            res_src = src.resolve()
++        except OSError:
++            uncached.add(src)
++            continue
++        if res_src in cache and cache[res_src] == get_cache_info(res_src):
++            cached.add(src)
++        else:
++            uncached.add(src)
++    return uncached, cached

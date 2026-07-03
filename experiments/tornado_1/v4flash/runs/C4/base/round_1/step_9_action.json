@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "run_safe_command",
+  "arguments": {
+    "command": "cat tornado/test/websocket_test.py"
+  }
+}

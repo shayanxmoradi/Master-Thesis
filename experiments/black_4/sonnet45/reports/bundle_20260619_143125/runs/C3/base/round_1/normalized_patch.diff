@@ -1,0 +1,13 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -1947,6 +1947,9 @@ class EmptyLineTracker:
+         before, after = self._maybe_empty_lines(current_line)
+         before = (
+             # Black special comment to prevent blank lines insertion.
++            0
++            if self.previous_line is None
++            else before
+             - self.previous_after
+             + before
+         )

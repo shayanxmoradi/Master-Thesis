@@ -1,0 +1,12 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -78,7 +78,7 @@
+ CacheInfo = Tuple[Timestamp, FileSize]
+ Cache = Dict[Path, CacheInfo]
+ out = partial(click.secho, bold=True, err=True)
+-err = partial(click.secho, fg="red", err=True)
++err = partial(click.secho, fg="red", bold=True, err=True)
+ 
+ pygram.initialize(CACHE_DIR)
+ syms = pygram.python_symbols

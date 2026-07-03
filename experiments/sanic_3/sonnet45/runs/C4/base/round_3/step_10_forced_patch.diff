@@ -1,0 +1,8 @@
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -863,6 +863,8 @@ class Sanic:
+         netloc = kwargs.pop("_server", None)
+         if netloc is None and external:
+             netloc = self.config.get("SERVER_NAME", "")
++        if not netloc and route.uri:
++            netloc = route.handler.__self__._host if hasattr(route.handler, '__self__') and hasattr(route.handler.__self__, '_host') else ""

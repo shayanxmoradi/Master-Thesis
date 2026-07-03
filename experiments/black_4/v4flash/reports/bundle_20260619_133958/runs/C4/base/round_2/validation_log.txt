@@ -1,0 +1,181 @@
+CASE_ID=validation_pipeline_black4_deepseekv4flash_simple_v1
+CONDITION=C4
+TEMPERATURE_LABEL=base
+ROUND=2
+MODEL_REQUESTED=deepseek-v4-flash
+VALIDATION_DIR=/home/workspace/validation_pipeline_black4_deepseekv4flash_simple_v1_deepseekv4flash_C4_base_r2/project
+PATCH_ORIGINAL=validation_pipeline_black4_deepseekv4flash_simple_v1_C4_base_round2_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "black.py"
+  ],
+  "hunks": 1,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 1,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "read_or_match_failed:black.py:TypeError",
+      "no_anchor_match:black.py:@@ -1476,44 +1476,47 @@"
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -1476,9 +1476,12 @@
+         before, after = self._maybe_empty_lines(current_line)
+         before -= self.previous_after
+         self.previous_after = after
+         self.previous_line = current_line
+         return before, after
+ 
+     def _maybe_empty_lines(self, current_line: Line) -> Tuple[int, int]:
++        if self.previous_line is None:
++            # Don't insert empty lines before the first line in the file.
++            return 0, 0
+         max_allowed = 1
+         if current_line.depth == 0:
+             max_allowed = 1 if self.is_pyi else 2
+         if current_line.leaves:
+             # Consume the first leaf's extra newlines.
+             first_leaf = current_line.leaves[0]
+             before = first_leaf.prefix.count("\n")
+             before = min(before, max_allowed)
+             first_leaf.prefix = ""
+         else:
+             before = 0
+         depth = current_line.depth
+         while self.previous_defs and self.previous_defs[-1] >= depth:
+             self.previous_defs.pop()
+             if self.is_pyi:
+                 before = 0 if depth else 1
+             else:
+                 before = 1 if depth else 2
+         if current_line.is_decorator or current_line.is_def or current_line.is_class:
+             return self._maybe_empty_lines_for_class_or_def(current_line, before)
+ 
+         if (
+             self.previous_line
+             and self.previous_line.is_import
+             and not current_line.is_import
+             and depth == self.previous_line.depth
+         ):
+             return (before or 1), 0
+ 
+         if (
+             self.previous_line
+             and self.previous_line.is_class
+             and current_line.is_triple_quoted_string
+         ):
+             return before, 1
+ 
+         return before, 0
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -1476,44 +1476,47 @@
+         before, after = self._maybe_empty_lines(current_line)
+         before -= self.previous_after
+         self.previous_after = after
+         self.previous_line = current_line
+         return before, after
+
+     def _maybe_empty_lines(self, current_line: Line) -> Tuple[int, int]:
++        if self.previous_line is None:
++            # Don't insert empty lines before the first line in the file.
++            return 0, 0
+         max_allowed = 1
+         if current_line.depth == 0:
+             max_allowed = 1 if self.is_pyi else 2
+         if current_line.leaves:
+             # Consume the first leaf's extra newlines.
+             first_leaf = current_line.leaves[0]
+             before = first_leaf.prefix.count("\n")
+             before = min(before, max_allowed)
+             first_leaf.prefix = ""
+         else:
+             before = 0
+         depth = current_line.depth
+         while self.previous_defs and self.previous_defs[-1] >= depth:
+             self.previous_defs.pop()
+             if self.is_pyi:
+                 before = 0 if depth else 1
+             else:
+                 before = 1 if depth else 2
+         if current_line.is_decorator or current_line.is_def or current_line.is_class:
+             return self._maybe_empty_lines_for_class_or_def(current_line, before)
+
+         if (
+             self.previous_line
+             and self.previous_line.is_import
+             and not current_line.is_import
+             and depth == self.previous_line.depth
+         ):
+             return (before or 1), 0
+
+         if (
+             self.previous_line
+             and self.previous_line.is_class
+             and current_line.is_triple_quoted_string
+         ):
+             return before, 1
+
+         return before, 0
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_black4_selected.py", line 9, in <module>
+    assert before == 0, "Black inserted empty lines before the first line"
+AssertionError: Black inserted empty lines before the first line
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_black4_selected.py", line 9, in <module>
+    assert before == 0, "Black inserted empty lines before the first line"
+AssertionError: Black inserted empty lines before the first line
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_black4_selected.py", line 9, in <module>
+    assert before == 0, "Black inserted empty lines before the first line"
+AssertionError: Black inserted empty lines before the first line
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+EXIT_CODE=0
+
+----- AFTER_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+TEST_EXIT_CODE_0=0
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+TEST_EXIT_CODE_1=0
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+TEST_EXIT_CODE_2=0
+
+EXIT_CODE=0
+
+APPLY_MODE=default
+APPLY_EXIT_CODE=0
+VALIDATION_STATUS=passed
+FAILURE_TYPE=none
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

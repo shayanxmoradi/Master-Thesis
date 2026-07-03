@@ -1,0 +1,24 @@
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "youtube_dl/utils.py"
+  ],
+  "hunks": 4,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 4,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "read_or_match_failed:youtube_dl/utils.py:TypeError",
+      "no_anchor_match:youtube_dl/utils.py:@@ -1050,7 +1050,18 @@",
+      "read_or_match_failed:youtube_dl/utils.py:TypeError",
+      "no_anchor_match:youtube_dl/utils.py:@@ -1058,6 +1069,12 @@",
+      "read_or_match_failed:youtube_dl/utils.py:TypeError",
+      "no_anchor_match:youtube_dl/utils.py:@@ -1070,6 +1087,10 @@",
+      "read_or_match_failed:youtube_dl/utils.py:TypeError",
+      "no_anchor_match:youtube_dl/utils.py:@@ -1094,7 +1115,12 @@"
+    ]
+  }
+}

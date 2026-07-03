@@ -1,0 +1,34 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+1277:    def test_works_in_mono_process_only_environment(self, mock_executor) -> None:
+1278-        mock_executor.side_effect = OSError()
+1279-        mode = black.FileMode()
+1280-        with cache_dir() as workspace:
+1281-            one = (workspace / "one.py").resolve()
+1282-            with one.open("w") as fobj:
+1283-                fobj.write("print('hello')")
+1284-            two = (workspace / "two.py").resolve()
+1285-            with two.open("w") as fobj:
+1286-                fobj.write("print('hello')")
+1287-            black.write_cache({}, [one], mode)
+1288-            self.invokeBlack([str(workspace)])
+1289-            with one.open("r") as fobj:
+1290-                self.assertEqual(fobj.read(), "print('hello')")
+1291-            with two.open("r") as fobj:
+1292-                self.assertEqual(fobj.read(), 'print("hello")\n')
+1293-            cache = black.read_cache(mode)
+1294-            self.assertIn(one, cache)
+1295-            self.assertIn(two, cache)
+1296-
+1297-    def test_no_cache_when_writeback_diff(self) -> None:
+1298-        mode = black.FileMode()
+1299-        with cache_dir() as workspace:
+1300-            src = (workspace / "test.py").resolve()
+1301-            with src.open("w") as fobj:
+1302-                fobj.write("print('hello')")
+1303-            self.invokeBlack([str(src), "--diff"])
+1304-            cache_file = black.get_cache_file(mode)
+1305-            self.assertFalse(cache_file.exists())
+1306-
+1307-    def test_no_cache_when_stdin(self) -> None:
+
+EXIT_CODE=0

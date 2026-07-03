@@ -1,0 +1,49 @@
+I need to analyze the bug in black.py. Let me look at the truncated source to understand what issue might exist.
+
+Looking at the `reformat_one` function, I can see this logic:
+
+```python
+if write_back != WriteBack.DIFF:
+    cache = read_cache(mode)
+    ...
+if changed is not Changed.CACHED and format_file_in_place(...):
+    changed = Changed.YES
+if (write_back is WriteBack.YES and changed is not Changed.CACHED) or (
+    write_back is WriteBack.CHECK and changed is Changed.NO
+):
+    write_cache(cache, [src], mode)
+```
+
+The bug is that when `write_back` is `WriteBack.CHECK` or `WriteBack.COLOR_DIFF`, the cache should also be written. But more specifically, looking at the condition for writing cache - when `write_back` is `WriteBack.CHECK` and `changed` is `Changed.NO`, it writes the cache. But it should also write cache when `write_back` is `WriteBack.CHECK` and `changed` is `Changed.CACHED` (already cached, no need to rewrite, but that's fine).
+
+Actually, the more likely bug is that `WriteBack.DIFF` check should also include `WriteBack.COLOR_DIFF` when deciding whether to read/write cache. The `COLOR_DIFF` mode was added but the cache logic wasn't updated to treat it the same as `DIFF`.
+
+Let me check: `write_back != WriteBack.DIFF` - this should also exclude `WriteBack.COLOR_DIFF` from cache operations. And the write_cache condition only checks `WriteBack.YES` and `WriteBack.CHECK`, missing `WriteBack.COLOR_DIFF`.
+
+The fix should treat `COLOR_DIFF` the same as `DIFF` in the caching logic.
+
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -447,7 +447,9 @@ def reformat_one(
+         if not src.is_file() and str(src) == "-":
+             if format_stdin_to_stdout(fast=fast, write_back=write_back, mode=mode):
+                 changed = Changed.YES
+         else:
+             cache: Cache = {}
+-            if write_back != WriteBack.DIFF:
++            if write_back not in (WriteBack.DIFF, WriteBack.COLOR_DIFF):
+                 cache = read_cache(mode)
+                 res_src = src.resolve()
+                 if res_src in cache and cache[res_src] == get_cache_info(res_src):
+@@ -458,7 +460,9 @@ def reformat_one(
+             ):
+                 changed = Changed.YES
+             if (write_back is WriteBack.YES and changed is not Changed.CACHED) or (
+-                write_back is WriteBack.CHECK and changed is Changed.NO
++                write_back is WriteBack.CHECK and changed is Changed.NO
++            ) or (
++                write_back is WriteBack.COLOR_DIFF and changed is Changed.NO
+             ):
+                 write_cache(cache, [src], mode)
+         report.done(src, changed)

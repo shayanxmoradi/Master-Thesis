@@ -1,0 +1,19 @@
+diff --git a/tqdm/std.py b/tqdm/std.py
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -523,6 +523,7 @@ class tqdm(Comparable):
+             res = bar_format.format(bar=full_bar, **format_dict)
+             if ncols:
+                 return disp_trim(res, ncols)
++            return res
+ 
+         elif bar_format:
+             # user-specified bar_format but no total
+@@ -535,6 +536,7 @@ class tqdm(Comparable):
+             res = bar_format.format(bar=full_bar, **format_dict)
+             if ncols:
+                 return disp_trim(res, ncols)
++            return res
+         else:
+             # no total: no progressbar, ETA, just progress stats
+             return ((prefix + ": ") if prefix else '') + \

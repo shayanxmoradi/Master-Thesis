@@ -1,0 +1,4 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+1648:    def test_invalid_config_return_code(self) -> None:
+
+EXIT_CODE=0

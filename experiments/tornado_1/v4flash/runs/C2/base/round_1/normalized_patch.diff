@@ -1,0 +1,30 @@
+diff --git a/tornado/websocket.py b/tornado/websocket.py
+--- a/tornado/websocket.py
++++ b/tornado/websocket.py
+@@ -1110,7 +1110,7 @@ class WebSocketProtocol13(WebSocketProtocol):
+         self._write_frame(True, OPCODE_PING, data)
+
+     def write_pong(self, data: bytes) -> None:
+-        self._write_frame(True, OPCODE_PONG, data)
++        self._write_frame(True, OPCODE_PONG, data)
+
+     def close(self, code: int = None, reason: str = None) -> None:
+         if self._close_frame is not None:
+@@ -1178,7 +1178,7 @@ class WebSocketProtocol13(WebSocketProtocol):
+         self._pending_messages = []
+
+     def _on_write_complete(self, future: Future) -> None:
+-        pass
++        pass
+
+     def _abort(self) -> None:
+         if self.ws_connection is None:
+@@ -1200,7 +1200,7 @@ class WebSocketProtocol13(WebSocketProtocol):
+         self._write_frame(True, OPCODE_CLOSE, data)
+
+     def write_ping(self, data: bytes) -> None:
+-        self._write_frame(True, OPCODE_PING, data)
++        self._write_frame(True, OPCODE_PING, data)
+
+     def write_pong(self, data: bytes) -> None:
+         self._write_frame(True, OPCODE_PONG, data)

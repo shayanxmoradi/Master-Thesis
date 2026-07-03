@@ -1,0 +1,17 @@
+```
+diff --git a/thefuck/shells/bash.py b/thefuck/shells/bash.py
+--- a/thefuck/shells/bash.py
++++ b/thefuck/shells/bash.py
+@@ -35,8 +35,8 @@ class Bash(Generic):
+     def how_to_configure(self):
+-        if os.path.join(os.path.expanduser('~'), '.bashrc'):
++        if os.path.isfile(os.path.expanduser('~/.bashrc')):
+             config = '~/.bashrc'
+-        elif os.path.join(os.path.expanduser('~'), '.bash_profile'):
+-            config = '~/.bashrc'
++        elif os.path.isfile(os.path.expanduser('~/.bash_profile')):
++            config = '~/.bash_profile'
+         else:
+             config = 'bash config'
+         return 'eval $(thefuck --alias)', config
+```

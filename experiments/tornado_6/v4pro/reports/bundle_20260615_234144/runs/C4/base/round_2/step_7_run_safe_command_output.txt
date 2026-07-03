@@ -1,0 +1,54 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+    @classmethod
+    def configurable_base(cls):
+        return PollIOLoop
+
+    @classmethod
+    def configurable_default(cls):
+        if hasattr(select, "epoll"):
+            from tornado.platform.epoll import EPollIOLoop
+            return EPollIOLoop
+        if hasattr(select, "kqueue"):
+            # Python 2.6+ on BSD or Mac
+            from tornado.platform.kqueue import KQueueIOLoop
+            return KQueueIOLoop
+        from tornado.platform.select import SelectIOLoop
+        return SelectIOLoop
+
+    def close(self, all_fds=False):
+        self._closing = True
+        self.remove_handler(self._waker.fileno())
+        if all_fds:
+            for fd, handler in list(self._handlers.values()):
+                self.close_fd(fd)
+        self._waker.close()
+        self._impl.close()
+        self._callbacks = None
+        self._timeouts = None
+        if hasattr(self, '_executor'):
+            self._executor.shutdown()
+
+    def add_handler(self, fd, handler, events):
+        fd, obj = self.split_fd(fd)
+        self._handlers[fd] = (obj, stack_context.wrap(handler))
+        self._impl.register(fd, events | self.ERROR)
+
+    def update_handler(self, fd, events):
+        fd, obj = self.split_fd(fd)
+        self._impl.modify(fd, events | self.ERROR)
+
+    def remove_handler(self, fd):
+        fd, obj = self.split_fd(fd)
+        self._handlers.pop(fd, None)
+        self._events.pop(fd, None)
+        try:
+            self._impl.unregister(fd)
+        except Exception:
+            gen_log.debug("Error deleting fd from IOLoop", exc_info=True)
+
+    def set_blocking_signal_threshold(self, seconds, action):
+        if not hasattr(signal, "setitimer"):
+            gen_log.error("set_blocking_signal_threshold requires a signal module "
+                          "with the setitimer method")
+
+EXIT_CODE=0

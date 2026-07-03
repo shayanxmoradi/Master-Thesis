@@ -1,0 +1,39 @@
+Looking at the test failure, the issue is that `dependency_overrides_provider` is not being passed to `APIWebSocketRoute` when adding websocket routes via the router. Let me trace the code:
+
+1. `test_router_ws_depends_with_override` sets `app.dependency_overrides[ws_dependency] = lambda: "Override"`
+2. The websocket route is added via `router.websocket("/router-ws-depends/")`
+3. The `dependency_overrides_provider` needs to be the `app` instance for overrides to work
+
+Looking at `get_websocket_app`, it accepts `dependency_overrides_provider` and passes it to `solve_dependencies`. The `APIWebSocketRoute` also accepts `dependency_overrides_provider`. 
+
+The bug is in the `include_router` method - when including router websocket routes, the `dependency_overrides_provider` from the app is not being passed to the websocket routes. Let me look at the truncated part of the file and find where `add_api_websocket_route` and `include_router` are defined.
+
+The issue: When `APIWebSocketRoute` is created in `add_api_websocket_route`, the `dependency_overrides_provider` is set at creation time. But when included in the app, it should use the app's `dependency_overrides_provider`. 
+
+The fix should be in `get_websocket_app` - when solving dependencies, it should use the `dependency_overrides_provider` that's passed. The real issue is that `APIWebSocketRoute` stores `dependency_overrides_provider` at construction, but the app's overrides aren't being propagated.
+
+Looking more carefully: the `app` built in `get_websocket_app` captures `dependency_overrides_provider` at the time the route is created. When the router is included into the app, the `dependency_overrides_provider` should be updated to the app.
+
+The fix is to make `get_websocket_app` use `dependency_overrides_provider` dynamically, similar to how `get_request_handler` works - but actually both capture it at construction time. The real fix is ensuring that when routes are added to the app via `include_router`, the websocket routes get the app as their `dependency_overrides_provider`.
+
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -381,6 +381,7 @@ class APIRouter(routing.Router):
+         self,
+         path: str,
+         endpoint: Callable,
++        *,
+         name: str = None,
+         dependency_overrides_provider: Any = None,
+     ) -> None:
+@@ -470,6 +470,7 @@ class APIRouter(routing.Router):
+                 current_route = APIWebSocketRoute(
+                     current_prefix + route.path,
+                     route.endpoint,
++                    dependency_overrides_provider=dependency_overrides_provider
++                    or self.dependency_overrides_provider,
+                     name=route.name,
+-                    dependency_overrides_provider=self.dependency_overrides_provider,
+                 )
+                 self.routes.append(current_route)

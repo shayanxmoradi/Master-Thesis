@@ -1,0 +1,13 @@
+diff --git a/sanic/app.py b/sanic/app.py
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -433,7 +433,7 @@
+         external = kwargs.pop("_external", False)
+         scheme = kwargs.pop("_scheme", "")
+         if scheme and not external:
+-            raise ValueError("When specifying _scheme, _external must be True")
+-
+-        netloc = kwargs.pop("_server", Non
++            raise ValueError("When specifying _scheme, _external must be True")
++
++        netloc = kwargs.pop("_server", None)

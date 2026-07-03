@@ -1,0 +1,37 @@
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -19,6 +19,7 @@
+ Simple REST server that takes commands in a JSON payload
+ Interface to the :py:class:`~luigi.scheduler.Scheduler` class.
+ See :doc:`/central_scheduler` for more info.
++
+ """
+ #
+ # Description: Added codes for visualization of how long each task takes
+@@ -339,9 +339,15 @@
+     # prune work DAG every 60 seconds
+     pruner = tornado.ioloop.PeriodicCallback(scheduler.prune, 60000)
+     pruner.start()
++
++    ioloop = tornado.ioloop.IOLoop.instance()
+
+     def shutdown_handler(signum, frame):
+-        exit_handler()
++        # Ensure that the IOLoop is stopped from within its own thread.
++        if ioloop is not None:
++            ioloop.add_callback_from_signal(stop)
++        # Persist scheduler state on shutdown.
++        exit_handler()
+         sys.exit(0)
+
+     @atexit.register
+@@ -359,7 +359,7 @@
+
+     logger.info("Scheduler starting up")
+
+-    tornado.ioloop.IOLoop.instance().start()
++    ioloop.start()
+
+
+ def stop():

@@ -1,0 +1,49 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -320,29 +320,31 @@ def format_stdin_to_stdout(
+     fast: bool, *, write_back: WriteBack = WriteBack.NO, mode: FileMode
+ ) -> bool:
+     """Format file on stdin. Return True if changed.
+
+     If `write_back` is YES, write reformatted code back to stdout. If it is DIFF,
+     write a diff to stdout. The `mode` argument is passed to
+     :func:`format_file_contents`.
+     """
+     then = datetime.utcnow()
+     src, encoding, newline = decode_bytes(sys.stdin.buffer.read())
+     dst = src
+     try:
+         dst = format_file_contents(src, fast=fast, mode=mode)
+-        return True
+-
++        if write_back == WriteBack.YES:
++            f = io.TextIOWrapper(
++                sys.stdout.buffer, encoding=encoding, newline=newline, write_through=True
++            )
++            f.write(dst)
++            f.detach()
++        elif write_back == WriteBack.DIFF:
++            now = datetime.utcnow()
++            src_name = f"STDIN\t{then} +0000"
++            dst_name = f"STDOUT\t{now} +0000"
++            f = io.TextIOWrapper(
++                sys.stdout.buffer, encoding=encoding, newline=newline, write_through=True
++            )
++            f.write(diff(src, dst, src_name, dst_name))
++            f.detach()
++        return True
+     except NothingChanged:
+         return False
+-    finally:
+-        f = io.TextIOWrapper(
+-            sys.stdout.buffer, encoding=encoding, newline=newline, write_through=True
+-        )
+-        if write_back == WriteBack.YES:
+-            f.write(dst)
+-        elif write_back == WriteBack.DIFF:
+-            now = datetime.utcnow()
+-            src_name = f"STDIN\t{then} +0000"
+-            dst_name = f"STDOUT\t{now} +0000"
+-            f.write(diff(src, dst, src_name, dst_name))
+-        f.detach()

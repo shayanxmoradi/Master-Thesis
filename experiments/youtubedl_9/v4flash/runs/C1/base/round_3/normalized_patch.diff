@@ -1,0 +1,8 @@
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -198,3 +198,3 @@
+         return self.to_stdout(message, skip_eol, check_quiet=True)
+-    def write_string(self, s, out=None):
++    def _write_string(self, s, out=None):
+         write_string(s, out=out, encoding=self.params.get('encoding'))

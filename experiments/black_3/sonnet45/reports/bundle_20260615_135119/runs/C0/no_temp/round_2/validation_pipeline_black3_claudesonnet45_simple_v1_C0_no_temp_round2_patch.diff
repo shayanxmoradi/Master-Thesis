@@ -1,0 +1,10 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -628,6 +628,7 @@ def path_empty(
+     if not src:
+         if verbose or not quiet:
+             out("No Path provided. Nothing to do 😴")
+-            ctx.exit(0)
++        ctx.exit(0)
++        return

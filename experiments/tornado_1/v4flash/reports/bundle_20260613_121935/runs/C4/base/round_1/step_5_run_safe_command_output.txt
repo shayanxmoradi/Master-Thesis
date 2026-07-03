@@ -1,0 +1,6 @@
+547:    def set_nodelay(self, value: bool) -> None:
+554:        bandwidth usage), call ``self.set_nodelay(True)`` once the websocket
+557:        See `.BaseIOStream.set_nodelay` for additional details.
+562:        self.stream.set_nodelay(value)
+
+EXIT_CODE=0

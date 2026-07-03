@@ -1,0 +1,1 @@
+{"patch_text":"diff --git a/black.py b/black.py\n--- a/black.py\n+++ b/black.py\n@@\n class Err(Generic[E]):\n     def __init__(self, e: E) -> None:\n         self._e = e\n \n     def err(self) -> E:\n-        return self._e\n+        return self._e\n"}"}

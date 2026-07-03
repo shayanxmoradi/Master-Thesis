@@ -1,0 +1,15 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+index 027d12785..baea2960c 100644
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -63,6 +63,7 @@ from .compat import (
+     compat_xpath,
+ )
+ 
++from .update import ytdl_is_updateable
+ from .socks import (
+     ProxyType,
+     sockssocket,
+
+EXIT_CODE=0

@@ -1,0 +1,12 @@
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -230,7 +230,7 @@
+         value = re.escape(value) if escape_value else value
+
+         retlist = []
+-        for m in re.finditer(r'''(?xs)
++        for m in re.finditer(r'''(?s)
+         <([a-zA-Z0-9:._-]+)
+          (?:\s+[a-zA-Z0-9:._-]+(?:=[a-zA-Z0-9:._-]*|="[^"]*"|='[^']*'|))*?
+          \s+%s=['"]?%s['"]?

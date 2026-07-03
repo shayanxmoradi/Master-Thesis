@@ -1,0 +1,28 @@
+Looking at the test failure, the test `test_invalid_config_return_code` expects a return code of 2 when an invalid config file is provided, but it's getting 1.
+
+The error message shows: "Error: Could not open file /tmp/blk_xxx.log: Error reading configuration file: [Errno 2] No such file or directory"
+
+This is a `click.FileError` being raised in `read_pyproject_toml`. When Click raises a `FileError`, it exits with code 1 by default. But the test expects exit code 2.
+
+Let me look at the relevant code in `read_pyproject_toml`:
+
+```python
+def read_pyproject_toml(
+    ctx: click.Context, param: click.Parameter, value: Union[str, int, bool, None]
+) -> Optional[str]:
+    ...
+    try:
+        config = parse_pyproject_toml(value)
+    except (toml.TomlDecodeError, OSError) as e:
+        raise click.FileError(
+            filename=value, hint=f"Error reading configuration file: {e}"
+        )
+```
+
+The `click.FileError` exits with code 1. To get exit code 2, we should use `click.BadParameter` or call `ctx.exit(2)` or raise a `click.UsageError` (which exits with code 2).
+
+Actually, looking at this more carefully - the config file path is passed by the user via `--config`, and if there's an error reading it, it should be a usage error (exit code 2). We need to use `click.BadParameter` which exits with code 2, or raise a `click.UsageError`.
+
+`click.BadParameter` exits with code 2. Let me change `click.FileError` to `click.BadParameter`:
+
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/black.py b/black.py\n--- a/black.py\n+++ b/black.py\n@@ -228,7 +228,7 @@ def read_pyproject_toml(\n     try:\n         config = parse_pyproject_toml(value)\n     except (toml.TomlDecodeError, OSError) as e:\n-        raise click.FileError(\n-            filename=value, hint=f\"Error reading configuration file: {e}\"\n-        )\n+        raise click.BadParameter(\n+            f\"Error reading configuration file: {e}\",\n+            param_hint=\"'--config'\",\n+        )\n \n     if not config:\n         return None\n"}}

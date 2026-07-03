@@ -1,0 +1,59 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -36,7 +36,7 @@ def serialize_response(
+     *,
+     field: Field = None,
+     response: Response,
+     include: Union[SetIntStr, DictIntStrAny] = None,
+     exclude: Union[SetIntStr, DictIntStrAny] = set(),
+     by_alias: bool = True,
+     skip_defaults: bool = False,
+-) -> Any:
++) -> Any:  # noqa
+     if field:
+         errors = []
+         if skip_defaults and isinstance(response, BaseModel):
+@@ -36,7 +36,7 @@ def serialize_response(
+ def serialize_response(
+     *,
+     field: Field = None,
+-    response: Response,
++    response_content: Any,
+     include: Union[SetIntStr, DictIntStrAny] = None,
+     exclude: Union[SetIntStr, DictIntStrAny] = set(),
+     by_alias: bool = True,
+@@ -44,12 +44,12 @@ def serialize_response(
+ ) -> Any:
+     if field:
+         errors = []
+-        if skip_defaults and isinstance(response, BaseModel):
+-            response = response.dict(skip_defaults=skip_defaults)
+-        value, errors_ = field.validate(response, {}, loc=("response",))
++        if skip_defaults and isinstance(response_content, BaseModel):
++            response_content = response_content.dict(skip_defaults=skip_defaults)
++        value, errors_ = field.validate(response_content, {}, loc=("response",))
+         if isinstance(errors_, ErrorWrapper):
+             errors.append(errors_)
+         elif isinstance(errors_, list):
+             errors.extend(errors_)
+         if errors:
+             raise ValidationError(errors, field.type_)
+         return jsonable_encoder(
+@@ -59,7 +59,7 @@ def serialize_response(
+             skip_defaults=skip_defaults,
+         )
+     else:
+-        return jsonable_encoder(response)
++        return jsonable_encoder(response_content)
+ 
+ 
+ def get_app(
+@@ -111,7 +111,7 @@ def get_app(
+             response_data = serialize_response(
+                 field=response_field,
+-                response=raw_response,
++                response_content=raw_response,
+                 include=response_model_include,
+                 exclude=response_model_exclude,
+                 by_alias=response_model_by_alias,

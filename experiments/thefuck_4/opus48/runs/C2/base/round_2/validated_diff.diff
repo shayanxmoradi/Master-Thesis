@@ -1,0 +1,17 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/thefuck/shells/fish.py b/thefuck/shells/fish.py
+index 471df2a..f6f9a0c 100644
+--- a/thefuck/shells/fish.py
++++ b/thefuck/shells/fish.py
+@@ -34,7 +34,8 @@ class Fish(Generic):
+                                     os.environ.get('TF_OVERRIDDEN_ALIASES', ''))
+         default = {'cd', 'grep', 'ls', 'man', 'open'}
+         for alias in overridden.split(','):
+-            default.add(alias.strip())
++            if alias.strip():
++                default.add(alias.strip())
+         return default
+ 
+     def app_alias(self, alias_name):
+
+EXIT_CODE=0

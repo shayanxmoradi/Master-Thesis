@@ -1,0 +1,49 @@
+Looking at the buggy source, I need to identify the issue. The bug appears to be in the `include_router` method where routes from another router are included. Let me examine the full file more carefully.
+
+The truncated portion likely contains the `include_router` method. Based on common FastAPI bug #2, the issue is that when `include_router` is called, the `dependency_overrides_provider` is not properly passed to the included routes, or there's an issue with how routes are added.
+
+Looking at the code, I can see that in `add_api_route`, the `dependency_overrides_provider` is set to `self.dependency_overrides_provider`. But when routes are included via `include_router`, the routes need to have their `dependency_overrides_provider` updated to the new router's provider.
+
+The bug is likely that when `include_router` adds routes, it creates new `APIRoute` instances but doesn't properly update the `dependency_overrides_provider` to point to the including router (which has access to the app's overrides).
+
+Based on the pattern of FastAPI bug #2, the fix involves ensuring that when routes are included via `include_router`, the `dependency_overrides_provider` from the parent router is used, not the child router's provider.
+
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -113,7 +113,7 @@ async def get_request_handler(
+     response_model_exclude: Union[SetIntStr, DictIntStrAny] = set(),
+     response_model_by_alias: bool = True,
+     response_model_exclude_unset: bool = False,
+-    dependency_overrides_provider: Any = None,
++    dependency_overrides_provider: Any = None,  # type: ignore
+ ) -> Callable:
+     assert dependant.call is not None, "dependant.call must be a function"
+     is_coroutine = asyncio.iscoroutinefunction(dependant.call)
+@@ -296,6 +296,10 @@ class APIRoute(routing.Route):
+         self.dependency_overrides_provider = dependency_overrides_provider
+         self.callbacks = callbacks
+         self.app = request_response(self.get_route_handler())
++    
++    def update_dependency_overrides_provider(self, dependency_overrides_provider: Any) -> None:
++        self.dependency_overrides_provider = dependency_overrides_provider
++        self.app = request_response(self.get_route_handler())
+ 
+     def get_route_handler(self) -> Callable:
+         return get_request_handler(
+@@ -389,6 +393,14 @@ class APIRouter(routing.Router):
+         self.dependency_overrides_provider = dependency_overrides_provider
+         self.route_class = route_class
+         self.default_response_class = default_response_class
++    
++    def _update_dependency_overrides_provider(self, dependency_overrides_provider: Any) -> None:
++        self.dependency_overrides_provider = dependency_overrides_provider
++        for route in self.routes:
++            if isinstance(route, APIRoute):
++                route.update_dependency_overrides_provider(dependency_overrides_provider)
++            elif isinstance(route, APIWebSocketRoute):
++                route.dependency_overrides_provider = dependency_overrides_provider
++                route.app = websocket_session(get_websocket_app(dependant=route.dependant, dependency_overrides_provider=dependency_overrides_provider))
+ 
+     def add_api_route(
+         self,

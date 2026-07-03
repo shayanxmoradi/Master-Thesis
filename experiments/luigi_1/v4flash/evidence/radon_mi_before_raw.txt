@@ -1,0 +1,4 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+{"luigi/server.py": {"mi": 50.22238255086204, "rank": "A"}}
+
+EXIT_CODE=0

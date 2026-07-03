@@ -1,0 +1,318 @@
+Let me look at the format selection code more carefully, especially around the group/parentheses handling:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '900,1030p' youtube_dl/YoutubeDL.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+            p = info.get('preference')
+            if p is not None:
+                tokens.append('%s' % p)
+            if info.get('language_preference') is not None:
+                tokens.append('language=%d' % info.get('language_preference'))
+            if info.get('quality') is not None:
+                tokens.append('quality=%d' % info.get('quality'))
+            if info.get('filesize'):
+                tokens.append(compat_str(info.get('filesize')))
+            elif info.get('filesize_approx'):
+                tokens.append(compat_str(info.get('filesize_approx')))
+            return '/'.join(tokens)
+
+        def _build_format_filter(filter_spec):
+            " Returns a function to filter the formats according to the filter_spec "
+
+            OPERATORS = {
+                '<': operator.lt,
+                '<=': operator.le,
+                '>': operator.gt,
+                '>=': operator.ge,
+                '=': operator.eq,
+                '!=': operator.ne,
+            }
+            operator_rex = re.compile(r'''(?x)\s*
+                (?P<key>width|height|tbr|abr|vbr|asr|filesize|fps)
+                \s*(?P<op>%s)(?P<none_inclusive>\s*\?)?\s*
+                (?P<value>[0-9.]+(?:[kKmMgGtTpPeEzZyY]i?[Bb]?)?)
+                $''' % '|'.join(map(re.escape, OPERATORS.keys())))
+            m = operator_rex.match(filter_spec)
+            if m:
+                try:
+                    comparison_value = int(m.group('value'))
+                except ValueError:
+                    comparison_value = parse_filesize(m.group('value'))
+                    if comparison_value is None:
+                        comparison_value = parse_filesize(m.group('value') + 'B')
+                    if comparison_value is None:
+                        raise ValueError(
+                            'Invalid value %r in format specification %r' % (
+                                m.group('value'), filter_spec))
+                op = OPERATORS[m.group('op')]
+
+                def f(format):
+                    actual_value = format.get(m.group('key'))
+                    if actual_value is None:
+                        return m.group('none_inclusive')
+                    return op(actual_value, comparison_value)
+                return f
+
+            STR_OPERATORS = {
+                '=': operator.eq,
+                '!=': operator.ne,
+                '^=': lambda attr, value: attr.startswith(value),
+                '$=': lambda attr, value: attr.endswith(value),
+                '*=': lambda attr, value: value in attr,
+            }
+            str_operator_rex = re.compile(r'''(?x)
+                (?P<key>[a-zA-Z0-9._-]+)
+                \s*(?P<op>%s)\s*(?P<none_inclusive>\?)?
+                (?P<value>[a-zA-Z0-9._-]+)
+                $''' % '|'.join(map(re.escape, STR_OPERATORS.keys())))
+            m = str_operator_rex.match(filter_spec)
+            if m:
+                comparison_value = m.group('value')
+                str_op = STR_OPERATORS[m.group('op')]
+
+                def f(format):
+                    actual_value = format.get(m.group('key'))
+                    if actual_value is None:
+                        return m.group('none_inclusive')
+                    return str_op(actual_value, comparison_value)
+                return f
+
+            raise ValueError('Invalid filter specification %r' % filter_spec)
+
+        def _match_one(filter_part, dct):
+            OPERATORS = {
+                '<': operator.lt,
+                '<=': operator.le,
+                '>': operator.gt,
+                '>=': operator.ge,
+                '=': operator.eq,
+                '!=': operator.ne,
+            }
+            operator_rex = re.compile(r'''(?x)\s*
+                (?P<key>[a-zA-Z0-9._-]+)
+                \s*(?P<op>%s)(?P<none_inclusive>\s*\?)?\s*
+                (?P<value>[0-9.]+(?:[kKmMgGtTpPeEzZyY]i?[Bb]?)?)
+                \s*$''' % '|'.join(map(re.escape, OPERATORS.keys())))
+            m = operator_rex.match(filter_part)
+            if m:
+                try:
+                    comparison_value = int(m.group('value'))
+                except ValueError:
+                    comparison_value = parse_filesize(m.group('value'))
+                    if comparison_value is None:
+                        comparison_value = parse_filesize(m.group('value') + 'B')
+                    if comparison_value is None:
+                        raise ValueError(
+                            'Invalid value %r in format specification %r' % (
+                                m.group('value'), filter_part))
+                op = OPERATORS[m.group('op')]
+                return op(dct.get(m.group('key')), comparison_value)
+
+            STR_OPERATORS = {
+                '=': operator.eq,
+                '!=': operator.ne,
+            }
+            str_operator_rex = re.compile(r'''(?x)
+                (?P<key>[a-zA-Z0-9._-]+)
+                \s*(?P<op>%s)\s*(?P<none_inclusive>\?)?
+                (?P<value>[a-zA-Z0-9._-]+)
+                \s*$''' % '|'.join(map(re.escape, STR_OPERATORS.keys())))
+            m = str_operator_rex.match(filter_part)
+            if m:
+                comparison_value = m.group('value')
+                actual_value = dct.get(m.group('key'))
+                if actual_value is None:
+                    return m.group('none_inclusive')
+                str_op = STR_OPERATORS[m.group('op')]
+                return str_op(actual_value, comparison_value)
+
+            raise ValueError('Invalid filter specification %r' % filter_part)
+
+        def _match_format_spec(filter_spec, dct):
+            """ Checks if the format matches the filter spec """
+            filters = [f.strip() for f in filter_spec.split('&')]
+            return all(_match_one(f, dct) for f in filters)
+
+        def _build_format_selector(format_spec):
+            """ Builds a function that selects formats based on the format spec """
+
+            PICKFIRST = 'PICKFIRST'
+            MERGE = 'MERGE'
+            SINGLE = 'SINGLE'
+            GROUP = 'GROUP'
+            FormatSelector = collections.namedtuple('FormatSelector', ['type', 'selector', 'filters'])
+
+            def syntax_error(note, start):
+                message = (
+                    'Invalid format specification: '
+                    '{0}\n\t{1}\n\t{2}^'.format(note, format_spec, ' ' * start[1]))
+                return SyntaxError(message)
+
+            COMMA_TOKENS = tokenize.OP, ','
+            MERGE_TOKENS = tokenize.OP, '+'
+            PICKFIRST_TOKENS = tokenize.OP, '/'
+            OPEN_PAREN_TOKENS = tokenize.OP, '('
+            CLOSE_PAREN_TOKENS = tokenize.OP, ')'
+            OPEN_BRACKET_TOKENS = tokenize.OP, '['
+            CLOSE_BRACKET_TOKENS = tokenize.OP, ']'
+
+            def _parse_filter(tokens):
+                filter_parts = []
+                for type, string, start, _, _ in tokens:
+                    if type == tokenize.OP and string == ']':
+                        return ''.join(filter_parts)
+                    else:
+                        filter_parts.append(string)
+
+            def _parse_format_selection(tokens, inside_merge=False, inside_choice=False, inside_group=False):
+                selectors = []
+                current_selector = None
+                for type, string, start, _, _ in tokens:
+                    # ENCODING is only defined in python 3.x
+                    if type == getattr(tokenize, 'ENCODING', None):
+                        continue
+                    elif type == tokenize.OP and string == ')':
+                        if not inside_group:
+                            # if we're not inside a group, parenthesis means end of file
+                            tokens.restore_last_token()
+                        break
+                    elif type == COMMA_TOKENS[0] and string == COMMA_TOKENS[1]:
+                        if not current_selector:
+                            raise syntax_error('Unexpected ","', start)
+                        selectors.append(current_selector)
+                        current_selector = None
+                    elif type == MERGE_TOKENS[0] and string == MERGE_TOKENS[1]:
+                        has_filter = current_selector.filters
+                        merge_selector = _parse_format_selection(tokens, inside_merge=True)
+                        current_selector = FormatSelector(MERGE, (current_selector, merge_selector[0]), [])
+                        remaining_selectors = merge_selector[1:]
+                        if remaining_selectors:
+                            if not has_filter:
+                                selectors.append(current_selector)
+                                current_selector = None
+                                selectors.extend(remaining_selectors)
+                            else:
+                                selectors.append(current_selector)
+                                current_selector = None
+                                raise syntax_error('Unexpected ";"', start)
+                    elif type == PICKFIRST_TOKENS[0] and string == PICKFIRST_TOKENS[1]:
+                        if not current_selector:
+                            raise syntax_error('Unexpected "/"', start)
+                        first_choice = current_selector
+                        second_choice = _parse_format_selection(tokens, inside_choice=True)
+                        current_selector = FormatSelector(PICKFIRST, (first_choice, second_choice[0]), [])
+                        remaining_selectors = second_choice[1:]
+                        if remaining_selectors:
+                            selectors.append(current_selector)
+                            current_selector = None
+                            selectors.extend(remaining_selectors)
+                    elif type == OPEN_PAREN_TOKENS[0] and string == OPEN_PAREN_TOKENS[1]:
+                        group = _parse_format_selection(tokens, inside_group=True)
+                        current_selector = FormatSelector(GROUP, group, [])
+                    elif type == OPEN_BRACKET_TOKENS[0] and string == OPEN_BRACKET_TOKENS[1]:
+                        if current_selector is None:
+                            raise syntax_error('Unexpected "["', start)
+                        filter_spec = _parse_filter(tokens)
+                        current_selector = FormatSelector(SINGLE, current_selector.selector, current_selector.filters + [filter_spec])
+                    elif type == tokenize.NAME:
+                        current_selector = FormatSelector(SINGLE, string, [])
+                    elif type == tokenize.NUMBER:
+                        current_selector = FormatSelector(SINGLE, string, [])
+                    else:
+                        raise syntax_error('Unexpected "{0}"'.format(string), start)
+                if current_selector:
+                    selectors.append(current_selector)
+                return selectors
+
+            def _build_selector_function(selector):
+                if isinstance(selector, list):
+                    fs = [_build_selector_function(s) for s in selector]
+
+                    def selector_function(formats):
+                        for f in fs:
+                            for format in f(formats):
+                                yield format
+                    return selector_function
+                elif selector.type == PICKFIRST:
+                    fs = [_build_selector_function(s) for s in selector.selector]
+
+                    def selector_function(formats):
+                        for f in fs:
+                            picked_formats = list(f(formats))
+                            if picked_formats:
+                                return iter(picked_formats)
+                        return iter([])
+                    return selector_function
+                elif selector.type == MERGE:
+                    def selector_function(formats):
+                        def _merge(formats_info):
+                            format_1, format_2 = [f['format_id'] for f in formats_info]
+                            # The first format must contain the video and the
+                            # second the audio
+                            if formats_info[0].get('vcodec') == 'none':
+                                self.report_error('The first format must '
+                                                  'contain the video, try using '
+                                                  '"-f %s+%s"' % (format_2, format_1))
+                                return
+                            output_ext = (
+                                formats_info[0]['ext']
+                                if self.params.get('merge_output_format') is None
+                                else self.params['merge_output_format'])
+                            return {
+                                'requested_formats': formats_info,
+                                'format': '%s+%s' % (formats_info[0].get('format'),
+                                                     formats_info[1].get('format')),
+                                'format_id': '%s+%s' % (formats_info[0].get('format_id'),
+                                                        formats_info[1].get('format_id')),
+                                'width': formats_info[0].get('width'),
+                                'height': formats_info[0].get('height'),
+                                'resolution': formats_info[0].get('resolution'),
+                                'fps': formats_info[0].get('fps'),
+                                'vcodec': formats_info[0].get('vcodec'),
+                                'vbr': formats_info[0].get('vbr'),
+                                'stretched_ratio': formats_info[0].get('stretched_ratio'),
+                                'acodec': formats_info[1].get('acodec'),
+                                'abr': formats_info[1].get('abr'),
+                                'ext': output_ext,
+                            }
+                        video_selector, audio_selector = map(_build_selector_function, selector.selector)
+                        formats = list(formats)
+                        for pair in itertools.product(video_selector(formats), audio_selector(formats)):
+                            yield _merge(pair)
+                elif selector.type == GROUP:
+                    def selector_function(formats):
+                        for f in _build_selector_function(selector.selector)(formats):
+                            yield f
+                elif selector.type == SINGLE:
+                    format_spec = selector.selector
+                    format_fallback = False
+                    available_formats = formats
+                    available_formats = list(formats)
+                    filters = [_build_format_filter(f) for f in selector.filters]
+
+                    def selector_function(formats):
+                        formats = list(formats)
+                        for _filter in filters:
+                            formats = [f for f in formats if _filter(f)]
+                        if format_spec == 'all':
+                            for f in formats:
+                                yield f
+                        elif format_spec == 'best' or (format_spec == 'bestvideo' and format_fallback):
+                            if formats:
+                                yield formats[-1]
+                        elif format_spec == 'worst' or (format_spec == 'worstvideo' and format_fallback):
+                            if formats:
+                                yield formats[0]
+                        elif format_spec == 'bestaudio':
+                            audio_formats = [
+                                f for f in formats
+                                if f.get('vcodec') == 'none']
+                            if audio_formats:
+                                yield audio_formats[-1]
+                        elif format_spec == 'worstaudio':
+                            audio_formats = [
+                                f for f in formats
+                                if f.get('vcodec') == 'none']
+                            if audio_formats:
+                                yield audio_formats[0]
+                        

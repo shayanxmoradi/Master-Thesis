@@ -1,0 +1,111 @@
+Looking at the bug, I need to identify what's wrong in `fastapi/routing.py`. 
+
+The issue is in the `serialize_response` function and potentially in `get_app`. Let me analyze the code carefully.
+
+Looking at the `serialize_response` function:
+```python
+def serialize_response(
+    *,
+    field: Field = None,
+    response: Response,
+    ...
+```
+
+The parameter `response` has type hint `Response` (from starlette), but it's actually supposed to hold any response data (not just a `Response` object). This is a naming/type hint issue but not necessarily a bug.
+
+Looking more carefully at the `get_app` function, specifically:
+```python
+response = response_class(
+    content=response_data,
+    status_code=status_code,
+    background=background_tasks,
+)
+response.headers.raw.extend(sub_response.headers.raw)
+```
+
+The variable `response` inside `app` shadows the outer scope's `response` parameter in `serialize_response`. But that's a different scope.
+
+Wait - in `get_app`, there's:
+```python
+async def app(request: Request) -> Response:
+    try:
+        body = None
+        ...
+```
+
+The local variable `response` is assigned later, but `sub_response` comes from `solved_result`. Let me look at what `sub_response` is - it's a `Response` object used to collect headers/status from dependencies.
+
+The actual bug appears to be that `serialize_response` has `response: Response` as parameter type hint, where `Response` refers to `starlette.responses.Response`. This shadows the actual intent. But more critically, looking at the `skip_defaults` logic:
+
+```python
+if skip_defaults and isinstance(response, BaseModel):
+    response = response.dict(skip_defaults=skip_defaults)
+```
+
+This converts to dict but then passes it to `field.validate()`. This seems correct.
+
+The real bug is likely that `response` parameter in `serialize_response` collides with the imported `Response` class. The parameter should be named `response_content` or similar to avoid confusion, but more importantly in `get_app`, the inner variable `response` shadows nothing problematic.
+
+Actually, looking at the `serialize_response` signature - `response: Response` - this type annotation uses `Response` from starlette but the actual data passed can be anything. The bug is that the parameter name `response` in `serialize_response` shadows the `Response` class import within that function scope, but that's a style issue.
+
+The real bug: in `get_app`, the `response` variable (the final `Response` object) is created, but `sub_response.headers.raw` might fail. Let me check if there's a simpler issue - the `response` parameter in `serialize_response` should be typed as `Any`, not `Response`.
+
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -36,7 +36,7 @@ def serialize_response(
+     *,
+     field: Field = None,
+     response: Response,
+     include: Union[SetIntStr, DictIntStrAny] = None,
+     exclude: Union[SetIntStr, DictIntStrAny] = set(),
+     by_alias: bool = True,
+     skip_defaults: bool = False,
+-) -> Any:
++) -> Any:  # noqa
+     if field:
+         errors = []
+         if skip_defaults and isinstance(response, BaseModel):
+@@ -36,7 +36,7 @@ def serialize_response(
+ def serialize_response(
+     *,
+     field: Field = None,
+-    response: Response,
++    response_content: Any,
+     include: Union[SetIntStr, DictIntStrAny] = None,
+     exclude: Union[SetIntStr, DictIntStrAny] = set(),
+     by_alias: bool = True,
+@@ -44,12 +44,12 @@ def serialize_response(
+ ) -> Any:
+     if field:
+         errors = []
+-        if skip_defaults and isinstance(response, BaseModel):
+-            response = response.dict(skip_defaults=skip_defaults)
+-        value, errors_ = field.validate(response, {}, loc=("response",))
++        if skip_defaults and isinstance(response_content, BaseModel):
++            response_content = response_content.dict(skip_defaults=skip_defaults)
++        value, errors_ = field.validate(response_content, {}, loc=("response",))
+         if isinstance(errors_, ErrorWrapper):
+             errors.append(errors_)
+         elif isinstance(errors_, list):
+             errors.extend(errors_)
+         if errors:
+             raise ValidationError(errors, field.type_)
+         return jsonable_encoder(
+@@ -59,7 +59,7 @@ def serialize_response(
+             skip_defaults=skip_defaults,
+         )
+     else:
+-        return jsonable_encoder(response)
++        return jsonable_encoder(response_content)
+ 
+ 
+ def get_app(
+@@ -111,7 +111,7 @@ def get_app(
+             response_data = serialize_response(
+                 field=response_field,
+-                response=raw_response,
++                response_content=raw_response,
+                 include=response_model_include,
+                 exclude=response_model_exclude,
+                 by_alias=response_model_by_alias,

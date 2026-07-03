@@ -1,0 +1,37 @@
+diff --git a/sanic/log.py b/sanic/log.py
+index 5d81458..71a3b0c 100644
+--- a/sanic/log.py
++++ b/sanic/log.py
+@@ -1,6 +1,7 @@
+ import logging
++import logging.config
+ import sys
+ 
+ 
+@@ -29,7 +30,9 @@ LOGGING_CONFIG_DEFAULTS = dict(
+         "console": {
+             "class": "logging.StreamHandler",
+             "formatter": "generic",
+-            "stream": sys.stdout,
++            "stream": "ext://sys.stdout",
+         },
+         "error_console": {
+             "class": "logging.StreamHandler",
+             "formatter": "generic",
+-            "stream": sys.stderr,
++            "stream": "ext://sys.stderr",
+         },
+         "access_console": {
+             "class": "logging.StreamHandler",
+             "formatter": "access",
+-            "stream": sys.stdout,
++            "stream": "ext://sys.stdout",
+         },
+     },
+     formatters={
+@@ -55,7 +58,10 @@ logger = logging.getLogger("sanic.root")
+ error_logger = logging.getLogger("sanic.error")
+ access_logger = logging.getLogger("sanic.access")
++
++
++logging.config.dictConfig(LOGGING_CONFIG_DEFAULTS)

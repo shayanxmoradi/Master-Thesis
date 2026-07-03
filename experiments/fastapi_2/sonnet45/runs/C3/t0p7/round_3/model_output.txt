@@ -1,0 +1,43 @@
+Looking at the failing test, `test_router_ws_depends_with_override` expects that dependency overrides work for WebSocket routes. The issue is that `APIWebSocketRoute` doesn't pass `dependency_overrides_provider` when created via the router's `add_api_websocket_route` method, or the `include_router` method doesn't propagate it properly.
+
+Looking at the code, the `APIWebSocketRoute` accepts `dependency_overrides_provider` in its constructor, but when routes are included via `include_router`, the `dependency_overrides_provider` needs to be updated to point to the actual app (which has the overrides).
+
+The real bug is in `get_websocket_app` - it captures `dependency_overrides_provider` at creation time, but when routes are added to the router and then included in the app, the `dependency_overrides_provider` should be the app itself. Looking at `APIRoute`, it stores `dependency_overrides_provider` and uses it in `get_route_handler()`, which is called via `self.app = request_response(self.get_route_handler())` - so it's also captured at creation time.
+
+The difference is that for `APIRoute`, when included in the app via `include_router`, a new `APIRoute` is created with the app's `dependency_overrides_provider`. But for `APIWebSocketRoute`, looking at `include_router`, it seems websocket routes might not get the `dependency_overrides_provider` updated.
+
+Looking at the `include_router` method (truncated), the fix should ensure `APIWebSocketRoute` gets the proper `dependency_overrides_provider`. But the actual bug shown by the test is that the `dependency_overrides_provider` for the websocket app is `None` instead of the FastAPI app.
+
+The fix is in `get_websocket_app` - it should use the `dependency_overrides_provider` dynamically, or the `APIWebSocketRoute` needs to be recreated with the proper provider. Looking at how `APIRoute` handles this vs `APIWebSocketRoute`, the issue is that `APIWebSocketRoute` stores the app at init time with whatever `dependency_overrides_provider` was passed.
+
+The fix should be in `include_router` to pass `dependency_overrides_provider` when adding websocket routes, but since `include_router` is truncated, the bug is likely that `APIWebSocketRoute` doesn't update its `dependency_overrides_provider`. The simplest fix is to make `get_websocket_app` accept a provider that can be looked up dynamically.
+
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -181,6 +181,12 @@ class APIWebSocketRoute(routing.WebSocketRoute):
+         self.dependant = get_dependant(path=path, call=self.endpoint)
+         self.app = websocket_session(
+             get_websocket_app(
+                 dependant=self.dependant,
+                 dependency_overrides_provider=dependency_overrides_provider,
+             )
+         )
+         self.path_regex, self.path_format, self.param_convertors = compile_path(path)
++
++    def get_websocket_handler(self) -> Callable:
++        return get_websocket_app(
++            dependant=self.dependant,
++            dependency_overrides_provider=self.dependency_overrides_provider,
++        )
+ 
+ 
+ class APIRoute(routing.Route):
+@@ -175,6 +175,7 @@ class APIWebSocketRoute(routing.WebSocketRoute):
+         self.path = path
+         self.endpoint = endpoint
+         self.name = get_name(endpoint) if name is None else name
++        self.dependency_overrides_provider = dependency_overrides_provider
+         self.dependant = get_dependant(path=path, call=self.endpoint)
+         self.app = websocket_session(
+             get_websocket_app(

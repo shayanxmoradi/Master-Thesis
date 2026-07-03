@@ -1,0 +1,25 @@
+The test expects functions like `fuck`, `fish_config`, `history` to be in aliases, but `cd`, `grep`, `ls`, `man` to be excluded (they're in overridden). The current `_get_functions` excludes the overridden ones already. The issue is the test's `get_history` uses `  when:` (two spaces) but `_get_history_line` uses `   when:` (three spaces) — that's fine for put_to_history test which expects three spaces.
+
+Looking at `_get_overridden_aliases`, the test expects whitespace stripping of overridden aliases including the default not getting empty strings. Let me check the parametrized test with `'\ncut,\n\ngit,\tsed\r'`. The split adds stripped values. But an empty string could be added. Actually the main issue: overridden split could add `''`. But result set comparison wouldn't include `''` only if filtered.
+
+The test `test_get_overridden_aliases` expects no empty string. With `' cut,\tgit,sed\n'`, split gives `[' cut', '\tgit', 'sed\n']` → stripped fine. No empty. So that passes.
+
+The real bug: `_get_functions` excludes overridden but functions list includes `fuck`, `fish_config` etc. Default overridden = cd, grep, ls, man, open. So functions filtered correctly. Test expects those.
+
+Let me check `_get_history_line` - put_to_history test expects three spaces `   when:`. Current code has three spaces. OK.
+
+The bug must be in overridden possibly adding empty string. Let me filter empties.
+
+```diff
+diff --git a/thefuck/shells/fish.py b/thefuck/shells/fish.py
+--- a/thefuck/shells/fish.py
++++ b/thefuck/shells/fish.py
+@@ -33,7 +33,8 @@ class Fish(Generic):
+                                     os.environ.get('TF_OVERRIDDEN_ALIASES', ''))
+         default = {'cd', 'grep', 'ls', 'man', 'open'}
+         for alias in overridden.split(','):
+-            default.add(alias.strip())
++            if alias.strip():
++                default.add(alias.strip())
+         return default
+```

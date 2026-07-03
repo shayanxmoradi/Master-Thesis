@@ -1,0 +1,83 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./bugsinpy_run_test.sh:15:assert match_str("is_live", info_true) is True
+./bugsinpy_run_test.sh:16:assert match_str("!is_live", info_true) is False
+./bugsinpy_run_test.sh:17:assert match_str("is_live", info_false) is False
+./bugsinpy_run_test.sh:18:assert match_str("!is_live", info_false) is True
+./bugsinpy_run_test.sh:19:assert match_str("is_live", info_missing) is False
+./bugsinpy_run_test.sh:20:assert match_str("!is_live", info_missing) is True
+./ChangeLog:1345:- [downloader/fragment] Remove assert for resume_len when no fragments
+./devscripts/gh-pages/update-feed.py:58:            assert day > 0
+./test/helper.py:105:        self.assertTrue(
+./test/helper.py:109:        self.assertTrue(
+./test/helper.py:114:        self.assertTrue(
+./test/helper.py:118:        self.assertTrue(
+./test/helper.py:123:        self.assertTrue(
+./test/helper.py:127:        self.assertTrue(
+./test/helper.py:131:        self.assertTrue(
+./test/helper.py:137:        self.assertEqual(
+./test/helper.py:144:            self.assertEqual(
+./test/helper.py:151:            self.assertTrue(
+./test/helper.py:156:            self.assertTrue(
+./test/helper.py:161:            assertGreaterEqual(
+./test/helper.py:165:        self.assertEqual(
+./test/helper.py:181:            self.assertTrue(got_dict.get(key), 'Missing mandatory field %s' % key)
+./test/helper.py:184:        self.assertTrue(got_dict.get(key), 'Missing field: %s' % key)
+./test/helper.py:210:        self.assertFalse(
+./test/helper.py:216:def assertRegexpMatches(self, text, regexp, msg=None):
+./test/helper.py:217:    if hasattr(self, 'assertRegexp'):
+./test/helper.py:218:        return self.assertRegexp(text, regexp, msg)
+./test/helper.py:229:            self.assertTrue(m, msg)
+./test/helper.py:232:def assertGreaterEqual(self, got, expected, msg=None):
+./test/helper.py:236:        self.assertTrue(got >= expected, msg)
+./test/test_aes.py:28:        self.assertEqual(decrypted, msg)
+./test/test_aes.py:35:        self.assertEqual(decrypted.rstrip(b'\x08'), self.secret_msg)
+./test/test_aes.py:40:        self.assertEqual(
+./test/test_aes.py:51:        self.assertEqual(decrypted, self.secret_msg)
+./test/test_aes.py:59:        self.assertEqual(decrypted, self.secret_msg)
+./test/test_age_restriction.py:36:    def _assert_restricted(self, url, filename, age, old_age=None):
+./test/test_age_restriction.py:37:        self.assertTrue(_download_restricted(url, filename, old_age))
+./test/test_age_restriction.py:38:        self.assertFalse(_download_restricted(url, filename, age))
+./test/test_age_restriction.py:41:        self._assert_restricted('07FYdnEawAQ', '07FYdnEawAQ.mp4', 10)
+./test/test_age_restriction.py:44:        self._assert_restricted(
+./test/test_all_urls.py:29:    def assertMatch(self, url, ie_list):
+./test/test_all_urls.py:30:        self.assertEqual(self.matching_ies(url), ie_list)
+./test/test_all_urls.py:33:        assertPlaylist = lambda url: self.assertMatch(url, ['youtube:playlist'])
+./test/test_all_urls.py:34:        assertPlaylist('ECUl4u3cNGP61MdtwGTqZA0MreSaDybji8')
+./test/test_all_urls.py:35:        assertPlaylist('UUBABnxM4Ar9ten8Mdjj1j0Q')  # 585
+./test/test_all_urls.py:36:        assertPlaylist('PL63F0C78739B09958')
+./test/test_all_urls.py:37:        assertPlaylist('https://www.youtube.com/playlist?list=UUBABnxM4Ar9ten8Mdjj1j0Q')
+./test/test_all_urls.py:38:        assertPlaylist('https://www.youtube.com/course?list=ECUl4u3cNGP61MdtwGTqZA0MreSaDybji8')
+./test/test_all_urls.py:39:        assertPlaylist('https://www.youtube.com/playlist?list=PLwP_SiAcdui0KVebT0mU9Apz359a4ubsC')
+./test/test_all_urls.py:40:        assertPlaylist('https://www.youtube.com/watch?v=AV6J6_AeFEQ&playnext=1&list=PL4023E734DA416012')  # 668
+./test/test_all_urls.py:41:        self.assertFalse('youtube:playlist' in self.matching_ies('PLtS2H6bU1M'))
+./test/test_all_urls.py:43:        assertPlaylist('https://www.youtube.com/playlist?list=MCUS.20142101')
+./test/test_all_urls.py:46:        self.assertTrue(YoutubeIE.suitable('PLtS2H6bU1M'))
+./test/test_all_urls.py:47:        self.assertFalse(YoutubeIE.suitable('https://www.youtube.com/watch?v=AV6J6_AeFEQ&playnext=1&list=PL4023E734DA416012'))  # 668
+./test/test_all_urls.py:48:        self.assertMatch('http://youtu.be/BaW_jenozKc', ['youtube'])
+./test/test_all_urls.py:49:        self.assertMatch('http://www.youtube.com/v/BaW_jenozKc', ['youtube'])
+./test/test_all_urls.py:50:        self.assertMatch('https://youtube.googleapis.com/v/BaW_jenozKc', ['youtube'])
+./test/test_all_urls.py:51:        self.assertMatch('http://www.cleanvideosearch.com/media/action/yt/watch?videoId=8v_4O44sfjM', ['youtube'])
+./test/test_all_urls.py:54:        assertChannel = lambda url: self.assertMatch(url, ['youtube:channel'])
+./test/test_all_urls.py:55:        assertChannel('https://www.youtube.com/channel/HCtnHdj3df7iM')
+./test/test_all_urls.py:56:        assertChannel('https://www.youtube.com/channel/HCtnHdj3df7iM?feature=gb_ch_rec')
+./test/test_all_urls.py:57:        assertChannel('https://www.youtube.com/channel/HCtnHdj3df7iM/videos')
+./test/test_all_urls.py:60:        self.assertMatch('http://www.youtube.com/NASAgovVideo/videos', ['youtube:user'])
+./test/test_all_urls.py:63:        self.assertMatch('https://www.youtube.com/feed/watch_later', ['youtube:watchlater'])
+./test/test_all_urls.py:64:        self.assertMatch('https://www.youtube.com/feed/subscriptions', ['youtube:subscriptions'])
+./test/test_all_urls.py:65:        self.assertMatch('https://www.youtube.com/feed/recommended', ['youtube:recommended'])
+./test/test_all_urls.py:66:        self.assertMatch('https://www.youtube.com/my_favorites', ['youtube:favorites'])
+./test/test_all_urls.py:69:        self.assertMatch('http://www.youtube.com/show/airdisasters', ['youtube:show'])
+./test/test_all_urls.py:72:        self.assertMatch('http://www.youtube.com/results?search_query=making+mustard', ['youtube:search_url'])
+./test/test_all_urls.py:73:        self.assertMatch('https://www.youtube.com/results?baz=bar&search_query=youtube-dl+test+video&filters=video&lclk=video', ['youtube:search_url'])
+./test/test_all_urls.py:76:        assertExtractId = lambda url, id: self.assertEqual(YoutubeIE.extract_id(url), id)
+./test/test_all_urls.py:77:        assertExtractId('http://www.youtube.com/watch?&v=BaW_jenozKc', 'BaW_jenozKc')
+./test/test_all_urls.py:78:        assertExtractId('https://www.youtube.com/watch?&v=BaW_jenozKc', 'BaW_jenozKc')
+./test/test_all_urls.py:79:        assertExtractId('https://www.youtube.com/watch?feature=player_embedded&v=BaW_jenozKc', 'BaW_jenozKc')
+./test/test_all_urls.py:80:        assertExtractId('https://www.youtube.com/watch_popup?v=BaW_jenozKc', 'BaW_jenozKc')
+./test/test_all_urls.py:81:        assertExtractId('http://www.youtube.com/watch?v=BaW_jenozKcsharePLED17F32AD9753930', 'BaW_jenozKc')
+./test/test_all_urls.py:82:        assertExtractId('BaW_jenozKc', 'BaW_jenozKc')
+./test/test_all_urls.py:85:        self.assertTrue(FacebookIE.suitable('https://www.facebook.com/Shiniknoh#!/photo.php?v=10153317450565268'))
+./test/test_all_urls.py:86:        self.assertTrue(FacebookIE.suitable('https://www.facebook.com/cindyweather?fref=ts#!/photo.php?v=10152183998945793'))
+./test/test_all_urls.py:94:                    self.assertTrue(ie.suitable(url), '%s should match URL %r' % (type(ie).__name__, url))
+
+EXIT_CODE=0

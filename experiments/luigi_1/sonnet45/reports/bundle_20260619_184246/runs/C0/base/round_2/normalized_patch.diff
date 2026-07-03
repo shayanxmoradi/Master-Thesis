@@ -1,0 +1,10 @@
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -113,5 +113,6 @@ class RPCHandler(tornado.web.RequestHandler):
+     def get(self, method):
+         if method not in RPC_METHODS:
+             self.send_error(404)
++            return
+         payload = self.get_argument('data', default="{}")
+         arguments = json.loads(payload)

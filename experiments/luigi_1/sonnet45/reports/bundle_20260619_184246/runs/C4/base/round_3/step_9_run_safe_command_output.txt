@@ -1,0 +1,49 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TASK_FAMILY_RE = re.compile(r'([^(_]+)[(_]')
+
+RPC_METHODS = {}
+
+_retry_policy_fields = [
+    "retry_count",
+    "disable_hard_timeout",
+    "disable_window",
+]
+RetryPolicy = collections.namedtuple("RetryPolicy", _retry_policy_fields)
+
+
+def _get_empty_retry_policy():
+    return RetryPolicy(*[None] * len(_retry_policy_fields))
+
+
+def rpc_method(**request_args):
+    def _rpc_method(fn):
+        # If request args are passed, return this function again for use as
+        # the decorator function with the request args attached.
+        fn_args = six.getargspec(fn)
+
+        assert not fn_args.varargs
+        assert fn_args.args[0] == 'self'
+        all_args = fn_args.args[1:]
+        defaults = dict(zip(reversed(all_args), reversed(fn_args.defaults or ())))
+        required_args = frozenset(arg for arg in all_args if arg not in defaults)
+        fn_name = fn.__name__
+
+        @functools.wraps(fn)
+        def rpc_func(self, *args, **kwargs):
+            actual_args = defaults.copy()
+            actual_args.update(dict(zip(all_args, args)))
+            actual_args.update(kwargs)
+            if not all(arg in actual_args for arg in required_args):
+                raise TypeError('{} takes {} arguments ({} given)'.format(
+                    fn_name, len(all_args), len(actual_args)))
+            return self._request('/api/{}'.format(fn_name), actual_args, **request_args)
+
+        RPC_METHODS[fn_name] = rpc_func
+        return fn
+
+    return _rpc_method
+
+
+class scheduler(Config):
+
+EXIT_CODE=0

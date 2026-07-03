@@ -1,0 +1,11 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -1,6 +1,7 @@
+ # coding: utf-8
+ from __future__ import unicode_literals
+
++import ast
+ import base64
+ import datetime
+ import hashlib

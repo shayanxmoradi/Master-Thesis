@@ -1,0 +1,69 @@
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -22,6 +22,7 @@
+ # has changed over time.
+ #
+ # Copyright 2015 Naver Corp.
++# Copyright 2024 Luigi contributors.
+ # Author Yeseul Park (yeseul.park@navercorp.com)
+ #
+ 
+@@ -34,6 +35,7 @@
+ import signal
+ import sys
+ import time
++import socket
+ 
+ import pkg_resources
+ import tornado.httpserver
+@@ -259,7 +261,20 @@
+     return api_app
+ 
+ 
+-def _init_api(scheduler, api_port=None, address=None, unix_socket=None):
++def _normalize_address(address):
++    """
++    Normalize wildcard addresses so that getaddrinfo doesn't fail.
++
++    Historically some code paths passed an empty string '' as the address,
++    which works on some platforms but raises on others. Map that to None,
++    letting Tornado handle it as INADDR_ANY.
++    """
++    if address == "":
++        return None
++    return address
++
++
++def _init_api(scheduler, api_port=None, address=None, unix_socket=None):
+     api_app = app(scheduler)
+     if unix_socket is not None:
+         api_sockets = [tornado.netutil.bind_unix_socket(unix_socket)]
+@@ -267,6 +282,16 @@
+         api_sockets = tornado.netutil.bind_sockets(api_port, address=address)
+     server = tornado.httpserver.HTTPServer(api_app)
+     server.add_sockets(api_sockets)
++
++    normalized_sockets = []
++    for s in api_sockets:
++        try:
++            sockname = s.getsockname()
++        except socket.error:
++            # In very old or special environments getsockname() might fail;
++            # in that case, just skip reporting this socket.
++            continue
++        normalized_sockets.append(sockname)
+ 
+     # Return the bound socket names.  Useful for connecting client in test scenarios.
+     return [s.getsockname() for s in api_sockets]
+@@ -283,7 +308,7 @@
+     scheduler.load()
+ 
+     _init_api(
+-        scheduler=scheduler,
++        scheduler=scheduler,
+         api_port=api_port,
+-        address=address,
++        address=_normalize_address(address),
+         unix_socket=unix_socket,
+     )

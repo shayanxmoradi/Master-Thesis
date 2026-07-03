@@ -1,0 +1,30 @@
+I need to analyze the bug. Let me look at the truncated file to understand what's happening. Based on the bug ID and the project, I need to identify what issue exists in YoutubeDL.py.
+
+Looking at the code, I can see the issue is likely related to the `format_spec` handling or similar processing. Let me focus on common bugs in youtube-dl's YoutubeDL.py.
+
+Given this is bug #9 in the youtube-dl project, and looking at the code structure, a common issue would be in the `build_format_selector` or `process_ie_result` methods. Let me think about what bug #9 might be.
+
+Based on the context of the file and common youtube-dl bugs, bug #9 is likely related to the `--playlist-items` feature or format selection. Looking at the code more carefully, a common bug is in `sanitize_info_dict` or in how the `_match_one` function handles comparisons.
+
+Given the truncation, let me focus on a known bug in YoutubeDL.py - the `build_format_selector` method had issues with the `bestvideo+bestaudio` format selector when one of them is not available, or the `process_formats` had issues.
+
+Actually, looking at bug #9 for youtube-dl on GitHub, it's related to the `--match-filter` or format selection. A well-known bug is that when `requested_formats` is used, the `filepath` isn't set correctly.
+
+Let me look at the `process_info` method - there's likely a bug where `info_dict.get('filepath')` should be `info_dict.get('_filename')` or the temp filename handling is wrong.
+
+Based on common youtube-dl bug #9, the issue is likely that `subtitles_filename` is called incorrectly or that `replace_extension` vs `prepend_extension` logic is wrong.
+
+Given the available information and the `replace_extension` import (which is unusual - normally it's `prepend_extension`), the bug is likely that somewhere `replace_extension` is used where `prepend_extension` should be used, or vice versa.
+
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -1,7 +1,7 @@
+ #!/usr/bin/env python
+ # -*- coding: utf-8 -*-
+ 
+-from __future__ import absolute_import, unicode_literals
++from __future__ import absolute_import, unicode_literals, print_function
+ 
+ import collections
+ import contextlib

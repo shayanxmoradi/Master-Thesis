@@ -1,0 +1,12 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -312,7 +312,7 @@ def add_callback(self, callback):
+         """Calls the given callback on the next I/O loop iteration."""
+         if self.closed:
+             raise RuntimeError("IOLoop is closed")
+-        if not hasattr(callback, '__call__'):
++        if not callable(callback):
+             raise TypeError("callback must be callable")
+         self._callbacks.append(callback)
+         self._wake()

@@ -1,0 +1,1 @@
+We'll read the test file to understand the failing test.{"action":"tool","tool":"read_project_file","arguments":{"path":"tests/test_custom_route_class.py"}}

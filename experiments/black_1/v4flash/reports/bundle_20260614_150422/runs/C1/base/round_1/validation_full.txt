@@ -1,0 +1,158 @@
+CASE_ID=validation_pipeline_black1_deepseekv4flash_medium_v1
+CONDITION=C1
+TEMPERATURE_LABEL=base
+ROUND=1
+MODEL_REQUESTED=deepseek-v4-flash
+VALIDATION_DIR=/home/workspace/validation_pipeline_black1_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project
+PATCH_ORIGINAL=validation_pipeline_black1_deepseekv4flash_medium_v1_C1_base_round1_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "black.py"
+  ],
+  "hunks": 1,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 1,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "read_or_match_failed:black.py:TypeError",
+      "no_anchor_match:black.py:@@ -800,10 +800,17 @@"
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -800,10 +800,15 @@
+     while pending:
+         done, _ = await asyncio.wait(pending, return_when=asyncio.FIRST_COMPLETED)
+         for task in done:
+             src = tasks.pop(task)
+             if task.cancelled():
+                 cancelled.append(task)
+             elif task.exception():
+                 report.failed(src, str(task.exception()))
+             else:
+-                chang
++                changed = Changed.YES if task.result() else Changed.NO
++                report.done(src, changed)
++                if write_back == WriteBack.YES and changed is not Changed.CACHED:
++                    sources_to_cache.append(src)
++    if cancelled:
++        await asyncio.gather(*cancelled, return_exceptions=True)
++    if sources_to_cache:
++        write_cache(cache, sources_to_cache, mode)
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -800,10 +800,17 @@
+     while pending:
+         done, _ = await asyncio.wait(pending, return_when=asyncio.FIRST_COMPLETED)
+         for task in done:
+             src = tasks.pop(task)
+             if task.cancelled():
+                 cancelled.append(task)
+             elif task.exception():
+                 report.failed(src, str(task.exception()))
+             else:
+-                chang
++                changed = Changed.YES if task.result() else Changed.NO
++                report.done(src, changed)
++                if write_back == WriteBack.YES and changed is not Changed.CACHED:
++                    sources_to_cache.append(src)
++    if cancelled:
++        await asyncio.gather(*cancelled, return_exceptions=True)
++    if sources_to_cache:
++        write_cache(cache, sources_to_cache, mode)
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_works_in_mono_process_only_environment (tests.test_black.BlackTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.8/unittest/mock.py", line 1325, in patched
+    return func(*newargs, **newkeywargs)
+  File "/home/workspace/validation_pipeline_black1_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/tests/test_black.py", line 1288, in test_works_in_mono_process_only_environment
+    self.invokeBlack([str(workspace)])
+  File "/home/workspace/validation_pipeline_black1_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/tests/test_black.py", line 162, in invokeBlack
+    self.assertEqual(result.exit_code, exit_code, msg=runner.stderr_bytes.decode())
+AssertionError: 1 != 0 : 
+
+----------------------------------------------------------------------
+Ran 1 test in 0.023s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_works_in_mono_process_only_environment (tests.test_black.BlackTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.8/unittest/mock.py", line 1325, in patched
+    return func(*newargs, **newkeywargs)
+  File "/home/workspace/validation_pipeline_black1_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/tests/test_black.py", line 1288, in test_works_in_mono_process_only_environment
+    self.invokeBlack([str(workspace)])
+  File "/home/workspace/validation_pipeline_black1_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/tests/test_black.py", line 162, in invokeBlack
+    self.assertEqual(result.exit_code, exit_code, msg=runner.stderr_bytes.decode())
+AssertionError: 1 != 0 : 
+
+----------------------------------------------------------------------
+Ran 1 test in 0.027s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_works_in_mono_process_only_environment (tests.test_black.BlackTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.8/unittest/mock.py", line 1325, in patched
+    return func(*newargs, **newkeywargs)
+  File "/home/workspace/validation_pipeline_black1_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/tests/test_black.py", line 1288, in test_works_in_mono_process_only_environment
+    self.invokeBlack([str(workspace)])
+  File "/home/workspace/validation_pipeline_black1_deepseekv4flash_medium_v1_deepseekv4flash_C1_base_r1/project/tests/test_black.py", line 162, in invokeBlack
+    self.assertEqual(result.exit_code, exit_code, msg=runner.stderr_bytes.decode())
+AssertionError: 1 != 0 : 
+
+----------------------------------------------------------------------
+Ran 1 test in 0.011s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: patch failed: black.py:800
+error: black.py: patch does not apply
+
+EXIT_CODE=1
+
+----- CHECK_P0 -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: a/black.py: No such file or directory
+
+EXIT_CODE=1
+
+----- AFTER_TESTS -----
+AFTER_TESTS_NOT_RUN
+APPLY_MODE=none
+APPLY_EXIT_CODE=1
+VALIDATION_STATUS=failed
+FAILURE_TYPE=patch_not_applicable
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

@@ -1,0 +1,31 @@
+Looking at the truncated code, I need to identify the bug in tqdm/std.py. The bug is in the `format_meter` method - when `total` is known and `ncols` is not set (None), the function falls through without returning the formatted bar string. Let me analyze the code more carefully.
+
+In the `format_meter` method, when `total` is set:
+```python
+res = bar_format.format(bar=full_bar, **format_dict)
+if ncols:
+    return disp_trim(res, ncols)
+```
+
+There's no `return res` when `ncols` is falsy (None or 0). The function would return `None` implicitly. Similarly in the `elif bar_format` branch.
+
+diff --git a/tqdm/std.py b/tqdm/std.py
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -545,7 +545,7 @@ class tqdm(Comparable):
+             if not _is_ascii(full_bar.charset) and _is_ascii(bar_format):
+                 bar_format = _unicode(bar_format)
+             res = bar_format.format(bar=full_bar, **format_dict)
+-            if ncols:
+-                return disp_trim(res, ncols)
++            return disp_trim(res, ncols) if ncols else res
+ 
+         elif bar_format:
+             # user-specified bar_format but no total
+@@ -558,5 +558,5 @@ class tqdm(Comparable):
+             res = bar_format.format(bar=full_bar, **format_dict)
+-            if ncols:
+-                return disp_trim(res, ncols)
++            return disp_trim(res, ncols) if ncols else res
+         else:
+             # no total: no progressbar, ETA, just progress stats

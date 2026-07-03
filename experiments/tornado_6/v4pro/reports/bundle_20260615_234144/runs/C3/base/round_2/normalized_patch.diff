@@ -1,0 +1,11 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -580,6 +580,7 @@
+         self._handlers.clear()
+         self._events.clear()
+         self._callbacks.clear()
++        self._waker.close()
+         self._closing = False
+
+     def add_handler(self, fd, handler, events):

@@ -1,0 +1,347 @@
+Let me look at the `_maybe_empty_lines` and `maybe_empty_lines` methods more carefully.
+{"action": "tool", "tool": "search_project", "arguments": {"pattern": "def maybe_empty_lines\\|def _maybe_empty_lines\\|previous_line\\|previous_after"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+grep: ./docs/authors.md: No such file or directory
+grep: ./docs/blackd.md: No such file or directory
+grep: ./docs/change_log.md: No such file or directory
+grep: ./docs/contributing_to_black.md: No such file or directory
+grep: ./docs/editor_integration.md: No such file or directory
+grep: ./docs/ignoring_unmodified_files.md: No such file or directory
+grep: ./docs/installation_and_usage.md: No such file or directory
+grep: ./docs/license.md: No such file or directory
+grep: ./docs/pyproject_toml.md: No such file or directory
+grep: ./docs/show_your_style.md: No such file or directory
+grep: ./docs/testimonials.md: No such file or directory
+grep: ./docs/the_black_code_style.md: No such file or directory
+grep: ./docs/version_control_integration.md: No such file or directory
+./black.py:1468:    are consumed by `maybe_empty_lines()` and included in the computation.
+./black.py:1476:    def maybe_empty_lines(self, current_line: Line) -> Tuple[int, int]:
+./black.py:1482:        before, after = self._maybe_empty_lines(current_line)
+./black.py:1488:    def _maybe_empty_lines(self, current_line: Line) -> Tuple[int, int]:
+./black.py:1495:        if current_line.is_decorator or current_line.is_def or current_line.is_class:
+./black.py:1497:        if self.previous_line is None:
+./black.py:1497:            if self.previous_line is None:
+./black.py:1508:        if self.previous_line is None:
+./black.py:1527:    def _maybe_empty_lines_for_class_or_def(
+./black.py:1530:        if not self.previous_line:
+./black.py:1532:            if self.previous_line is None:
+./black.py:1543:        if self.previous_line.is_decorator:
+./black.py:1546:        if self.previous_line.depth > current_line.depth:
+./black.py:1557:        if current_line.is_flow_statement:
+./black.py:1561:        if (
+./black.py:1576:        newlines = 2
+./black.py:1578:        if current_line.is_stub_class and self.previous_line.is_stub_class:
+./black.py:1582:        return newlines, 0
+./black.py:1584:        previous_after = self.previous_after
+./black.py:1585:        self.previous_line = current_line
+./black.py:1586:        self.previous_after = after
+
+EXIT_CODE=0
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '1460,1600p' black.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+@dataclass
+class EmptyLineTracker:
+    """Provides a stateful method that returns the number of potential extra
+    empty lines needed before and after the currently processed line.
+
+    I.e. between the previous line and the current line
+    are consumed by `maybe_empty_lines()` and included in the computation.
+    """
+
+    is_pyi: bool = False
+    previous_line: Optional[Line] = None
+    previous_after: int = 0
+    previous_indent_level: int = 0
+
+    def maybe_empty_lines(self, current_line: Line) -> Tuple[int, int]:
+        """Return the number of extra empty lines before and after the `current_line`.
+
+        This is for separating classes, functions, etc. with two empty lines,
+        et cetera.
+        """
+        before, after = self._maybe_empty_lines(current_line)
+        before = (
+            # Black special-cases the first line of the file.
+            0
+            if self.previous_line is None
+            else before - self.previous_after
+        )
+        return before, after
+
+    def _maybe_empty_lines(self, current_line: Line) -> Tuple[int, int]:
+        max_allowed = 1
+        if current_line.is_decorator or current_line.is_def or current_line.is_class:
+            if self.is_pyi and current_line.is_stub_class:
+                max_allowed = 0
+            else:
+                max_allowed = 1
+        if self.previous_line is None:
+            return 0, 0
+        if current_line.is_decorator or current_line.is_def or current_line.is_class:
+            if not self.previous_line:
+                return 0, 0
+
+            if self.previous_line.is_decorator:
+                return 0, 0
+
+            if self.is_pyi and self.previous_line.depth:
+                newlines = 0
+                return newlines, 0
+
+        if current_line.is_flow_statement:
+            return before, 0
+
+        if current_line.depth:
+            newlines = 0
+            if current_line.is_decorator or current_line.is_def or current_line.is_class:
+                if not self.previous_line:
+                    return 0, 0
+                if self.previous_line.depth > current_line.depth:
+                    newlines = 1
+                if current_line.is_stub_class and self.previous_line.is_stub_class:
+                    return 0, 0
+            return newlines, 0
+
+        if (
+            self.previous_line
+            and self.previous_line.is_import
+            and not current_line.is_import
+            and current_line.depth == self.previous_line.depth
+        ):
+            return (before or 1), 0
+
+        if (
+            self.previous_line
+            and self.previous_line.is_yield
+            and (not current_line.is_yield or current_line.depth != self.previous_line.depth)
+        ):
+            return (before or 1), 0
+
+        return 0, 0
+
+    def _maybe_empty_lines_for_class_or_def(
+        self, current_line: Line, before: int
+    ) -> Tuple[int, int]:
+        if not self.previous_line:
+            return 0, 0
+
+        if self.previous_line is None:
+            return 0, 0
+
+        if self.previous_line.is_decorator:
+            return 0, 0
+
+        if self.previous_line.depth > current_line.depth:
+            newlines = 1
+        else:
+            newlines = 2
+        if current_line.is_stub_class and self.previous_line.is_stub_class:
+            newlines = 0
+
+        if self.is_pyi:
+            if current_line.is_stub_class and self.previous_line.is_stub_class:
+                newlines = 0
+            else:
+                newlines = 1
+        return newlines, 0
+
+    previous_after = self.previous_after
+    self.previous_line = current_line
+    self.previous_after = after
+
+EXIT_CODE=0
+
+Now I can see the issue clearly. The `_maybe_empty_lines` method has been completely mangled. Let me look at the original structure more carefully:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '1488,1600p' black.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+    def _maybe_empty_lines(self, current_line: Line) -> Tuple[int, int]:
+        max_allowed = 1
+        if current_line.is_decorator or current_line.is_def or current_line.is_class:
+            if self.is_pyi and current_line.is_stub_class:
+                max_allowed = 0
+            else:
+                max_allowed = 1
+        if self.previous_line is None:
+            return 0, 0
+        if current_line.is_decorator or current_line.is_def or current_line.is_class:
+            if not self.previous_line:
+                return 0, 0
+
+            if self.previous_line.is_decorator:
+                return 0, 0
+
+            if self.is_pyi and self.previous_line.depth:
+                newlines = 0
+                return newlines, 0
+
+        if current_line.is_flow_statement:
+            return before, 0
+
+        if current_line.depth:
+            newlines = 0
+            if current_line.is_decorator or current_line.is_def or current_line.is_class:
+                if not self.previous_line:
+                    return 0, 0
+                if self.previous_line.depth > current_line.depth:
+                    newlines = 1
+                if current_line.is_stub_class and self.previous_line.is_stub_class:
+                    return 0, 0
+            return newlines, 0
+
+        if (
+            self.previous_line
+            and self.previous_line.is_import
+            and not current_line.is_import
+            and current_line.depth == self.previous_line.depth
+        ):
+            return (before or 1), 0
+
+        if (
+            self.previous_line
+            and self.previous_line.is_yield
+            and (not current_line.is_yield or current_line.depth != self.previous_line.depth)
+        ):
+            return (before or 1), 0
+
+        return 0, 0
+
+    def _maybe_empty_lines_for_class_or_def(
+        self, current_line: Line, before: int
+    ) -> Tuple[int, int]:
+        if not self.previous_line:
+            return 0, 0
+
+        if self.previous_line is None:
+            return 0, 0
+
+        if self.previous_line.is_decorator:
+            return 0, 0
+
+        if self.previous_line.depth > current_line.depth:
+            newlines = 1
+        else:
+            newlines = 2
+        if current_line.is_stub_class and self.previous_line.is_stub_class:
+            newlines = 0
+
+        if self.is_pyi:
+            if current_line.is_stub_class and self.previous_line.is_stub_class:
+                newlines = 0
+            else:
+                newlines = 1
+        return newlines, 0
+
+    previous_after = self.previous_after
+    self.previous_line = current_line
+    self.previous_after = after
+
+EXIT_CODE=0
+
+Now I see the problems clearly:
+
+1. In `_maybe_empty_lines`, the method is completely wrong - it's missing the call to `_maybe_empty_lines_for_class_or_def` and contains a reference to `before` which doesn't exist.
+
+2. The last 3 lines (`previous_after = self.previous_after`, `self.previous_line = current_line`, `self.previous_after = after`) appear to be at class level outside of any method - these should be in `maybe_empty_lines`.
+
+3. The `maybe_empty_lines` method is also missing the state update.
+
+Let me look at the `maybe_empty_lines` method and the surrounding context more carefully:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '1476,1492p' black.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+    def maybe_empty_lines(self, current_line: Line) -> Tuple[int, int]:
+        """Return the number of extra empty lines before and after the `current_line`.
+
+        This is for separating classes, functions, etc. with two empty lines,
+        et cetera.
+        """
+        before, after = self._maybe_empty_lines(current_line)
+        before = (
+            # Black special-cases the first line of the file.
+            0
+            if self.previous_line is None
+            else before - self.previous_after
+        )
+        return before, after
+
+    def _maybe_empty_lines(self, current_line: Line) -> Tuple[int, int]:
+
+Tool result END
+
+Now I understand the full picture. The `maybe_empty_lines` method should also update state (`self.previous_line`, `self.previous_after`). And `_maybe_empty_lines` should properly call `_maybe_empty_lines_for_class_or_def`.
+
+The correct `_maybe_empty_lines` should:
+1. Get `before` from `current_line.leaves[0].prefix.count("\n")` 
+2. Call `_maybe_empty_lines_for_class_or_def` for class/def lines
+
+And the `maybe_empty_lines` should update state.
+
+Let me look at git history or the test to understand the expected behavior:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "cat bugsinpy_run_test.sh"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+#!/bin/bash
+cd /testbed
+python -m pytest tests/test_black.py::BlackTestCase::test_empty_lines -xvs 2>&1 | head -100
+
+EXIT_CODE=0
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n 'test_empty_lines' tests/test_black.py | head -20"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+grep: tests/test_black.py: No such file or directory
+
+EXIT_CODE=2
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "find /testbed -name 'test_black.py' 2>/dev/null | head -5"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+/testbed/tests/test_black.py
+
+EXIT_CODE=0
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n 'test_empty_lines' /testbed/tests/test_black.py | head -20"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+1268:    def test_empty_lines(self) -> None:
+1268:    def test_empty_lines(self) -> None:
+
+EXIT_CODE=0
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '1268,1320p' /testbed/tests/test_black.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+    def test_empty_lines(self) -> None:
+        source, expected = read_data("empty_lines")
+        output = fs(source)
+        self.assertFormatEqual(expected, output)
+        black.assert_equivalent(source, output)
+        black.assert_stable(source, output, mode=DEFAULT_MODE)
+
+    def test_empty_lines(self) -> None:
+        source, expected = read_data("empty_lines")
+        output = fs(source)
+        self.assertFormatEqual(expected, output)
+        black.assert_equivalent(source, output)
+        black.assert_stable(source, output, mode=DEFAULT_MODE)
+
+EXIT_CODE=0
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "python -m pytest /testbed/tests/test_black.py::BlackTestCase::test_empty_lines -xvs 2>&1 | tail -30"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+<frozen importlib._bootstrap>:219: RuntimeWarning: numpy.ufunc size changed, may indicate binary incompatibility. Expected 

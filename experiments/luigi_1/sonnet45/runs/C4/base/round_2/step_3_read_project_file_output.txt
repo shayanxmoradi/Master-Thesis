@@ -1,0 +1,283 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+# -*- coding: utf-8 -*-
+#
+# Copyright 2012-2015 Spotify AB
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+"""
+The system for scheduling tasks and executing them in order.
+Deals with dependencies, priorities, resources, etc.
+The :py:class:`~luigi.worker.Worker` pulls tasks from the scheduler (usually over the REST interface) and executes them.
+See :doc:`/central_scheduler` for more info.
+"""
+
+import collections
+try:
+    from collections.abc import MutableSet
+except ImportError:
+    from collections import MutableSet
+import json
+
+from luigi.batch_notifier import BatchNotifier
+
+try:
+    import cPickle as pickle
+except ImportError:
+    import pickle
+import functools
+import hashlib
+import itertools
+import logging
+import os
+import re
+import time
+import uuid
+
+from luigi import six
+
+from luigi import configuration
+from luigi import notifications
+from luigi import parameter
+from luigi import task_history as history
+from luigi.task_status import DISABLED, DONE, FAILED, PENDING, RUNNING, SUSPENDED, UNKNOWN, \
+    BATCH_RUNNING
+from luigi.task import Config
+from luigi.parameter import ParameterVisibility
+
+from luigi.metrics import MetricsCollectors
+
+logger = logging.getLogger(__name__)
+
+UPSTREAM_RUNNING = 'UPSTREAM_RUNNING'
+UPSTREAM_MISSING_INPUT = 'UPSTREAM_MISSING_INPUT'
+UPSTREAM_FAILED = 'UPSTREAM_FAILED'
+UPSTREAM_DISABLED = 'UPSTREAM_DISABLED'
+
+UPSTREAM_SEVERITY_ORDER = (
+    '',
+    UPSTREAM_RUNNING,
+    UPSTREAM_MISSING_INPUT,
+    UPSTREAM_FAILED,
+    UPSTREAM_DISABLED,
+)
+UPSTREAM_SEVERITY_KEY = UPSTREAM_SEVERITY_ORDER.index
+STATUS_TO_UPSTREAM_MAP = {
+    FAILED: UPSTREAM_FAILED,
+    RUNNING: UPSTREAM_RUNNING,
+    BATCH_RUNNING: UPSTREAM_RUNNING,
+    PENDING: UPSTREAM_MISSING_INPUT,
+    DISABLED: UPSTREAM_DISABLED,
+}
+
+WORKER_STATE_DISABLED = 'disabled'
+WORKER_STATE_ACTIVE = 'active'
+
+TASK_FAMILY_RE = re.compile(r'([^(_]+)[(_]')
+
+RPC_METHODS = {}
+
+_retry_policy_fields = [
+    "retry_count",
+    "disable_hard_timeout",
+    "disable_window",
+]
+RetryPolicy = collections.namedtuple("RetryPolicy", _retry_policy_fields)
+
+
+def _get_empty_retry_policy():
+    return RetryPolicy(*[None] * len(_retry_policy_fields))
+
+
+def rpc_method(**request_args):
+    def _rpc_method(fn):
+        # If request args are passed, return this function again for use as
+        # the decorator function with the request args attached.
+        fn_args = six.getargspec(fn)
+
+        assert not fn_args.varargs
+        assert fn_args.args[0] == 'self'
+        all_args = fn_args.args[1:]
+        defaults = dict(zip(reversed(all_args), reversed(fn_args.defaults or ())))
+        required_args = frozenset(arg for arg in all_args if arg not in defaults)
+        fn_name = fn.__name__
+
+        @functools.wraps(fn)
+        def rpc_func(self, *args, **kwargs):
+            actual_args = defaults.copy()
+            actual_args.update(dict(zip(all_args, args)))
+            actual_args.update(kwargs)
+            if not all(arg in actual_args for arg in required_args):
+                raise TypeError('{} takes {} arguments ({} given)'.format(
+                    fn_name, len(all_args), len(actual_args)))
+            return self._request('/api/{}'.format(fn_name), actual_args, **request_args)
+
+        RPC_METHODS[fn_name] = rpc_func
+        return fn
+
+    return _rpc_method
+
+
+class scheduler(Config):
+    retry_delay = parameter.FloatParameter(default=900.0)
+    remove_delay = parameter.FloatParameter(default=600.0)
+    worker_disconnect_delay = parameter.FloatParameter(default=60.0)
+    state_path = parameter.Parameter(default='/var/lib/luigi-server/state.pickle')
+
+    batch_emails = parameter.BoolParameter(default=False, description="Send e-mails in batches rather than immediately")
+
+    # Jobs are disabled if we see more than retry_count failures in disable_window seconds.
+    # These disables last for disable_persist seconds.
+    disable_window = parameter.IntParameter(default=3600)
+    retry_count = parameter.IntParameter(default=999999999)
+    disable_hard_timeout = parameter.IntParameter(default=999999999)
+    disable_persist = parameter.IntParameter(default=86400)
+    max_shown_tasks = parameter.IntParameter(default=100000)
+    max_graph_nodes = parameter.IntParameter(default=100000)
+
+    record_task_history = parameter.BoolParameter(default=False)
+
+    prune_on_get_work = parameter.BoolParameter(default=False)
+
+    pause_enabled = parameter.BoolParameter(default=True)
+
+    send_messages = parameter.BoolParameter(default=True)
+
+    metrics_collector = parameter.EnumParameter(enum=MetricsCollectors, default=MetricsCollectors.default)
+
+    def _get_retry_policy(self):
+        return RetryPolicy(self.retry_count, self.disable_hard_timeout, self.disable_window)
+
+
+class Failures(object):
+    """
+    This class tracks the number of failures in a given time window.
+
+    Failures added are marked with the current timestamp, and this class counts
+    the number of failures in a sliding time window ending at the present.
+    """
+
+    def __init__(self, window):
+        """
+        Initialize with the given window.
+
+        :param window: how long to track failures for, as a float (number of seconds).
+        """
+        self.window = window
+        self.failures = collections.deque()
+        self.first_failure_time = None
+
+    def add_failure(self):
+        """
+        Add a failure event with the current timestamp.
+        """
+        failure_time = time.time()
+
+        if not self.first_failure_time:
+            self.first_failure_time = failure_time
+
+        self.failures.append(failure_time)
+
+    def num_failures(self):
+        """
+        Return the number of failures in the window.
+        """
+        min_time = time.time() - self.window
+
+        while self.failures and self.failures[0] < min_time:
+            self.failures.popleft()
+
+        return len(self.failures)
+
+    def clear(self):
+        """
+        Clear the failure queue.
+        """
+        self.failures.clear()
+
+
+def _get_default(x, default):
+    if x is not None:
+        return x
+    else:
+        return default
+
+
+class OrderedSet(MutableSet):
+    """
+    Standard Python OrderedSet recipe found at http://code.activestate.com/recipes/576694/
+
+    Modified to include a peek function to get the last element
+    """
+
+    def __init__(self, iterable=None):
+        self.end = end = []
+        end += [None, end, end]         # sentinel node for doubly linked list
+        self.map = {}                   # key --> [key, prev, next]
+        if iterable is not None:
+            self |= iterable
+
+    def __len__(self):
+        return len(self.map)
+
+    def __contains__(self, key):
+        return key in self.map
+
+    def add(self, key):
+        if key not in self.map:
+            end = self.end
+            curr = end[1]
+            curr[2] = end[1] = self.map[key] = [key, curr, end]
+
+    def discard(self, key):
+        if key in self.map:
+            key, prev, next = self.map.pop(key)
+            prev[2] = next
+            next[1] = prev
+
+    def __iter__(self):
+        end = self.end
+        curr = end[2]
+        while curr is not end:
+            yield curr[0]
+            curr = curr[2]
+
+    def __reversed__(self):
+        end = self.end
+        curr = end[1]
+        while curr is not end:
+            yield curr[0]
+            curr = curr[1]
+
+    def peek(self, last=True):
+        if not self:
+            raise KeyError('set is empty')
+        key = self.end[1][0] if last else self.end[2][0]
+        return key
+
+    def pop(self, last=True):
+        key = self.peek(last)
+        self.discard(key)
+        return key
+
+    def __repr__(self):
+        if not self:
+            return '%s()' % (self.__class__.__name__,)
+        return '%s(%r)' % (self.__class__.__name__, list(self))
+
+    def __eq__(self, other):
+        if isinstance(other, OrderedSet):
+            return len(self) == len(other) and list(self) == list(other)
+        return set(self) == set(other)
+
+EXIT_CODE=0

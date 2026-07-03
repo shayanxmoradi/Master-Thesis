@@ -1,0 +1,30 @@
+diff --git a/tqdm/std.py b/tqdm/std.py
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -287,7 +287,11 @@
+         out  : Formatted meter and stats, ready to display.
+         """
+ 
+-        # sanity check: total
+-        if total and n >= (total + 0.5):  # allow float imprecision (#849)
++        # sanity check: total
++        # `total` may be `0`, so we must explicitly check for `None`
++        # rather than relying on truthiness. Also guard against `n`
++        # being non-numeric.
++        if (total is not None) and isinstance(n, Number) \
++                and n >= (total + 0.5):  # allow float imprecision (#849)
+             total = None
+ 
+         # apply custom scale if necessary
+@@ -363,7 +367,8 @@
+             l_bar=l_bar, r_bar=r_bar,
+             **extra_kwargs)
+ 
+-        # total is known: we can predict some stats
+-        if total:
++        # total is known (and non-None): we can predict some stats
++        # note: `total` may legitimately be `0`
++        if total is not None:
+             # fractional and percentage progress
+             frac = n / total
+             percentage = frac * 100

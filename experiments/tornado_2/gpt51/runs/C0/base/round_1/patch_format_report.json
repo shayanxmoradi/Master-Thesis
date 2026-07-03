@@ -1,0 +1,17 @@
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "tornado/http1connection.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 2,
+    "hunks_reanchored": 1,
+    "warnings": [
+      "no_anchor_match:tornado/http1connection.py:@@ -411,8 +411,26 @@"
+    ]
+  }
+}

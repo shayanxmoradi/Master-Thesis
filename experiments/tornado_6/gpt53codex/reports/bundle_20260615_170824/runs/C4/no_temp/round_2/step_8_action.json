@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/tornado/ioloop.py b/tornado/ioloop.py\n--- a/tornado/ioloop.py\n+++ b/tornado/ioloop.py\n@@ -1344,6 +1344,11 @@ class BaseAsyncIOLoop(IOLoop):\n     def close(self, all_fds=False):\n         self.closing = True\n+        if self.asyncio_loop is not None:\n+            scheduled = list(getattr(self.asyncio_loop, \"_scheduled\", []))\n+            for h in scheduled:\n+                h.cancel()\n+            scheduled[:] = []\n         for fd in list(self.handlers):\n             fileobj, handler_func = self.handlers[fd]\n             self.remove_handler(fd)\n"
+  }
+}

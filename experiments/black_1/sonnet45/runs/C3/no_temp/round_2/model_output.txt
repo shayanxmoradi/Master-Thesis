@@ -1,0 +1,29 @@
+Looking at the failing test `test_works_in_mono_process_only_environment`, this test likely checks that black can work when multiprocessing is not available (mono-process environment). The issue is probably in the `reformat_many` function where `ProcessPoolExecutor` is used.
+
+The fix should handle the case where `ProcessPoolExecutor` fails (e.g., in environments where multiprocessing is restricted) by falling back to a single-process executor.
+
+Let me analyze the `reformat_many` function and the likely fix needed:
+
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -478,11 +478,18 @@ def reformat_many(
+     """Reformat multiple files using a ProcessPoolExecutor."""
+     loop = asyncio.get_event_loop()
+     worker_count = os.cpu_count()
+     if sys.platform == "win32":
+         # Work around https://bugs.python.org/issue26903
+         worker_count = min(worker_count, 61)
+-    executor = ProcessPoolExecutor(max_workers=worker_count)
++    try:
++        executor = ProcessPoolExecutor(max_workers=worker_count)
++        # We do a simple check to see if the ProcessPoolExecutor is working,
++        # in case it is not (e.g. on some systems without proper fork support).
++        executor.submit(id, 0).result()
++    except Exception:
++        # We fallback to a single process executor in environments where
++        # multiprocessing is not available.
++        executor = None
+     try:
+         loop.run_until_complete(
+             schedule_formatting(

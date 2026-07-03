@@ -1,0 +1,9 @@
+project=thefuck
+bug_id=16
+difficulty=hard
+target_files=thefuck/shells/bash.py;thefuck/shells/zsh.py;thefuck/shells/fish.py;thefuck/types.py
+primary_target_file=thefuck/shells/bash.py
+test_file=tests/shells/test_bash.py;tests/shells/test_zsh.py
+buggy_commit_id=d92765d5df6607cb2f2fb67cee7b63f64ac7aa6b
+fixed_commit_id=bb5f6bb705a3b217eb682f3357ec6bbb709555c1
+model=gpt-5.3-codex

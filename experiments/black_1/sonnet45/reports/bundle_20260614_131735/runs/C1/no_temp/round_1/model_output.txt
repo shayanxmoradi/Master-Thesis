@@ -1,0 +1,61 @@
+I need to analyze the bug in black.py. The code is truncated, so I need to identify what bug #1 is. Based on the context of the black formatter project, bug #1 is likely related to the `reformat_one` function where the cache check condition is incorrect.
+
+Looking at the `reformat_one` function:
+
+```python
+if write_back != WriteBack.DIFF:
+    cache = read_cache(mode)
+```
+
+The cache should also not be read/written when `write_back` is `WriteBack.COLOR_DIFF`. The condition should exclude both `DIFF` and `COLOR_DIFF`.
+
+Also looking at the write_cache condition:
+```python
+if (write_back is WriteBack.YES and changed is not Changed.CACHED) or (
+    write_back is WriteBack.CHECK and changed is Changed.NO
+):
+```
+
+This seems correct but let me look at the `reformat_many`/`schedule_formatting` as well. In `schedule_formatting`:
+```python
+if write_back != WriteBack.DIFF:
+```
+
+This should also exclude `COLOR_DIFF`.
+
+The bug is that `WriteBack.COLOR_DIFF` is not handled the same as `WriteBack.DIFF` in the cache-related conditions.
+
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -441,7 +441,9 @@ def reformat_one(
+         changed = Changed.NO
+         if not src.is_file() and str(src) == "-":
+             if format_stdin_to_stdout(fast=fast, write_back=write_back, mode=mode):
+                 changed = Changed.YES
+         else:
+             cache: Cache = {}
+-            if write_back != WriteBack.DIFF:
++            if write_back not in {WriteBack.DIFF, WriteBack.COLOR_DIFF}:
+                 cache = read_cache(mode)
+                 res_src = src.resolve()
+                 if res_src in cache and cache[res_src] == get_cache_info(res_src):
+@@ -452,7 +454,9 @@ def reformat_one(
+             if changed is not Changed.CACHED and format_file_in_place(
+                 src, fast=fast, write_back=write_back, mode=mode
+             ):
+                 changed = Changed.YES
+-            if (write_back is WriteBack.YES and changed is not Changed.CACHED) or (
++            if (
++                write_back is WriteBack.YES and changed is not Changed.CACHED
++            ) or (
+                 write_back is WriteBack.CHECK and changed is Changed.NO
+             ):
+                 write_cache(cache, [src], mode)
+@@ -493,7 +497,7 @@ async def schedule_formatting(
+     cache: Cache = {}
+-    if write_back != WriteBack.DIFF:
++    if write_back not in {WriteBack.DIFF, WriteBack.COLOR_DIFF}:
+         cache = read_cache(mode)
+         sources, cached = filter_cached(cache, sources)
+         for src in sorted(cached):

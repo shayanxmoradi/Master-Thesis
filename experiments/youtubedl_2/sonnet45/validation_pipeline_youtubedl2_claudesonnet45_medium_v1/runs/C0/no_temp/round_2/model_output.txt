@@ -1,0 +1,20 @@
+Looking at the bug, I need to analyze the `_initialize_geo_bypass` method and find what's wrong. The method is truncated, but based on the context, I need to look at what's happening with the geo bypass initialization.
+
+The issue is in `_initialize_geo_bypass` - it takes a `countries` parameter but then checks `self._GEO_COUNTRIES` internally (or should use the passed `countries` parameter). Let me look at the call: `self._initialize_geo_bypass(self._GEO_COUNTRIES)` passes `self._GEO_COUNTRIES`, but the method should use the `countries` parameter instead of potentially re-reading `self._GEO_COUNTRIES`.
+
+Based on the truncated code, the bug appears to be that `_initialize_geo_bypass` is checking `self._GEO_COUNTRIES` (the class attribute) instead of using the passed `countries` parameter. This means when extractors call `_initialize_geo_bypass` with a dynamically obtained country list, it would be ignored.
+
+Looking at the code more carefully, the condition checks `self._GEO_BYPASS` which is fine, but the countries list should come from the `countries` parameter, not `self._GEO_COUNTRIES`.
+
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -338,7 +338,7 @@ class InfoExtractor(object):
+             if (not country_code and
+                     self._GEO_BYPASS and
+                     countries):
+-                country_code = random.choice(self._GEO_COUNTRIES)
++                country_code = random.choice(countries)
+             if country_code:
+                 self._x_forwarded_for_ip = GeoUtils.random_ipv4(country_code)
+                 if self._downloader.params.get('verbose', False):

@@ -1,0 +1,231 @@
+Looking at the test, it expects formats like `(bestvideo[ext=mp4],bestvideo[ext=webm])+bestaudio` to work with GROUP type selectors combined with filters. The issue is in `_build_selector_function` where GROUP type selectors need to apply filters too.
+
+Let me look at the relevant section more carefully:
+
+The test `(bestvideo[ext=none]/bestvideo[ext=webm])+bestaudio` expects `['248+141']` - meaning when `bestvideo[ext=none]` finds nothing, it falls back to `bestvideo[ext=webm]`.
+
+Also `(bestvideo[ext=mp4],bestvideo[ext=webm])[height<=720]+bestaudio` expects `['136+141', '247+141']` - so filters on GROUP need to be applied.
+
+Looking at the code:
+```python
+elif selector.type == GROUP:
+    selector_function = _build_selector_function(selector.selector)
+```
+
+The GROUP type doesn't apply `selector.filters`. Let me check - the filters are on the FormatSelector, and after building selector_function, there's likely a filter application step.
+
+Let me look at the code after the SINGLE block to see if filters get applied:
+Tool call:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '1050,1120p' youtube_dl/YoutubeDL.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+                    else:
+                        extensions = ['mp4', 'flv', 'webm', '3gp', 'm4a', 'mp3', 'ogg', 'aac', 'wav']
+                        if format_spec in extensions:
+                            filter_f = lambda f: f['ext'] == format_spec
+                        else:
+                            filter_f = lambda f: f['format_id'] == format_spec
+                        matches = list(filter(filter_f, formats))
+                        if matches:
+                            yield matches[-1]
+            elif selector.type == MERGE:
+                def _merge(formats_info):
+                    format_1, format_2 = [f['format_id'] for f in formats_info]
+                    # The first format must contain the video and the
+                    # second the audio
+                    if formats_info[0].get('vcodec') == 'none':
+                        self.report_error('The first format must '
+                                          'contain the video, try using '
+                                          '"-f %s+%s"' % (format_2, format_1))
+                        return
+                    output_ext = (
+                        formats_info[0]['ext']
+                        if self.params.get('merge_output_format') is None
+                        else self.params['merge_output_format'])
+                    return {
+                        'requested_formats': formats_info,
+                        'format': '%s+%s' % (formats_info[0].get('format'),
+                                             formats_info[1].get('format')),
+                        'format_id': '%s+%s' % (formats_info[0].get('format_id'),
+                                                formats_info[1].get('format_id')),
+                        'width': formats_info[0].get('width'),
+                        'height': formats_info[0].get('height'),
+                        'resolution': formats_info[0].get('resolution'),
+                        'fps': formats_info[0].get('fps'),
+                        'vcodec': formats_info[0].get('vcodec'),
+                        'vbr': formats_info[0].get('vbr'),
+                        'stretched_ratio': formats_info[0].get('stretched_ratio'),
+                        'acodec': formats_info[1].get('acodec'),
+                        'abr': formats_info[1].get('abr'),
+                        'ext': output_ext,
+                    }
+                video_selector, audio_selector = selector.selector
+                video_formats = list(_build_selector_function(video_selector)(formats))
+                audio_formats = list(_build_selector_function(audio_selector)(formats))
+                if video_formats and audio_formats:
+                    yield _merge([video_formats[-1], audio_formats[-1]])
+
+            if selector.filters:
+                filters = [self._build_format_filter(f) for f in selector.filters]
+
+                def final_selector(formats):
+                    for _filter in filters:
+                        formats = list(filter(_filter, formats))
+                    return selector_function(formats)
+                return final_selector
+            else:
+                return selector_function
+
+EXIT_CODE=0
+
+Now I understand the full picture. The `selector.filters` are applied after. The GROUP type builds `selector_function = _build_selector_function(selector.selector)`, but `selector.selector` here is a list of selectors (from `_parse_format_selection`). The function handles lists at the top.
+
+The issue is that when GROUP type, `selector_function` is set but without a `return` - it falls through to the `if selector.filters:` check. But the MERGE type uses `yield` so doesn't set `selector_function`. This looks fine...
+
+Wait, the MERGE type doesn't set `selector_function` variable, so `if selector.filters: ... return final_selector` will fail with an unbound variable if MERGE has filters. But the test `(bestvideo[ext=mp4],bestvideo[ext=webm])[height<=720]+bestaudio` - the `[height<=720]` filter is on the GROUP, not MERGE.
+
+The real issue: looking at the PICKFIRST `selector_function` - it returns a list, not a generator. The GROUP type just sets `selector_function` without returning. Looking more carefully at the MERGE - it uses `yield` instead of setting `selector_function`, so for MERGE the `selector.filters` block would use an undefined `selector_function`.
+
+But the actual test failure - let me run it to see:
+Tool call:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "cd / && python -m unittest test.test_YoutubeDL.TestFormatSelection.test_youtube_format_selection 2>&1 | head -50"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+ERROR: test_youtube_format_selection (test.test_YoutubeDL.TestFormatSelection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/test/test_YoutubeDL.py", line 255, in test_youtube_format_selection
+  File "/youtube_dl/YoutubeDL.py", line 1155, in process_ie_result
+  File "/youtube_dl/YoutubeDL.py", line 1197, in process_ie_result
+  File "/youtube_dl/YoutubeDL.py", line 1246, in build_format_selector
+  File "/youtube_dl/YoutubeDL.py", line 971, in _parse_format_selection
+  File "/youtube_dl/YoutubeDL.py", line 971, in _parse_format_selection
+  AttributeError: 'NoneType' object has no attribute 'filters'
+
+Ran 1 test in 0.040s
+FAILED (errors=1)
+
+The error is at line 971 in `_parse_format_selection`. Let me look:
+Tool call:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '960,990p' youtube_dl/YoutubeDL.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+                    if string == ',':
+                        selectors.append(current_selector)
+                        current_selector = None
+                    elif string == '/':
+                        first_choice = current_selector
+                        second_choice = _parse_format_selection(tokens, [','])
+                        current_selector = None
+                        selectors.append(FormatSelector(PICKFIRST, (first_choice, second_choice), []))
+                    elif string == '[':
+                        if not current_selector:
+                            current_selector = FormatSelector(SINGLE, 'best', [])
+                        format_filter = _parse_filter(tokens)
+                        current_selector.filters.append(format_filter)
+                    elif string == '(':
+                        if current_selector:
+                            raise syntax_error('Unexpected "("', start)
+                        current_selector = FormatSelector(GROUP, _parse_format_selection(tokens, [')']), [])
+                    elif string == '+':
+                        video_selector = current_selector
+                        audio_selector = _parse_format_selection(tokens, [','])
+                        current_selector = None
+                        selectors.append(FormatSelector(MERGE, (video_selector, audio_selector), []))
+                    else:
+                        raise syntax_error('Operator not recognized: "{0}"'.format(string), start)
+                elif type == tokenize.ENDMARKER:
+                    break
+            if current_selector:
+                selectors.append(current_selector)
+            return selectors
+
+        def _build_selector_function(selector):
+```
+
+The issue: `FormatSelector` is a namedtuple so its fields are immutable. When we do `current_selector.filters.append(format_filter)`, if `current_selector` is a `FormatSelector(GROUP, ..., [])`, that should work since lists are mutable even in namedtuples.
+
+But the error is `'NoneType' object has no attribute 'filters'` at line 971. Line 971 is `current_selector.filters.append(format_filter)`. So `current_selector` is `None` when we encounter a `[` filter.
+
+Looking at `(bestvideo[ext=mp4],bestvideo[ext=webm])[height<=720]+bestaudio`:
+1. `(` - creates GROUP with `_parse_format_selection(tokens, [')'])`
+2. `)` - ends the group
+3. `[height<=720]` - now `current_selector` is the GROUP selector... but wait
+
+After the GROUP is created: `current_selector = FormatSelector(GROUP, ...)`. Then when `[` is encountered, `current_selector` is the GROUP selector. But the error says it's None.
+
+Wait - looking at the `/` case: when parsing `bestvideo[ext=none]/bestvideo[ext=webm]`:
+- `second_choice = _parse_format_selection(tokens, [','])` - this is recursive
+- Inside recursive call, after `bestvideo[ext=webm]`, returns `[FormatSelector(SINGLE, 'bestvideo', ['ext=webm'])]` - but wait, that's a list, not a single selector
+- Then `FormatSelector(PICKFIRST, (first_choice, second_choice), [])` - here `second_choice` is a list
+
+The PICKFIRST expects `selector.selector` to be a tuple of two selectors, but `second_choice` is a list. Then when building it, `for s in selector.selector` iterates over a list... that might work.
+
+But the real bug: after `selectors.append(FormatSelector(PICKFIRST, ...))` and `current_selector = None`, if there's no more tokens for that recursive call, it returns the selectors list. But the parent `+` handler gets `audio_selector = _parse_format_selection(tokens, [','])` as a list.
+
+Let me look at the test case more carefully: `(bestvideo[ext=none]/bestvideo[ext=webm])+bestaudio`
+
+Parsing at top level:
+1. `(` → `current_selector = FormatSelector(GROUP, _parse_format_selection(tokens, [')']), [])`
+   - Inside: parses `bestvideo[ext=none]/bestvideo[ext=webm]`
+   - Returns `[FormatSelector(PICKFIRST, (FormatSelector(SINGLE,'bestvideo',['ext=none']), [FormatSelector(SINGLE,'bestvideo',['ext=webm'])]), [])]`
+2. `)` → handled inside recursive call breaking out
+3. `+` → `video_selector = current_selector` (GROUP), `audio_selector = _parse_format_selection(tokens, [','])` returns list `[FormatSelector(SINGLE, 'bestaudio', [])]`
+
+Wait, `audio_selector` would be a list `[FormatSelector(SINGLE, 'bestaudio', [])]`. Then `FormatSelector(MERGE, (video_selector, audio_selector), [])` where `audio_selector` is a list.
+
+Then in `_build_selector_function`:
+```python
+video_selector, audio_selector = selector.selector
+video_formats = list(_build_selector_function(video_selector)(formats))
+audio_formats = list(_build_selector_function(audio_selector)(formats))
+```
+
+`audio_selector` would be a list `[FormatSelector(...)]`, and `_build_selector_function(list)` handles lists correctly.
+
+But for the failing test at line 255, which test case is it? The error is at line 255. Let me check:
+Tool call:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '248,270p' test/test_YoutubeDL.py"}}
+
+Tool result:
+/root/.bashrc: line_1: unexpected EOF while looking for matching `"'
+        info_dict = _make_result(list(formats_order), extractor='youtube')
+        ydl = YDL({'format': '(bestvideo[ext=mp4],bestvideo[ext=webm])[height<=720]+bestaudio'})
+        yie = YoutubeIE(ydl)
+        yie._sort_formats(info_dict['formats'])
+        ydl.process_ie_result(info_dict)
+        downloaded_ids = [info['format_id'] for info in ydl.downloaded_info_dicts]
+        self.assertEqual(downloaded_ids, ['136+141', '247+141'])
+
+        info_dict = _make_result(list(formats_order), extractor='youtube')
+        ydl = YDL({'format': '(bestvideo[ext=none]/bestvideo[ext=webm])+bestaudio'})
+        yie = YoutubeIE(ydl)
+        yie._sort_formats(info_dict['formats'])
+        ydl.process_ie_result(info_dict)
+        downloaded_ids = [info['format_id'] for info in ydl.downloaded_info_dicts]
+        self.assertEqual(downloaded_ids, ['248+141'])
+
+Line 255 is the `process_ie_result` for `(bestvideo[ext=mp4],bestvideo[ext=webm])[height<=720]+bestaudio`.
+
+The error: `'NoneType' object has no attribute 'filters'` at line 971 which is `current_selector.filters.append(format_filter)`.
+
+In `(bestvideo[ext=mp4],bestvideo[ext=webm])[height<=720]+bestaudio`:
+- `(` creates GROUP, fills via recursive `_parse_format_selection(tokens, [')'])`
+- Inside that recursive call: parses `bestvideo[ext=mp4],bestvideo[ext=webm]`
+  - `bestvideo` → `current_selector = FormatSelector(SINGLE, 'bestvideo', [])`
+  - `[` → `format_filter = _parse_filter(tokens)`, `current_selector.filters.append(format_filter)`... but wait, `FormatSelector` is a namedtuple! Can you append to a namedtuple's list field?
+
+Yes you can - lists within namedtuples are mutable. But the `current_selector` is a namedtuple, and `filters` is a list. `current_selector.filters.append(...)` should work.
+
+Wait - actually the issue might be: after the `,` inside the parentheses, `current_selector` is set to `None`. Then when `bestvideo[ext=webm]`:
+- `bestvideo` → `current_selector = FormatSelector(SINGLE, 'bestvideo', [])`  
+- `[` → appends filter... this should work
+
+Let me check the line numbers more carefully. The traceback shows line 971. Let me count again:
+Tool call:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '965,975p' youtube_dl/YoutubeDL.py"}}
+
+Tool

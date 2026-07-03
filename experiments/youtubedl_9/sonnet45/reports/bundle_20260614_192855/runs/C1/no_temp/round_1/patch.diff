@@ -1,0 +1,18 @@
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/env python
+ # -*- coding: utf-8 -*-
+ 
+ from __future__ import absolute_import, unicode_literals
+@@ -593,7 +593,7 @@ class YoutubeDL(object):
+             template_dict['epoch'] = int(time.time())
+             autonumber_size = self.params.get(
+                 'autonumber_size')
+-            if autonumber_size is None:
++            if not autonumber_size:
+                 autonumber_size = 5
+             template_dict['autonumber'] = self.params.get('autonumber_start', 1) - 1 + self._num_downloads
+             if template_dict.get('resolution') is None:

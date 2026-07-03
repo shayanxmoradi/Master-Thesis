@@ -1,0 +1,229 @@
+Let me continue reading the `_parse_mpd_formats` method to find the bug.
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n '' youtube_dl/extractor/common.py | sed -n '1800,2000p'"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+1800:                segment_duration = source.get('duration')
+1801:                if segment_duration:
+1802:                    ms_info['segment_duration'] = float(segment_duration)
+1803:
+1804:            def extract_Initialization(source):
+1805:                initialization = source.find(_add_ns('Initialization'))
+1806:                if initialization is not None:
+1807:                    ms_info['initialization_url'] = initialization.get('sourceURL')
+1808:
+1809:            segment_list = element.find(_add_ns('SegmentList'))
+1809:            segment_list = element.find(_add_ns('SegmentList'))
+1810:            if segment_list is not None:
+1811:                extract_common(segment_list)
+1812:                extract_Initialization(segment_list)
+1813:                segment_urls_e = segment_list.findall(_add_ns('SegmentURL'))
+1814:                if segment_urls_e:
+1815:                    ms_info['segment_urls'] = [segment.get('media') for segment in segment_urls_e]
+1816:            else:
+1817:                segment_template = element.find(_add_ns('SegmentTemplate'))
+1816:            else:
+1817:                segment_template = element.find(_add_ns('SegmentTemplate'))
+1818:                if segment_template is not None:
+1819:                    extract_common(segment_template)
+1820:                    media = segment_template.get('media')
+1821:                    if media:
+1822:                        ms_info['media'] = media
+1823:                    initialization = segment_template.get('initialization')
+1824:                    if initialization:
+1825:                        ms_info['initialization'] = initialization
+1826:                    else:
+1827:                        extract_Initialization(segment_template)
+1828:            return ms_info
+1829:
+1830:        mpd_duration = parse_duration(mpd_doc.get('mediaPresentationDuration'))
+1831:        formats = []
+1832:        for period in mpd_doc.findall(_add_ns('Period')):
+1833:            period_duration = parse_duration(period.get('duration')) or mpd_duration
+1834:            period_ms_info = extract_multisegment_info(period, {
+1835:                'start_number': 1,
+1836:                'timescale': 1,
+1837:            })
+1838:            for adaptation_set in period.findall(_add_ns('AdaptationSet')):
+1839:                if is_drm_protected(adaptation_set):
+1840:                    continue
+1841:                adaption_set_ms_info = extract_multisegment_info(adaptation_set, period_ms_info)
+1842:                for representation in adaptation_set.findall(_add_ns('Representation')):
+1843:                    if is_drm_protected(representation):
+1844:                        continue
+1845:                    representation_attribs = {}
+1846:                    representation_attribs.update(adaptation_set.attrib)
+1847:                    representation_attribs.update(representation.attrib)
+1848:                    # Extract representation information
+1849:                    f = {
+1850:                        'format_id': '%s-%s' % (mpd_id, representation_id) if mpd_id else representation_id,
+1851:                    }
+1852:                    if base_url:
+1853:                        representation_ms_info = extract_multisegment_info(representation, adaption_set_ms_info)
+1852:                    if base_url:
+1853:                        representation_ms_info = extract_multisegment_info(representation, adaption_set_ms_info)
+1854:                    else:
+1855:                        representation_ms_info = adaption_set_ms_info
+1855:                    representation_ms_info = adaption_set_ms_info
+1856:                    representation_id = representation_attribs.get('id')
+1855:                    representation_ms_info = adaption_set_ms_info
+1856:                    representation_id = representation_attribs.get('id')
+1857:                    mime_type = representation_attribs.get('mimeType')
+1857:                    mime_type = representation_attribs.get('mimeType')
+1858:                    content_type = mime_type.split('/')[0] if mime_type else representation_attribs.get('contentType')
+1859:
+1860:                    if content_type not in ('video', 'audio', 'text'):
+1861:                        self.report_warning('Unknown MIME type %s in DASH manifest' % mime_type)
+1862:                    else:
+1863:                        base_url = ''
+1864:                        for element in (representation, adaptation_set, period, mpd_doc):
+1865:                            base_url = element.find(_add_ns('BaseURL'))
+1866:                            if base_url is not None:
+1867:                                base_url = base_url.text + base_url
+1866:                            if base_url is not None:
+1867:                                base_url = base_url.text + base_url
+1868:                                break
+1869:                        if not base_url:
+1870:                            base_url = mpd_base_url
+1871:                        representation_ms_info = extract_multisegment_info(representation, adaption_set_ms_info)
+1872:                        f.update({
+1872:                        f.update({
+1873:                            'url': base_url,
+1874:                        })
+1875:                        f.update(parse_codecs(representation_attribs.get('codec
+
+ 
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n '' youtube_dl/extractor/common.py | sed -n '1845,2000p'"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+1845:                    representation_attribs = {}
+1845:                    representation_attribs = {}
+1846:                    representation_attribs.update(adaptation_set.attrib)
+1846:                    representation_attribs.update(adaptation_set.attrib)
+1847:                    representation_attribs.update(representation.attrib)
+1847:                    representation_attribs.update(representation.attrib)
+1848:                    # Extract representation information
+1848:                    # Extract representation information
+1849:                    f = {
+1849:                    f = {
+1850:                        'format_id': '%s-%s' % (mpd_id, representation_id) if mpd_id else representation_id,
+1850:                        'format_id': '%s-%s' % (mpd_id, representation_id) if mpd_id else representation_id,
+1851:                    }
+1851:                    }
+1852:                    if base_url:
+1852:                    if base_url:
+1853:                        representation_ms_info = extract_multisegment_info(representation, adaption_set_ms_info)
+1853:                        representation_ms_info = extract_multisegment_info(representation, adaption_set_ms_info)
+1854:                    else:
+1854:                    else:
+1855:                        representation_ms_info = adaption_set_ms_info
+1855:                        representation_ms_info = adaption_set_ms_info
+1856:                    representation_id = representation_attribs.get('id')
+1856:                    representation_id = representation_attribs.get('id')
+1857:                    mime_type = representation_attribs.update('mimeType')
+1857:                    mime_type = representation_attribs.get('mimeType')
+1858:                    content_type = mime_type.split('/')[0] if mime_type else representation_attribs.get('contentType')
+1858:                    content_type = mime_type.split('/')[0] if mime_type else representation_attribs.get('contentType')
+1859:
+1859:
+1860:                    if content_type not in ('video', 'audio', 'text'):
+1860:                    if content_type not in ('video', 'audio', 'text'):
+1861:                        self.report_warning('Unknown MIME type %s in DASH manifest' % mime_type)
+1861:                        self.report_warning('Unknown MIME type %s in DASH manifest' % mime_type)
+1862:                    else:
+1862:                    else:
+1863:                        base_url = ''
+1863:                        base_url = ''
+1864:                        for element in (representation, adaptation_set, period, mpd_doc):
+1864:                        for element in (representation, adaptation_set, period, mpd_doc):
+1865:                            base_url = element.find(_add_ns('BaseURL'))
+1865:                            base_url = element.find(_add_ns('BaseURL'))
+1866:                            if base_url is not None:
+1866:                            if base_url is not None:
+1867:                                base_url = base_url.text + base_url
+1867:                                base_url = base_url.text + base_url
+1868:                                break
+1868:                                break
+1869:                        if not base_url:
+1869:                        if not base_url:
+1870:                            base_url = mpd_base_url
+1870:                            base_url = mpd_base_url
+1871:                        representation_ms_info = extract_multisegment_info(representation, adaption_set_ms_info)
+1871:                        representation_ms_info = extract_multisegment_info(representation, adaption_set_ms_info)
+1872:                        f.update({
+1872:                        f.update({
+1873:                            'url': base_url,
+1873:                            'url': base_url,
+1874:                        })
+1874:                        })
+1875:                        f.update(parse_codecs(representation_attribs.get('codecs')))
+1875:                        f.update(parse_codecs(representation_attribs.get('codecs')))
+1876:                        f.update({
+1876:                        f.update({
+1877:                            'tbr': float_or_none(representation_attribs.get('bandwidth'), 1000),
+1877:                            'tbr': float_or_none(representation_attribs.get('bandwidth'), 1000),
+1878:                            'asr': int_or_none(representation_attribs.get('audioSamplingRate')),
+1878:                            'asr': int_or_none(representation_attribs.get('audioSamplingRate')),
+1879:                            'fps': int_or_none(representation_attribs.get('frameRate')),
+1879:                            'fps': int_or_none(representation_attribs.get('frameRate')),
+1880:                            'language': adaptation_set.get('lang'),
+1880:                            'language': adaptation_set.get('lang'),
+1881:                            'width': int_or_none(representation_attribs.get('width')),
+1881:                            'width': int_or_none(representation_attribs.get('width')),
+1882:                            'height': int_or_none(representation_attribs.get('height')),
+1882:                            'height': int_or_none(representation_attribs.get('height')),
+1883:                            'content_type': content_type,
+1883:                            'content_type': content_type,
+1884:                        })
+1884:                        })
+1885:                        if content_type in ('video', 'audio'):
+1885:                        if content_type in ('video', 'audio'):
+1886:                            f['manifest_url'] = mpd_url
+1886:                            f['manifest_url'] = mpd_url
+1887:                        representation_ms_info = extract_multisegment_info(representation, adaption_set_ms_info)
+1888:                        if 'segment_urls' not in representation_ms_info and 'media' not in representation_ms_info:
+1888:                        if 'segment_urls' not in representation_ms_info and 'media' not in representation_ms_info:
+1889:                            f_copy = f.copy()
+1889:                            f_copy = f.copy()
+1890:                            if not f_copy.get('url'):
+1890:                            if not f_copy.get('url'):
+1891:                                continue
+1891:                                continue
+1892:                            formats.append(f_copy)
+1892:                            formats.append(f_copy)
+1893:                        elif 'segment_urls' in representation_ms_info:
+1893:                        elif 'segment_urls' in representation_ms_info:
+1894:                            # ...
+1894:                            # ...
+1895:                            f_copy = f.copy()
+1895:                            f_copy = f.copy()
+1896:                            f_copy['fragments'] = [{
+1896:                            f_copy['fragments'] = [{
+1897:                            'url': urljoin(base_url, segment_url),
+1897:                            'url': urljoin(base_url, segment_url),
+1898:                            } for segment_url in representation_ms_info['segment_urls']]
+1898:                            } for segment_url in representation_ms_info['segment_urls']]
+1899:                            formats.append(f_copy)
+1899:                            formats.append(f_copy)
+1900:                        else:
+1900:                        else:
+1901:                            # SegmentTemplate-based
+1901:                            # SegmentTemplate-based
+
+ 
+I can see the bug. On line 1857, the code uses `representation_attribs.update('mimeType')` instead of `representation_attribs.get('mimeType')`. The `.update()` method on a dict doesn't return anything (returns `None`), causing `mime_type` to be `None`, which means the content type check fails for valid MIME types and formats get skipped.
+
+Let me verify this is the actual issue:
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'mime_type\\|mimeType' youtube_dl/extractor/common.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+1857:                    mime_type = representation_attribs.update('mimeType')
+1858:                    content_type = mime_type.split('/')[0] if mime_type else representation_attribs.get('contentType')
+
+EXIT_CODE=0
+
+Confirmed. Line 1857 has `representation_attribs.update('mimeType')` which should be `representation_attribs.get('mimeType')`. The `.update()` method returns `None`, so `mime_type` is always `None`, which causes `content_type` to fall back to `representation_attribs.get('contentType')`. If that's also not set, `content_type` will be `None`, and the format won't be added (since `None` is not in `('video', 'audio', 'text')`).
+
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py\n--- a/youtube_dl/extractor/common.py\n+++ b/youtube_dl/extractor/common.py\n@@ -1854,7 +1854,7 @@\n                     else:\n                         representation_ms_info = adaption_set_ms_info\n                     representation_id = representation

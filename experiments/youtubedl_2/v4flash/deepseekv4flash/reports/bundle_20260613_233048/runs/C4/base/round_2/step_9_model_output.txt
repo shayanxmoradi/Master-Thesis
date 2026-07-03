@@ -1,0 +1,2 @@
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"import sys; sys.path.insert(0,'.'); from youtube_dl.extractor.common import InfoExtractor; import inspect; src = inspect.getsource(InfoExtractor.parse_mpd_formats); print(src[:2000])\""}}

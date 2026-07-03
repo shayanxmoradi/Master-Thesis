@@ -1,0 +1,15 @@
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -517,7 +517,10 @@ class HTTP1Connection(httputil.HTTPConnection):
+                     with _ExceptionLoggingContext(app_log):
+                         ret = delegate.data_received(chunk)
+                         if ret is not None:
+                             await ret
+             # chunk ends with \r\n
+             crlf = await self.stream.read_bytes(2)
+-            assert crlf == b"\r\n"
++            if crlf != b"\r\n":
++                raise httputil.HTTPInputError(
++                    "improperly terminated chunked request"
++                )

@@ -1,0 +1,47 @@
+Looking at the code, I need to identify the bug. The `from_utc` function has a `for...else` construct where the `else` clause raises a `ValueError`. However, the issue is that the `else` on the `for` loop will only execute if the loop completes without a `break` statement. In this case, the loop never uses `break`, so the `else` will always execute after the loop - but the function returns inside the loop when successful, so the `else` only runs when no format matched. This part is actually correct.
+
+Looking more carefully at the `get` method in `RPCHandler`:
+
+```python
+def get(self, method):
+    if method not in RPC_METHODS:
+        self.send_error(404)
+        return
+    payload = self.get_argument('data', default="{}")
+    arguments = json.loads(payload)
+
+    if hasattr(self._scheduler, method):
+        result = getattr(self._scheduler, method)(**arguments)
+        ...
+```
+
+The bug here is that the code first checks `if method not in RPC_METHODS` and returns early, but then checks `if hasattr(self._scheduler, method)`. The first check should be sufficient, and the `hasattr` check is redundant but not buggy.
+
+Wait, looking at the `MetricsHandler`:
+
+```python
+def get(self):
+    metrics = self._scheduler._state._metrics_collector.generate_latest()
+    if metrics:
+        metrics.configure_http_handler(self)
+        self.write(metrics)
+```
+
+The `self.write(metrics)` after `metrics.configure_http_handler(self)` seems like it could cause issues since the metrics object's `configure_http_handler` might already handle writing.
+
+Actually, the real bug appears to be in the `RPCHandler.get` method - when `method not in RPC_METHODS`, it calls `self.send_error(404)` but doesn't `return`, wait it does have `return`. But the `hasattr` check after is redundant and if it fails, there's no return statement before `self.send_error(404)` - actually there is in the else.
+
+The bug is that `send_error` is called but execution continues without returning. Let me check... actually `return` is there.
+
+The actual bug: in `MetricsHandler.get()`, `self.write(metrics)` writes the metrics object directly instead of a string representation.
+
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -232,6 +232,5 @@ class MetricsHandler(tornado.web.RequestHandler):
+     def get(self):
+         metrics = self._scheduler._state._metrics_collector.generate_latest()
+         if metrics:
+             metrics.configure_http_handler(self)
+-            self.write(metrics)
+ 

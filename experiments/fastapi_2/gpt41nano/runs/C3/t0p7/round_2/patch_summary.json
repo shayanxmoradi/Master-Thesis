@@ -1,0 +1,10 @@
+{
+  "case_id": "validation_pipeline_fastapi_2_gpt41nano_full_c4_10_allx3_v4",
+  "condition": "C3",
+  "temperature_label": "t0p7",
+  "round_id": 2,
+  "model_requested": "gpt-4.1-nano",
+  "patch_file": "validation_pipeline_fastapi_2_gpt41nano_full_c4_10_allx3_v4_C3_t0p7_round2_patch.diff",
+  "patch_bytes": 1766,
+  "manual_edit": "none"
+}

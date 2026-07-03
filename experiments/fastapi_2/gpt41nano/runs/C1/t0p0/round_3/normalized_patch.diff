@@ -1,0 +1,13 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -342 +342,8 @@
+-        self.app = request_response(self.get_route_handler())
++        self.app = request_response(self.get_route_handler())  # type: ignore
++        # For compatibility: set __call__ to the ASGI app
++        self.__call__ = self.app
++        # Optionally, set __aenter__ and __aexit__ for async context management
++        # if needed for certain ASGI servers or test clients
++        # (But generally not necessary, the above line makes the object callable)
++        # No additional change needed here
++        # End of patch

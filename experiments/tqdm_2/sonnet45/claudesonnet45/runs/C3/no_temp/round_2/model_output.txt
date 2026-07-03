@@ -1,0 +1,34 @@
+Looking at the bug, the test expects `format_meter` to return a string like `'  0%|          | 0/1000 [00:13<?, ?it/s]'` but it's returning `None`.
+
+The issue is in the `format_meter` method. When `total` is known and `ncols` is not specified (None), the function calls `disp_trim(res, ncols)` only if `ncols` is truthy, but then falls through without returning anything when `ncols` is None/falsy.
+
+Looking at the code:
+```python
+res = bar_format.format(bar=full_bar, **format_dict)
+if ncols:
+    return disp_trim(res, ncols)
+```
+
+When `ncols` is None, it doesn't return `res`. The fix is to add `return res` after the `if ncols` block.
+
+Same issue exists in the `elif bar_format` branch.
+
+diff --git a/tqdm/std.py b/tqdm/std.py
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -509,6 +509,7 @@ class tqdm(Comparable):
+             res = bar_format.format(bar=full_bar, **format_dict)
+             if ncols:
+                 return disp_trim(res, ncols)
++            return res
+ 
+         elif bar_format:
+             # user-specified bar_format but no total
+@@ -522,6 +523,7 @@ class tqdm(Comparable):
+             res = bar_format.format(bar=full_bar, **format_dict)
+             if ncols:
+                 return disp_trim(res, ncols)
++            return res
+         else:
+             # no total: no progressbar, ETA, just progress stats
+             return ((prefix + ": ") if prefix else '') + \

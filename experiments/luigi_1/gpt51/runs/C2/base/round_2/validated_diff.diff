@@ -1,0 +1,26 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/luigi/server.py b/luigi/server.py
+index 3cb77ed..4a041e9 100644
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -35,6 +35,7 @@ See :doc:`/central_scheduler` for more info.
+ # Author Yeseul Park (yeseul.park@navercorp.com)
+ #
+ 
++from __future__ import print_function
+ import atexit
+ import datetime
+ import json
+@@ -53,6 +54,10 @@ import tornado.web
+ from luigi import Config, parameter
+ from luigi.scheduler import Scheduler, RPC_METHODS
+ 
++# Ensure compatibility with older versions of tornado where escape lives in
++# tornado.escape rather than being re-exported on tornado.web.
++import tornado.escape
++
+ logger = logging.getLogger("luigi.server")
+ 
+ 
+
+EXIT_CODE=0

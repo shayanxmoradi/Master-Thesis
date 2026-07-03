@@ -1,0 +1,8 @@
+./fastapi/applications.py:261:    def add_api_websocket_route(
+./fastapi/applications.py:264:        self.router.add_api_websocket_route(path, endpoint, name=name)
+./fastapi/applications.py:268:            self.add_api_websocket_route(path, func, name=name)
+./fastapi/routing.py:498:    def add_api_websocket_route(
+./fastapi/routing.py:506:            self.add_api_websocket_route(path, func, name=name)
+./fastapi/routing.py:573:                self.add_api_websocket_route(
+
+EXIT_CODE=0

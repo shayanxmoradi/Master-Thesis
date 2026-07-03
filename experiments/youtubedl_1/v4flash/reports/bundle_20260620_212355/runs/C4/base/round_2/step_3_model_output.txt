@@ -1,0 +1,6 @@
+{"action: tool
+tool: read_htmlentity_transform({entity_without_semicolon:
+```json: [{"action: tool:_htmlentity_transform:
+json:/_:{
+
+::_}

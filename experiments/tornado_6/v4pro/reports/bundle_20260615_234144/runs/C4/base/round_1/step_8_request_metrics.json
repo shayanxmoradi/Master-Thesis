@@ -1,0 +1,11 @@
+{
+  "model_requested": "deepseek-v4-pro",
+  "temperature_requested": null,
+  "temperature_sent": false,
+  "attempt": 1,
+  "elapsed_seconds": 148.906,
+  "input_tokens": 5313,
+  "output_tokens": 1498,
+  "total_tokens": 6811,
+  "api_call_mode": "chat_completions_messages"
+}

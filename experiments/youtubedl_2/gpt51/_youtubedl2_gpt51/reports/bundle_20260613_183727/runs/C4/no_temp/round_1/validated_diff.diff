@@ -1,0 +1,57 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/test/test_InfoExtractor.py b/test/test_InfoExtractor.py
+index 8a372d2c9..7b31d5198 100644
+--- a/test/test_InfoExtractor.py
++++ b/test/test_InfoExtractor.py
+@@ -493,9 +493,20 @@ jwplayer("mediaplayer").setup({"abouttext":"Visit Indie DB","aboutlink":"http:\/
+         _TEST_CASES = [
+             (
+                 # https://github.com/rg3/youtube-dl/issues/13919
++                # Also tests duplicate representation ids, see
++                # https://github.com/rg3/youtube-dl/issues/15111
+                 'float_duration',
+                 'http://unknown/manifest.mpd',
+                 [{
++                    'manifest_url': 'http://unknown/manifest.mpd',
++                    'ext': 'm4a',
++                    'format_id': '318597',
++                    'format_note': 'DASH audio',
++                    'protocol': 'http_dash_segments',
++                    'acodec': 'mp4a.40.2',
++                    'vcodec': 'none',
++                    'tbr': 61.587,
++                }, {
+                     'manifest_url': 'http://unknown/manifest.mpd',
+                     'ext': 'mp4',
+                     'format_id': '318597',
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+index 3b79b8cb4..6f526ef5f 100644
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -55,6 +55,7 @@ from ..utils import (
+     orderedSet,
+     parse_codecs,
+     parse_duration,
++    parse_mpd_attributes,
+     parse_iso8601,
+     parse_m3u8_attributes,
+     RegexNotFoundError,
+@@ -388,6 +389,16 @@ class InfoExtractor(object):
+         """Getter method for _WORKING."""
+         return cls._WORKING
+ 
++    @staticmethod
++    def _parse_mpd_attributes(attributes_str):
++        """Parse a string of MPD attributes into a dict.
++
++        Kept for backward compatibility; delegates to utils.parse_mpd_attributes.
++        """
++        if not attributes_str:
++            return {}
++        return parse_mpd_attributes(attributes_str)
++
+     def initialize(self):
+         """Initializes an instance (authentication, etc)."""
+         self._initialize_geo_bypass(self._GEO_COUNTRIES)
+
+EXIT_CODE=0

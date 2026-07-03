@@ -1,0 +1,3 @@
+```json
+{"action": "tool", "tool": "search_project", "arguments": {"pattern": "format_file_in_place"}}
+```

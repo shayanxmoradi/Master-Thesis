@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/thefuck/shells/fish.py b/thefuck/shells/fish.py\n--- a/thefuck/shells/fish.py\n+++ b/thefuck/shells/fish.py\n@@ -64,7 +64,7 @@ class Fish(Generic):\n         aliases = self.get_aliases()\n         binary = command_script.split(' ')[0]\n         if binary in aliases and aliases[binary] != binary:\n-            return command_script.replace(binary, aliases[binary], 1)\n+            return aliases[binary]\n         elif binary in aliases:\n             return u'fish -ic \"{}\"'.format(command_script.replace('\"', r'\\\"'))\n         else:\n             return command_script\n"
+  }
+}

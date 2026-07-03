@@ -1,0 +1,17 @@
+{
+  "changed": false,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "fastapi/routing.py"
+  ],
+  "hunks": 1,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 1,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "no_anchor_match:fastapi/routing.py:@@ ... @@"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+The bug is clear from the error message: "tenumerate must pass start to enumerate, not to tqdm_class"
+
+The current code does:
+```python
+return enumerate(tqdm_class(iterable, start, **tqdm_kwargs))
+```
+
+This passes `start` as the second positional argument to `tqdm_class` (which is wrong). It should pass `start` to `enumerate` instead:
+
+```python
+return enumerate(tqdm_class(iterable, **tqdm_kwargs), start)
+```
+
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/tqdm/contrib/__init__.py b/tqdm/contrib/__init__.py\n--- a/tqdm/contrib/__init__.py\n+++ b/tqdm/contrib/__init__.py\n@@ -38,7 +38,7 @@ def tenumerate(iterable, start=0, total=None, tqdm_class=tqdm_auto,\n     else:\n         if isinstance(iterable, np.ndarray):\n             return tqdm_class(np.ndenumerate(iterable),\n                               total=total or len(iterable), **tqdm_kwargs)\n-    return enumerate(tqdm_class(iterable, start, **tqdm_kwargs))\n+    return enumerate(tqdm_class(iterable, **tqdm_kwargs), start)\n"}}

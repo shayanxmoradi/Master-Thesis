@@ -1,0 +1,29 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -282,20 +282,25 @@ class IOLoop(Configurable):
+         """
+         try:
+             loop = asyncio.get_event_loop()
+         except (RuntimeError, AssertionError):
+             loop = asyncio.new_event_loop()
+             asyncio.set_event_loop(loop)
+         return loop
+
+     @staticmethod
+     def clear_current() -> None:
+         IOLoop._clear_current()
+
+     @staticmethod
+     def _clear_current() -> None:
+         old = IOLoop.current(instance=False)
+         if old is not None:
+             old._clear_current_hook()
++        if asyncio is not None:
++            try:
++                asyncio.get_event_loop().close()
++            except Exception:
++                pass
+
+     def _clear_current_hook(self) -> None:
+         """Instance method called when an IOLoop ceases to be current.

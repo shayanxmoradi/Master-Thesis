@@ -1,0 +1,21 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -116,13 +116,15 @@
+ def read_pyproject_toml(
+     ctx: click.Context, param: click.Parameter, value: Union[str, int, bool, None]
+ ) -> Optional[str]:
+     """Inject Black configuration from "pyproject.toml" into defaults in `ctx`.
+ 
+     Returns the path to a successfully found and read configuration file, None
+     otherwise.
+     """
+-    assert not isinstance(value, (int, bool)), "Invalid parameter type passed"
+-    if not value:
++    # ``value`` may be ``None`` (or another falsy value) when the ``--config``
++    # option wasn't explicitly provided. In that case, try to auto-discover
++    # ``pyproject.toml`` instead of asserting on the type.
++    if not value:
+         value = find_pyproject_toml(ctx.params.get("src", ()))
+         if value is None:
+             return None

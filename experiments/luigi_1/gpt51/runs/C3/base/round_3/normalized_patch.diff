@@ -1,0 +1,45 @@
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -22,6 +22,7 @@ See :doc:`/central_scheduler` for more info.
+ # of how long each task takes
+ # running-time until it reaches the next status (failed or done)
+ # At "{base_url}/tasklist", all completed(failed or done) tasks are shown.
++# At "{base_url}/", a user can go to the visualiser UI.
+ # At "{base_url}/tasklist", a user can select one specific task to see
+ # how its running-time has changed over time.
+ # At "{base_url}/tasklist/{task_name}", it visualizes a multi-bar graph
+@@ -45,6 +45,7 @@ import signal
+ import sys
+ import time
+
++import tornado.escape
+ import pkg_resources
+ import tornado.httpserver
+ import tornado.ioloop
+@@ -271,7 +271,15 @@ class ByParamsHandler(BaseTaskHistoryHandler):
+
+
+ class RootPathHandler(BaseTaskHistoryHandler):
+-    def get(self):
++    def get(self, *args, **kwargs):
++        """
++        Redirect bare-root ("/") requests to the visualiser UI.
++
++        Historically this handler was registered for "/" only, but Luigi's
++        visualiser tests (and Tornado itself) can end up calling it with an
++        empty regex group or additional unused arguments. Accept *args/**kwargs
++        to avoid unexpected TypeError crashes when Tornado dispatches.
++        """
+         self.redirect("/static/visualiser/index.html")
+
+
+@@ -290,7 +290,7 @@ def app(scheduler):
+     settings = {"static_path": os.path.join(os.path.dirname(__file__), "static"),
+                 "unescape": tornado.escape.xhtml_unescape,
+                 "compress_response": True,
+-                }
++                "template_path": pkg_resources.resource_filename(__name__, 'templates')}
+     handlers = [
+         (r'/api/(.*)', RPCHandler, {"scheduler": scheduler}),
+         (r'/', RootPathHandler, {'scheduler': scheduler}),

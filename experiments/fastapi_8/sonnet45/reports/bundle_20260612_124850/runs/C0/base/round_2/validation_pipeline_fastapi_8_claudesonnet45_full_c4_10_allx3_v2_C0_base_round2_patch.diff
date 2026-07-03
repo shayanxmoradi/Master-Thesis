@@ -1,0 +1,11 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -42,8 +42,6 @@ def serialize_response(
+     if field:
+         errors = []
+-        if skip_defaults and isinstance(response, BaseModel):
+-            response = response.dict(skip_defaults=skip_defaults)
+         value, errors_ = field.validate(response, {}, loc=("response",))
+         if isinstance(errors_, ErrorWrapper):
+             errors.append(errors_)

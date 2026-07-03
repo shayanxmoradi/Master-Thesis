@@ -1,0 +1,22 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -1864,7 +1864,18 @@
+                     res = int_or_none(content_type.split('/')[0])
+                     if res:
+                         f['tbr'] = res
++                # According to the spec, averageBandwidth should be used when
++                # available. Some manifests provide both bandwidth and
++                # averageBandwidth attributes for the same representation which
++                # results in two identical formats being generated (one for
++                # each attribute). This, in turn, may break callers that expect
++                # a certain number of unique formats. We therefore prefer
++                # averageBandwidth and avoid creating a duplicate format when
++                # bandwidth and averageBandwidth are equal.
++                if ('tbr' in f and representation_attrib.get('averageBandwidth')
++                        and int_or_none(representation_attrib.get('averageBandwidth')) == f['tbr']):
++                    continue
+
+                 formats.append(f)
+
+         return formats

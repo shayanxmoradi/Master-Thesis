@@ -1,0 +1,26 @@
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+index 84a991a..e9af2f8 100644
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -366,7 +366,12 @@ def sanitize_path(s):
+     drive_or_unc, _ = os.path.splitdrive(s)
+     if sys.version_info < (2, 7) and not drive_or_unc:
+         drive_or_unc, _ = os.path.splitunc(s)
+-    norm_path = os.path.normpath(remove_start(s, drive_or_unc)).split(os.path.sep)
++    # os.path.normpath('C:') returns 'C:', which when split on os.path.sep
++    # would yield ['C:'] and later be treated as a relative component.
++    # Ensure that we only normalize the path part after the drive/UNC prefix.
++    path_without_prefix = s[len(drive_or_unc):] if drive_or_unc else s
++    norm_path = os.path.normpath(path_without_prefix).split(os.path.sep) if path_without_prefix else []
++
+     if drive_or_unc:
+         norm_path.pop(0)
+     sanitized_path = [
+@@ -374,7 +379,9 @@ def sanitize_path(s):
+         for path_part in norm_path]
+     if drive_or_unc:
+         sanitized_path.insert(0, drive_or_unc + os.path.sep)
+-    return os.path.join(*sanitized_path)
++    if not sanitized_path:
++        return drive_or_unc if drive_or_unc else ''
++    return os.path.join(*sanitized_path)

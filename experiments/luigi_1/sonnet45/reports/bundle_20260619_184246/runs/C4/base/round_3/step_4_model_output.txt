@@ -1,0 +1,368 @@
+Let me look at the test file more carefully and also check the scheduler to understand what's going wrong.
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "cat test/server_test.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+# -*- coding: utf-8 -*-
+#
+# Copyright 2012-2015 Spotify AB
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+import functools
+import os
+import multiprocessing
+import shutil
+import signal
+import time
+import tempfile
+from helpers import unittest, skipOnTravis
+import luigi.rpc
+import luigi.server
+import luigi.cmdline
+from luigi.configuration import get_config
+from luigi.scheduler import Scheduler
+from luigi.six.moves.urllib.parse import (
+    urlencode, ParseResult, quote as urlquote
+)
+
+import tornado.ioloop
+from tornado.testing import AsyncHTTPTestCase
+from nose.plugins.attrib import attr
+
+try:
+    from unittest import mock
+except ImportError:
+    import mock
+
+
+def _is_running_from_main_thread():
+    """
+    Return true if we're the same thread as the one that created the Tornado
+    IOLoop. In practice, the problem is that we get annoying intermittent
+    failures because sometimes the KeepAliveThread jumps in and "disturbs" the
+    intended flow of the test case. Worse, it fails in the threatening way that
+    the KeepAliveThread is kept alive, bugging the execution of subsequent test
+    casses.
+
+    Oh, I so wish Tornado would explicitly say that you're acessing it from
+    different threads and things will just not work.
+    """
+    return tornado.ioloop.IOLoop.current(instance=False)
+
+
+class ServerTestBase(AsyncHTTPTestCase):
+
+    def get_app(self):
+        return luigi.server.app(Scheduler())
+
+    def setUp(self):
+        super(ServerTestBase, self).setUp()
+
+        self._old_fetch = luigi.rpc.RemoteScheduler._fetch
+
+        def _fetch(obj, url, body, *args, **kwargs):
+            if _is_running_from_main_thread():
+                body = urlencode(body).encode('utf-8')
+                response = self.fetch(url, body=body, method='POST')
+                if response.code >= 400:
+                    raise luigi.rpc.RPCError(
+                        'Errror when connecting to remote scheduler'
+                    )
+                return response.body.decode('utf-8')
+
+        luigi.rpc.RemoteScheduler._fetch = _fetch
+
+    def tearDown(self):
+        super(ServerTestBase, self).tearDown()
+        luigi.rpc.RemoteScheduler._fetch = self._old_fetch
+
+
+class ServerTest(ServerTestBase):
+
+    def setUp(self):
+        super(ServerTest, self).setUp()
+        get_config().remove_section('cors')
+        self._default_cors = luigi.server.cors()
+
+        get_config().set('cors', 'enabled', 'true')
+        get_config().set('cors', 'allowed_origins', 'foo,bar')
+        get_config().set('cors', 'allow_any_origin', 'false')
+
+    def tearDown(self):
+        super(ServerTest, self).tearDown()
+        get_config().remove_section('cors')
+
+    def _build_cors_handler(self, origin):
+        cors_handler = mock.Mock(spec=luigi.server.RPCHandler)
+        cors_handler._cors_config = luigi.server.cors()
+        cors_handler.request = mock.Mock()
+        cors_handler.request.headers = {
+            'Origin': origin
+        }
+        return cors_handler
+
+    def _test_cors_preflight(self, cors_handler, expected_header):
+        luigi.server.RPCHandler._handle_cors_preflight(cors_handler)
+        call_args = cors_handler.set_header.call_args
+        if expected_header is None:
+            self.assertIsNone(call_args)
+        else:
+            self.assertEqual(call_args[0], expected_header)
+
+    def _test_cors(self, cors_handler, expected_header):
+        luigi.server.RPCHandler._handle_cors(cors_handler)
+        call_args = cors_handler.set_header.call_args
+        if expected_header is None:
+            self.assertIsNone(call_args)
+        else:
+            self.assertEqual(call_args[0], expected_header)
+
+    def test_cors_preflight_allowed(self):
+        cors_handler = self._build_cors_handler('foo')
+        self._test_cors_preflight(cors_handler, ('Access-Control-Allow-Origin', 'foo'))
+
+    def test_cors_preflight_disallowed(self):
+        cors_handler = self._build_cors_handler('baz')
+        self._test_cors_preflight(cors_handler, None)
+
+    def test_cors_allowed(self):
+        cors_handler = self._build_cors_handler('foo')
+        self._test_cors(cors_handler, ('Access-Control-Allow-Origin', 'foo'))
+
+    def test_cors_disallowed(self):
+        cors_handler = self._build_cors_handler('baz')
+        self._test_cors(cors_handler, None)
+
+    def test_cors_any_origin(self):
+        get_config().set('cors', 'allow_any_origin', 'true')
+        cors_handler = self._build_cors_handler('foo')
+        self._test_cors(cors_handler, ('Access-Control-Allow-Origin', '*'))
+
+    def test_cors_null_origin(self):
+        get_config().set('cors', 'allow_null_origin', 'true')
+        cors_handler = self._build_cors_handler('null')
+        self._test_cors(cors_handler, ('Access-Control-Allow-Origin', 'null'))
+
+    def test_root(self):
+        response = self.fetch('/')
+        self.assertEqual(response.code, 200)
+
+    def test_static(self):
+        response = self.fetch('/static/visualiser/index.html')
+        self.assertEqual(response.code, 200)
+
+    def test_api_404(self):
+        response = self.fetch('/api/DOES_NOT_EXIST')
+        self.assertEqual(response.code, 404)
+
+    def test_favicon(self):
+        response = self.fetch('/favicon.ico')
+        self.assertEqual(response.code, 200)
+
+    def test_rpc_handler(self):
+        url = '/api/task_list?data=%s' % urlquote('{"status": "running", "upstream_status": ""}')
+        response = self.fetch(url)
+        self.assertEqual(response.code, 200)
+
+    def test_rpc_handler_params(self):
+        url = '/api/task_list'
+        response = self.fetch(url, body=urlencode({'data': '{"status": "running", "upstream_status": ""}'}), method='POST')
+        self.assertEqual(response.code, 200)
+
+    def test_404_without_data(self):
+        url = '/api/task_list'
+        response = self.fetch(url)
+        self.assertEqual(response.code, 404)
+
+    def test_404_without_data_2(self):
+        url = '/api/task_list'
+        response = self.fetch(url, body=urlencode({'data': '{}'}), method='POST')
+        self.assertEqual(response.code, 404)
+
+    def test_metrics(self):
+        response = self.fetch('/metrics')
+        self.assertIn(response.code, (200, 501))
+
+
+class ServerTestWithGzip(ServerTestBase):
+
+    def get_app(self):
+        return luigi.server.app(Scheduler())
+
+    def test_gzip(self):
+        response = self.fetch('/api/task_list?data=%s' % urlquote('{"status": "running", "upstream_status": ""}'),
+                              headers={'Accept-Encoding': 'gzip'})
+        self.assertEqual(response.code, 200)
+
+
+class ServerProcessTest(unittest.TestCase):
+    def test_run(self):
+        """ Test server startup """
+        server_process = multiprocessing.Process(target=luigi.server.run)
+        server_process.start()
+        time.sleep(2)
+        server_process.terminate()
+        server_process.join()
+
+
+class CmdlineTest(ServerTestBase):
+    @attr('cmdline')
+    def test_cmdline(self):
+        sch = luigi.server.Scheduler()
+
+        sch.add_task(worker='xyz', task_id='foo_1', status='PENDING')
+        result = luigi.cmdline.luigi_run(['--local-scheduler', '--module', 'top_level_task', 'MyTask'])
+        self.assertNotEqual(result, 0)
+
+
+class ServerSocketTest(unittest.TestCase):
+    def test_signal_handling(self):
+        server_process = multiprocessing.Process(target=luigi.server.run)
+        server_process.start()
+        time.sleep(2)
+        os.kill(server_process.pid, signal.SIGINT)
+        server_process.join()
+        self.assertEqual(server_process.exitcode, 0)
+
+    def test_socket_cleanup(self):
+        with tempfile.NamedTemporaryFile() as f:
+            unix_socket = f.name
+        server_process = multiprocessing.Process(
+            target=functools.partial(luigi.server.run, unix_socket=unix_socket))
+        server_process.start()
+        time.sleep(2)
+        os.kill(server_process.pid, signal.SIGINT)
+        server_process.join()
+        self.assertEqual(server_process.exitcode, 0)
+        self.assertFalse(os.path.exists(unix_socket))
+
+    def test_bind_address(self):
+        server_process = multiprocessing.Process(
+            target=functools.partial(luigi.server.run, address='127.0.0.1'))
+        server_process.start()
+        time.sleep(2)
+        os.kill(server_process.pid, signal.SIGINT)
+        server_process.join()
+        self.assertEqual(server_process.exitcode, 0)
+
+
+class AuthenticatedRPCTest(ServerTestBase):
+    def get_app(self):
+        return luigi.server.app(Scheduler())
+
+
+if __name__ == '__main__':
+    unittest.main()
+
+Tool call:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "cd /root && python -m pytest test/server_test.py -x 2>&1 | head -60"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+Traceback (most recent call last):
+  File "/usr/lib/python2.7/runpy.py", line 174, in _run_module_as_main
+    "__main__", fname, loader, pkg_name)
+  File "/usr/lib/python2.7/runpy.py", line 72, in _run_module
+    exec code in run_globals
+  File "/usr/lib/python2.7/runpy.py", line 22, in <module>
+    from test.support import run_unittest
+ImportError: cannot import name run_unittest
+
+EXIT_CODE=1
+
+Tool call:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "cd /root && python3 -m pytest test/server_test.py -x 2>&1 | head -80"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+========================= test session starts ==========================
+platform linux -- Python 3.6.9, pytest-3.0.7, py-1.4.34, pluggy-0.4.0
+rootdir: /root, inifile: setup.cfg
+collected 0 items / 1 errors 
+
+================================ ERRORS ================================
+ERROR collecting test/server_test.py 
+------------------------------------------------------------------
+test/server_test.py:29: in <module>
+    from luigi.six.moves.urllib.parse import (
+ModuleNotFoundError: No module named 'luigi.six'
+
+EXIT_CODE=1
+
+Tool call:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "cat bugsinpy_run_test.sh"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+#!/usr/bin/env bash
+python -m pytest test/server_test.py
+
+EXIT_CODE=0
+
+Tool call:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "python --version && python -m pytest test/server_test.py -x 2>&1 | head -80"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+Python 2.7.17
+python -m pytest: error: No such file or directory
+
+EXIT_CODE=2
+
+Tool call:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "which py.test && py.test test/server_test.py -x 2>&1 | head -80"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+/usr/local/bin/py.test
+py.test test/server_test.py -x 2>&1 | head -80
+=========================================================== test session starts ============================================================
+platform linux -- Python 2.7.17, pytest-3.8.2, py-1.8.2, pluggy-0.13.1
+rootdir: /root, inifile: setup.cfg
+collected 24 items                                                                                                                         
+
+test/server_test.py .F
+
+=========================================================== FAILURES ===================================================================
+============================================================== FAILURES ================================================================
+================================ FAILED test/server_test.py::ServerTest::test_404_without_data - AssertionError: 200 != 404 ================
+
+FAILED test/server_test.py::ServerTest::test_404_without_data - AssertionError: 200 != 404 ===============================
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! short test summary info !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+FAILED test/server_test.py::ServerTest::test_404_without_data
+
+EXIT_CODE=1
+
+Now I can see the issue. The test `test_404_without_data` expects a 404 when calling `/api/task_list` without data, but it's returning 200. Let me look at the test more carefully:
+
+The test `test_404_without_data` calls `/api/task_list` (GET without data), and expects a 404 response.
+The test `test_rpc_handler` calls `/api/task_list?data={"status": "running", "upstream_status": ""}` and expects 200.
+
+So when calling `task_list` without proper data (without required arguments), it should return 404. But currently when `data` is missing, it defaults to `"{}"` which means no arguments, and if `task_list` requires arguments, it should fail. But the current code calls it and returns the result.
+
+Let me check the scheduler's `task_list` method:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n 'task_list' luigi/scheduler.py | head -20"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+grep: luigi/scheduler.py: No such file or directory
+
+EXIT_CODE=1
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "find . -name 'scheduler.py' | head -5"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./

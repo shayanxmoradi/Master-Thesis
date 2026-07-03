@@ -1,0 +1,284 @@
+Let me look at the test file to understand what's being tested, and then examine the relevant part of YoutubeDL.py.
+
+{"action":"tool","tool":"search_project","arguments":{"pattern":"test_youtube_format_selection"}}
+
+{"action":"tool","tool":"read_evidence_file","arguments":{"path":"test/test_YoutubeDL.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'test_youtube_format_selection' test/test_YoutubeDL.py | head -5"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'format_selection\|build_format_selector\|formats_in_preference\|_build_format_selector' youtube_dl/YoutubeDL.py | head -40"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '1,50p' test/test_YoutubeDL.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'test_youtube_format_selection' test/test_YoutubeDL.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '1,200p' test/test_YoutubeDL.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python -m pytest test/test_YoutubeDL.py::TestFormatSelection::test_youtube_format_selection 2>&1 | tail -50"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cd /home/user/youtube-dl && python -m pytest test/test_YoutubeDL.py::TestFormatSelection::test_youtube_format_selection 2>&1 | tail -50"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"find / -name 'test_YoutubeDL.py' 2>/dev/null | head -5"}}
+
+{"action":"tool","tool":"read_project_file","arguments":{"path":"test/test_YoutubeDL.py"}}
+
+The file is truncated. Let me read the full YoutubeDL.py to find the format selection code:
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'def build_format_selector\|def _build_format_selector\|def select_format\|format_spec\|MERGE\|SINGLE\|GROUP\|PICKFIRST\|PICKBEST' youtube_dl/YoutubeDL.py | head -50"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'def build_format_selector' youtube_dl/YoutubeDL.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '1200,1500p' youtube_dl/YoutubeDL.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"wc -l youtube_dl/YoutubeDL.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '1,100p' youtube_dl/YoutubeDL.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -c '' youtube_dl/YoutubeDL.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python -c \"
+import sys
+sys.path.insert(0, '.')
+from youtube_dl.YoutubeDL import YoutubeDL
+ydl = YoutubeDL({'format': 'bestvideo+bestaudio'})
+\" 2>&1"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python -c \"
+import sys
+sys.path.insert(0, '.')
+try:
+    from test.test_YoutubeDL import TestFormatSelection
+    t = TestFormatSelection()
+    t.test_youtube_format_selection()
+    print('PASS')
+except Exception as e:
+    import traceback
+    traceback.print_exc()
+\" 2>&1 | head -60"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python -c \"
+import sys
+sys.path.insert(0, '.')
+import youtube_dl.YoutubeDL as ydl_module
+import inspect
+src = inspect.getsource(ydl_module.YoutubeDL.build_format_selector)
+print(src[:3000])
+\" 2>&1"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python -c \"
+import sys
+sys.path.insert(0, '.')
+import youtube_dl.YoutubeDL as ydl_module
+import inspect
+src = inspect.getsource(ydl_module.YoutubeDL.build_format_selector)
+print(len(src))
+print(src[3000:6000])
+\" 2>&1"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python -c \"
+import sys
+sys.path.insert(0, '.')
+import youtube_dl.YoutubeDL as ydl_module
+import inspect
+src = inspect.getsource(ydl_module.YoutubeDL.build_format_selector)
+print(src[6000:9000])
+\" 2>&1"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python -c \"
+import sys
+sys.path.insert(0, '.')
+import youtube_dl.YoutubeDL as ydl_module
+import inspect
+src = inspect.getsource(ydl_module.YoutubeDL.build_format_selector)
+print(src[9000:])
+\" 2>&1"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python -c \"
+import sys
+sys.path.insert(0, '.')
+import youtube_dl.YoutubeDL as ydl_module
+import inspect
+src = inspect.getsource(ydl_module.YoutubeDL.build_format_selector)
+# Find the selector_function and related parts
+idx = src.find('selector_function')
+print(src[max(0,idx-200):idx+3000])
+\" 2>&1"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python -c \"
+import sys
+sys.path.insert(0, '.')
+import youtube_dl.YoutubeDL as ydl_module
+import inspect
+src = inspect.getsource(ydl_module.YoutubeDL.build_format_selector)
+# Find MERGE handling
+idx = src.find('MERGE')
+print(src[max(0,idx-200):idx+3000])
+\" 2>&1"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python -c \"
+import sys
+sys.path.insert(0, '.')
+import youtube_dl.YoutubeDL as ydl_module
+import inspect
+src = inspect.getsource(ydl_module.YoutubeDL.build_format_selector)
+# Print all
+for i, line in enumerate(src.split('\n')):
+    print(i+1, line)
+\" 2>&1 | grep -n 'MERGE\|SINGLE\|GROUP\|PICKFIRST\|selector_function\|formats_in_preference\|audio_ext\|video_ext\|prefer' | head -50"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python -c \"
+import sys
+sys.path.insert(0, '.')
+import youtube_dl.YoutubeDL as ydl_module
+import inspect
+src = inspect.getsource(ydl_module.YoutubeDL.build_format_selector)
+lines = src.split('\n')
+for i, line in enumerate(lines):
+    print(i+1, repr(line))
+\" 2>&1 | head -100"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python -c \"
+import sys
+sys.path.insert(0, '.')
+import youtube_dl.YoutubeDL as ydl_module
+import inspect
+src = inspect.getsource(ydl_module.YoutubeDL.build_format_selector)
+lines = src.split('\n')
+for i, line in enumerate(lines[100:200]):
+    print(i+101, repr(line))
+\" 2>&1"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python -c \"
+import sys
+sys.path.insert(0, '.')
+import youtube_dl.YoutubeDL as ydl_module
+import inspect
+src = inspect.getsource(ydl_module.YoutubeDL.build_format_selector)
+lines = src.split('\n')
+for i, line in enumerate(lines[200:]):
+    print(i+201, repr(line))
+\" 2>&1"}}
+
+Let me look at the test to understand what exactly is failing:
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python -c \"
+import sys
+sys.path.insert(0, '.')
+import test.test_YoutubeDL as t
+import inspect
+src = inspect.getsource(t.TestFormatSelection.test_youtube_format_selection)
+print(src)
+\" 2>&1"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python -c \"
+import sys
+sys.path.insert(0, '.')
+try:
+    from test.test_YoutubeDL import TestFormatSelection
+    import unittest
+    suite = unittest.TestLoader().loadTestsFromName('test_youtube_format_selection', TestFormatSelection)
+    runner = unittest.TextTestRunner(verbosity=2)
+    runner.run(suite)
+except Exception as e:
+    import traceback
+    traceback.print_exc()
+\" 2>&1"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python -m unittest test.test_YoutubeDL.TestFormatSelection.test_youtube_format_selection 2>&1"}}
+
+Now let me see the actual traceback:
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python -m unittest test.test_YoutubeDL.TestFormatSelection.test_youtube_format_selection 2>&1 | head -40"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python -m unittest -v test.test_YoutubeDL.TestFormatSelection.test_youtube_format_selection 2>&1"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python -c \"
+import sys, traceback
+sys.path.insert(0, '.')
+try:
+    from test.test_YoutubeDL import TestFormatSelection
+    t = TestFormatSelection()
+    t.test_youtube_format_selection()
+except Exception as e:
+    traceback.print_exc()
+\" 2>&1"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python2 -c \"
+import sys, traceback
+sys.path.insert(0, '.')
+try:
+    from test.test_YoutubeDL import TestFormatSelection
+    t = TestFormatSelection()
+    t.test_youtube_format_selection()
+except Exception as e:
+    traceback.print_exc()
+\" 2>&1"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python3 -c \"
+import sys, traceback
+sys.path.insert(0, '.')
+try:
+    from test.test_YoutubeDL import TestFormatSelection
+    t = TestFormatSelection()
+    t.test_youtube_format_selection()
+except Exception as e:
+    traceback.print_exc()
+\" 2>&1"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cat bugsinpy_run_test.sh"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"bash bugsinpy_run_test.sh 2>&1"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"bash bugsinpy_run_test.sh 2>&1 | head -50"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"bash bugsinpy_run_test.sh 2>&1 | cat"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cat bugsinpy_run_test.sh; echo '---'; bash bugsinpy_run_test.sh 2>&1 | head -80"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"bash -x bugsinpy_run_test.sh 2>&1 | head -30"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cat bugsinpy_run_test.sh"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"ls bugsinpy_run_test.sh"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"ls *.sh 2>/dev/null; ls /tmp/*.sh 2>/dev/null"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"find / -name 'bugsinpy_run_test.sh' 2>/dev/null"}}
+
+The test script doesn't exist in the filesystem. Let me look at the git history to understand the bug:
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"git log --oneline -20 2>&1"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"git diff HEAD~1 HEAD -- youtube_dl/YoutubeDL.py 2>&1 | head -100"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"git log --oneline -5 2>&1"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"git show --stat HEAD 2>&1 | head -20"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"git show HEAD -- youtube_dl/YoutubeDL.py 2>&1 | head -100"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"git log --all --oneline 2>&1 | head -10"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"git stash list 2>&1"}}
+
+Let me try to read the full YoutubeDL.py from the project:
+
+{"action":"tool","tool":"read_project_file","arguments":{"path":"youtube_dl/YoutubeDL.py"}}
+
+The file is being truncated. Let me use a different approach to read the format selection part:
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'def build_format_selector\|def _build_format_selector\|def select_format' youtube_dl/YoutubeDL.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'def ' youtube_dl/YoutubeDL.py | head -50"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'def ' youtube_dl/YoutubeDL.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '900,1000p' youtube_dl/YoutubeDL.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '1000,1100p' youtube_dl/YoutubeDL.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '1100,1200p' youtube_dl/YoutubeDL.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '1200,1300p' youtube_dl/YoutubeDL.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '1300,1400p'

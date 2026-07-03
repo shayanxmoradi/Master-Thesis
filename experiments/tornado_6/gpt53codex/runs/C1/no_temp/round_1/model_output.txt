@@ -1,0 +1,12 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -699,7 +699,7 @@ class PeriodicCallback:
+         callback_time_sec *= 1000
+         if self.jitter:
+             # apply jitter fraction
+-            callback_time_sec *= 1 + (self.jitter * (random.random() - 0.5))
++            callback_time_sec *= 1 + (self.jitter * (random.random() * 2 - 1))
+         if self._next_timeout <= current_time:
+             # The period should be measured from the start of one callback
+             # to the start of the next.

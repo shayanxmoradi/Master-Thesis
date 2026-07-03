@@ -1,0 +1,89 @@
+CASE_ID=validation_pipeline_tqdm1_claudesonnet45_simple_v1
+CONDITION=C0
+TEMPERATURE_LABEL=base
+ROUND=2
+MODEL_REQUESTED=claude-sonnet-4-5-20250929
+VALIDATION_DIR=/home/workspace/validation_pipeline_tqdm1_claudesonnet45_simple_v1_claudesonnet4520250929_C0_base_r2/project
+PATCH_ORIGINAL=validation_pipeline_tqdm1_claudesonnet45_simple_v1_C0_base_round2_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "tqdm/contrib/__init__.py"
+  ],
+  "hunks": 1,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 1,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "no_anchor_match:tqdm/contrib/__init__.py:@@ -47,7 +47,7 @@ def _tzip(iter1, *iter2plus, **tqdm_kwargs):"
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/tqdm/contrib/__init__.py b/tqdm/contrib/__init__.py
+index 1234567..abcdefg 100644
+--- a/tqdm/contrib/__init__.py
++++ b/tqdm/contrib/__init__.py
+@@ -47,7 +47,7 @@ def _tzip(iter1, *iter2plus, **tqdm_kwargs):
+     kwargs = deepcopy(tqdm_kwargs)
+     tqdm_class = kwargs.pop("tqdm_class", tqdm_auto)
+     for i in zip(tqdm_class(iter1, **kwargs), *iter2plus):
+         yield i
+ 
+ 
+ def _tmap(function, *sequences, **tqdm_kwargs):
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/tqdm/contrib/__init__.py b/tqdm/contrib/__init__.py
+--- a/tqdm/contrib/__init__.py
++++ b/tqdm/contrib/__init__.py
+@@ -47,7 +47,7 @@ def _tzip(iter1, *iter2plus, **tqdm_kwargs):
+     kwargs = deepcopy(tqdm_kwargs)
+     tqdm_class = kwargs.pop("tqdm_class", tqdm_auto)
+     for i in zip(tqdm_class(iter1, **kwargs), *iter2plus):
+         yield i
+
+
+ def _tmap(function, *sequences, **tqdm_kwargs):
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_tqdm1_selected.py", line 6, in <module>
+    assert observed == expected, "tenumerate must pass start to enumerate, not to tqdm_class"
+AssertionError: tenumerate must pass start to enumerate, not to tqdm_class
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_tqdm1_selected.py", line 6, in <module>
+    assert observed == expected, "tenumerate must pass start to enumerate, not to tqdm_class"
+AssertionError: tenumerate must pass start to enumerate, not to tqdm_class
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_tqdm1_selected.py", line 6, in <module>
+    assert observed == expected, "tenumerate must pass start to enumerate, not to tqdm_class"
+AssertionError: tenumerate must pass start to enumerate, not to tqdm_class
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+APPLY_NOT_RUN_NO_REAL_CODE_CHANGE
+----- AFTER_TESTS -----
+AFTER_TESTS_NOT_RUN
+APPLY_MODE=not_run
+APPLY_EXIT_CODE=
+VALIDATION_STATUS=failed
+FAILURE_TYPE=no_effect_patch
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=False

@@ -1,0 +1,18 @@
+{
+  "case_id": "validation_pipeline_tornado6_deepseekv4pro_complex_v1",
+  "project": "tornado",
+  "bug_id": 6,
+  "model": "deepseek-v4-pro",
+  "target_file": "tornado/ioloop.py",
+  "target_files": [
+    "tornado/ioloop.py"
+  ],
+  "test_commands": [
+    "bash bugsinpy_run_test.sh"
+  ],
+  "temperatures": [
+    null
+  ],
+  "repository_checkout": "",
+  "fixed_commit_id": ""
+}

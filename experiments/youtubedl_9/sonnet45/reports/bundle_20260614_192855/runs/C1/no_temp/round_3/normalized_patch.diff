@@ -1,0 +1,12 @@
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -2,6 +2,6 @@
+ #!/usr/bin/env python
+ # -*- coding: utf-8 -*-
+
+ from __future__ import absolute_import, unicode_literals
+
+-import collections
++import collections
+\ No newline at end of file

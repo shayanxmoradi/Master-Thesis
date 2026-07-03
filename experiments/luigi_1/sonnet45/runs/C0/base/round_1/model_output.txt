@@ -1,0 +1,24 @@
+Looking at the bug, I need to identify what's wrong in `luigi/server.py`. 
+
+The `MetricsHandler.get()` method has an issue - it calls `metrics.configure_http_handler(self)` and then `self.write(metrics)`, but `metrics` is likely a bytes/string object that should be written directly, not an object with a `configure_http_handler` method in typical usage. However, the more likely bug based on common Luigi issues is in the `get` method of `RPCHandler` where `post = get` is defined at class level, which means `post` doesn't go through the same `options` handling.
+
+Actually, looking more carefully, the most obvious bug is in the `RPCHandler.get` method - it checks `if method not in RPC_METHODS` but `RPC_METHODS` should be checked properly.
+
+Looking at the `MetricsHandler`, the issue is: `metrics.configure_http_handler(self)` followed by `self.write(metrics)` - this tries to write the metrics object itself rather than its content.
+
+But the most likely bug for Bug ID 1 in luigi/server.py is that `tornado.ioloop.IOLoop.instance()` is deprecated and should be `tornado.ioloop.IOLoop.current()`. However, let me focus on the actual functional bug.
+
+The `RPCHandler.get` method sends a 404 if the method is not in `RPC_METHODS`, but `RPC_METHODS` needs to be imported - it is imported. The real issue is likely that `post = get` assignment copies the unbound method reference before it's fully defined, but in Python 3 this should work fine.
+
+Looking at the `MetricsHandler.get()`: it calls `self.write(metrics)` where metrics is an object, not a string. This seems buggy - it should likely just call `metrics.configure_http_handler(self)` OR write the metrics content, not both.
+
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -238,8 +238,7 @@ class MetricsHandler(tornado.web.RequestHandler):
+     def get(self):
+         metrics = self._scheduler._state._metrics_collector.generate_latest()
+         if metrics:
+-            metrics.configure_http_handler(self)
+-            self.write(metrics)
++            metrics.configure_http_handler(self)

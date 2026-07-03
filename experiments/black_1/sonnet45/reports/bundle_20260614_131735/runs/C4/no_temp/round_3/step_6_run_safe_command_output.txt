@@ -1,0 +1,5 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+557:        reformat_many(
+612:def reformat_many(
+
+EXIT_CODE=0

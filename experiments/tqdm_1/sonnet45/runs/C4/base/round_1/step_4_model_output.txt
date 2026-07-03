@@ -1,0 +1,3 @@
+Looking at the validation feedback, the patch content is correct (moving `start` from `tqdm_class` to `enumerate`), but the patch keeps failing to apply. The issue seems to be with the patch format or context lines. Let me try reading the actual file to get exact content.
+
+{"action":"tool","tool":"read_project_file","arguments":{"path":"tqdm/contrib/__init__.py"}}

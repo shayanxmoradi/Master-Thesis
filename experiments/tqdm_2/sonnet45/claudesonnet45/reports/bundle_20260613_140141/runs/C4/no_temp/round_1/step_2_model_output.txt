@@ -1,0 +1,27 @@
+Looking at the issue, the `format_meter` function returns `None` when `ncols` is `None` (not specified). The problem is that after formatting the bar, there's a `return` only inside `if ncols:`, but no return for when `ncols` is `None`.
+
+The fix needs to return `res` regardless of whether `ncols` is set. When `ncols` is None, we should return `res` directly. When `ncols` is set, we trim to fit.
+
+Let me look at the exact code around line 414 more carefully. The issue is:
+```python
+res = bar_format.format(bar=full_bar, **format_dict)
+if ncols:
+    return disp_trim(res, ncols)
+# No return here! Falls through to None
+```
+
+The fix should be:
+```python
+res = bar_format.format(bar=full_bar, **format_dict)
+if ncols:
+    return disp_trim(res, ncols)
+return res
+```
+
+My previous patch was correct conceptually but the validation failed. Let me re-read the file to get exact line context.
+
+{"action":"tool","tool":"read_project_file","arguments":{"path":"tqdm/std.py"}}
+
+Wait, I already have the full source. Let me check more carefully. The validation feedback shows my patch was reanchored to line 486. Let me create a correct patch with proper context.
+
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/tqdm/std.py b/tqdm/std.py\n--- a/tqdm/std.py\n+++ b/tqdm/std.py\n@@ -410,7 +410,8 @@ class tqdm(Comparable):\n             if not _is_ascii(full_bar.charset) and _is_ascii(bar_format):\n                 bar_format = _unicode(bar_format)\n             res = bar_format.format(bar=full_bar, **format_dict)\n-            if ncols:\n-                return disp_trim(res, ncols)\n+            if ncols:\n+                return disp_trim(res, ncols)\n+            return res\n \n         elif bar_format:\n"}}

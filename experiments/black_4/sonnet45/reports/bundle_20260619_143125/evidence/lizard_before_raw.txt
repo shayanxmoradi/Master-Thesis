@@ -1,0 +1,183 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+================================================
+  NLOC    CCN   token  PARAM  length  location  
+------------------------------------------------
+       4      4     37      3       5 from_configuration@105-109@black.py
+       2      1     13      1       2 is_python2@127-128@black.py
+      15      3     88      1      15 get_cache_key@194-208@black.py
+       2      2     30      2       2 supports_feature@211-212@black.py
+      26      7    201      3      34 read_pyproject_toml@215-248@black.py
+      87     20    464     16      92 main@377-468@black.py
+      26     14    211      5      31 reformat_one@471-501@black.py
+      27      3    116      5      29 reformat_many@504-532@black.py
+      56     17    352      7      69 schedule_formatting@535-603@black.py
+      34      6    219      5      44 format_file_in_place@606-649@black.py
+      23      5    156      3      31 format_stdin_to_stdout@652-682@black.py
+      12      4     70      3      20 format_file_contents@685-704@black.py
+      34      9    224      2      39 format_str@707-745@black.py
+       9      3     93      1      15 decode_bytes@748-762@black.py
+      22      6    109      1      36 get_grammars@765-800@black.py
+      21      6    142      2      25 lib2to3_parse@803-827@black.py
+       3      1     18      1       4 lib2to3_unparse@830-833@black.py
+       6      2     58      2      15 visit@842-856@black.py
+       4      3     38      2       5 visit_default@858-862@black.py
+      16      4    157      2      19 visit_default@869-887@black.py
+       5      2     52      2       9 show@890-898@black.py
+      24      8    188      2      39 mark@1024-1062@black.py
+       2      1     15      1       3 any_open_brackets@1064-1066@black.py
+       2      3     40      2       7 max_delimiter_priority@1068-1074@black.py
+       5      5     50      2      10 delimiter_count_with_priority@1076-1085@black.py
+       6      3     46      2      12 maybe_increment_for_loop_variable@1087-1098@black.py
+      11      5     61      2      13 maybe_decrement_after_for_loop_variable@1100-1112@black.py
+       6      3     46      2      12 maybe_increment_lambda_arguments@1114-1125@black.py
+      10      4     55      2      12 maybe_decrement_after_lambda_arguments@1127-1138@black.py
+       2      1     30      1       3 get_open_lsqb@1140-1142@black.py
+      15     10    127      3      27 append@1156-1182@black.py
+       9      5     63      3      16 append_safe@1184-1199@black.py
+       2      2     28      1       3 is_comment@1202-1204@black.py
+       2      2     26      1       3 is_decorator@1207-1209@black.py
+       2      2     23      1       3 is_import@1212-1214@black.py
+       6      3     39      1       7 is_class@1217-1223@black.py
+       4      3     39      1       5 is_stub_class@1226-1230@black.py
+      15      8     89      1      17 is_def@1233-1249@black.py
+      10      7     76      1      14 is_class_paren_empty@1252-1265@black.py
+       6      3     46      1       7 is_triple_quoted_string@1268-1274@black.py
+       6      4     41      2       7 contains_standalone_comments@1276-1282@black.py
+      19      9    113      1      26 contains_inner_type_comments@1284-1309@black.py
+       5      3     24      1       6 contains_multiline_strings@1311-1316@black.py
+      42     18    227      2      56 maybe_remove_trailing_comma@1318-1373@black.py
+      28     11    168      2      35 append_comment@1375-1409@black.py
+       2      1     30      2       3 comments_after@1411-1413@black.py
+       6      1     58      1       7 remove_trailing_comma@1415-1421@black.py
+      13      7     91      2      17 is_complex_subscript@1423-1439@black.py
+      12      4     78      1      14 __str__@1441-1454@black.py
+       2      2     19      1       3 __bool__@1456-1458@black.py
+       6      1     46      2      11 maybe_empty_lines@1476-1486@black.py
+      34     20    205      2      38 _maybe_empty_lines@1488-1525@black.py
+      36     20    202      3      43 _maybe_empty_lines_for_class_or_def@1527-1569@black.py
+       7      2     52      2      15 line@1585-1599@black.py
+      22      9    175      2      29 visit_default@1601-1629@black.py
+      16      9    145      2      19 visit_atom@1631-1649@black.py
+       8      4     99      2      12 visit_factor@1651-1662@black.py
+       3      1     32      2       5 visit_INDENT@1664-1668@black.py
+       4      1     39      2      13 visit_DEDENT@1670-1682@black.py
+       8      4     74      4      20 visit_stmt@1684-1703@black.py
+       5      3     48      2       6 visit_suite@1705-1710@black.py
+      13      8    113      2      15 visit_simple_stmt@1712-1726@black.py
+      10      4     74      2      14 visit_async_stmt@1728-1741@black.py
+       4      2     37      2       5 visit_decorators@1743-1747@black.py
+       2      1     22      2       3 visit_SEMI@1749-1751@black.py
+       3      1     30      2       4 visit_ENDMARKER@1753-1756@black.py
+       4      2     41      2       4 visit_STANDALONE_COMMENT@1758-1761@black.py
+      22      1    299      1      23 __attrs_post_init__@1763-1785@black.py
+     160    101    979      2     228 whitespace@1796-2023@black.py
+      12      5     64      1      16 preceding_leaf@2026-2041@black.py
+       5      3     41      2       6 child_towards@2044-2049@black.py
+      15      7     79      1      23 container_of@2052-2074@black.py
+       4      2     32      2      12 is_split_after_delimiter@2077-2088@black.py
+      72     42    411      2      94 is_split_before_delimiter@2091-2184@black.py
+       3      2     52      1      21 generate_comments@2191-2211@black.py
+      28      9    158      2      34 list_comments@2233-2266@black.py
+       9      5     58      1      17 make_comment@2269-2285@black.py
+       7      3     75      2      11 split_line.rhs@2322-2332@black.py
+      44     11    204      4      74 split_line@2288-2361@black.py
+      27     11    180      2      34 left_hand_split@2364-2397@black.py
+      65     26    365      3      87 right_hand_split@2400-2486@black.py
+      10      4     58      3      24 bracket_split_succeeded_or_raise@2489-2512@black.py
+      28     13    207      4      38 bracket_split_build_line@2515-2552@black.py
+       4      2     47      2       4 dont_increase_indentation.split_wrapper@2562-2565@black.py
+       4      1     19      1      13 dont_increase_indentation@2555-2567@black.py
+       8      2     54      1      10 delimiter_split.append_to_line@2596-2605@black.py
+      44     18    307      2      67 delimiter_split@2571-2637@black.py
+       8      2     54      1      10 standalone_comment_split.append_to_line@2650-2659@black.py
+      13      5     89      2      28 standalone_comment_split@2641-2668@black.py
+      11      7     68      1      12 is_import@2671-2682@black.py
+       4      2     39      1       6 is_type_comment@2685-2690@black.py
+      10      4     75      2      16 normalize_prefix@2693-2708@black.py
+       8      2     75      2      14 normalize_string_prefix@2711-2724@black.py
+      49     16    310      1      73 normalize_string_quotes@2727-2799@black.py
+      26      8    172      1      34 normalize_numeric_literal@2802-2835@black.py
+       5      2     31      1       7 format_float_or_int_string@2838-2844@black.py
+      44     20    383      2      64 normalize_invisible_parens@2847-2910@black.py
+       4      2     22      1       5 normalize_fmt_off@2913-2917@black.py
+      39     12    222      1      52 convert_one_fmt_off_pair@2920-2971@black.py
+       8      5     67      1      14 generate_ignored_nodes@2974-2987@black.py
+      17      9    120      2      25 maybe_make_parens_invisible_in_atom@2990-3014@black.py
+       7      4     55      1       8 is_empty_tuple@3017-3024@black.py
+       7      4     58      1      11 unwrap_singleton_parenthesis@3027-3037@black.py
+      11      7     92      1      14 is_one_tuple@3040-3053@black.py
+       3      2     29      1       4 is_walrus_assignment@3056-3059@black.py
+      13      8     94      1      19 is_yield@3062-3080@black.py
+       9      5     65      2      21 is_vararg@3083-3103@black.py
+       3      2     36      1       4 is_multiline_string@3106-3109@black.py
+       9      5     73      1      11 is_stub_suite@3112-3122@black.py
+      11      7     88      1      14 is_stub_body@3125-3138@black.py
+      18      8    122      1      26 max_delimiter_priority_in_atom@3141-3166@black.py
+       5      3     38      1      10 ensure_visible@3169-3178@black.py
+      14      6    102      2      18 should_explode@3181-3198@black.py
+      32     19    265      1      47 get_features_used@3201-3247@black.py
+       5      3     34      1       6 detect_target_versions@3250-3255@black.py
+      31     13    207      2      48 generate_trailers_to_omit@3258-3305@black.py
+      14      6    109      1      14 get_future_imports.get_imports_from_children@3312-3325@black.py
+      24     10    148      1      41 get_future_imports@3308-3348@black.py
+      30     10    174      5      41 gen_python_files_in_dir@3351-3391@black.py
+      14      8    102      1      27 find_project_root@3395-3421@black.py
+      14      7     89      3      15 done@3435-3449@black.py
+       3      1     26      3       4 failed@3451-3454@black.py
+       3      2     29      3       3 path_ignored@3456-3458@black.py
+       6      4     28      1      17 return_code@3461-3477@black.py
+      24      8    133      1      28 __str__@3479-3506@black.py
+      15      6    114      1      17 parse_ast@3509-3525@black.py
+      10      4    156      1      13 _fixup_ast_constants@3528-3540@black.py
+      30     13    250      2      43 assert_equivalent._v@3546-3588@black.py
+      28      4    138      2      75 assert_equivalent@3543-3617@black.py
+      13      2     74      3      14 assert_stable@3620-3633@black.py
+       9      4     71      1      10 dump_to_file@3636-3645@black.py
+       2      1     11      0       4 nullcontext@3649-3652@black.py
+       7      3     82      4       9 diff@3655-3663@black.py
+       4      2     29      1       5 cancel@3666-3670@black.py
+      18      7    120      1      24 shutdown@3673-3696@black.py
+       2      1     37      3       7 sub_twice@3699-3705@black.py
+       4      2     30      1       8 re_compile_maybe_verbose@3708-3715@black.py
+       5      2     46      1       6 enumerate_reversed@3718-3723@black.py
+      14      5    116      2      20 enumerate_with_length@3726-3745@black.py
+       8      4     58      3      12 is_line_short_enough@3748-3759@black.py
+      23     14    157      1      34 can_be_split@3762-3795@black.py
+      52     25    301      2      87 can_omit_invisible_parens@3798-3884@black.py
+       2      1     14      1       2 get_cache_file@3887-3888@black.py
+      10      3     59      1      16 read_cache@3891-3906@black.py
+       3      1     25      1       4 get_cache_info@3909-3912@black.py
+       9      3     82      2      14 filter_cached@3915-3928@black.py
+      10      3    114      3      11 write_cache@3931-3941@black.py
+       9      4     45      0      20 patch_click@3944-3963@black.py
+       4      1     15      0       4 patched_main@3966-3969@black.py
+1 file analyzed.
+==============================================================
+NLOC    Avg.NLOC  AvgCCN  Avg.token  function_cnt    file
+--------------------------------------------------------------
+   2761      15.5     6.6      107.2       149     black.py
+
+===========================================================================================================
+!!!! Warnings (cyclomatic_complexity > 15 or length > 1000 or nloc > 1000000 or parameter_count > 100) !!!!
+================================================
+  NLOC    CCN   token  PARAM  length  location  
+------------------------------------------------
+      87     20    464     16      92 main@377-468@black.py
+      56     17    352      7      69 schedule_formatting@535-603@black.py
+      42     18    227      2      56 maybe_remove_trailing_comma@1318-1373@black.py
+      34     20    205      2      38 _maybe_empty_lines@1488-1525@black.py
+      36     20    202      3      43 _maybe_empty_lines_for_class_or_def@1527-1569@black.py
+     160    101    979      2     228 whitespace@1796-2023@black.py
+      72     42    411      2      94 is_split_before_delimiter@2091-2184@black.py
+      65     26    365      3      87 right_hand_split@2400-2486@black.py
+      44     18    307      2      67 delimiter_split@2571-2637@black.py
+      49     16    310      1      73 normalize_string_quotes@2727-2799@black.py
+      44     20    383      2      64 normalize_invisible_parens@2847-2910@black.py
+      32     19    265      1      47 get_features_used@3201-3247@black.py
+      52     25    301      2      87 can_omit_invisible_parens@3798-3884@black.py
+==========================================================================================
+Total nloc   Avg.NLOC  AvgCCN  Avg.token   Fun Cnt  Warning cnt   Fun Rt   nloc Rt
+------------------------------------------------------------------------------------------
+      2761      15.5     6.6      107.2      149           13      0.09    0.33
+
+EXIT_CODE=0

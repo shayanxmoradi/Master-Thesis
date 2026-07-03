@@ -1,0 +1,150 @@
+CASE_ID=validation_pipeline_fastapi_8_deepseekv4flash_full_c4_10_allx3_v1
+CONDITION=C3
+TEMPERATURE_LABEL=base
+ROUND=2
+MODEL_REQUESTED=deepseek-v4-flash
+VALIDATION_DIR=/home/workspace/validation_pipeline_fastapi_8_deepseekv4flash_full_c4_10_allx3_v1_deepseekv4flash_C3_base_r2/project
+PATCH_ORIGINAL=validation_pipeline_fastapi_8_deepseekv4flash_full_c4_10_allx3_v1_C3_base_round2_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [
+    "no_unified_diff_found"
+  ],
+  "warnings": [],
+  "files": [],
+  "hunks": 0,
+  "reanchoring": {
+    "changed": false
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+We need to produce a patch for a bug in fastapi/routing.py. The bug is ID 8, and the test failure is: tests/test_custom_route_class.py::test_route_classes - AttributeError:... This suggests an AttributeError when using custom route classes. Looking at the code, we have APIRouter which allows a custom route_class (default APIRoute). In include_router, for each route, if it's an instance of APIRoute, it calls self.add_api_route with many parameters, including response_class=route.response_class or default_response_class. However, for routes that are not APIRoute (like plain starlette routing.Route), it calls self.add_route (which is from starlette.routing.Router.add_route) incorrectly? The provided code is truncated, but we can see that for routing.Route, it uses self.add_route(...). But note that self.add_route is a method from starlette router, but the APIRouter might override? Looking at code: APIRouter extends routing.Router (starlette). starlette.Router has add_route method. But in include_router, for a routing.Route (not APIRoute), it calls self.add_route(prefix + route.path, route.endpoint, ...). That may be fine. However the error is about AttributeError, possibly related to missing attributes on route objects when using custom route classes. Perhaps the bug is that when a custom route class is used, the route objects created by the custom class may not have all the attributes that include_router expects? For example, include_router checks `if isinstance(route, APIRoute):` and uses route.response_model, route.status_code, etc. But if someone registers a route using a custom class that extends APIRoute, it's fine. However, if the custom class is used for regular routes? Actually, the route_class is used in add_api_route and api_route decorator. But include_router iterates over router.routes, which may contain both APIRoute and plain routing.Route (if someone added via add_route). The condition `isinstance(route, APIRoute)` will catch all subclasses of APIRoute,
+----- NORMALIZED_PATCH_HEAD -----
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-5.4.3, py-1.8.1, pluggy-0.13.1
+rootdir: /home/workspace/validation_pipeline_fastapi_8_deepseekv4flash_full_c4_10_allx3_v1_deepseekv4flash_C3_base_r2/project
+plugins: cov-2.9.0
+collected 1 item
+
+tests/test_custom_route_class.py F                                       [100%]
+
+=================================== FAILURES ===================================
+______________________________ test_route_classes ______________________________
+
+    def test_route_classes():
+        routes = {}
+        r: APIRoute
+        for r in app.router.routes:
+            routes[r.path] = r
+>       assert routes["/a/"].x_type == "A"
+E       AttributeError: 'APIRoute' object has no attribute 'x_type'
+
+../../validation_case/validation_pipeline_fastapi_8_deepseekv4flash_full_c4_10_allx3_v1/fastapi/tests/test_custom_route_class.py:112: AttributeError
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+  /home/env/lib/python3.8/site-packages/aiofiles/os.py:10: DeprecationWarning: "@coroutine" decorator is deprecated since Python 3.8, use "async def" instead
+    def run(*args, loop=None, executor=None, **kwargs):
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_custom_route_class.py::test_route_classes - AttributeError:...
+======================== 1 failed, 6 warnings in 0.42s =========================
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-5.4.3, py-1.8.1, pluggy-0.13.1
+rootdir: /home/workspace/validation_pipeline_fastapi_8_deepseekv4flash_full_c4_10_allx3_v1_deepseekv4flash_C3_base_r2/project
+plugins: cov-2.9.0
+collected 1 item
+
+tests/test_custom_route_class.py F                                       [100%]
+
+=================================== FAILURES ===================================
+______________________________ test_route_classes ______________________________
+
+    def test_route_classes():
+        routes = {}
+        r: APIRoute
+        for r in app.router.routes:
+            routes[r.path] = r
+>       assert routes["/a/"].x_type == "A"
+E       AttributeError: 'APIRoute' object has no attribute 'x_type'
+
+../../validation_case/validation_pipeline_fastapi_8_deepseekv4flash_full_c4_10_allx3_v1/fastapi/tests/test_custom_route_class.py:112: AttributeError
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+  /home/env/lib/python3.8/site-packages/aiofiles/os.py:10: DeprecationWarning: "@coroutine" decorator is deprecated since Python 3.8, use "async def" instead
+    def run(*args, loop=None, executor=None, **kwargs):
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_custom_route_class.py::test_route_classes - AttributeError:...
+======================== 1 failed, 6 warnings in 0.54s =========================
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-5.4.3, py-1.8.1, pluggy-0.13.1
+rootdir: /home/workspace/validation_pipeline_fastapi_8_deepseekv4flash_full_c4_10_allx3_v1_deepseekv4flash_C3_base_r2/project
+plugins: cov-2.9.0
+collected 1 item
+
+tests/test_custom_route_class.py F                                       [100%]
+
+=================================== FAILURES ===================================
+______________________________ test_route_classes ______________________________
+
+    def test_route_classes():
+        routes = {}
+        r: APIRoute
+        for r in app.router.routes:
+            routes[r.path] = r
+>       assert routes["/a/"].x_type == "A"
+E       AttributeError: 'APIRoute' object has no attribute 'x_type'
+
+../../validation_case/validation_pipeline_fastapi_8_deepseekv4flash_full_c4_10_allx3_v1/fastapi/tests/test_custom_route_class.py:112: AttributeError
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+  /home/env/lib/python3.8/site-packages/aiofiles/os.py:10: DeprecationWarning: "@coroutine" decorator is deprecated since Python 3.8, use "async def" instead
+    def run(*args, loop=None, executor=None, **kwargs):
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_custom_route_class.py::test_route_classes - AttributeError:...
+======================== 1 failed, 6 warnings in 0.42s =========================
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+APPLY_NOT_RUN_NO_REAL_CODE_CHANGE
+----- AFTER_TESTS -----
+AFTER_TESTS_NOT_RUN
+APPLY_MODE=not_run
+APPLY_EXIT_CODE=
+VALIDATION_STATUS=failed
+FAILURE_TYPE=no_effect_patch
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=False

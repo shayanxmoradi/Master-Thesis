@@ -1,0 +1,14 @@
+```diff
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -1979,8,7 +1978,7 @@ class Line:
+                         if n != 0:
+                             raise ValueError(
+                                 f"cannot split a single statement at a given point;"
+-                                f" the current index {i} is not a whitespace"
++                                f" the current index {n} is not a whitespace"
+                             )
+                         result_value = (
+                             self.__class__(result_value :=...)
+```

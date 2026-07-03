@@ -1,0 +1,32 @@
+diff --git a/thefuck/shells/bash.py b/thefuck/shells/bash.py
+index 1111111..2222222 100644
+--- a/thefuck/shells/bash.py
++++ b/thefuck/shells/bash.py
+@@ -10,9 +10,9 @@ class Bash(Generic):
+                 " eval $TF_CMD'".format(fuck)
+ 
+         if settings.alter_history:
+-            return alias + " && history -s $TF_CMD'"
++            return alias + " && history -s $TF_CMD"
+         else:
+-            return alias + "'"
++            return alias
+ 
+     def _parse_alias(self, alias):
+         name, value = alias.replace('alias ', '', 1).split('=', 1)
+diff --git a/thefuck/shells/zsh.py b/thefuck/shells/zsh.py
+index 3333333..4444444 100644
+--- a/thefuck/shells/zsh.py
++++ b/thefuck/shells/zsh.py
+@@ -10,9 +10,9 @@ class Zsh(Generic):
+                 " eval $TF_CMD'".format(alias_name)
+ 
+         if settings.alter_history:
+-            return alias + " && print -s $TF_CMD'"
++            return alias + " && print -s $TF_CMD"
+         else:
+-            return alias + "'"
++            return alias
+ 
+     def _parse_alias(self, alias):
+         name, value = alias.split('=', 1)

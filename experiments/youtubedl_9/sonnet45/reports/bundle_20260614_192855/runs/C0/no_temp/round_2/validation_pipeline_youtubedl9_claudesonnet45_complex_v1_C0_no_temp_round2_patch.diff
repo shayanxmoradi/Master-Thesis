@@ -1,0 +1,12 @@
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -654,7 +654,7 @@ class YoutubeDL(object):
+                 return
+         except MaxDownloadsReached:
+             raise
+-        except Exception as e:
++        except Exception:
+             if self.params.get('ignoreerrors', False):
+                 self.report_error(str(e), tb=traceback.format_exc())
+                 return

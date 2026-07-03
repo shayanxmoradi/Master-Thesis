@@ -1,0 +1,141 @@
+CASE_ID=validation_pipeline_tornado2_gpt51_simple_v1
+CONDITION=C1
+TEMPERATURE_LABEL=base
+ROUND=1
+MODEL_REQUESTED=gpt-5.1
+VALIDATION_DIR=/home/workspace/validation_pipeline_tornado2_gpt51_simple_v1_gpt51_C1_base_r1/project
+PATCH_ORIGINAL=validation_pipeline_tornado2_gpt51_simple_v1_C1_base_round1_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "tornado/http1connection.py"
+  ],
+  "hunks": 3,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 3,
+    "hunks_reanchored": 2,
+    "warnings": [
+      "no_anchor_match:tornado/http1connection.py:@@ -381,6 +383,6 @@"
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -17,6 +17,8 @@
+ .. versionadded:: 4.0
+ """
+ 
++from __future__ import annotations
++
+ import asyncio
+ import logging
+ import re
+@@ -32,7 +34,7 @@
+ from tornado.log import gen_log, app_log
+ from tornado.util import GzipDecompressor
+ 
+-
++from typing import Awaitable, Callable, Optional, Tuple, Type, Union, cast
+ from typing import cast, Optional, Type, Awaitable, Callable, Union, Tuple
+ 
+ 
+ class _QuietException(Exception):
+@@ -381,7 +383,7 @@
+             assert crlf == b"\r\n"
+ 
+     async def _read_body_until_close(
+-        self, delegate: httputil.HTTPMessageDelegate
+-    ) -> N
+-...[truncated]
++        self, delegate: httputil.HTTPMessageDelegate
++    ) -> None:
++        raise httputil.HTTPInputError("Connection closed before Content-Length was received")
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -19,6 +19,8 @@
+ .. versionadded:: 4.0
+ """
+
++from __future__ import annotations
++
+ import asyncio
+ import logging
+ import re
+@@ -36,8 +36,8 @@
+ from tornado.log import gen_log, app_log
+ from tornado.util import GzipDecompressor
+
+-
++from typing import Awaitable, Callable, Optional, Tuple, Type, Union, cast
+ from typing import cast, Optional, Type, Awaitable, Callable, Union, Tuple
+
+
+ class _QuietException(Exception):
+@@ -381,6 +383,6 @@
+             assert crlf == b"\r\n"
+
+     async def _read_body_until_close(
+-        self, delegate: httputil.HTTPMessageDelegate
+-    ) -> N
+-...[truncated]
++        self, delegate: httputil.HTTPMessageDelegate
++    ) -> None:
++        raise httputil.HTTPInputError("Connection closed before Content-Length was received")
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_tornado2_selected.py", line 24, in <module>
+    assert conn._chunking_output is True, "chunked PUT requests must use chunked output framing"
+AssertionError: chunked PUT requests must use chunked output framing
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_tornado2_selected.py", line 24, in <module>
+    assert conn._chunking_output is True, "chunked PUT requests must use chunked output framing"
+AssertionError: chunked PUT requests must use chunked output framing
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_tornado2_selected.py", line 24, in <module>
+    assert conn._chunking_output is True, "chunked PUT requests must use chunked output framing"
+AssertionError: chunked PUT requests must use chunked output framing
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: patch failed: tornado/http1connection.py:381
+error: tornado/http1connection.py: patch does not apply
+
+EXIT_CODE=1
+
+----- CHECK_P0 -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: a/tornado/http1connection.py: No such file or directory
+
+EXIT_CODE=1
+
+----- AFTER_TESTS -----
+AFTER_TESTS_NOT_RUN
+APPLY_MODE=none
+APPLY_EXIT_CODE=1
+VALIDATION_STATUS=failed
+FAILURE_TYPE=patch_not_applicable
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

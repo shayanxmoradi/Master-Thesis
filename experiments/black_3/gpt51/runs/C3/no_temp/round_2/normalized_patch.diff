@@ -1,0 +1,39 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -156,7 +156,7 @@
+ def parse_pyproject_toml(path_config: str) -> Dict[str, Any]:
+     """Parse a pyproject toml file, pulling out relevant parts for Black
+
+-    If parsing fails, will raise a toml.TomlDecodeError
++    If parsing fails, will raise a toml.TomlDecodeError or OSError.
+     """
+     pyproject_toml = toml.load(path_config)
+     config = pyproject_toml.get("tool", {}).get("black", {})
+@@ -186,9 +186,14 @@
+         if value is None:
+             return None
+
+-    try:
+-        config = parse_pyproject_toml(value)
+-    except (toml.TomlDecodeError, OSError) as e:
++    # At this point, Click has already done basic path validation. However, the file
++    # might still disappear between that check and now (for example if it's a
++    # temporary file).  In that case we want to return the same error code Click
++    # would use for an invalid path (2), not Black's internal error code (123),
++    # so we surface a Click.FileError here.
++    try:
++        config = parse_pyproject_toml(value)
++    except (toml.TomlDecodeError, OSError) as e:
+         raise click.FileError(
+             filename=value, hint=f"Error reading configuration file: {e}"
+         )
+@@ -196,7 +200,7 @@
+     if not config:
+         return None
+
+-    if ctx.default_map is None:
++    if ctx.default_map is None:
+         ctx.default_map = {}
+     ctx.default_map.update(config)  # type: ignore  # bad types in .pyi
+     return value

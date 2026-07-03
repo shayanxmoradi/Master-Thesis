@@ -1,0 +1,47 @@
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -363,7 +363,12 @@
+     def add_api_websocket_route(
+-        self,
+-        path: str,
+-        endpoint: Callable,
+-        *,
+-        name: str = None,
+-        dependency_overrides_provider: Any = None,
+-    ) -> None:
+-        async def app(websocket: WebSocket) -> None:
+-            solved_result = await solve_dependencies(
+-                request=websocket,
+-                dependant=dependant,
+-                dependency_overrides_provider=dependency_overrides_provider,
+-            )
+-            values, errors, _, _2, _3 = solved_result
+-            if errors:
+-                await websocket.close(code=WS_1008_POLICY_VIOLATION)
+-                raise WebSocketRequestValidationError(errors)
+-            assert dependant.call is not None, "dependant.call must be a function"
+-            await dependant.call(**values)
+-
+-        return app
++        self,
++        path: str,
++        endpoint: Callable,
++        *,
++        name: str = None,
++        dependency_overrides_provider: Any = None,
++    ) -> None:
++        async def app(websocket: WebSocket) -> None:
++            solved_result = await solve_dependencies(
++                request=websocket,
++                dependant=self.dependant,
++                dependency_overrides_provider=dependency_overrides_provider,
++            )
++            values, errors, _, _2, _3 = solved_result
++            if errors:
++                await websocket.close(code=WS_1008_POLICY_VIOLATION)
++                raise WebSocketRequestValidationError(errors)
++            assert self.dependant.call is not None, "dependant.call must be a function"
++            await self.dependant.call(**values)
++
++        return app
++

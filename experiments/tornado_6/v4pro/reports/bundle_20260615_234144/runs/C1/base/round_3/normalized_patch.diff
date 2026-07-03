@@ -1,0 +1,12 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -200,2 +200,7 @@
+     def poll(self, timeout):
+-        return self._impl.poll(timeout)
++        while True:
++            try:
++                return self._impl.poll(timeout)
++            except IOError as e:
++                if e.errno != errno.EINTR:
++                    raise

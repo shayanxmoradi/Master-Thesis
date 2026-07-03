@@ -1,0 +1,30 @@
+Looking at the buggy code, I can see the issue in `format_file_in_place`:
+
+```python
+if write_back == write_back.YES:
+    ...
+elif write_back == write_back.DIFF:
+```
+
+These should be `WriteBack.YES` and `WriteBack.DIFF` (using the class name), not `write_back.YES` and `write_back.DIFF` (using the instance). While Python allows accessing enum values via instances, the real bug is that this makes the comparisons inconsistent with the rest of the codebase which uses `is` for enum comparisons. But looking more carefully, the actual bug is using `==` instead of `is` for enum comparison - wait, let me re-read.
+
+Actually the real issue is `write_back == write_back.YES` - here `write_back` is a `WriteBack` instance, and `write_back.YES` would try to get attribute `YES` from the instance, which works for enums but is still wrong style. But functionally, the bug might be that it uses `==` instead of `is`, or that it should be `WriteBack.YES`.
+
+Looking at the rest of the codebase, all comparisons use `is` not `==`. The `format_file_in_place` function uses `==` while every other place uses `is`. This is the bug.
+
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -619,9 +619,9 @@ def format_file_in_place(
+     except NothingChanged:
+         return False
+ 
+-    if write_back == write_back.YES:
++    if write_back is WriteBack.YES:
+         with open(src, "w", encoding=encoding, newline=newline) as f:
+             f.write(dst_contents)
+-    elif write_back == write_back.DIFF:
++    elif write_back is WriteBack.DIFF:
+         now = datetime.utcnow()
+         src_name = f"{src}\t{then} +0000"
+         dst_name = f"{src}\t{now} +0000"

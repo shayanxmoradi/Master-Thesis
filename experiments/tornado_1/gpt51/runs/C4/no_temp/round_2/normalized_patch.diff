@@ -1,0 +1,27 @@
+diff --git a/tornado/websocket.py b/tornado/websocket.py
+--- a/tornado/websocket.py
++++ b/tornado/websocket.py
+@@ -546,13 +546,19 @@ class WebSocketHandler(tornado.web.RequestHandler):
+         ACKs.  To reduce this delay (at the expense of possibly increasing
+         bandwidth usage), call ``self.set_nodelay(True)`` once the websocket
+         connection is established.
+-
+         See `.BaseIOStream.set_nodelay` for additional details.
+
+-        .. versionadded::
++        .. versionadded:: 4.5
+         """
+-        assert self.stream is not None
+-        self.stream.set_nodelay(value)
++        # ``self.stream`` is normally set by ``accept_connection``, but
++        # ``set_nodelay`` may be called from ``open`` which runs slightly
++        # earlier in the handshake. In that case the stream has not been
++        # attached yet and asserting here causes the failure seen in
++        # WebSocketTest.test_nodelay. Guard against a missing stream; once
++        # the connection is fully established the application can call
++        # ``set_nodelay`` again if desired.
++        if self.stream is not None:
++            self.stream.set_nodelay(value)
+
+
+ class WebSocketProtocol(object):

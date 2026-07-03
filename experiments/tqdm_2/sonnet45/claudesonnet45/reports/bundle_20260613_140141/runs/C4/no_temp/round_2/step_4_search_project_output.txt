@@ -1,0 +1,7 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./.pytest_cache/v/cache/lastfailed:2:  "tqdm/tests/tests_tqdm.py::test_format_meter": true
+./.pytest_cache/v/cache/nodeids:2:  "tqdm/tests/tests_tqdm.py::test_format_meter"
+./bugsinpy_run_test.sh:1:python3 -m pytest tqdm/tests/tests_tqdm.py::test_format_meter
+./tqdm/tests/tests_tqdm.py:250:def test_format_meter():
+
+EXIT_CODE=0

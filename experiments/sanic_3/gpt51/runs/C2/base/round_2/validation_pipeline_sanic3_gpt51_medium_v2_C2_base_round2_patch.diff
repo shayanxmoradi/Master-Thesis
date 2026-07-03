@@ -1,0 +1,40 @@
+diff --git a/sanic/app.py b/sanic/app.py
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -547,7 +547,7 @@
+         scheme = kwargs.pop("_scheme", "")
+         if scheme and not external:
+             raise ValueError("When specifying _scheme, _external must be True")
+ 
+-        netloc = kwargs.pop("_server", Non
++        netloc = kwargs.pop("_server", None)
+         if external and not (netloc or self.config.get("SERVER_NAME")):
+             raise ValueError(
+                 "When specifying _external, SERVER_NAME "
+@@ -555,7 +555,19 @@
+             )
+ 
+         if external:
+-            scheme = scheme or self.config.get("PREFERRED_URL_SCHEME", "http")
++            scheme = scheme or self.config.get("PREFERRED_URL_SCHEME", "http")
++
++            # If SERVER_NAME is configured, prefer it, otherwise fall back
++            # to passed _server argument. This matches the documented
++            # behavior and avoids generating malformed URLs such as
++            # 'http:///example.com/path' when _server already contains a
++            # scheme (e.g. 'http://example.com').
++            if self.config.get("SERVER_NAME"):
++                netloc = self.config.get("SERVER_NAME")
++            elif netloc and "://" in netloc:
++                # When _server includes a scheme, strip it because
++                # urlunparse will prepend the scheme again.
++                netloc = netloc.split("://", 1)[1]
+ 
+             if not netloc:
+                 netloc = self.config.get("SERVER_NAME")  # type: ignore
+@@ -564,7 +576,7 @@
+         if anchor:
+             anchor = "#" + anchor
+ 
+-        return urlunparse((scheme, netloc or "", out, "", urlencode(kwargs), anchor))
++        return urlunparse((scheme, netloc or "", out, "", urlencode(kwargs), anchor))

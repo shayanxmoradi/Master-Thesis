@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "run_safe_command",
+  "arguments": {
+    "command": "sed -n '2593,2650p' youtube_dl/utils.py"
+  }
+}

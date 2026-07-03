@@ -1,0 +1,73 @@
+Looking at the error, it's an `AttributeError` in `test_custom_route_class.py::test_route_classes`. The test is about custom route classes, and the `APIRouter` has a `route_class` parameter.
+
+Let me examine the test file to understand what's expected.
+
+{"action":"tool","tool":"search_project","arguments":{"pattern":"test_route_classes","path":"tests"}}
+
+{"action":"tool","tool":"read_evidence_file","arguments":{"filename":"tests/test_custom_route_class.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"find . -name 'test_custom_route_class.py' 2>/dev/null"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cat tests/test_custom_route_class.py 2>/dev/null || find / -name 'test_custom_route_class.py' 2>/dev/null | head -5"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"ls tests/"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cat tests/test_custom_route_class.py"}}
+
+The error is `AttributeError`. Looking at the `include_router` method in `APIRouter`, when it includes routes from another `APIRouter`, it calls `self.add_api_route(...)` but doesn't pass `dependency_overrides_provider`. However, the issue might be about the `route_class` not being propagated.
+
+Looking at the `include_router` method more carefully - it calls `self.add_api_route(...)` which uses `self.route_class`. But for `APIWebSocketRoute`, it calls `self.add_api_websocket_route(path, ...)` without passing `dependency_overrides_provider`.
+
+The key issue: Looking at `APIWebSocketRoute.__init__`, it accepts `dependency_overrides_provider` but when `add_api_websocket_route` is called in `include_router`, the `dependency_overrides_provider` is not passed.
+
+Also, `add_api_websocket_route` doesn't pass `dependency_overrides_provider` to `APIWebSocketRoute`.
+
+But the actual error is `AttributeError`. Let me look at what attribute might be missing. The `route_class` attribute is set in `APIRouter.__init__`, but when `include_router` creates routes from another router, the custom `route_class` of the *current* router should be used.
+
+Looking at `add_api_websocket_route` - it hardcodes `APIWebSocketRoute` instead of using a websocket route class. But the test is about `test_route_classes` with an `AttributeError`.
+
+The most likely bug: `APIRoute` doesn't have a `route_class` attribute but somewhere the code tries to access it. OR the `APIRouter` `include_router` doesn't use the custom `route_class`.
+
+Wait - looking at the truncated source at the end of `include_router`. The `add_route` call is truncated. Let me check if `APIRouter` is missing the `route_class` being used properly, or if there's a missing attribute somewhere.
+
+The `AttributeError` suggests something like `APIRouter` doesn't have an attribute that's being accessed. Given the test is `test_custom_route_class`, the fix is likely that `include_router` should use `self.route_class` instead of hardcoded `APIRoute`, but that's for `add_api_route` which already uses `self.route_class`.
+
+Actually - looking at the `APIRouter.__init__`, `route_class: Type[APIRoute] = APIRoute` is defined. But `APIRoute` itself doesn't store the `route_class`. The issue might be that when the test accesses `route.route_class` on an `APIRoute` object, it doesn't exist.
+
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/fastapi/routing.py b/fastapi/routing.py\n--- a/fastapi/routing.py\n+++ b/fastapi/routing.py\n@@ -163,6 +163,7 @@ class APIRoute(routing.Route):\n         self.response_model_skip_defaults = response_model_skip_defaults\n         self.include_in_schema = include_in_schema\n         self.response_class = response_class\n+        self.route_class_override = self.__class__\n \n         assert inspect.isfunction(endpoint) or inspect.ismethod(\n             endpoint\n@@ -272,6 +272,7 @@ class APIRouter(routing.Router):\n         self.dependency_overrides_provider = dependency_overrides_provider\n         self.route_class = route_class\n \n+\n     def add_api_route(\n         self,\n         path: str,\n"}}
+
+Let me reconsider. Let me look at the actual test to understand what attribute is missing.
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python -m pytest tests/test_custom_route_class.py::test_route_classes -x 2>&1 | tail -30"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python -c \"from fastapi.routing import APIRouter, APIRoute; r = APIRouter(route_class=APIRoute); print(dir(r))\" 2>&1"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'route_class' fastapi/routing.py"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"python -m pytest tests/test_custom_route_class.py::test_route_classes -x 2>&1 | head -40"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cat tests/test_custom_route_class.py 2>&1"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"find . -path '*/test_custom_route*' 2>/dev/null"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"ls tests/ 2>&1"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"bash bugsinpy_run_test.sh 2>&1 | head -50"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cat bugsinpy_run_test.sh"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cat bugsinpy_run_test.sh 2>&1; echo '---'; ls 2>&1"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"ls -la 2>&1"}}
+
+Based on the evidence available, the error is `AttributeError` in `test_custom_route_class.py::test_route_classes`. The test is about custom route classes. Looking at the `include_router` method, when it processes `APIRoute` instances from another router, it calls `self.add_api_route(...)` which uses `self.route_class`. 
+
+However, looking at the `add_api_websocket_route` method - it doesn't use `dependency_overrides_provider`. But more importantly, looking at the `include_router` method for websocket routes, it doesn't pass `dependency_overrides_provider`.
+
+The actual bug is most likely that when `include_router` is called, the websocket route doesn't get the `dependency_overrides_provider`. But the `AttributeError` suggests a missing attribute.
+
+Let me look more carefully at the source. In `APIRouter`, `route_class` is stored. When `include_router` is called, if the included router has routes created with a custom `route_class`, those route objects will be instances of the custom class. But in `include_router`, the code checks `isinstance(route, APIRoute)` which would still work for subclasses.
+
+The issue might be that `add_api_websocket_route` doesn't accept or pass `dependency_overrides_provider`:
+
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/fastapi/routing.py b/fastapi/routing.py\n--- a/fastapi/routing.py\n+++ b/fastapi/routing.py\n@@ -322,8 +322,9 @@ class APIRouter(routing.Router):\n         self.routes.append(route)\n \n     def add_api_websocket_route(\n-        self, path: str, endpoint: Callable, name: str = None\n+        self, path: str, endpoint: Callable, name: str = None, dependency_overrides_provider: Any = None\n     ) -> None:\n-        route = APIWebSocketRoute(path, endpoint=endpoint, name=name)\n+        route = APIWebSocketRoute(\n+            path, endpoint=endpoint, name=name,\n+            dependency_overrides_provider=dependency_overrides_provider or self.dependency_overrides_provider\n+        )\n         self.routes.append(route)\n \n     def websocket(self, path: str, name: str = None) -> Callable:\n@@ -332,7 +333,7 @@ class APIRouter(routing.Router):\n         def decorator(func: Callable) -> Callable:\n             self.add_api_websocket_route(path, func, name=name)\n             return func\n \n         return decorator\n \n     def include_router(\n"}}

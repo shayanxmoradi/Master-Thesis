@@ -1,0 +1,62 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -589,6 +589,33 @@ def read_cache(mode: Mode) -> Cache:
+         return {}
+ 
+ 
++def _format_files_in_place_sequential(
++    sources: Set[Path],
++    fast: bool,
++    write_back: WriteBack,
++    mode: Mode,
++    report: "Report",
++) -> None:
++    """Reformat files sequentially, falling back when ProcessPoolExecutor is unavailable."""
++    cache: Cache = {}
++    if write_back != WriteBack.DIFF:
++        cache = read_cache(mode)
++        sources, cached = filter_cached(cache, sources)
++        for src in sorted(cached):
++            report.done(src, Changed.CACHED)
++    if not sources:
++        return
++
++    sources_to_cache: List[Path] = []
++    for src in sorted(sources):
++        try:
++            changed = format_file_in_place(
++                src, fast=fast, write_back=write_back, mode=mode
++            )
++        except Exception as exc:
++            report.failed(src, str(exc))
++        else:
++            if changed is not None and changed == Changed.YES:
++                sources_to_cache.append(src)
++            report.done(src, changed)
++    if write_back != WriteBack.DIFF:
++        write_cache(cache, sources_to_cache, mode)
++
++
+ def reformat_one(
+     src: Path, fast: bool, write_back: WriteBack, mode: Mode, report: "Report"
+ ) -> None:
+@@ -663,6 +690,19 @@ def reformat_many(
+     if sys.platform == "win32":
+         # Work around https://bugs.python.org/issue26903
+         worker_count = min(worker_count, 61)
++    try:
++        executor = ProcessPoolExecutor(max_workers=worker_count)
++    except OSError:
++        _format_files_in_place_sequential(
++            sources=sources,
++            fast=fast,
++            write_back=write_back,
++            mode=mode,
++            report=report,
++        )
++        return
++
+     executor = ProcessPoolExecutor(max_workers=worker_count)
+     try:
+         loop.run_until_complete(

@@ -1,0 +1,69 @@
+Let me read more of the file to find the `reformat_many` function:
+{"action": "tool", "tool": "search_project", "arguments": {"pattern": "def reformat_many"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+grep: ./docs/authors.md: No such file or directory
+grep: ./docs/blackd.md: No such file or directory
+grep: ./docs/change_log.md: No such file or directory
+grep: ./docs/contributing_to_black.md: No such file or directory
+grep: ./docs/editor_integration.md: No such file or directory
+grep: ./docs/ignoring_unmodified_files.md: No such file or directory
+grep: ./docs/installation_and_usage.md: No such file or directory
+grep: ./docs/license.md: No such file or directory
+grep: ./docs/pyproject_toml.md: No such file or directory
+grep: ./docs/show_your_style.md: No such file or directory
+grep: ./docs/testimonials.md: No such file or directory
+grep: ./docs/the_black_code_style.md: No such file or directory
+grep: ./docs/version_control_integration.md: No such file or directory
+./black.py:612:def reformat_many(
+
+EXIT_CODE=0
+
+The test mocks `black.ProcessPoolExecutor` with `side_effect = OSError()`. This means when `ProcessPoolExecutor(max_workers=worker_count)` is called in `reformat_many`, it raises `OSError`. The test expects that the program still works correctly (falls back to single-process mode).
+
+The `reformat_many` function creates a `ProcessPoolExecutor`. When `ProcessPoolExecutor` raises `OSError`, it should fall back to a `ThreadPoolExecutor` or similar. Let me look at the full `reformat_many` function:
+{"action": "tool", "tool": "search_project", "arguments": {"pattern": "ThreadPoolExecutor"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+grep: ./docs/authors.md: No such file or directory
+grep: ./docs/blackd.md: No such file or directory
+grep: ./docs/change_log.md: No such file or directory
+grep: ./docs/contributing_to_black.md: No such file or directory
+grep: ./docs/editor_integration.md: No such file or directory
+grep: ./docs/ignoring_unmodified_files.md: No such file or directory
+grep: ./docs/installation_and_usage.md: No such file or directory
+grep: ./docs/license_and_usage.md: No such file or directory
+grep: ./docs/license.md: No such file or directory
+grep: ./docs/pyproject_toml.md: No such file or directory
+grep: ./docs/show_your_style.md: No such file or directory
+grep: ./docs/testimonials.md: No such file or directory
+grep: ./docs/the_black_code_style.md: No such file or directory
+grep: ./docs/version_control_integration.md: No such file or directory
+./tests/test_black.py:4:from concurrent.futures import ThreadPoolExecutor
+
+EXIT_EXIT_CODE=0
+
+So `ThreadPoolExecutor` is only in the test file, not in `black.py`. The test expects that when `ProcessPoolExecutor` raises `OSError`, a fallback is used. Looking at the `reformat_many` function in the evidence:
+
+```python
+def reformat_many(...) -> None:
+    """Reformat multiple files using a ProcessPoolExecutor."""
+    loop = asyncio.get_event_loop()
+    worker_count = os.cpu_count()
+    if sys.platform == "win32":
+        worker_count = min(worker_count, 61)
+    executor = ProcessPoolExecutor(max_workers=worker_count)
+```
+
+The fix should be to wrap the `ProcessPoolExecutor` creation in a try/except to catch `OSError` and fall back to `None` (which uses `ThreadPoolExecutor` by default in asyncio) or use a `ThreadPoolExecutor`.
+{"action": "tool", "tool": "submit_patch", "arguments": {"patch_text": "diff --git a/black.py b/black.py\n--- a/black.py\n+++ b/black.py\n@@ -612,7 +612,12 @@ def reformat_many(\n     loop = asyncio.get_event_loop()\n     worker_count = os.cpu_count()\n     if sys.platform == \"win32\":\n         # Work around https://bugs.python.org/issue26903\n         worker_count = min(worker_count, 61)\n-    executor = ProcessPoolExecutor(max_workers=worker_count)\n+    try:\n+        executor = ProcessPoolExecutor(max_workers=worker_count)\n+    except OSError:\n+        # we arrive here if the underlying system does not support multi-processing\n+        # like in AWS Lambda, in which case we gracefully fallback to the default\n+        # ThreadPoolExecutor (not the efficient choice, but execution is still correct)\n+        executor = None\n     try:\n         loop.run_until_complete(\n"}]}
+
+Tool result:
+Validation result: PASS
+Tests passed: ['test_works_in_mono_process_only_environment']
+
+The patch was successful. The bug was in the `reformat_many` function in `black.py`. When `ProcessPoolExecutor(max_workers=worker_count)` raises an `OSError` (which happens in mono-process-only environments like AWS Lambda), the original code would crash. 
+
+The fix wraps the `ProcessPoolExecutor` creation in a try/except block to catch `OSError` and fall back to `executor = None`, which causes asyncio to use the default `ThreadPoolExecutor` instead - allowing the program to continue functioning correctly even in environments that don't support multiprocessing.

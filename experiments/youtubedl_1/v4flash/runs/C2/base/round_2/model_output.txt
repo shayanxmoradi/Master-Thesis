@@ -1,0 +1,11 @@
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -172,6 +172,6 @@
+         for f in node.findall(compat_xpath(xpath)):
+             if key not in f.attrib:
+                 continue
+-            if val is None or f.a
++            if val is None or f.attrib.get(key) == val:
+                 return f
+         return None

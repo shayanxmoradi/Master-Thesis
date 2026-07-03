@@ -1,0 +1,18 @@
+{
+  "case_id": "validation_pipeline_youtubedl9_claudesonnet45_complex_v1",
+  "project": "youtube-dl",
+  "bug_id": 9,
+  "model": "claude-sonnet-4-5-20250929",
+  "target_file": "youtube_dl/YoutubeDL.py",
+  "target_files": [
+    "youtube_dl/YoutubeDL.py"
+  ],
+  "test_commands": [
+    "bash bugsinpy_run_test.sh"
+  ],
+  "temperatures": [
+    null
+  ],
+  "repository_checkout": "",
+  "fixed_commit_id": ""
+}

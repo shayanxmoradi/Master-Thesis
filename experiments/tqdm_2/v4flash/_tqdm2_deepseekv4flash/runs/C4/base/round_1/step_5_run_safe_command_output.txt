@@ -1,0 +1,34 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+250:def test_format_meter():
+251-    """Test statistics and progress bar formatting"""
+252-    try:
+253-        unich = unichr
+254-    except NameError:
+255-        unich = chr
+256-
+257-    format_meter = tqdm.format_meter
+258-
+259-    assert format_meter(0, 1000, 13) == \
+260-        "  0%|          | 0/1000 [00:13<?, ?it/s]"
+261-    # If not implementing any changes to _tqdm.py, set prefix='desc'
+262-    # or else ": : " will be in output, so assertion should change
+263-    assert format_meter(0, 1000, 13, ncols=68, prefix='desc: ') == \
+264-        "desc:   0%|                                | 0/1000 [00:13<?, ?it/s]"
+265-    assert format_meter(231, 1000, 392) == \
+266-        " 23%|" + unich(0x2588) * 2 + unich(0x258e) + \
+267-        "       | 231/1000 [06:32<21:44,  1.70s/it]"
+268-    assert format_meter(10000, 1000, 13) == \
+269-        "10000it [00:13, 769.23it/s]"
+270-    assert format_meter(231, 1000, 392, ncols=56, ascii=True) == \
+271-        " 23%|" + '#' * 3 + '6' + \
+272-        "            | 231/1000 [06:32<21:44,  1.70s/it]"
+273-    assert format_meter(100000, 1000, 13, unit_scale=True, unit='iB') == \
+274-        "100kiB [00:13, 7.69kiB/s]"
+275-    assert format_meter(100, 1000, 12, ncols=0, rate=7.33) == \
+276-        " 10% 100/1000 [00:12<02:02,  7.33it/s]"
+277-    eq_(
+278-        # ncols is small, l_bar is too large
+279-        # l_bar gets chopped
+280-        # no bar
+
+EXIT_CODE=0

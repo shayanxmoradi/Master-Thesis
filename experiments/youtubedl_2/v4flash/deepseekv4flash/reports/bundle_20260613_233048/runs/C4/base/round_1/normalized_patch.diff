@@ -1,0 +1,31 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -1753,7 +1753,7 @@ class InfoExtractor(object):
+         def extract_multisegment_info(element, ms_parent_info):
+             ms_info = ms_parent_info.copy()
+
+-            # As per [1, 5.3.9.2.2] SegmentList and SegmentTemplate share some
++            # As per [1, 5.3.9.2.2] SegmentList and SegmentTemplate share some
+             # common attributes and elements.  We will only extract relevant
+             # for us.
+             def extract_common(source):
+@@ -1763,13 +1763,13 @@ class InfoExtractor(object):
+                     ms_info['total_number'] = 0
+                     ms_info['s'] = []
+                     for s in s_e:
+-                        r = int(s.get('r', 0))
++                        r = int(s.get('r', 0))
+                         ms_info['total_number'] += 1 + r
+                         ms_info['s'].append({
+-                            't': int(s.get('t', 0)),
+-                            # @d is mandatory (see [1, 5.3.9.6.2, Table 17, page 60])
+-                            'd': int(s.attrib['d']),
+-                            'r': r,
++                            't': float_or_none(s.get('t'), scale=1),
++                            # @d is mandatory (see [1, 5.3.9.6.2, Table 17, page 60])
++                            'd': float_or_none(s.attrib['d'], scale=1),
++                            'r': r,
+                         })
+                 start_number = source.get('startNumber')
+                 if start_number:

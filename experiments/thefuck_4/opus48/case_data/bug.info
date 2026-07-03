@@ -1,0 +1,11 @@
+project=thefuck
+bug_id=4
+difficulty=medium
+target_files=thefuck/shells/fish.py
+primary_target_file=thefuck/shells/fish.py
+test_file=tests/shells/test_fish.py
+buggy_commit_id=68949a592248913b52bfd50036893553153fcddb
+fixed_commit_id=8db3cf604865e559090412ce80b0640e290ad83a
+model=claude-opus-4-8
+
+selected_test=fish_alias_parsing_regression

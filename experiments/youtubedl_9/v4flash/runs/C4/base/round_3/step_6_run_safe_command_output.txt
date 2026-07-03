@@ -1,0 +1,12 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+grep: youtube_dl/extractor/__pycache__/ccc.cpython-38.pyc: binary file matches
+youtube_dl/extractor/ccc.py:35:        if self._downloader.params.get('prefer_free_formats'):
+youtube_dl/extractor/common.py:732:                if self._downloader.params.get('prefer_free_formats'):
+youtube_dl/extractor/common.py:742:                if self._downloader.params.get('prefer_free_formats'):
+grep: youtube_dl/extractor/__pycache__/common.cpython-38.pyc: binary file matches
+youtube_dl/options.py:336:        action='store_true', dest='prefer_free_formats', default=False,
+youtube_dl/__init__.py:327:        'prefer_free_formats': opts.prefer_free_formats,
+grep: youtube_dl/__pycache__/options.cpython-38.pyc: binary file matches
+grep: youtube_dl/__pycache__/__init__.cpython-38.pyc: binary file matches
+
+EXIT_CODE=0

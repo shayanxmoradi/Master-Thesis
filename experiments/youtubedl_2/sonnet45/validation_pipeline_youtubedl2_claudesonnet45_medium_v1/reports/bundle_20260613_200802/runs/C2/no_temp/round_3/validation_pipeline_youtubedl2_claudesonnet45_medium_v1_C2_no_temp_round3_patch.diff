@@ -1,0 +1,12 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -2071,7 +2071,7 @@ class InfoExtractor(object):
+                         if not representation_id:
+                             continue
+                         lang = representation_attrib.get('lang')
+-                        url_el = representation.find(_add_ns('BaseURL'))
++                        url_el = representation.find(_add_ns('BaseURL')) if representation.find(_add_ns('BaseURL')) is not None else adaptation_set.find(_add_ns('BaseURL'))
+                         filesize = int_or_none(url_el.attrib.get('{http://youtube.com/yt/2012/10/10}contentLength') if url_el is not None else None)
+                         bandwidth = int_or_none(representation_attrib.get('bandwidth'))
+                         f = {

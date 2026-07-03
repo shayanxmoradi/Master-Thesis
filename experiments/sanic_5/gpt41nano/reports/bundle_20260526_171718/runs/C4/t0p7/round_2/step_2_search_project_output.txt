@@ -1,0 +1,3 @@
+./tests/test_logging.py:107:def test_logging_modified_root_logger_config():
+
+EXIT_CODE=0

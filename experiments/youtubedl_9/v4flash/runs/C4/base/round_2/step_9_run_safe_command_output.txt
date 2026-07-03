@@ -1,0 +1,7 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+692:    def process_ie_result(self, ie_result, download=True, extra_info={}):
+856:    def _build_format_filter(self, filter_spec):
+1030:                    elif format_spec == 'bestvideo':
+1264:                    req_format_list.append('bestvideo+bestaudio')
+
+EXIT_CODE=0

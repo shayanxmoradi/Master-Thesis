@@ -1,0 +1,18 @@
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "youtube_dl/utils.py"
+  ],
+  "hunks": 1,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 1,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "read_or_match_failed:youtube_dl/utils.py:TypeError",
+      "no_anchor_match:youtube_dl/utils.py:@@ -717,6 +717,9 @@"
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -288,7 +288,7 @@
+             if headers.get("Expect") == "100-continue" and not self._write_finished:
+-                self.stream.write(b"HTTP/1.1 100 (Continue)\r\n\r\n")
++                self.stream.write(b"HTTP/1.1 100 Continue\r\n\r\n")

@@ -1,0 +1,316 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+{
+  "count": 46,
+  "items": [
+    {
+      "type": "many_arguments",
+      "line": 489,
+      "name": "_request_webpage",
+      "value": 9,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 489,
+      "name": "_request_webpage",
+      "value": 14,
+      "limit": 12
+    },
+    {
+      "type": "many_arguments",
+      "line": 531,
+      "name": "_download_webpage_handle",
+      "value": 10,
+      "limit": 6
+    },
+    {
+      "type": "many_arguments",
+      "line": 589,
+      "name": "_webpage_read_content",
+      "value": 9,
+      "limit": 6
+    },
+    {
+      "type": "many_arguments",
+      "line": 626,
+      "name": "_download_webpage",
+      "value": 12,
+      "limit": 6
+    },
+    {
+      "type": "many_arguments",
+      "line": 645,
+      "name": "_download_xml",
+      "value": 11,
+      "limit": 6
+    },
+    {
+      "type": "many_arguments",
+      "line": 671,
+      "name": "_download_json",
+      "value": 11,
+      "limit": 6
+    },
+    {
+      "type": "many_arguments",
+      "line": 765,
+      "name": "_search_regex",
+      "value": 8,
+      "limit": 6
+    },
+    {
+      "type": "many_arguments",
+      "line": 799,
+      "name": "_html_search_regex",
+      "value": 8,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 986,
+      "name": "_json_ld",
+      "value": 19,
+      "limit": 12
+    },
+    {
+      "type": "many_branches",
+      "line": 1067,
+      "name": "_sort_formats",
+      "value": 18,
+      "limit": 12
+    },
+    {
+      "type": "many_arguments",
+      "line": 1200,
+      "name": "_extract_f4m_formats",
+      "value": 8,
+      "limit": 6
+    },
+    {
+      "type": "long_function",
+      "line": 1218,
+      "name": "_parse_f4m_formats",
+      "value": 97,
+      "limit": 80
+    },
+    {
+      "type": "many_arguments",
+      "line": 1218,
+      "name": "_parse_f4m_formats",
+      "value": 9,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 1218,
+      "name": "_parse_f4m_formats",
+      "value": 20,
+      "limit": 12
+    },
+    {
+      "type": "many_arguments",
+      "line": 1327,
+      "name": "_extract_m3u8_formats",
+      "value": 11,
+      "limit": 6
+    },
+    {
+      "type": "long_function",
+      "line": 1347,
+      "name": "_parse_m3u8_formats",
+      "value": 158,
+      "limit": 80
+    },
+    {
+      "type": "many_arguments",
+      "line": 1347,
+      "name": "_parse_m3u8_formats",
+      "value": 8,
+      "limit": 6
+    },
+    {
+      "type": "many_returns",
+      "line": 1347,
+      "name": "_parse_m3u8_formats",
+      "value": 10,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 1347,
+      "name": "_parse_m3u8_formats",
+      "value": 29,
+      "limit": 12
+    },
+    {
+      "type": "long_function",
+      "line": 1585,
+      "name": "_parse_smil_formats",
+      "value": 93,
+      "limit": 80
+    },
+    {
+      "type": "many_arguments",
+      "line": 1585,
+      "name": "_parse_smil_formats",
+      "value": 7,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 1585,
+      "name": "_parse_smil_formats",
+      "value": 22,
+      "limit": 12
+    },
+    {
+      "type": "many_arguments",
+      "line": 1738,
+      "name": "_extract_mpd_formats",
+      "value": 8,
+      "limit": 6
+    },
+    {
+      "type": "long_function",
+      "line": 1753,
+      "name": "_parse_mpd_formats",
+      "value": 270,
+      "limit": 80
+    },
+    {
+      "type": "many_returns",
+      "line": 1753,
+      "name": "_parse_mpd_formats",
+      "value": 7,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 1753,
+      "name": "_parse_mpd_formats",
+      "value": 50,
+      "limit": 12
+    },
+    {
+      "type": "many_arguments",
+      "line": 2024,
+      "name": "_extract_ism_formats",
+      "value": 7,
+      "limit": 6
+    },
+    {
+      "type": "long_function",
+      "line": 2037,
+      "name": "_parse_ism_formats",
+      "value": 94,
+      "limit": 80
+    },
+    {
+      "type": "many_branches",
+      "line": 2037,
+      "name": "_parse_ism_formats",
+      "value": 21,
+      "limit": 12
+    },
+    {
+      "type": "long_function",
+      "line": 2132,
+      "name": "_parse_html5_media_entries",
+      "value": 93,
+      "limit": 80
+    },
+    {
+      "type": "many_arguments",
+      "line": 2132,
+      "name": "_parse_html5_media_entries",
+      "value": 8,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 2132,
+      "name": "_parse_html5_media_entries",
+      "value": 18,
+      "limit": 12
+    },
+    {
+      "type": "many_arguments",
+      "line": 2322,
+      "name": "_parse_jwplayer_data",
+      "value": 8,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 2322,
+      "name": "_parse_jwplayer_data",
+      "value": 16,
+      "limit": 12
+    },
+    {
+      "type": "many_arguments",
+      "line": 2387,
+      "name": "_parse_jwplayer_formats",
+      "value": 7,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 2387,
+      "name": "_parse_jwplayer_formats",
+      "value": 18,
+      "limit": 12
+    },
+    {
+      "type": "many_arguments",
+      "line": 2482,
+      "name": "_set_cookie",
+      "value": 10,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 1077,
+      "name": "_formats_key",
+      "value": 14,
+      "limit": 12
+    },
+    {
+      "type": "print_statement",
+      "line": 2463,
+      "detail": "print call"
+    },
+    {
+      "type": "todo_fixme",
+      "line": 735,
+      "detail": "# TODO: ie should be the class used for getting the info"
+    },
+    {
+      "type": "todo_fixme",
+      "line": 855,
+      "detail": "TODO - asking the user will be required for sms/phone verify"
+    },
+    {
+      "type": "todo_fixme",
+      "line": 1078,
+      "detail": "# TODO remove the following workaround"
+    },
+    {
+      "type": "todo_fixme",
+      "line": 1499,
+      "detail": "# TODO: update acodec for audio only formats with"
+    },
+    {
+      "type": "todo_fixme",
+      "line": 1851,
+      "detail": "# TODO implement WebVTT downloading"
+    },
+    {
+      "type": "todo_fixme",
+      "line": 2060,
+      "detail": "# TODO: add support for WVC1 and WMAP"
+    }
+  ]
+}
+
+EXIT_CODE=0

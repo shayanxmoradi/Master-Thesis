@@ -1,0 +1,28 @@
+I need to find the bug in the MPD format parsing. The test expects 7 formats but gets 6, suggesting one format is being skipped or filtered out incorrectly.
+
+Let me analyze the `_parse_mpd_formats` method in `common.py` to find the issue.
+
+The bug is likely in the DASH MPD parser where it's incorrectly handling some condition that causes one format to be dropped. Looking at common issues with MPD parsing, a likely culprit is in how `mime_type` or `codecs` are handled, or how representations without certain attributes are filtered.
+
+Let me look at the `_parse_mpd_formats` method more carefully. The issue is likely that when checking if a format should be included, there's an overly strict condition. A common bug is checking `fps` or other optional fields too strictly.
+
+Based on the test failure (7 expected vs 6 got), one format is being incorrectly excluded. A typical bug in MPD parsing is that representations with `mimeType` set at the `AdaptationSet` level but not at the `Representation` level get dropped, or vice versa.
+
+Looking at typical youtube-dl MPD bugs, the issue is often in the `_parse_mpd_formats` where `representation_attrib` is built - specifically when merging attributes from parent elements, a representation might get skipped if it doesn't have a direct `mimeType` attribute when the code fails to inherit it from the `AdaptationSet`.
+
+Another common bug: when `codecs` from the `Representation` element should override the `AdaptationSet` codecs but the merging logic is wrong.
+
+The most likely bug is in the `representation_attrib` update logic where parent attributes are being applied incorrectly (e.g., using `update` which doesn't override child values with parent values when it should, or the reverse).
+
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -2060,7 +2060,7 @@ class InfoExtractor(object):
+                         representation_attrib = adaptation_set_ms_info.copy()
+                         representation_attrib.update(dict(representation.attrib))
+                     else:
+-                        representation_attrib = dict(adaptation_set.attrib)
++                        representation_attrib = dict(adaptation_set_ms_info)
+                         representation_attrib.update(dict(representation.attrib))
+                     mime_type = representation_attrib.get('mimeType')
+                     content_type = mime_type.split('/')[0] if mime_type else representation_attrib.get('contentType')

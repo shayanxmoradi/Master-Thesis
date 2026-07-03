@@ -1,0 +1,53 @@
+OFFICIAL_PATCH_SOURCE=local:case_data/bug_patch.txt
+OFFICIAL_PATCH_APPLIES=YES
+
+EXIT_CODE=0
+
+----- OFFICIAL_PATCH_TESTS -----
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+.                                                                        [100%]
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+  /home/env/lib/python3.8/site-packages/aiofiles/os.py:10: DeprecationWarning: "@coroutine" decorator is deprecated since Python 3.8, use "async def" instead
+    def run(*args, loop=None, executor=None, **kwargs):
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+1 passed, 6 warnings in 0.28s
+TEST_EXIT_CODE_0=0
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+.                                                                        [100%]
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+  /home/env/lib/python3.8/site-packages/aiofiles/os.py:10: DeprecationWarning: "@coroutine" decorator is deprecated since Python 3.8, use "async def" instead
+    def run(*args, loop=None, executor=None, **kwargs):
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+1 passed, 6 warnings in 0.29s
+TEST_EXIT_CODE_1=0
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+.                                                                        [100%]
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+/home/env/lib/python3.8/site-packages/aiofiles/os.py:10
+  /home/env/lib/python3.8/site-packages/aiofiles/os.py:10: DeprecationWarning: "@coroutine" decorator is deprecated since Python 3.8, use "async def" instead
+    def run(*args, loop=None, executor=None, **kwargs):
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+1 passed, 6 warnings in 0.23s
+TEST_EXIT_CODE_2=0
+
+EXIT_CODE=0

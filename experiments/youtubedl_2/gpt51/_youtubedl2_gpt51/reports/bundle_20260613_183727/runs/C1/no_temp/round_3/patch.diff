@@ -1,0 +1,36 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -111,7 +111,7 @@
+     RegexNotFoundError,
+     sanitized_Request,
+     sanitize_filename,
+-    unescapeHTML,
++    unescapeHTML as _unescapeHTML,
+     unified_strdate,
+     unified_timestamp,
+     update_Request,
+@@ -119,6 +119,23 @@
+     urljoin,
+     url_basename,
+     xpath_element,
++    # NOTE: Do not import xpath_text directly here in order to be able to
++    # provide a backwards compatible wrapper that does not clash with the
++    # utils.xpath_text name. See bug #2.
+     xpath_text,
+     xpath_with_ns,
+ )
++
++
++def xpath_text(element, xpath, name=None, fatal=False, default=None):
++    """
++    Backwards compatible wrapper around utils.xpath_text.
++
++    Historically, youtube_dl.extractor.common exposed an xpath_text helper
++    that some third‑party extractors may import from here. Bug #2 reports
++    a failure due to a change in signature/behavior. To decouple the
++    extractor helper from utils and keep backwards compatibility, we wrap
++    the utils function without changing its API.
++    """
++    from ..utils import xpath_text as _xpath_text
++    return _xpath_text(element, xpath, name=name, fatal=fatal, default=default)

@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py\n--- a/youtube_dl/extractor/common.py\n+++ b/youtube_dl/extractor/common.py\n@@ -58,6 +58,7 @@\n     orderedSet,\n     parse_codecs,\n     parse_duration,\n     parse_iso8601,\n+    parse_mpd_attributes,\n     parse_m3u8_attributes,\n     RegexNotFoundError,\n     sanitized_Request,\n@@ -271,6 +272,16 @@\n             self._real_initialize()\n             self._ready = True\n+\n+    @staticmethod\n+    def _parse_mpd_attributes(attributes_str):\n+        \"\"\"Parse a string of MPD attributes into a dict.\n+\n+        This method is kept for backward compatibility and simply delegates\n+        to :func:`utils.parse_mpd_attributes`.\n+        \"\"\"\n+        return parse_mpd_attributes(attributes_str)\n+\n     def _initialize_geo_bypass(self, countries):\n         \"\"\"\n         Initialize geo restriction bypass mechanism.\n\n         This method is used to initialize geo bypass mechanism based on faking\n"
+  }
+}

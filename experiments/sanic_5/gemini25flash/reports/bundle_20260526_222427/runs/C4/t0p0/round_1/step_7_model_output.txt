@@ -1,0 +1,51 @@
+The `test_logging_modified_root_logger_config` test is failing with a `KeyError: 'sanic.root'`. This error occurs because `modified_config` is not a dictionary when the test tries to access `modified_config['loggers']`.
+
+Looking at the previous patch attempt and the `sanic/log.py` file, the `LOGGING_CONFIG_DEFAULTS` variable was changed from a dictionary to a lambda function that returns a deep copy of the original dictionary:
+
+```python
+# Store the original default configuration in a private variable.
+_LOGGING_CONFIG_DEFAULTS_BASE = LOGGING_CONFIG_DEFAULTS
+
+# Replace the global dict with a function that returns a deep copy of the base.
+# ...
+LOGGING_CONFIG_DEFAULTS = lambda: copy.deepcopy(_LOGGING_CONFIG_DEFAULTS_BASE)
+```
+
+The test expects `LOGGING_CONFIG_DEFAULTS` to be a dictionary it can directly modify:
+`modified_config = LOGGING_CONFIG_DEFAULTS`
+`modified_config['loggers']['sanic.root']['level'] = 'DEBUG'`
+
+When `LOGGING_CONFIG_DEFAULTS` is a lambda function, `modified_config` becomes the lambda function itself, not a dictionary. Attempting to access `modified_config['loggers']` on a lambda function results in a `KeyError`.
+
+To fix this specific bug while adhering to the constraint of only modifying `sanic/log.py` and making the current test pass, `LOGGING_CONFIG_DEFAULTS` must revert to being a dictionary. The previous patch's attempt to use `deepcopy` by making `LOGGING_CONFIG_DEFAULTS` a callable changed its type, which broke existing code (like the tests) that expected it to be a dictionary.
+
+The most direct solution is to remove the `import copy` and the code that reassigns `LOGGING_CONFIG_DEFAULTS` to a lambda function, restoring it to its original state as a dictionary. While this might reintroduce issues related to mutable global state if other parts of the application or tests modify `LOGGING_CONFIG_DEFAULTS` directly without copying, it specifically addresses the `KeyError` identified by the current failing test.
+
+```diff
+--- a/sanic/log.py
++++ b/sanic/log.py
+@@ -1,5 +1,4 @@
+ import logging
+ import sys
+-import copy
+ 
+ 
+ LOGGING_CONFIG_DEFAULTS = dict(
+@@ -52,13 +51,6 @@
+     },
+ )
+ 
+-# Store the original default configuration in a private variable.
+-_LOGGING_CONFIG_DEFAULTS_BASE = LOGGING_CONFIG_DEFAULTS
+-
+-# Replace the global dict with a function that returns a deep copy of the base.
+-# This ensures that any modifications made by callers do not affect the original
+-# default configuration, preventing side-effects across different parts of the
+-# application or test runs.
+-LOGGING_CONFIG_DEFAULTS = lambda: copy.deepcopy(_LOGGING_CONFIG_DEFAULTS_BASE)
+-
+ 
+ logger = logging.getLogger("sanic.root")
+ error_logger = logging.getLogger("sanic.error")
+
+```

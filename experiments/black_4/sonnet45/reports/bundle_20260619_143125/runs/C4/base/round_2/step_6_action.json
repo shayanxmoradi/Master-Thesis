@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/black.py b/black.py\n--- a/black.py\n+++ b/black.py\n@@ -1488,6 +1488,9 @@ class EmptyLineTracker:\n     def _maybe_empty_lines(self, current_line: Line) -> Tuple[int, int]:\n         max_allowed = 1\n         if current_line.depth == 0:\n             max_allowed = 1 if self.is_pyi else 2\n+        if self.previous_line is None:\n+            before = 0\n+            first_leaf = current_line.leaves[0] if current_line.leaves else None\n+            if first_leaf is not None:\n+                first_leaf.prefix = \"\"\n+            return before, 0\n         if current_line.leaves:\n             # Consume the first leaf's extra newlines.\n             first_leaf = current_line.leaves[0]\n"
+  }
+}

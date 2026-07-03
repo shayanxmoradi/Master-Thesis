@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "read_project_file",
+  "arguments": {
+    "path": "tornado/test/websocket_test.py"
+  }
+}

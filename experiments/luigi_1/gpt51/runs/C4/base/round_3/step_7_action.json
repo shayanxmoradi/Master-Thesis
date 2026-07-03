@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/luigi/server.py b/luigi/server.py\n--- a/luigi/server.py\n+++ b/luigi/server.py\n@@ -273,8 +273,19 @@ class MetricsHandler(tornado.web.RequestHandler):\n     def initialize(self, scheduler):\n         self._scheduler = scheduler\n \n     def get(self):\n-        metrics = self._scheduler._state._metrics_collector.generate_latest()\n-        if metrics:\n-            metrics.configure_http_handler(self)\n-            self.write(metrics)\n+        \"\"\"Expose scheduler metrics.\n+\n+        ``generate_latest`` may return either a raw ``bytes`` payload or an\n+        object that provides a ``configure_http_handler`` method and possibly\n+        its own way of rendering the payload.  Older code unconditionally\n+        called ``configure_http_handler``, which fails when the return value\n+        is plain ``bytes``.  Here we support both behaviours.\n+        \"\"\"\n+\n+        metrics = self._scheduler._state._metrics_collector.generate_latest()\n+\n+        if not metrics:\n+            return\n+\n+        if hasattr(metrics, 'configure_http_handler'):\n+            metrics.configure_http_handler(self)\n+\n+        payload = metrics.render_latest() if hasattr(metrics, 'render_latest') else metrics\n+        self.write(payload)\n"
+  }
+}

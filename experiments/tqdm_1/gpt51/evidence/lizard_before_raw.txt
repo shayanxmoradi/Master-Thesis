@@ -1,0 +1,24 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+================================================
+  NLOC    CCN   token  PARAM  length  location  
+------------------------------------------------
+       3      2     39      3       4 write@18-21@tqdm/contrib/__init__.py
+      11      4     78      5      18 tenumerate@24-41@tqdm/contrib/__init__.py
+       5      2     47      3      12 _tzip@44-55@tqdm/contrib/__init__.py
+       3      2     30      3      10 _tmap@58-67@tqdm/contrib/__init__.py
+       2      1     21      2       2 tzip@72-73@tqdm/contrib/__init__.py
+       2      1     21      2       2 tmap@76-77@tqdm/contrib/__init__.py
+1 file analyzed.
+==============================================================
+NLOC    Avg.NLOC  AvgCCN  Avg.token  function_cnt    file
+--------------------------------------------------------------
+     41       4.3     2.0       39.3         6     tqdm/contrib/__init__.py
+
+===============================================================================================================
+No thresholds exceeded (cyclomatic_complexity > 15 or length > 1000 or nloc > 1000000 or parameter_count > 100)
+==========================================================================================
+Total nloc   Avg.NLOC  AvgCCN  Avg.token   Fun Cnt  Warning cnt   Fun Rt   nloc Rt
+------------------------------------------------------------------------------------------
+        41       4.3     2.0       39.3        6            0      0.00    0.00
+
+EXIT_CODE=0

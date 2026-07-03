@@ -1,0 +1,9 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -248,3 +248,4 @@ class InfoExtractor(object):
+             # as X-Forwarded-For right away.
+             if (not country_code and
+-                    self._GEO_BYPASS and
++                    self._GEO_BYPASS and
++                    self._GEO_COUNTRIES):

@@ -1,0 +1,42 @@
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -36,7 +36,7 @@
+ from tornado.log import gen_log, app_log
+ from tornado.util import GzipDecompressor
+
+-
++from typing import cast, Optional, Type, Awaitable, Callable, Union, Tuple, Generator
+ from typing import cast, Optional, Type, Awaitable, Callable, Union, Tuple
+
+
+@@ -411,8 +411,26 @@
+             # chunk ends with \r\n
+             crlf = await self.stream.read_bytes(2)
+             assert crlf == b"\r\n"
+
+     async def _read_body_until_close(
+-        self, delegate: httputil.HTTPMessageDelegate
+-    ) -> N
+-...[truncated]
++        self, delegate: httputil.HTTPMessageDelegate
++    ) -> None:
++        bytes_read = 0
++        try:
++            while True:
++                chunk = await self.stream.read_bytes(
++                    self.params.chunk_size, partial=True
++                )
++                if not chunk:
++                    break
++                bytes_read += len(chunk)
++                if bytes_read > self._max_body_size:
++                    raise httputil.HTTPInputError("body too large")
++                if not self._write_finished or self.is_client:
++                    with _ExceptionLoggingContext(app_log):
++                        ret = delegate.data_received(chunk)
++                        if ret is not None:
++                            await ret
++        except iostream.StreamClosedError:
++            # Normal termination of read-until-close.
++            pass

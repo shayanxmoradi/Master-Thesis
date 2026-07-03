@@ -1,0 +1,14 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -1501,7 +1501,9 @@
+         while self.previous_defs and self.previous_defs[-1] >= depth:
+             self.previous_defs.pop()
+             if self.is_pyi:
+                 before = 0 if depth else 1
+             else:
+                 before = 1 if depth else 2
++        if self.previous_line is None:
++            before = 0
+         if current_line.is_decorator or current_line.is_def or current_line.is_class:
+             return self._maybe_empty_lines_for_class_or_def(current_line, before)

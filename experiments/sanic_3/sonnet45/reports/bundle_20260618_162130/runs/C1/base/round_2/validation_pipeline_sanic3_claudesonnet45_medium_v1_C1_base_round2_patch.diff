@@ -1,0 +1,7 @@
+diff --git a/sanic/app.py b/sanic/app.py
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -588,7 +588,7 @@ class Sanic:
+         netloc = kwargs.pop("_server", Non
++        netloc = kwargs.pop("_server", None)
+-        netloc = kwargs.pop("_server", Non

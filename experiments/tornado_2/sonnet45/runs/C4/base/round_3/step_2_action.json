@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/tornado/http1connection.py b/tornado/http1connection.py\n--- a/tornado/http1connection.py\n+++ b/tornado/http1connection.py\n@@ -243,9 +243,10 @@ class HTTP1Connection(httputil.HTTPConnection):\n             self._request_start_line = start_line\n             lines.append(utf8(\"%s %s HTTP/1.1\" % (start_line[0], start_line[1])))\n             # Client requests with a non-empty body must have either a\n             # Content-Length or a Transfer-Encoding.\n             self._chunking_output = (\n                 start_line.method in (\"POST\", \"PUT\", \"PATCH\")\n                 and \"Content-Length\" not in headers\n-                and \"Transfer-Encoding\" not in headers\n+                and (\n+                    \"Transfer-Encoding\" not in headers\n+                    or headers.get(\"Transfer-Encoding\", \"\").lower() == \"chunked\"\n+                )\n             )\n         else:\n"
+  }
+}

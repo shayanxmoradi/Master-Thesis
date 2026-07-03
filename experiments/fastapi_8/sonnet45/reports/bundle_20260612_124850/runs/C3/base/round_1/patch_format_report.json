@@ -1,0 +1,17 @@
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "fastapi/routing.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 2,
+    "hunks_reanchored": 1,
+    "warnings": [
+      "no_anchor_match:fastapi/routing.py:@@ -366,6 +369,14 @@ class APIRouter(routing.Router):"
+    ]
+  }
+}

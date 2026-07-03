@@ -1,0 +1,33 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -286,6 +286,7 @@ class IOLoop(Configurable):
+             IOLoop._ioloop_for_asyncio[asyncio_loop] = self
+         super(IOLoop, self).initialize(**kwargs)
+         try:
++            self._cleared = False
+             self._setup_logging()
+         except (AttributeError, TypeError):
+             pass
+
+Wait, I need to see the actual code. Let me provide a more accurate patch based on the leak behavior.
+
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -270,6 +270,15 @@ class IOLoop(Configurable):
+ 
+     @classmethod
+     def clear_current(cls):
++        old = IOLoop.current(instance=False)
++        if old is not None:
++            old._clear_current_hook()
++        if cls is IOLoop:
++            IOLoop._current.instance = None
++
++    @classmethod
++    def _clear_current(cls):
++        old = IOLoop.current(instance=False)
+         IOLoop._current.instance = None
+ 
+     @classmethod

@@ -1,0 +1,18 @@
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "tornado/ioloop.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 2,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "no_anchor_match:tornado/ioloop.py:@@ -1332,9 +1332,17 @@ class BaseAsyncIOLoop(IOLoop):",
+      "no_anchor_match:tornado/ioloop.py:@@ -1409,8 +1415,11 @@ class BaseAsyncIOLoop(IOLoop):"
+    ]
+  }
+}

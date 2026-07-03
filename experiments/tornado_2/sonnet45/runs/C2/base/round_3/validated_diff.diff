@@ -1,0 +1,19 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+index 30f2a172..96f02596 100644
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -390,8 +390,10 @@ class HTTP1Connection(httputil.HTTPConnection):
+             self._chunking_output = (
+                 start_line.method in ("POST", "PUT", "PATCH")
+                 and "Content-Length" not in headers
+-                and "Transfer-Encoding" not in headers
++                and headers.get("Transfer-Encoding", "").lower() != "chunked"
+             )
++            if headers.get("Transfer-Encoding", "").lower() == "chunked":
++                self._chunking_output = True
+         else:
+             assert isinstance(start_line, httputil.ResponseStartLine)
+             assert self._request_start_line is not None
+
+EXIT_CODE=0

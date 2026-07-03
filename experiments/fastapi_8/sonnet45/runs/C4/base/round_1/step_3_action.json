@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "read_evidence_file",
+  "arguments": {
+    "filename": "tests/test_custom_route_class.py"
+  }
+}

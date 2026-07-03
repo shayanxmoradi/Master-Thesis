@@ -1,0 +1,12 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -1987,7 +1987,7 @@ class InfoExtractor(object):
+                     ms_info['segment_duration'] = float_or_none(segment_template.get('duration'), ms_info['timescale'])
+                 if 'total_number' not in ms_info and 'segment_duration' in ms_info:
+                     if ms_info.get('end_number') is None:
+-                        ms_info['total_number'] = int(math.ceil(float(period_duration) / ms_info['segment_duration']))
++                        ms_info['total_number'] = int(math.ceil(float(period_duration) / ms_info['segment_duration'])) + 1
+                 if 'initialization_url' not in ms_info:
+                     initialization_template = xpath_element(
+                         segment_template, _add_ns('Initialization'), is_default=True)

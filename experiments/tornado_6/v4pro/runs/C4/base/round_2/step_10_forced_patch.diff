@@ -1,0 +1,18 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -886,11 +886,12 @@ class PollIOLoop(IOLoop):
+         from tornado.platform.select import SelectIOLoop
+         return SelectIOLoop
+ 
+     def close(self, all_fds=False):
+         self._closing = True
+         self.remove_handler(self._waker.fileno())
+         if all_fds:
+-            for fd, handler in list(self._handlers.values()):
++            for fd in list(self._handlers):
+                 self.close_fd(fd)
+         self._waker.close()
+         self._impl.close()
+         self._callbacks = None
+         self._timeouts = None

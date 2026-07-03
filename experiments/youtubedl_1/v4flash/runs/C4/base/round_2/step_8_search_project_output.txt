@@ -1,0 +1,7 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./youtube_dl/utils.py:623:        encoding = sys.getfilesystemencoding()
+./youtube_dl/utils.py:1546:    encoding = sys.getfilesystemencoding()
+./youtube_dl/YoutubeDL.py:397:                sys.getfilesystemencoding() in ['ascii', 'ANSI_X3.4-1968'] and
+./youtube_dl/YoutubeDL.py:2219:                sys.getfilesystemencoding(),
+
+EXIT_CODE=0

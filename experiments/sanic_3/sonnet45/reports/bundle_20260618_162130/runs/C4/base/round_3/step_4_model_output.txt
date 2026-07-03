@@ -1,0 +1,28 @@
+Looking at the error: `'http:///example.com/hello' == 'http://example.com/hello'`
+
+The issue is that when `netloc` is `None` and `external` is `False`, `netloc` stays `None`, and `urlunparse` converts it to `"None"` or some issue occurs. But the actual error shows `http:///example.com/hello` which means `netloc` is empty string `""` but the path contains `/example.com/hello`.
+
+Wait, let me re-read. The URL `http:///example.com/hello` has empty netloc and path `/example.com/hello`. But expected is `http://example.com/hello` with netloc `example.com`.
+
+Looking at the code at line 863-875:
+```python
+netloc = kwargs.pop("_server", None)
+if netloc is None and external:
+    netloc = self.config.get("SERVER_NAME", "")
+```
+
+When `netloc` is `None` and `external` is `False`, netloc stays `None`. Then `urlunparse` is called with `netloc=None`. But the issue is different...
+
+The test passes `_server="example.com"` and `_external=True`. Let me check if the issue is that when `netloc` is `None` (not set via `_server`) and `external=True`, `netloc` gets `""` from config, and then the scheme stripping doesn't work properly.
+
+Actually, re-reading: the test likely passes `_server="example.com"` with `_external=True`. The `netloc` would be `"example.com"`, scheme would become `"http"`. Then `urlunparse(("http", "example.com", "/hello", "", "", ""))` should give `http://example.com/hello`. 
+
+But the actual output is `http:///example.com/hello`. This suggests `netloc=""` and `out="/example.com/hello"`. 
+
+Wait - maybe `netloc` is `None` when passed to `urlunparse`, and Python converts it, or maybe `netloc` isn't being set at all. Let me check if there's a bug where `netloc` is `None` when not `external`.
+
+The bug: when `netloc is None` (no `_server` kwarg) and `external=False`, `netloc` remains `None`. `urlunparse` with `netloc=None` would produce weird output.
+
+The fix should be: if `netloc is None`, set it to `""`.
+
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/sanic/app.py b/sanic/app.py\n--- a/sanic/app.py\n+++ b/sanic/app.py\n@@ -860,7 +860,7 @@ class Sanic:\n         netloc = kwargs.pop(\"_server\", None)\n         if netloc is None and external:\n             netloc = self.config.get(\"SERVER_NAME\", \"\")\n-\n+        netloc = netloc or \"\"\n         if external:\n             if not scheme:\n                 if \":\" in netloc[:8]:\n"}}

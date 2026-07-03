@@ -1,0 +1,9 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./tests/conftest.py:39:def no_cache(monkeypatch):
+./tests/shells/test_bash.py:8:@pytest.mark.usefixtures('isfile', 'no_memoize', 'no_cache')
+./tests/shells/test_fish.py:7:@pytest.mark.usefixtures('isfile', 'no_memoize', 'no_cache')
+./tests/shells/test_powershell.py:7:@pytest.mark.usefixtures('isfile', 'no_memoize', 'no_cache')
+./tests/shells/test_tcsh.py:7:@pytest.mark.usefixtures('isfile', 'no_memoize', 'no_cache')
+./tests/shells/test_zsh.py:8:@pytest.mark.usefixtures('isfile', 'no_memoize', 'no_cache')
+
+EXIT_CODE=0

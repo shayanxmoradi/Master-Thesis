@@ -1,0 +1,18 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+grep: ./docs/authors.md: No such file or directory
+grep: ./docs/blackd.md: No such file or directory
+grep: ./docs/change_log.md: No such file or directory
+grep: ./docs/contributing_to_black.md: No such file or directory
+grep: ./docs/editor_integration.md: No such file or directory
+grep: ./docs/ignoring_unmodified_files.md: No such file or directory
+grep: ./docs/installation_and_usage.md: No such file or directory
+grep: ./docs/license.md: No such file or directory
+grep: ./docs/pyproject_toml.md: No such file or directory
+grep: ./docs/show_your_style.md: No such file or directory
+grep: ./docs/testimonials.md: No such file or directory
+grep: ./docs/the_black_code_style.md: No such file or directory
+grep: ./docs/version_control_integration.md: No such file or directory
+./bugsinpy_run_test.sh:1:python -m unittest -q tests.test_black.BlackTestCase.test_works_in_mono_process_only_environment
+./tests/test_black.py:1277:    def test_works_in_mono_process_only_environment(self, mock_executor) -> None:
+
+EXIT_CODE=0

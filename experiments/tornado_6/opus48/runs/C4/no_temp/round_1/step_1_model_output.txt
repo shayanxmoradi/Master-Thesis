@@ -1,0 +1,3 @@
+I'll investigate the IOLoop code to find the leak issue.
+
+{"action":"tool","tool":"read_project_file","arguments":{"path":"tornado/ioloop.py"}}

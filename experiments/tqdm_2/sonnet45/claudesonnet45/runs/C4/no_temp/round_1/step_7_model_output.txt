@@ -1,0 +1,34 @@
+Looking at the test failure, `format_meter(0, 1000, 13)` returns `None`. This means the function doesn't return anything in the case when `total` is known and `ncols` is None (default).
+
+The issue is in the `format_meter` method. When `total` is set and `bar_format` is not specified, the code path ends with:
+```python
+res = bar_format.format(bar=full_bar, **format_dict)
+if ncols:
+    return disp_trim(res, ncols)
+```
+
+When `ncols=None` (default), the `if ncols:` check fails and nothing is returned.
+
+But wait - the tests say this is still failing even with my patches that added `return res`. Let me look at the full format_meter code more carefully. Maybe the bug is elsewhere - perhaps `bar_format` is being set when it shouldn't be, or there's a different code path issue.
+
+Looking at the code more carefully:
+
+```python
+if total:
+    ...
+    if ncols == 0:
+        return l_bar[:-1] + r_bar[1:]
+    ...
+    if bar_format:
+        ...
+    else:
+        bar_format = "{l_bar}{bar}{r_bar}"
+    ...
+    res = bar_format.format(bar=full_bar, **format_dict)
+    if ncols:
+        return disp_trim(res, ncols)
+    # Missing: return res !!!
+```
+
+The issue is confirmed - when `ncols` is `None` (falsy), the function falls through without returning. My patches should fix this, but validation keeps failing. Let me look at the actual line numbers more carefully and try a cleaner patch.
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/tqdm/std.py b/tqdm/std.py\n--- a/tqdm/std.py\n+++ b/tqdm/std.py\n@@ -411,6 +411,7 @@ class tqdm(Comparable):\n             res = bar_format.format(bar=full_bar, **format_dict)\n             if ncols:\n                 return disp_trim(res, ncols)\n+            return res\n \n         elif bar_format:\n             # user-specified bar_format but no total\n"}}

@@ -1,0 +1,39 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/black.py b/black.py
+index d9348a3..67201c7 100644
+--- a/black.py
++++ b/black.py
+@@ -242,7 +242,9 @@ def read_pyproject_toml(
+     Returns the path to a successfully found and read configuration file, None
+     otherwise.
+     """
+-    assert not isinstance(value, (int, bool)), "Invalid parameter type passed"
++    # ``value`` may be ``None`` (or another falsy value) when the ``--config``
++    # option wasn't explicitly provided. In that case, try to auto-discover
++    # ``pyproject.toml`` instead of asserting on the type.
+     if not value:
+         value = find_pyproject_toml(ctx.params.get("src", ()))
+         if value is None:
+diff --git a/tests/test_black.py b/tests/test_black.py
+index acbaade..7a4a3bb 100644
+--- a/tests/test_black.py
++++ b/tests/test_black.py
+@@ -1645,6 +1645,16 @@ class BlackTestCase(unittest.TestCase):
+                 raise result.exception
+             self.assertEqual(result.exit_code, 0)
+ 
++    def test_invalid_config_return_code(self) -> None:
++        tmp_file = Path(black.dump_to_file())
++        try:
++            tmp_config = Path(black.dump_to_file())
++            tmp_config.unlink()
++            args = ["--config", str(tmp_config), str(tmp_file)]
++            self.invokeBlack(args, exit_code=2, ignore_config=False)
++        finally:
++            tmp_file.unlink()
++
+ 
+ class BlackDTestCase(AioHTTPTestCase):
+     async def get_application(self) -> web.Application:
+
+EXIT_CODE=0

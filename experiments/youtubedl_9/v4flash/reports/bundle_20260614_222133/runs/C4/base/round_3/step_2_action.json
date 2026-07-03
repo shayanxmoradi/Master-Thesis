@@ -1,0 +1,8 @@
+{
+  "action": "tool",
+  "tool": "search_project",
+  "arguments": {
+    "pattern": "prefer_free_formats",
+    "path": "youtube_dl/YoutubeDL.py"
+  }
+}

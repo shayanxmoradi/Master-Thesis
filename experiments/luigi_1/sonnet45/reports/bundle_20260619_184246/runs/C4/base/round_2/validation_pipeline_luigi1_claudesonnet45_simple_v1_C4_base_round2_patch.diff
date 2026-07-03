@@ -1,0 +1,14 @@
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -118,7 +118,10 @@ class RPCHandler(tornado.web.RequestHandler):
+             self.write({"response": result})  # wrap all json response in a dictionary
+         else:
+             self.send_error(404)
+ 
+-    post = get
++    def post(self, method):
++        return self.get(method)
+ 
+     def _handle_cors_preflight(self):
+         origin = self.request.headers.get('Origin')

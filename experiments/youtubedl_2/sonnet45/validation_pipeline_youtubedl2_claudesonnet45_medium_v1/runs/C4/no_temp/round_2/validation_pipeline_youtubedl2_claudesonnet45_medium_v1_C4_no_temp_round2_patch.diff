@@ -1,0 +1,19 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -1783,11 +1783,16 @@ class InfoExtractor(object):
+                         ms_info['total_number'] = 0
+                         ms_info['s'] = []
+                         for s in s_e:
+                             r = int(s.get('r', 0))
+                             ms_info['total_number'] += 1 + r
+                             ms_info['s'].append({
+-                                't': int(s.get('t', 0)),
++                                't': int(s.get('t', 0)) if s.get('t') is not None else (
++                                    ms_info['s'][-1]['t'] + ms_info['s'][-1]['d'] * (ms_info['s'][-1]['r'] + 1)
++                                    if ms_info['s'] else 0
++                                ),
+                                 # @d is mandatory (see [1, 5.3.9.6.2, Table 17, page 60])
+                                 'd': int(s.attrib['d']),
+                                 'r': r,
+                             })

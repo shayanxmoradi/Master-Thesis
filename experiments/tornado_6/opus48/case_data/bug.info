@@ -1,0 +1,4 @@
+project=tornado
+bug_id=6
+target_file=tornado/ioloop.py
+model=claude-opus-4-8

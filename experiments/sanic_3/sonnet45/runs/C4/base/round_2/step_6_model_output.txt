@@ -1,0 +1,300 @@
+The bug is clear. The test expects `'http://example.com/hello'` but gets `'http:///example.com/hello'`. The issue is in the `url_for` method when `_external=True` and `_server` is passed directly (e.g., `_server="example.com"`).
+
+Looking at the logic around line 863-874:
+```python
+netloc = kwargs.pop("_server", None)
+if netloc is None and external:
+    netloc = self.config.get("SERVER_NAME", "")
+
+if external:
+    if not scheme:
+        if ":" in netloc[:8]:
+            scheme = netloc[:8].split(":", 1)[0]
+        else:
+            scheme = "http"
+
+    if "://" in netloc[:8]:
+        netloc = netloc.split("://", 1)[-1]
+```
+
+The problem: when `netloc` is `None` (not external) and `external` is `False`, `netloc` remains `None`. Then `urlunparse((scheme, netloc, out, "", query_string, anchor))` is called with `netloc=None`, which becomes `"None"` or causes issues.
+
+Wait, let me re-read. The test fails with `'http:///example.com/hello'` - this suggests `netloc` is empty string `""` but `out` contains `/example.com/hello`. 
+
+Actually wait - the URI starts with `/example.com/hello`? No. Let me think again.
+
+`http:///example.com/hello` - netloc is empty, path is `/example.com/hello`. So `netloc` is `""` and `out` is `/example.com/hello`? No, that would mean the original `uri` is `example.com/hello`.
+
+Actually the issue is: when `external=True` and `_server` is not provided, `netloc = self.config.get("SERVER_NAME", "")` gives `""`. Then `urlunparse(("http", "", "/hello", "", "", ""))` = `"http:///hello"`. But the test expects `http://example.com/hello`.
+
+But the test passes `_server="example.com"` presumably. Let me check the test file.
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "cat /tmp/test_sanic3_selected.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+import pytest
+from sanic import Sanic
+
+app = Sanic('test_url_build_with_anchor')
+
+@app.route('/hello')
+async def get_hello(request):
+    return response.text("Hello")
+
+def test_url_build_with_server_name():
+    app.config.SERVER_NAME = "example.com"
+    url = app.url_for('get_hello', _external=True)
+    assert url == 'http://example.com/hello'
+
+def test_url_build_with_anchor():
+    url = app.url_for('get_hello', _anchor='', _external=True, _server='example.com')
+    assert url == 'http://example.com/hello'
+
+def test_url_build_with_scheme():
+    url = app.url_for('get_hello', _scheme='https', _external=True, _server='example.com')
+    assert url == 'https://example.com/hello'
+
+if __name__ == '__main__':
+    test_url_build_with_server_name()
+    print("test_url_build_with_server_name passed")
+    test_url_build_with_anchor()
+    print("test_url_build_with_anchor passed")
+    test_url_build_with_scheme()
+    print("test_url_build_with_scheme passed")
+
+Tool result (exit code 0):
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+import pytest
+from sanic import Sanic
+
+app = Sanic('test_url_build_with_anchor')
+
+@app.route('/hello')
+async def get_hello(request):
+    return response.text("Hello")
+
+def test_url_build_with_server_name():
+    app.config.SERVER_NAME = "example.com"
+    url = app.url_for('get_hello', _external=True)
+    assert url == 'http://example.com/hello'
+
+def test_url_build_with_anchor():
+    url = app.url_for('get_hello', _anchor='', _external=True, _server='example.com')
+    assert url == 'http://example.com/hello'
+
+def test_url_build_with_scheme():
+    url = app.url_for('get_hello', _scheme='https', _external=True, _server='example.com')
+    assert url == 'https://example.com/hello'
+
+if __name__ == '__main__':
+    test_url_build_with_server_name()
+    print("test_url_build_with_server_name passed")
+    test_url_build_with_anchor()
+    print("test_url_build_with_anchor passed")
+    test_url_build_with_scheme()
+    print("test_url_build_with_scheme passed")
+
+The failing test is `test_url_build_with_server_name` (line 22) - it sets `app.config.SERVER_NAME = "example.com"` and calls `url_for('get_hello', _external=True)`.
+
+So `netloc = self.config.get("SERVER_NAME", "")` should return `"example.com"`. The result is `'http:///example.com/hello'` which means netloc is empty and path is `/example.com/hello`.
+
+Wait - `http:///example.com/hello` means netloc="" and path="/example.com/hello"... Hmm. That would mean `out = "/example.com/hello"`. But `out` starts as `uri = "/hello"`. 
+
+Oh! I see it now. The config's `SERVER_NAME` might have the issue. Or... Let me check: `self.config.get("SERVER_NAME", "")` - `Config` is a dict-like object. The attribute is set as `app.config.SERVER_NAME = "example.com"`. Does `config.get()` work on attribute-set values?
+
+Let me check the Config class.
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n 'class Config' sanic/config.py | head -5"}}
+
+Tool result (exit code 0):
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+30:class Config(dict):
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '30,100p' sanic/config.py"}}
+
+Tool result (exit code 0):
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+class Config(dict):
+    def __init__(self, defaults=None, load_env=True, keep_alive=None):
+        super().__init__(defaults or {})
+        ...
+
+Now the question is: when you do `app.config.SERVER_NAME = "example.com"`, does `config.get("SERVER_NAME")` return it?
+
+Since `Config` extends `dict`, `config.SERVER_NAME = "example.com"` sets an attribute, not a dict item. So `config.get("SERVER_NAME", "")` would return `""` because it's not in the dict!
+
+The fix should be: use `self.config.SERVER_NAME` instead of `self.config.get("SERVER_NAME", "")`, or use `self.config["SERVER_NAME"]`.
+
+Let me check how Config handles attribute access:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '30,130p' sanic/config.py"}}
+
+Tool result (exit code 0):
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+class Config(dict):
+    def __init__(self, defaults=None, load_env=True, keep_alive=None):
+        super().__init__(defaults or {})
+        self.LOGO = BASE_LOGO
+
+        if keep_alive is None:
+            self.KEEP_ALIVE = True
+        else:
+            self.KEEP_ALIVE = keep_alive
+
+        if load_env:
+            self.load_environment_vars()
+
+    def __getattr__(self, attr):
+        try:
+            return self[attr]
+        except KeyError:
+            raise AttributeError("No attribute '{}'".format(attr))
+
+    def __setattr__(self, attr, value):
+        self[attr] = value
+
+So `Config.__setattr__` sets items in the dict! So `config.SERVER_NAME = "example.com"` sets `config["SERVER_NAME"] = "example.com"`. And `config.get("SERVER_NAME", "")` should return `"example.com"`.
+
+Hmm, so why is the netloc empty? Let me think again about `http:///example.com/hello`.
+
+`urlunparse(("http", "", "/example.com/hello", "", "", ""))` = `"http:///example.com/hello"`. 
+
+So `netloc = ""` and `out = "/example.com/hello"`. But how does `out` become `/example.com/hello`?
+
+Wait, the route is `/hello`. Let me check `uri != "/" and uri.endswith("/")` - no. So `out = "/hello"`. Then `urlunparse(("http", "example.com", "/hello", "", "", ""))` = `"http://example.com/hello"`. That should work.
+
+Unless... the test is running all three tests and the second test `test_url_build_with_anchor` fails at line 22. No wait, line 22 is `assert url == 'http://example.com/hello'` which is in `test_url_build_with_server_name`.
+
+Let me re-check the test output: `assert 'http:///example.com/hello' == 'http://example.com/hello'`. So the URL generated is `http:///example.com/hello`.
+
+Could it be that `SERVER_NAME` has `http://` in it? No, it's set to `"example.com"`.
+
+Actually wait - maybe the issue is that `out` includes the server name somehow. Let me look at whether the route starts with the server name or if `uri` has something weird.
+
+Actually, let me look more carefully at `url_for`. The `uri` from the router is `/hello`. If `netloc = "example.com"`, then `urlunparse(("http", "example.com", "/hello", "", "", ""))` = `"http://example.com/hello"`. That's correct.
+
+Unless `netloc` is `None` (not a string). `urlunparse` with `None` as netloc...
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "python3 -c \"from urllib.parse import urlunparse; print(repr(urlunparse(('http', None, '/hello', '', '', ''))))\"" }}
+
+Tool result (exit code 0):
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/usr/lib/python3.8/urllib/parse.py", line 490, in urlunparse
+    return urlunsplit((scheme, netloc, url, query, fragment))
+  File "/usr/lib/python3.8/urllib/parse.py", line 478, in urlunsplit
+    if netloc or (scheme and scheme in uses_netloc and url[:2] != '//'):
+TypeError: argument of type 'NoneType' is not iterable
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "python3 -c \"from urllib.parse import urlunparse; print(repr(urlunparse(('http', '', '/example.com/hello', '', '', ''))))\"" }}
+
+Tool result (exit code 0):
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+http:///example.com/hello
+
+So `netloc=""` and `out="/example.com/hello"`. How does `out` become `/example.com/hello`?
+
+The only way `out` could be `/example.com/hello` is if `uri` itself is `/example.com/hello`. But the route is `/hello`...
+
+Wait! Maybe `out` is getting modified by the `SERVER_NAME`. Let me look at lines before `urlunparse`:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '800,930p' sanic/app.py"}}
+
+Tool result (exit code 0):
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+    def url_for(self, view_name: str, **kwargs):
+        r"""Build a URL based on a view name and the values provided.
+
+        In order to build a URL, all request parameters must be supplied as
+        keyword arguments, and each parameter must pass the test for the
+        specified parameter type. If these conditions are not met, a
+        `URLBuildError` will be thrown.
+
+        Keyword arguments that are not request parameters will be included in
+        the output URL's query string.
+
+        :param view_name: string referencing the view name
+        :param \**kwargs: keys and values that are used to build request
+            parameters and query string arguments.
+
+        :return: the built URL
+
+        Raises:
+            URLBuildError
+        """
+        # find the route by the supplied view name
+        kw: Dict[str, str] = {}
+        # special static files url_for
+        if view_name == "static":
+            kw.update(name=kwargs.pop("name", "static"))
+        elif view_name.endswith(".static"):  # blueprint.static
+            kwargs.pop("name", None)
+            kw.update(name=view_name)
+
+        uri, route = self.router.find_route_by_view_name(view_name, **kw)
+        if not (uri and route):
+            raise URLBuildError(
+                "Endpoint with name `{}` was not found".format(view_name)
+            )
+
+        if view_name == "static" or view_name.endswith(".static"):
+            filename = kwargs.pop("filename", None)
+            # it's static folder
+            if "<file_uri:" in uri:
+                folder_ = uri.split("<file_uri:", 1)[0]
+                if folder_.endswith("/"):
+                    folder_ = folder_[:-1]
+
+                if filename.startswith("/"):
+                    filename = filename[1:]
+
+                uri = "{}/{}".format(folder_, filename)
+
+        if uri != "/" and uri.endswith("/"):
+            uri = uri[:-1]
+
+        out = uri
+
+        # find all the parameters we will need to build in the URL
+        matched_params = re.findall(self.router.parameter_pattern, uri)
+
+        # _method is only a placeholder now, don't know how to support it
+        kwargs.pop("_method", None)
+        anchor = kwargs.pop("_anchor", "")
+        # _external need SERVER_NAME in config or pass _server arg
+        external = kwargs.pop("_external", False)
+        scheme = kwargs.pop("_scheme", "")
+        if scheme and not external:
+            raise ValueError("When specifying _scheme, _external must be True")
+
+        netloc = kwargs.pop("_server", None)
+        if netloc is None and external:
+            netloc = self.config.get("SERVER_NAME", "")
+
+        if external:
+            if not scheme:
+                if ":" in netloc[:8]:
+                    scheme = netloc[:8].split(":", 1)[0]
+                else:
+                    scheme = "http"
+
+            if "://" in netloc[:8]:
+                netloc = netloc.split("://", 1)[-1]
+
+        for match in matched_params:
+            name, _type, pattern = self.router.parse_parameter_string(match)
+            # we only want to match against each individual parameter
+            specific_pattern = "^{}$".format(pattern)
+            supplied_param = None
+
+            if name in kwargs:
+                supplied_param = kwargs.get(name)
+                del kwargs[name]
+            else:
+                raise URLBuildError(
+                    "Required parameter `{}` was not passed to url_for".format(
+                        name
+                    )
+                )
+
+            supplied_param = str(supplied_param)
+            # determine if the parameter supplied by the caller passes the test
+            # in the URL
+            passes_pattern = re.match(specific_pattern

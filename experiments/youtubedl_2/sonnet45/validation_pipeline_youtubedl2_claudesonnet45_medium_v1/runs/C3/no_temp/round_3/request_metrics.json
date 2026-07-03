@@ -1,0 +1,10 @@
+{
+  "model_requested": "claude-sonnet-4-5-20250929",
+  "temperature_requested": null,
+  "temperature_sent": false,
+  "attempt": 1,
+  "elapsed_seconds": 16.411,
+  "input_tokens": 5465,
+  "output_tokens": 719,
+  "total_tokens": 6184
+}

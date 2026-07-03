@@ -1,0 +1,37 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -763,6 +763,7 @@ class PeriodicCallback(object):
+         self.jitter = jitter
+         self._running = False
+         self._timeout = None
++        self._next_timeout = None
+
+     def start(self):
+         """Starts the timer."""
+@@ -770,6 +771,7 @@ class PeriodicCallback(object):
+             return
+         self._running = True
+         self._next_timeout = self.io_loop.time()
++        self._timeout = None
+         self._schedule_next()
+
+     def stop(self):
+@@ -778,5 +780,6 @@ class PeriodicCallback(object):
+             return
+         self._running = False
+         if self._timeout is not None:
++            self.io_loop.remove_timeout(self._timeout)
+             self.io_loop.remove_timeout(self._timeout)
+             self._timeout = None
+@@ -812,6 +815,10 @@ class PeriodicCallback(object):
+                 # iteration.
+                 callback_time_sec *= (1 + (self.jitter * (random.random() - 0.5)))
+             self._next_timeout += callback_time_sec
++            if self._timeout is not None:
++                self.io_loop.remove_timeout(self._timeout)
++                self._timeout = None
++
+             current_time = self.io_loop.time()
+             while self._next_timeout <= current_time:
+                 self._next_timeout += callback_time_sec

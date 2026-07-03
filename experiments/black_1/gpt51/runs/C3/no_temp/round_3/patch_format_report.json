@@ -1,0 +1,22 @@
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "black.py"
+  ],
+  "hunks": 3,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 3,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "read_or_match_failed:black.py:TypeError",
+      "no_anchor_match:black.py:@@ -303,6 +303,50 @@ class TargetVersion(Enum):",
+      "read_or_match_failed:black.py:TypeError",
+      "no_anchor_match:black.py:@@ -605,7 +648,18 @@ def reformat_many(",
+      "read_or_match_failed:black.py:TypeError",
+      "no_anchor_match:black.py:@@ -617,7 +671,7 @@ def reformat_many("
+    ]
+  }
+}

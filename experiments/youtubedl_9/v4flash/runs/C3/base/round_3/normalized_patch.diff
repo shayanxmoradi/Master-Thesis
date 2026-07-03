@@ -1,0 +1,8 @@
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -X,Y +X,Y @@
+-            height = f.get('height')
++            height = f.get('height') or -1
+-            width = f.get('width')
++            width = f.get('width') or -1

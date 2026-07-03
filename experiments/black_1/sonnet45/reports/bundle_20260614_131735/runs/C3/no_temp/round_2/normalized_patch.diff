@@ -1,0 +1,23 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -478,10 +478,18 @@ def reformat_many(
+     """Reformat multiple files using a ProcessPoolExecutor."""
+     loop = asyncio.get_event_loop()
+     worker_count = os.cpu_count()
+     if sys.platform == "win32":
+         # Work around https://bugs.python.org/issue26903
+         worker_count = min(worker_count, 61)
+-    executor = ProcessPoolExecutor(max_workers=worker_count)
++    try:
++        executor = ProcessPoolExecutor(max_workers=worker_count)
++        # We do a simple check to see if the ProcessPoolExecutor is working,
++        # in case it is not (e.g. on some systems without proper fork support).
++        executor.submit(id, 0).result()
++    except Exception:
++        # We fallback to a single process executor in environments where
++        # multiprocessing is not available.
++        executor = None
+     try:
+         loop.run_until_complete(
+             schedule_formatting(

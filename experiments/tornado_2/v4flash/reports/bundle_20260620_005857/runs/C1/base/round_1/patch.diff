@@ -1,0 +1,15 @@
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -214,6 +214,10 @@ class HTTP1Connection(httputil.HTTPConnection):
+         if self.params.decompress:
+             delegate, self.params.chunk_size)
+         return self._read_message(delegate)
+ 
++    def _get_header_timeout(self) -> Optional[float]:
++        return self.params.header_timeout
++
++
+     async def _read_message(self, delegate: httputil.HTTPMessageDelegate) -> bool:
+         need_delegate_close = False
+         try:

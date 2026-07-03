@@ -1,0 +1,19 @@
+diff --git a/tqdm/contrib/__init__.py b/tqdm/contrib/__init__.py
+--- a/tqdm/contrib/__init__.py
++++ b/tqdm/contrib/__init__.py
+@@ -27,7 +27,7 @@ def tenumerate(iterable, start=0, total=None, tqdm_class=tqdm_auto,
+         if isinstance(iterable, np.ndarray):
+             return tqdm_class(np.ndenumerate(iterable),
+                               total=total or len(iterable), **tqdm_kwargs)
+-    return enumerate(tqdm_class(iterable, start, **tqdm_kwargs))
++    return enumerate(tqdm_class(iterable, **tqdm_kwargs), start)
+ 
+ 
+ def _tzip(iter1, *iter2plus, **tqdm_kwargs):
+@@ -35,7 +35,7 @@ def _tzip(iter1, *iter2plus, **tqdm_kwargs):
+     """
+     kwargs = deepcopy(tqdm_kwargs)
+     tqdm_class = kwargs.pop("tqdm_class", tqdm_auto)
+-    for i in zip(tqdm_class(iter1, **tqdm_kwargs), *iter2plus):
++    for i in zip(tqdm_class(iter1, **kwargs), *iter2plus):
+         yield i

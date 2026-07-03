@@ -1,0 +1,36 @@
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -40,6 +40,7 @@
+ import datetime
+ import json
+ import logging
++import errno
+ import os
+ import signal
+ import sys
+@@ -308,7 +308,23 @@
+
+ def _init_api(scheduler, api_port=None, address=None, unix_socket=None):
+     api_app = app(scheduler)
+-    if unix_socket is not None:
++    if unix_socket is not None:
++        # When using unix sockets, make sure any existing socket file is removed
++        # before calling bind_unix_socket. Otherwise, tornado will raise
++        # "Address already in use" on restart even though no process is
++        # actually listening on that path anymore.
++        #
++        # It's safe to unlink the path if it exists and is a socket from a
++        # previous run. In case of race conditions or permission problems we
++        # fail fast instead of silently misbehaving.
++        try:
++            if os.path.exists(unix_socket):
++                os.remove(unix_socket)
++        except OSError as e:
++            # Ignore "no such file" errors that can happen in rare races,
++            # but re-raise everything else so the caller sees a clear failure.
++            if e.errno != errno.ENOENT:
++                raise
+         api_sockets = [tornado.netutil.bind_unix_socket(unix_socket)]
+     else:
+         api_sockets = tornado.netutil.bind_sockets(api_port, address=address)

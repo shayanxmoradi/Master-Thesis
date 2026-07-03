@@ -1,0 +1,184 @@
+CASE_ID=validation_pipeline_youtubedl9_claudesonnet45_complex_v1
+CONDITION=C0
+TEMPERATURE_LABEL=no_temp
+ROUND=3
+MODEL_REQUESTED=claude-sonnet-4-5-20250929
+VALIDATION_DIR=/home/workspace/validation_pipeline_youtubedl9_claudesonnet45_complex_v1_claudesonnet4520250929_C0_no_temp_r3/project
+PATCH_ORIGINAL=validation_pipeline_youtubedl9_claudesonnet45_complex_v1_C0_no_temp_round3_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "youtube_dl/YoutubeDL.py"
+  ],
+  "hunks": 1,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 1,
+    "hunks_reanchored": 1,
+    "warnings": []
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -1,7 +1,7 @@
+ #!/usr/bin/env python
+ # -*- coding: utf-8 -*-
+ 
+-from __future__ import absolute_import, unicode_literals
++from __future__ import absolute_import, unicode_literals, print_function
+ 
+ import collections
+ import contextlib
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -2,7 +2,7 @@
+ #!/usr/bin/env python
+ # -*- coding: utf-8 -*-
+
+-from __future__ import absolute_import, unicode_literals
++from __future__ import absolute_import, unicode_literals, print_function
+
+ import collections
+ import contextlib
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+======================================================================
+ERROR: test_youtube_format_selection (test.test_YoutubeDL.TestFormatSelection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl9_claudesonnet45_complex_v1_claudesonnet4520250929_C0_no_temp_r3/project/test/test_YoutubeDL.py", line 252, in test_youtube_format_selection
+    ydl.process_ie_result(info_dict)
+  File "/home/workspace/validation_pipeline_youtubedl9_claudesonnet45_complex_v1_claudesonnet4520250929_C0_no_temp_r3/project/youtube_dl/YoutubeDL.py", line 713, in process_ie_result
+    return self.process_video_result(ie_result, download=download)
+  File "/home/workspace/validation_pipeline_youtubedl9_claudesonnet45_complex_v1_claudesonnet4520250929_C0_no_temp_r3/project/youtube_dl/YoutubeDL.py", line 1270, in process_video_result
+    raise ExtractorError('requested format not available',
+youtube_dl.utils.ExtractorError: requested format not available
+
+----------------------------------------------------------------------
+Ran 1 test in 0.040s
+
+FAILED (errors=1)
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+======================================================================
+ERROR: test_youtube_format_selection (test.test_YoutubeDL.TestFormatSelection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl9_claudesonnet45_complex_v1_claudesonnet4520250929_C0_no_temp_r3/project/test/test_YoutubeDL.py", line 252, in test_youtube_format_selection
+    ydl.process_ie_result(info_dict)
+  File "/home/workspace/validation_pipeline_youtubedl9_claudesonnet45_complex_v1_claudesonnet4520250929_C0_no_temp_r3/project/youtube_dl/YoutubeDL.py", line 713, in process_ie_result
+    return self.process_video_result(ie_result, download=download)
+  File "/home/workspace/validation_pipeline_youtubedl9_claudesonnet45_complex_v1_claudesonnet4520250929_C0_no_temp_r3/project/youtube_dl/YoutubeDL.py", line 1270, in process_video_result
+    raise ExtractorError('requested format not available',
+youtube_dl.utils.ExtractorError: requested format not available
+
+----------------------------------------------------------------------
+Ran 1 test in 0.035s
+
+FAILED (errors=1)
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+======================================================================
+ERROR: test_youtube_format_selection (test.test_YoutubeDL.TestFormatSelection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl9_claudesonnet45_complex_v1_claudesonnet4520250929_C0_no_temp_r3/project/test/test_YoutubeDL.py", line 252, in test_youtube_format_selection
+    ydl.process_ie_result(info_dict)
+  File "/home/workspace/validation_pipeline_youtubedl9_claudesonnet45_complex_v1_claudesonnet4520250929_C0_no_temp_r3/project/youtube_dl/YoutubeDL.py", line 713, in process_ie_result
+    return self.process_video_result(ie_result, download=download)
+  File "/home/workspace/validation_pipeline_youtubedl9_claudesonnet45_complex_v1_claudesonnet4520250929_C0_no_temp_r3/project/youtube_dl/YoutubeDL.py", line 1270, in process_video_result
+    raise ExtractorError('requested format not available',
+youtube_dl.utils.ExtractorError: requested format not available
+
+----------------------------------------------------------------------
+Ran 1 test in 0.056s
+
+FAILED (errors=1)
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+EXIT_CODE=0
+
+----- AFTER_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+======================================================================
+ERROR: test_youtube_format_selection (test.test_YoutubeDL.TestFormatSelection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl9_claudesonnet45_complex_v1_claudesonnet4520250929_C0_no_temp_r3/project/test/test_YoutubeDL.py", line 252, in test_youtube_format_selection
+    ydl.process_ie_result(info_dict)
+  File "/home/workspace/validation_pipeline_youtubedl9_claudesonnet45_complex_v1_claudesonnet4520250929_C0_no_temp_r3/project/youtube_dl/YoutubeDL.py", line 713, in process_ie_result
+    return self.process_video_result(ie_result, download=download)
+  File "/home/workspace/validation_pipeline_youtubedl9_claudesonnet45_complex_v1_claudesonnet4520250929_C0_no_temp_r3/project/youtube_dl/YoutubeDL.py", line 1270, in process_video_result
+    raise ExtractorError('requested format not available',
+youtube_dl.utils.ExtractorError: requested format not available
+
+----------------------------------------------------------------------
+Ran 1 test in 0.039s
+
+FAILED (errors=1)
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+======================================================================
+ERROR: test_youtube_format_selection (test.test_YoutubeDL.TestFormatSelection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl9_claudesonnet45_complex_v1_claudesonnet4520250929_C0_no_temp_r3/project/test/test_YoutubeDL.py", line 252, in test_youtube_format_selection
+    ydl.process_ie_result(info_dict)
+  File "/home/workspace/validation_pipeline_youtubedl9_claudesonnet45_complex_v1_claudesonnet4520250929_C0_no_temp_r3/project/youtube_dl/YoutubeDL.py", line 713, in process_ie_result
+    return self.process_video_result(ie_result, download=download)
+  File "/home/workspace/validation_pipeline_youtubedl9_claudesonnet45_complex_v1_claudesonnet4520250929_C0_no_temp_r3/project/youtube_dl/YoutubeDL.py", line 1270, in process_video_result
+    raise ExtractorError('requested format not available',
+youtube_dl.utils.ExtractorError: requested format not available
+
+----------------------------------------------------------------------
+Ran 1 test in 0.033s
+
+FAILED (errors=1)
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+======================================================================
+ERROR: test_youtube_format_selection (test.test_YoutubeDL.TestFormatSelection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl9_claudesonnet45_complex_v1_claudesonnet4520250929_C0_no_temp_r3/project/test/test_YoutubeDL.py", line 252, in test_youtube_format_selection
+    ydl.process_ie_result(info_dict)
+  File "/home/workspace/validation_pipeline_youtubedl9_claudesonnet45_complex_v1_claudesonnet4520250929_C0_no_temp_r3/project/youtube_dl/YoutubeDL.py", line 713, in process_ie_result
+    return self.process_video_result(ie_result, download=download)
+  File "/home/workspace/validation_pipeline_youtubedl9_claudesonnet45_complex_v1_claudesonnet4520250929_C0_no_temp_r3/project/youtube_dl/YoutubeDL.py", line 1270, in process_video_result
+    raise ExtractorError('requested format not available',
+youtube_dl.utils.ExtractorError: requested format not available
+
+----------------------------------------------------------------------
+Ran 1 test in 0.035s
+
+FAILED (errors=1)
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+APPLY_MODE=default
+APPLY_EXIT_CODE=0
+VALIDATION_STATUS=failed
+FAILURE_TYPE=failed_tests
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

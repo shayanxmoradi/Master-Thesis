@@ -1,0 +1,22 @@
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "black.py"
+  ],
+  "hunks": 3,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 3,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "read_or_match_failed:black.py:TypeError",
+      "no_anchor_match:black.py:@@ -345,9 +345,13 @@ def format_str(src_contents: str, *, mode: FileMode) -> FileContent:",
+      "read_or_match_failed:black.py:TypeError",
+      "no_anchor_match:black.py:@@ -375,6 +379,57 @@ def format_str(src_contents: str, *, mode: FileMode) -> FileContent:",
+      "read_or_match_failed:black.py:TypeError",
+      "no_anchor_match:black.py:@@ -434,6 +490,14 @@ def lib2to3_parse(src_txt: str, target_versions: Iterable[TargetVersion] = ()) -"
+    ]
+  }
+}

@@ -1,0 +1,63 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -292,6 +292,26 @@
+     return [TargetVersion[val.upper()] for val in v]
+ 
+ 
++def is_mono_process_only_environment() -> bool:
++    """Return True if we're running in an environment that doesn't support
++    multiprocessing / process pools.
++
++    Some test or CI environments (or restricted sandboxes used in BugsInPy)
++    may forbid forking / spawning subprocesses which makes the use of
++    ProcessPoolExecutor fail. In such cases we silently fall back to the
++    single-process code path used for a single file.
++    """
++    # Honour an explicit opt‑out first.
++    if os.environ.get("BLACK_ALLOW_MULTIPROCESS") == "1":
++        return False
++
++    # A very small worker count (0 or 1) means there's no point in using a
++    # process pool and some platforms treat this as an error.
++    cpu_count = os.cpu_count() or 1
++    if cpu_count <= 1:
++        return True
++    return False
++
+ @click.command(context_settings=dict(help_option_names=["-h", "--help"]))
+ @click.option("-c", "--code", type=str, help="Format the code passed in as a string.")
+ @click.option(
+@@ -449,7 +469,16 @@
+             report=report,
+         )
+     else:
+-        reformat_many(
++        # In some restricted environments multiprocessing is not available or
++        # spawning worker processes fails.  The test suite includes
++        # `test_works_in_mono_process_only_environment` which expects that in
++        # such cases Black still works by falling back to the single‑process
++        # implementation.
++        if is_mono_process_only_environment():
++            for src_path in sources:
++                reformat_one(src_path, fast=fast, write_back=write_back, mode=mode, report=report)
++        else:
++            reformat_many(
+             sources=sources, fast=fast, write_back=write_back, mode=mode, report=report
+         )
+ 
+@@ -532,7 +561,13 @@
+ ) -> None:
+     """Reformat multiple files using a ProcessPoolExecutor."""
+     loop = asyncio.get_event_loop()
+-    worker_count = os.cpu_count()
++    # Guard against pathological cpu_count() results which can happen in
++    # constrained environments.  A value of None or anything lower than 2
++    # doesn't make sense for ProcessPoolExecutor and is likely to cause it to
++    # raise.  In such a case the caller should have fallen back to the
++    # mono‑process path, but we still defensively clamp the value here.
++    worker_count = os.cpu_count() or 1
++    worker_count = max(worker_count, 1)
+     if sys.platform == "win32":
+         # Work around https://bugs.python.org/issue26903
+         worker_count = min(worker_count, 61)

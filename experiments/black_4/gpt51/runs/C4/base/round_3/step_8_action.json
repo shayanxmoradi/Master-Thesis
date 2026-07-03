@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/black.py b/black.py\n--- a/black.py\n+++ b/black.py\n@@ -289,10 +289,17 @@\n def format_str(src_contents: str, *, mode: FileMode) -> FileContent:\n     \"\"\"Reformat a string and return new contents.\n \n     `mode` determines formatting options, such as how many characters per line are\n     allowed.\n     \"\"\"\n-    src_node = lib2to3_parse(src_contents.lstrip(), mode.target_versions)\n+    # Only strip leading *newlines* when parsing. Stripping all leading\n+    # whitespace here (as was previously done with ``lstrip()``) can cause\n+    # Black to introduce additional blank lines before the first line of\n+    # actual code, which breaks idempotency expectations in some callers.\n+    #\n+    # By limiting the stripping to ``\"\\n\"`` we keep lib2to3 happy while\n+    # preserving any other leading whitespace exactly as it appeared.\n+    src_node = lib2to3_parse(src_contents.lstrip(\"\\n\"), mode.target_versions)\n     dst_contents = []\n     future_imports = get_future_imports(src_node)\n     if mode.target_versions:\n         versions = mode.target_versions\n     else:\n@@ -320,5 +327,5 @@\n         for line in split_line(\n             current_line, line_length=mode.line_length, features=split_line_features\n         ):\n             dst_contents.append(str(line))\n-    return \"\".join(dst_contents)\n+    return \"\".join(dst_contents)\n"
+  }
+}

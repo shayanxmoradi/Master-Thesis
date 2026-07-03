@@ -1,0 +1,10 @@
+{
+  "case_id": "validation_pipeline_fastapi_8_gpt51_notemp_full_c4_10_allx3_v1",
+  "condition": "C4",
+  "temperature_label": "no_temp",
+  "round_id": 3,
+  "model_requested": "gpt-5.1",
+  "patch_file": "validation_pipeline_fastapi_8_gpt51_notemp_full_c4_10_allx3_v1_C4_no_temp_round3_patch.diff",
+  "patch_bytes": 4266,
+  "manual_edit": "none"
+}

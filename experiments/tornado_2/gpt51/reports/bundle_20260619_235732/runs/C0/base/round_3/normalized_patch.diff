@@ -1,0 +1,42 @@
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -36,7 +36,7 @@
+ from tornado.log import gen_log, app_log
+ from tornado.util import GzipDecompressor
+
+-
++from typing import Any
+ from typing import cast, Optional, Type, Awaitable, Callable, Union, Tuple
+
+
+@@ -395,7 +395,25 @@
+             crlf = await self.stream.read_bytes(2)
+             assert crlf == b"\r\n"
+
+-    async def _read_body_until_close(
+-        self, delegate: httputil.HTTPMessageDelegate
+-    ) -> N
+-...[truncated]
++    async def _read_body_until_close(
++        self, delegate: httputil.HTTPMessageDelegate
++    ) -> None:
++        body_ret: Optional[Awaitable[Any]]
++        try:
++            while True:
++                try:
++                    body = await self.stream.read_bytes(
++                        self.params.chunk_size, partial=True
++                    )
++                except iostream.StreamClosedError:
++                    break
++                if not body:
++                    break
++                if not self._write_finished or self.is_client:
++                    with _ExceptionLoggingContext(app_log):
++                        body_ret = delegate.data_received(body)
++                        if body_ret is not None:
++                            await body_ret
++        except iostream.StreamClosedError:
++            # Swallow the exception; the caller will see the closed stream.
++            pass

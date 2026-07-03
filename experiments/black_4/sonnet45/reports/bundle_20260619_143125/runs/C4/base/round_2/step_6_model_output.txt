@@ -1,0 +1,47 @@
+Let me look at the `maybe_empty_lines` method more closely. The issue is: "Black inserted empty lines before the first line". Let me check the logic.
+
+Looking at the `maybe_empty_lines` method:
+
+```python
+def maybe_empty_lines(self, current_line: Line) -> Tuple[int, int]:
+    before, after = self._maybe_empty_lines(current_line)
+    before -= self.previous_after
+    self.previous_after = after
+    self.previous_line = current_line
+    return before, after
+```
+
+And in `_maybe_empty_lines_for_class_or_def`:
+```python
+if self.previous_line is None:
+    # Don't insert empty lines before the first line in the file.
+    return 0, 0
+```
+
+The issue is in `_maybe_empty_lines`. When `self.previous_line is None` (first line), it still processes `before` from the prefix and can return a non-zero `before`. The `_maybe_empty_lines_for_class_or_def` handles `previous_line is None`, but regular lines go through the normal path.
+
+Wait, let me think again. Looking at `format_str`:
+```python
+for current_line in lines.visit(src_node):
+    for _ in range(after):
+        dst_contents.append(str(empty_line))
+    before, after = elt.maybe_empty_lines(current_line)
+    for _ in range(before):
+        dst_contents.append(str(empty_line))
+```
+
+The `before` returned for the first line should be 0. In `_maybe_empty_lines`, `before` is computed from `first_leaf.prefix.count("\n")`. The `format_str` calls `lib2to3_parse(src_contents.lstrip(), ...)` - so it strips the leading whitespace, but maybe not always correctly handled.
+
+Actually, looking again at `_maybe_empty_lines`: when `self.previous_line is None`, `_maybe_empty_lines_for_class_or_def` returns `(0, 0)`, but for non-decorator/def/class lines, the function returns `before, 0` without checking if it's the first line.
+
+The fix should be: when `self.previous_line is None`, return `0, 0` in `_maybe_empty_lines` (or at least set `before = 0`).
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/black.py b/black.py\n--- a/black.py\n+++ b/black.py\n@@ -1488,6 +1488,9 @@ class EmptyLineTracker:\n     def _maybe_empty_lines(self, current_line: Line) -> Tuple[int, int]:\n         max_allowed = 1\n         if current_line.depth == 0:\n             max_allowed = 1 if self.is_pyi else 2\n+        if self.previous_line is None:\n+            before = 0\n+            first_leaf = current_line.leaves[0] if current_line.leaves else None\n+            if first_leaf is not None:\n+                first_leaf.prefix = \"\"\n+            return before, 0\n         if current_line.leaves:\n             # Consume the first leaf's extra newlines.\n             first_leaf = current_line.leaves[0]\n"}}
+
+Wait, let me look at the exact line numbers before submitting.
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'def _maybe_empty_lines' black.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+1488:    def _maybe_empty_lines(self, current_line: Line) -> Tuple[int, int]:
+
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/black.py b/black.py\n--- a/black.py\n+++ b/black.py\n@@ -1488,6 +1488,11 @@ class EmptyLineTracker:\n     def _maybe_empty_lines(self, current_line: Line) -> Tuple[int, int]:\n         max_allowed = 1\n         if current_line.depth == 0:\n             max_allowed = 1 if self.is_pyi else 2\n+        if self.previous_line is None:\n+            if current_line.leaves:\n+                first_leaf = current_line.leaves[0]\n+                first_leaf.prefix = \"\"\n+            return 0, 0\n         if current_line.leaves:\n             # Consume the first leaf's extra newlines.\n             first_leaf = current_line.leaves[0]\n"}}

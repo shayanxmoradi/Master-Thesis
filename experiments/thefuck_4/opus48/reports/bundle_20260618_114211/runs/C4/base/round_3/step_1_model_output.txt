@@ -1,0 +1,13 @@
+Looking at the test, `test_get_aliases` expects functions like `fish_config`, `fuck`, `funced` etc., but NOT `cd`, `grep`, `history`, `ll`, `ls`, `man` — wait, it includes `history`, `ll`, `math`. But the overridden defaults `{'cd', 'grep', 'ls', 'man', 'open'}` exclude `cd`, `grep`, `ls`, `man`.
+
+The Popen mock returns functions including `cd`, `fish_config`, `fuck`, `funced`, `funcsave`, `grep`, `history`, `ll`, `ls`, `man`, `math`, `popd`, `pushd`, `ruby`. After removing overridden (`cd`, `grep`, `ls`, `man`, `open`), we get the expected dict. So `_get_functions` works.
+
+The issue is `_get_aliases`: alias output is `alias fish_key_reader /usr/bin/fish_key_reader` and `alias g git`. The current code does `alias.replace('alias ', '', 1).split(' ', 1)`. For `alias g git` → `g git` → split → `g`, `git`. Good. For fish_key_reader → fine.
+
+But fish's `alias` output format... Let me check test_from_shell: `('g', 'git')`. The current code seems correct. Let me look more carefully — the failure may be in how aliases parse. Actually the modern fish `alias` outputs `alias NAME VALUE` but older outputs `alias NAME=VALUE` or `alias NAME 'VALUE'`. The test data uses space-separated.
+
+Let me check `_get_aliases` decorator — it only caches config.fish, but `Popen` for aliases. That should be fine. Let me run the test to see actual error.
+
+```json
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"bash bugsinpy_run_test.sh"}}
+```

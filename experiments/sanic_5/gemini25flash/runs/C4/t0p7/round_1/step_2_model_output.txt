@@ -1,0 +1,31 @@
+The test `test_logging_modified_root_logger_config` is failing with a `KeyError`.
+The relevant line in the test is:
+`modified_config['loggers']['sanic.root']['level'] = 'DEBUG'`
+
+This line attempts to modify the logging level for a logger named "sanic.root" within the `loggers` section of the `LOGGING_CONFIG_DEFAULTS` dictionary.
+
+Upon inspecting `sanic/log.py`, the `LOGGING_CONFIG_DEFAULTS` dictionary defines the `loggers` as follows:
+```python
+    loggers={
+        "root": {"level": "INFO", "handlers": ["console"]},
+        "sanic.error": {
+            "level": "INFO",
+            "handlers": ["error_console"],
+            "propagate": True,
+            "qualname": "sanic.error",
+        },
+        "sanic.access": {
+            "level": "INFO",
+            "handlers": ["access_console"],
+            "propagate": True,
+            "qualname": "sanic.access",
+        },
+    },
+```
+The `loggers` dictionary contains a key `"root"`, but not `"sanic.root"`. Sanic itself defines its main logger as `logger = logging.getLogger("sanic.root")`. For consistency and to allow direct configuration of this specific Sanic root logger via the default configuration, the key in `LOGGING_CONFIG_DEFAULTS['loggers']` should be `"sanic.root"` instead of `"root"`.
+
+By changing `"root"` to `"sanic.root"` in the `loggers` section, the test will no longer encounter a `KeyError` when attempting to access `modified_config['loggers']['sanic.root']`, and the configuration will correctly apply to Sanic's intended root logger. This aligns the default logging configuration with Sanic's internal logger naming conventions.
+
+```json
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/sanic/log.py b/sanic/log.py\nindex 2b21703..5a87858 100644\n--- a/sanic/log.py\n+++ b/sanic/log.py\n@@ -10,7 +10,7 @@\n     version=1,\n     disable_existing_loggers=False,\n     loggers={\n-        \"root\": {\"level\": \"INFO\", \"handlers\": [\"console\"]},\n+        \"sanic.root\": {\"level\": \"INFO\", \"handlers\": [\"console\"]},\n         \"sanic.error\": {\n             \"level\": \"INFO\",\n             \"handlers\": [\"error_console\"],\n"}}
+```

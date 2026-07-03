@@ -1,0 +1,6 @@
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/b/youtube_dl/YoutubeDL.py
+@@ -1020,7 +1020,7 @@
+             if mobj.group('filesize'):
+                 functions.append(lambda f: f.get('filesize') is not None and int(f['filesize']) <= int(mobj.group('filesize')))

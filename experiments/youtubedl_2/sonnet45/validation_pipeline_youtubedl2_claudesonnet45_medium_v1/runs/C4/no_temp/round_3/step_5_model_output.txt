@@ -1,0 +1,280 @@
+Let me continue reading the MPD parsing code to find the bug.
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '1850,2050p' youtube_dl/extractor/common.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+                extract_common(segment_list)
+                extract_Initialization(segment_list)
+                segment_urls_e = segment_list.findall(_add_ns('SegmentURL'))
+                if segment_urls_e:
+                    ms_info['segment_urls'] = [segment.attrib['media'] for segment in segment_urls_e]
+            else:
+                segment_template = element.find(_add_ns('SegmentTemplate'))
+                if segment_template is not None:
+                    extract_common(segment_template)
+                    if segment_template.get('initialization'):
+                        ms_info['initialization_url'] = segment_template.get('initialization')
+                        ms_info['initialization_url'] = segment_template.attrib.get('initialization')
+                    if segment_template.get('media'):
+                        ms_info['media'] = segment_template.get('media')
+            return ms_info
+
+        skip_unplayable = True
+
+        mpd_duration = parse_duration(mpd_doc.get('mediaPresentationDuration'))
+        formats = []
+        for period in mpd_doc.findall(_add_ns('Period')):
+            period_duration = parse_duration(period.get('duration')) or mpd_duration
+            period_ms_info = extract_multisegment_info(period, {
+                'start_number': 1,
+                'timescale': 1,
+            })
+            for adaptation_set in period.findall(_add_ns('AdaptationSet')):
+                if skip_unplayable and is_drm_protected(adaptation_set):
+                    continue
+                adaption_set_ms_info = extract_multisegment_info(adaptation_set, period_ms_info)
+                for representation in adaptation_set.findall(_add_ns('Representation')):
+                    if skip_unplayable and is_drm_protected(representation):
+                        continue
+                    representation_attrib = adaptation_set.attrib.copy()
+                    representation_attrib.update(representation.attrib)
+                    # According to [1, 5.3.7.2, Table 9, page 41], @mimeType is mandatory
+                    mime_type = representation_attrib.get('mimeType')
+                    content_type = mime_type.split('/')[0] if mime_type else representation_attrib.get('contentType')
+                    if content_type == 'text':
+                        # Skip text streams
+                        continue
+                    elif content_type not in ('video', 'audio'):
+                        self.report_warning('Unknown MIME type %s in DASH manifest' % mime_type)
+                        continue
+                    representation_ms_info = extract_multisegment_info(representation, adaption_set_ms_info)
+                    representation_id = representation_attrib.get('id')
+                    lang = representation_attrib.get('lang')
+                    url_el = representation.find(_add_ns('BaseURL'))
+                    filesize = int_or_none(url_el.attrib.get('{http://youtube.com/yt/2012/10/10}contentLength') if url_el is not None else None)
+                    representation_url = url_el.text if url_el is not None else None
+                    # According to [1, 5.3.5.2, Table 7, page 35], @bandwidth of
+                    # Representation is mandatory
+                    bandwidth = int_or_none(representation_attrib.get('bandwidth'))
+                    if representation_url and re.search(r'\.isml?/manifest', representation_url):
+                        # Just matching .ism/manifest is not enough as some sites (e.g.
+                        # https://dynamic.akamaized.net/uni/nw/whatever/live/...//manifest.mpd
+                        # contain .mpd that has
+                        # an .isml/manifest embedded)
+                        continue
+                    f = {
+                        'format_id': '%s-%s' % (mpd_id, representation_id) if mpd_id else representation_id,
+                        'manifest_url': mpd_url,
+                        'ext': mimetype2ext(mime_type),
+                        'width': int_or_none(representation_attrib.get('width')),
+                        'height': int_or_none(representation_attrib.get('height')),
+                        'tbr': float_or_none(bandwidth, 1000),
+                        'asr': int_or_none(representation_attrib.get('audioSamplingRate')),
+                        'fps': int_or_none(representation_attrib.get('frameRate')),
+                        'language': lang if lang not in ('mul', 'und', 'zxx', 'mis') else None,
+                        'format_note': 'DASH %s' % content_type,
+                        'filesize': filesize,
+                        'container': mimetype2ext(mime_type) + '_dash',
+                    }
+                    f.update(parse_codecs(representation_attrib.get('codecs')))
+                    representation_ms_info['segment_duration'] = representation_ms_info.get('segment_duration') or (
+                        float_or_none(representation_ms_info.get('segment_duration', 0)) or 0 * representation_ms_info.get('timescale', 1))
+                    if 'segment_urls' not in representation_ms_info and 'media' not in representation_ms_info:
+                        # If none of the above, then there's a base URL or
+                        # or an absolute URL. Use the base URL if present.
+                        representation_url = representation_url or base_url(mpd_url)
+                        f.update({
+                            'url': representation_url,
+                            'protocol': 'http_dash_segments' if re.search(
+                                r'\.isml?/manifest', representation_url) else 'https',
+                        })
+                        if representation_url:
+                            formats.append(f)
+                    elif 'segment_urls' in representation_ms_info and 's' not in representation_ms_info:
+                        # Segment URLs with no SegmentTimeline
+                        # Example: https://www.seznam.cz/zpravy/clanek/trh-s-alokoholem
+                        base_url_e = representation.find(_add_ns('BaseURL'))
+                        base_url_v = base_url_e.text if base_url_e is not None else mpd_base_url
+                        f.update({
+                            'url': f['url'] if 'url' in f else base_url_v,
+                            'fragments': [{
+                                'url': urljoin(base_url_v, segment_url)
+                                } for segment_url in representation_ms_info['segment_urls']],
+                            'protocol': 'http_dash_segments',
+                        })
+                        if 'initialization_url' in representation_ms_info:
+                            initialization_url = urljoin(base_url_v, representation_ms_info['initialization_url'])
+                            f['fragments'] = [{'url': initialization_url}] + f['fragments']
+                        if not 'url' in f:
+                            f['url'] = initialization_url
+                        formats.append(f)
+                    elif 'segment_urls' in representation_ms_info:
+                        # Segment URLs with SegmentTimeline
+                        base_url_e = representation.find(_add_ns('BaseURL'))
+                        base_url_v = base_url_e.text if base_url_e is not None else mpd_base_url
+                        f.update({
+                            'url': base_url_v,
+                            'fragments': [{
+                                'url': urljoin(base_url_v, segment_url)
+                                } for segment_url in representation_ms_info['segment_urls']],
+                            'protocol': 'http_dash_segments',
+                        })
+                        if 'initialization_url' in representation_ms_info:
+                            initialization_url = urljoin(base_url_v, representation_ms_info['initialization_url'])
+                            f['fragments'] = [{'url': initialization_url}] + f['fragments']
+                        if not 'url' in f:
+                            f['url'] = initialization_url
+                        formats.append(f)
+                    else:
+                        segment_duration = float_or_none(
+                            representation_ms_info.get('segment_duration'),
+                            representation_ms_info.get('timescale', 1))
+                        representation_ms_info['segment_duration'] = segment_duration
+                        if 'total_number' not in representation_ms_info and 'segment_duration' in representation_ms_info:
+                            representation_ms_info['total_number'] = math.ceil(
+                                float(period_duration) / segment_duration)
+                        if representation_ms_info.get('s'):
+                            # Segments with SegmentTimeline
+                            media_template = representation_ms_info.get('media')
+                            fragments = []
+                            segment_time = 0
+                            segment_number = representation_ms_info.get('start_number') or 1
+                            for s in representation_ms_info['s']:
+                                duration = s.get('d')
+                                for r in range(s.get('r', 0) + 1):
+                                    segment_uri = media_template % {
+                                        'Number': segment_number,
+                                        'Bandwidth': bandwidth,
+                                        'Time': segment_time,
+                                    }
+                                    fragments.append({
+                                        'url': urljoin(mpd_base_url, segment_uri),
+                                        'duration': float_or_none(duration, representation_ms_info.get('timescale', 1)),
+                                    })
+                                    segment_time += duration
+                                    segment_number += 1
+                            f.update({
+                                'url': mpd_base_url,
+                                'fragments': fragments,
+                                'protocol': 'http_dash_segments',
+                            })
+                            if 'initialization_url' in representation_ms_info:
+                                initialization_url = urljoin(mpd_base_url, representation_ms_info['initialization_url'])
+                                f['fragments'] = [{'url': initialization_url}] + f['fragments']
+                            formats.append(f)
+                        elif media_template:
+                            fragments = []
+                            for segment_number in range(
+                                    representation_ms_info.get('start_number') or 1,
+                                    representation_ms_info['total_number'] + (representation_ms_info.get('start_number') or 1)):
+                                segment_uri = media_template % {
+                                    'Number': segment_number,
+                                    'Bandwidth': bandwidth,
+                                    'Time': 0,
+                                }
+                                fragments.append({
+                                    'url': urljoin(mpd_base_url, segment_uri),
+                                    'duration': segment_duration,
+                                })
+                            f.update({
+                                'url': mpd_base_url,
+                                'fragments': fragments,
+                                'protocol': 'http_dash_segments',
+                            })
+                            if 'initialization_url' in representation_ms_info:
+                                initialization_url = urljoin(mpd_base_url, representation_ms_info['initialization_url'])
+                                f['fragments'] = [{'url': initialization_url}] + f['fragments']
+                            formats.append(f)
+        return formats
+
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+Now I can see the bug. Let me look at the specific area around the "no segment_urls and no media" case:
+
+Looking at this block:
+```python
+if 'segment_urls' not in representation_ms_info and 'media' not in representation_ms_info:
+    ...
+    f.update({
+        'url': representation_url,
+        'protocol': 'http_dash_segments' if re.search(
+            r'\.isml?/manifest', representation_url) else 'https',
+    })
+    if representation_url:
+        formats.append(f)
+```
+
+The protocol should be `'http'` not `'https'` for regular URLs. But more importantly, there's also this issue:
+
+```python
+representation_ms_info['segment_duration'] = representation_ms_info.get('segment_duration') or (
+    float_or_none(representation_ms_info.get('segment_duration', 0)) or 0 * representation_ms_info.get('timescale', 1))
+```
+
+This line is clearly wrong - `0 * timescale` is always 0.
+
+But the main issue is `'https'` vs `'http'` for the protocol. Let me check the test to understand what's expected:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n 'test_parse_mpd\\|parse_mpd' test/test_InfoExtractor.py | head -20"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+36:    def test_parse_mpd_formats(self):
+
+ 
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '36,300p' test/test_InfoExtractor.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+    def test_parse_mpd_formats(self):
+        _TESTS = [
+            (
+                # https://www.bbc.co.uk/iplayer/episode/b00mfl7s/atlas-a-monster-from-above
+                'dash_manifest_bbc.mpd',
+                {},
+                'https://rdmedia.bbc.co.uk/testcard/simulcast/manifests/avc-full.mpd',
+                [{
+                    'manifest_url': 'https://rdmedia.bbc.co.uk/testcard/simulcast/manifests/avc-full.mpd',
+                    'ext': 'mp4',
+                    'format_id': 'bbc_1',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'width': 512,
+                    'height': 288,
+                    'tbr': 400,
+                    'asr': None,
+                    'fps': None,
+                    'language': None,
+                    'filesize': None,
+                    'container': 'mp4_dash',
+                }, {
+                    'manifest_url': 'https://rdmedia.bbc.co.uk/testcard/simulcast/manifests/avc-full.mpd',
+                    'ext': 'mp4',
+                    'format_id': 'bbc_2',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'width': 512,
+                    'height': 288,
+                    'tbr': 400,
+                    'asr': None,
+                    'fps': None,
+                    'language': None,
+                    'filesize': None,
+                    'container': 'mp4_dash',
+                }, {
+                    'manifest_url': 'https://rdmedia.bbc.co.uk/testcard/simulcast/manifests/avc-full.mpd',
+                    'ext': 'mp4',
+                    'format_id': 'bbc_3',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'width': 512,
+                    'height': 288,
+                    'tbr': 400,
+                    'asr': None,
+                    'fps': None,
+                    'language': None,
+                    'filesize': None,
+                    'container': 'mp4_dash',
+                }, {
+                    'manifest_url': 'https://rdmedia.bbc.co.uk/testcard/simulcast/manifests/a

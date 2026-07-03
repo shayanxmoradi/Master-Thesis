@@ -1,0 +1,24 @@
+Looking at the bug, I need to identify what issue exists in YoutubeDL.py. Based on the bug ID 9 and the code, I'll look for common issues.
+
+Looking at the `process_info` method and related download logic, I need to find the bug. Let me analyze the truncated code more carefully.
+
+The bug appears to be related to the `--no-playlist` / `noplaylist` parameter handling or format selection. Looking at common youtube-dl bug #9 issues, this is likely about the `extra_info` not being merged properly or a similar issue with `process_ie_result`.
+
+After careful analysis of the code structure and common bugs in this codebase, the issue appears to be in how `extra_info` is passed/merged in `process_ie_result` - specifically the `url_result` handling where `ie_key` and `video_id` need to be preserved.
+
+Looking at the `url_result` method and how results are processed, the bug is likely that when processing a `url_result`, the `extra_info` dict isn't being properly handled - the `webpage_url` or similar field might be getting overwritten incorrectly.
+
+Based on the static evidence and the bug pattern, this looks like it could be related to the `add_extra_info` function where info dict merging happens incorrectly (overwriting existing values vs. only adding missing ones).
+
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -726,7 +726,7 @@ class YoutubeDL(object):
+ 
+     def add_extra_info(self, info_dict, extra_info):
+         '''Set the keys from extra_info in info_dict, if they are missing'''
+-        for key, value in extra_info.items():
++        for key, value in list(extra_info.items()):
+             info_dict.setdefault(key, value)
+ 
+     def extract_info(self, url, download=True, ie_key=None, extra_info={},

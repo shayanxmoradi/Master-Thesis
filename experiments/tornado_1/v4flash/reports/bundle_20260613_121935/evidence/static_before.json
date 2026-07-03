@@ -1,0 +1,8 @@
+{
+  "before_pylint_messages": 97,
+  "before_smell_count": 13,
+  "before_cc_max": 23,
+  "before_cc_mean": 2.63,
+  "before_cc_blocks": 108,
+  "before_maintainability_index": 6.499
+}

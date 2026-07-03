@@ -1,0 +1,15 @@
+diff --git a/tqdm/std.py b/tqdm/std.py
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -312,7 +312,10 @@
+         # sanity check: total
+         if total and n >= (total + 0.5):  # allow float imprecision (#849)
+             total = None
+-
++        # special case: total unknown, n == 0 and elapsed > 0
++        # keep original total for consistent API but avoid confusing stats
++        if total is None and n == 0 and elapsed > 0:
++            elapsed = 0
+         # apply custom scale if necessary
+         if unit_scale and unit_scale not in (True, 1):
+             if total:

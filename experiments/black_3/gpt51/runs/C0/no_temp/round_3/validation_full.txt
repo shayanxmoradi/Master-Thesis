@@ -1,0 +1,153 @@
+CASE_ID=validation_pipeline_black3_gpt51_simple_v1
+CONDITION=C0
+TEMPERATURE_LABEL=no_temp
+ROUND=3
+MODEL_REQUESTED=gpt-5.1
+VALIDATION_DIR=/home/workspace/validation_pipeline_black3_gpt51_simple_v1_gpt51_C0_no_temp_r3/project
+PATCH_ORIGINAL=validation_pipeline_black3_gpt51_simple_v1_C0_no_temp_round3_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "black.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 2,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "read_or_match_failed:black.py:TypeError",
+      "no_anchor_match:black.py:@@ -358,7 +358,7 @@",
+      "read_or_match_failed:black.py:TypeError",
+      "no_anchor_match:black.py:@@ -411,5 +411,5 @@"
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -358,7 +358,7 @@
+     if target_version:
+         if py36:
+             err("Cannot use both --target-version and --py36")
+-            ctx.exit(2)
++            raise click.Abort()
+         else:
+             versions = set(target_version)
+     elif py36:
+@@ -411,7 +411,7 @@
+     """
+     if not src:
+         if verbose or not quiet:
+-            out("No Path provided. Nothing to do 😴")
+-            ctx.exit(0)
++            out("No Path provided. Nothing to do 😴", bold=False)
++        raise click.Abort()
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -358,7 +358,7 @@
+     if target_version:
+         if py36:
+             err("Cannot use both --target-version and --py36")
+-            ctx.exit(2)
++            raise click.Abort()
+         else:
+             versions = set(target_version)
+     elif py36:
+@@ -411,5 +411,5 @@
+     """
+     if not src:
+         if verbose or not quiet:
+-            out("No Path provided. Nothing to do 😴")
+-            ctx.exit(0)
++            out("No Path provided. Nothing to do 😴", bold=False)
++        raise click.Abort()
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_invalid_config_return_code (tests.test_black.BlackTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_black3_gpt51_simple_v1_gpt51_C0_no_temp_r3/project/tests/test_black.py", line 1654, in test_invalid_config_return_code
+    self.invokeBlack(args, exit_code=2, ignore_config=False)
+  File "/home/workspace/validation_pipeline_black3_gpt51_simple_v1_gpt51_C0_no_temp_r3/project/tests/test_black.py", line 162, in invokeBlack
+    self.assertEqual(result.exit_code, exit_code, msg=runner.stderr_bytes.decode())
+AssertionError: 1 != 2 : Error: Could not open file /tmp/blk_04j4yry8.log: Error reading configuration file: [Errno 2] No such file or directory: '/tmp/blk_04j4yry8.log'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.031s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_invalid_config_return_code (tests.test_black.BlackTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_black3_gpt51_simple_v1_gpt51_C0_no_temp_r3/project/tests/test_black.py", line 1654, in test_invalid_config_return_code
+    self.invokeBlack(args, exit_code=2, ignore_config=False)
+  File "/home/workspace/validation_pipeline_black3_gpt51_simple_v1_gpt51_C0_no_temp_r3/project/tests/test_black.py", line 162, in invokeBlack
+    self.assertEqual(result.exit_code, exit_code, msg=runner.stderr_bytes.decode())
+AssertionError: 1 != 2 : Error: Could not open file /tmp/blk_2apkrdac.log: Error reading configuration file: [Errno 2] No such file or directory: '/tmp/blk_2apkrdac.log'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.011s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_invalid_config_return_code (tests.test_black.BlackTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_black3_gpt51_simple_v1_gpt51_C0_no_temp_r3/project/tests/test_black.py", line 1654, in test_invalid_config_return_code
+    self.invokeBlack(args, exit_code=2, ignore_config=False)
+  File "/home/workspace/validation_pipeline_black3_gpt51_simple_v1_gpt51_C0_no_temp_r3/project/tests/test_black.py", line 162, in invokeBlack
+    self.assertEqual(result.exit_code, exit_code, msg=runner.stderr_bytes.decode())
+AssertionError: 1 != 2 : Error: Could not open file /tmp/blk_5a27of6g.log: Error reading configuration file: [Errno 2] No such file or directory: '/tmp/blk_5a27of6g.log'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.009s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: patch failed: black.py:411
+error: black.py: patch does not apply
+
+EXIT_CODE=1
+
+----- CHECK_P0 -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: a/black.py: No such file or directory
+
+EXIT_CODE=1
+
+----- AFTER_TESTS -----
+AFTER_TESTS_NOT_RUN
+APPLY_MODE=none
+APPLY_EXIT_CODE=1
+VALIDATION_STATUS=failed
+FAILURE_TYPE=patch_not_applicable
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

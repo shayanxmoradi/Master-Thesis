@@ -1,0 +1,4 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+798:    def url_for(self, view_name: str, **kwargs):
+
+EXIT_CODE=0

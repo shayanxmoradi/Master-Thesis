@@ -1,0 +1,17 @@
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "tqdm/contrib/__init__.py"
+  ],
+  "hunks": 1,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 1,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "no_anchor_match:tqdm/contrib/__init__.py:@@ -49,7 +49,7 @@ def _tzip(iter1, *iter2plus, **tqdm_kwargs):"
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "read_project_file",
+  "arguments": {
+    "path": "tqdm/tests/tests_tqdm.py"
+  }
+}

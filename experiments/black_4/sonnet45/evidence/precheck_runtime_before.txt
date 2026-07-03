@@ -1,0 +1,21 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_black4_selected.py", line 9, in <module>
+    assert before == 0, "Black inserted empty lines before the first line"
+AssertionError: Black inserted empty lines before the first line
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_black4_selected.py", line 9, in <module>
+    assert before == 0, "Black inserted empty lines before the first line"
+AssertionError: Black inserted empty lines before the first line
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_black4_selected.py", line 9, in <module>
+    assert before == 0, "Black inserted empty lines before the first line"
+AssertionError: Black inserted empty lines before the first line
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0

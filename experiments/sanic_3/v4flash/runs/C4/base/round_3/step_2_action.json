@@ -1,0 +1,8 @@
+{
+  "action": "tool",
+  "tool": "search_project",
+  "arguments": {
+    "query": "def url_for",
+    "path": "sanic/app.py"
+  }
+}

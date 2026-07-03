@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py\n--- a/youtube_dl/utils.py\n+++ b/youtube_dl/utils.py\n@@ -335,7 +335,12 @@\n def unescapeHTML(s):\n     if s is None:\n         return None\n-    assert type(s) == compat_str\n+\n+    # ``s`` may come from external callers and can legitimately be a\n+    # byte-string when running under Python 2.  The previous strict\n+    # assertion that ``type(s) == compat_str`` caused tests to fail with\n+    # ``AssertionError`` instead of handling such inputs gracefully.\n+    s = compat_str(s)\n \n     return re.sub(\n         r'&([^&;]+;)', lambda m: _htmlentity_transform(m.group(1)), s)\n"
+  }
+}

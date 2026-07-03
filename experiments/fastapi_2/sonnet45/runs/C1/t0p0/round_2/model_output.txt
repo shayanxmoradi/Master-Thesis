@@ -1,0 +1,65 @@
+Looking at the code, I need to identify the bug. Let me analyze the `include_route` method and other parts of the router.
+
+Looking at the `add_api_route` and related methods, I can see that when routes are included via `include_router`, the `dependency_overrides_provider` needs to be properly passed. Let me look more carefully at the truncated portion.
+
+The key issue I can spot is in the `serialize_response` function and `get_request_handler` - the default mutable argument `exclude: Union[SetIntStr, DictIntStrAny] = set()` is a mutable default argument bug (a common Python bug). This appears multiple times.
+
+Also looking at the `include_router` method (truncated), there's likely an issue with how routes are included.
+
+Let me focus on the visible bugs:
+
+1. Mutable default arguments `set()` in function signatures
+2. In `serialize_response`, the `exclude` parameter defaults to `set()` - mutable default
+3. In `get_request_handler`, `response_model_exclude: Union[SetIntStr, DictIntStrAny] = set()` - mutable default
+
+The most impactful bug visible is that in `get_request_handler`, `response_model_exclude` uses a mutable default `set()`, and same in `add_api_route` and `api_route`.
+
+But looking at the static evidence (bug ID 2, maintainability issues), the main bug is likely the `include_router` method not properly handling the `prefix` or `dependency_overrides_provider`.
+
+The most clear bug is the mutable default argument `set()` which should be `None` with a fallback.
+
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+index 1234567..abcdefg 100644
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -74,7 +74,7 @@ async def serialize_response(
+     field: ModelField = None,
+     response_content: Any,
+     include: Union[SetIntStr, DictIntStrAny] = None,
+-    exclude: Union[SetIntStr, DictIntStrAny] = set(),
++    exclude: Union[SetIntStr, DictIntStrAny] = None,
+     by_alias: bool = True,
+     exclude_unset: bool = False,
+     is_coroutine: bool = True,
+@@ -96,7 +96,7 @@ async def serialize_response(
+         return jsonable_encoder(
+             value,
+             include=include,
+-            exclude=exclude,
++            exclude=exclude or set(),
+             by_alias=by_alias,
+             exclude_unset=exclude_unset,
+         )
+@@ -118,7 +118,7 @@ def get_request_handler(
+     response_model_include: Union[SetIntStr, DictIntStrAny] = None,
+-    response_model_exclude: Union[SetIntStr, DictIntStrAny] = set(),
++    response_model_exclude: Union[SetIntStr, DictIntStrAny] = None,
+     response_model_by_alias: bool = True,
+     response_model_exclude_unset: bool = False,
+     dependency_overrides_provider: Any = None,
+@@ -302,7 +302,7 @@ class APIRouter(routing.Router):
+         operation_id: str = None,
+         response_model_include: Union[SetIntStr, DictIntStrAny] = None,
+-        response_model_exclude: Union[SetIntStr, DictIntStrAny] = set(),
++        response_model_exclude: Union[SetIntStr, DictIntStrAny] = None,
+         response_model_by_alias: bool = True,
+         response_model_skip_defaults: bool = None,
+         response_model_exclude_unset: bool = False,
+@@ -357,7 +357,7 @@ class APIRouter(routing.Router):
+         operation_id: str = None,
+         response_model_include: Union[SetIntStr, DictIntStrAny] = None,
+-        response_model_exclude: Union[SetIntStr, DictIntStrAny] = set(),
++        response_model_exclude: Union[SetIntStr, DictIntStrAny] = None,
+         response_model_by_alias: bool = True,
+         response_model_skip_defaults: bool = None,
+         response_model_exclude_unset: bool = False,

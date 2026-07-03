@@ -1,0 +1,20 @@
+Looking at the bash.py app_alias, the alias string has unbalanced quotes/parentheses. The original correct version should properly close the parentheses.
+
+diff --git a/thefuck/shells/bash.py b/thefuck/shells/bash.py
+--- a/thefuck/shells/bash.py
++++ b/thefuck/shells/bash.py
+@@ -6,9 +6,9 @@ from .generic import Generic
+ 
+ class Bash(Generic):
+     def app_alias(self, fuck):
+         alias = "TF_ALIAS={0}" \
+                 " alias {0}='PYTHONIOENCODING=utf-8" \
+-                " TF_CMD=$(TF_SHELL_ALIASES=$(alias) thefuck $(fc -ln -1)) && " \
++                " TF_SHELL_ALIASES=$(alias) PYTHONIOENCODING=utf-8" \
++                " TF_CMD=$(thefuck $(fc -ln -1)) &&" \
+                 " eval $TF_CMD".format(fuck)
+ 
+         if settings.alter_history:
+             return alias + " && history -s $TF_CMD'"
+         else:
+             return alias + "'"

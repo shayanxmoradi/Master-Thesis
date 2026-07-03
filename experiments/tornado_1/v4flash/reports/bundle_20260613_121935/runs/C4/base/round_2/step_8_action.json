@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "run_safe_command",
+  "arguments": {
+    "command": "sed -n '280,290p' /home/workspace/validation_pipeline_tornado1_deepseekv4flash_medium_v1_deepseekv4flash_C4_base_r2/project/tornado/websocket.py"
+  }
+}

@@ -1,0 +1,24 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+index 8f61ea50..498b1c62 100644
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -447,7 +447,7 @@ class APIRouter(routing.Router):
+         responses: Dict[Union[int, str], Dict[str, Any]] = None,
+         default_response_class: Optional[Type[Response]] = None,
+     ) -> None:
+-        if prefix:
++        if prefix is not None and prefix != "":
+             assert prefix.startswith("/"), "A path prefix must start with '/'"
+             assert not prefix.endswith(
+                 "/"
+@@ -487,7 +487,7 @@ class APIRouter(routing.Router):
+                     include_in_schema=route.include_in_schema,
+                     response_class=route.response_class or default_response_class,
+                     name=route.name,
+-                )
++                )  # type: ignore[arg-type]
+             elif isinstance(route, routing.Route):
+                 self.add_route(
+                     prefix + route.path,
+
+EXIT_CODE=0

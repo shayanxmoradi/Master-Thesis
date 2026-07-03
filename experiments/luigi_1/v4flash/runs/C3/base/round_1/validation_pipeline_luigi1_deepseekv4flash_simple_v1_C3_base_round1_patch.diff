@@ -1,0 +1,22 @@
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -45,3 +45,4 @@
+ from luigi import Config, parameter
+ from luigi.scheduler import Scheduler, RPC_METHODS
+ 
++import html
+ logger = logging.getLogger("luigi.server")
+@@ -208,2 +209,2 @@
+         statusResults = tornado.escape.xhtml_unescape(str(statusResults))
+         taskResults = tornado.escape.xhtml_unescape(str(taskResults))
+-        statusResults = tornado.escape.xhtml_unescape(str(statusResults))
+-        taskResults = tornado.escape.xhtml_unescape(str(taskResults))
++        statusResults = html.unescape(str(statusResults))
++        taskResults = html.unescape(str(taskResults))
+@@ -253,3 +254,3 @@
+     settings = {"static_path": os.path.join(os.path.dirname(__file__), "static"),
+                 "unescape": tornado.escape.xhtml_unescape,
+-                "unescape": tornado.escape.xhtml_unescape,
++                "unescape": html.unescape,
+                 "compress_response": True,

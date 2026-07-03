@@ -1,0 +1,13 @@
+Let me analyze the failing test more carefully. The test expects `'  0%|          | 0/1000 [00:13<?, ?it/s]'` but gets `None`. This means the `format_meter` function returns `None` in some path.
+
+Looking at the code, when `total` is set and `ncols` is `None` (not specified), the function doesn't explicitly return after computing `res`. My previous patch added `return res` in the right place, but the tests still failed. Let me look at the test case more carefully.
+
+The test at line 259 expects `'  0%|          | 0/1000 [00:13<?, ?it/s]'` - this is with 0% progress, so n=0, total=1000. The issue is in the `if total:` block when `ncols` is None.
+
+The previous patch should have been correct. Let me re-examine - the test is for `n=0, total=1000`, so it goes into the `if total:` block. The bar_format is default `"{l_bar}{bar}{r_bar}"`. After computing `res`, if `ncols` is None (falsy), it falls through without returning.
+
+My previous patch added `return res` after `if ncols: return disp_trim(res, ncols)` in both blocks. That should fix it. But the tests still failed - perhaps the issue is in the first block only, and I need to check if the return statement position was incorrect.
+
+Let me read the actual file to verify:
+
+{"action":"tool","tool":"read_project_file","arguments":{"path":"tqdm/std.py"}}

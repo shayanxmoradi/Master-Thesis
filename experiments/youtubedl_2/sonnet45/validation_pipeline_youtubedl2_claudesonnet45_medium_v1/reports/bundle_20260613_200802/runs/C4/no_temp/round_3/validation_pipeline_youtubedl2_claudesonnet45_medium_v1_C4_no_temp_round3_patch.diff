@@ -1,0 +1,17 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -1840,8 +1840,6 @@ class InfoExtractor(object):
+             for adaptation_set in period.findall(_add_ns('AdaptationSet')):
+                 if is_drm_protected(adaptation_set):
+                     continue
+-                adaption_set_ms_info = extract_multisegment_info(adaptation_set, period_ms_info)
+-                for representation in adaptation_set.findall(_add_ns('Representation')):
+-                    if is_drm_protected(representation):
+-                        continue
+-                    representation_attrib = adaptation_set.attrib.copy()
++                adaption_set_ms_info = extract_multisegment_info(adaptation_set, period_ms_info)
++                for representation in adaptation_set.findall(_add_ns('Representation')):
++                    if is_drm_protected(representation):
++                        continue
++                    representation_attrib = adaptation_set.attrib.copy()

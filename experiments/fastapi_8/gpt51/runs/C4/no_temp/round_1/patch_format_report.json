@@ -1,0 +1,15 @@
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "fastapi/routing.py"
+  ],
+  "hunks": 4,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 4,
+    "hunks_reanchored": 4,
+    "warnings": []
+  }
+}

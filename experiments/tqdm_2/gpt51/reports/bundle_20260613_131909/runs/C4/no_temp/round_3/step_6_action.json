@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/tqdm/std.py b/tqdm/std.py\n--- a/tqdm/std.py\n+++ b/tqdm/std.py\n@@ -1,4 +1,4 @@\n-/root/.bashrc: line 1: unexpected EOF while looking for matching `\"'\n+\"\"\"\n Customisable progressbar decorator for iterators.\n Includes a default (x)range iterator printing to stderr.\n \n@@ -69,8 +69,11 @@\n         self.locks = [lk for lk in [cls.mp_lock, cls.th_lock] if lk is not None]\n \n     def acquire(self, *a, **k):\n         for lock in self.locks:\n             lock.acquire(*a, **k)\n \n     def release(self):\n-\tfor lock \n+\t# Release in inverse order of acquisition to avoid potential\n+\t# deadlocks when combining thread and multiprocessing locks.\n+\tfor lock in self.locks[::-1]:\n+\t\tlock.release()\n@@ -311,7 +314,10 @@\n         Returns\n         -------\n         out  : Formatted meter and stats, ready to display.\n         \"\"\"\n \n         # sanity check: total\n-\tif total and n >= (total + 0.5):  # allow float imprecision (#849)\n+\t# NOTE: ``total`` may legitimately be ``0`` which is falsey. Using\n+\t# ``if total`` would therefore skip this clamp for ``total=0``.\n+\t# Guard explicitly against ``None`` instead.\n+\tif total is not None and n >= (total + 0.5):  # allow float imprecision (#849)\n \t    total = None\n"
+  }
+}

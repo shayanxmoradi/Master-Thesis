@@ -1,0 +1,50 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/test/test_InfoExtractor.py b/test/test_InfoExtractor.py
+index 8a372d2c9..7b31d5198 100644
+--- a/test/test_InfoExtractor.py
++++ b/test/test_InfoExtractor.py
+@@ -493,9 +493,20 @@ jwplayer("mediaplayer").setup({"abouttext":"Visit Indie DB","aboutlink":"http:\/
+         _TEST_CASES = [
+             (
+                 # https://github.com/rg3/youtube-dl/issues/13919
++                # Also tests duplicate representation ids, see
++                # https://github.com/rg3/youtube-dl/issues/15111
+                 'float_duration',
+                 'http://unknown/manifest.mpd',
+                 [{
++                    'manifest_url': 'http://unknown/manifest.mpd',
++                    'ext': 'm4a',
++                    'format_id': '318597',
++                    'format_note': 'DASH audio',
++                    'protocol': 'http_dash_segments',
++                    'acodec': 'mp4a.40.2',
++                    'vcodec': 'none',
++                    'tbr': 61.587,
++                }, {
+                     'manifest_url': 'http://unknown/manifest.mpd',
+                     'ext': 'mp4',
+                     'format_id': '318597',
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+index 3b79b8cb4..388e0c9ee 100644
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -68,6 +68,7 @@ from ..utils import (
+     urljoin,
+     url_basename,
+     xpath_element,
++    write_string,
+     xpath_text,
+     xpath_with_ns,
+ )
+@@ -358,6 +359,9 @@ class InfoExtractor(object):
+     _GEO_COUNTRIES = None
+     _WORKING = True
+ 
++    # Fallback unicode string writer for environments where utils.write_string
++    # may be missing (e.g. some embedded or patched installs)
++
+     def __init__(self, downloader=None):
+         """Constructor. Receives an optional downloader."""
+         self._ready = False
+
+EXIT_CODE=0

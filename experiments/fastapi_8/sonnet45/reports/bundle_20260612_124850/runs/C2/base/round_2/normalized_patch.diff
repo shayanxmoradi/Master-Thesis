@@ -1,0 +1,36 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -465,6 +465,7 @@ class APIRouter(routing.Router):
+         for route in router.routes:
+             if isinstance(route, APIRoute):
+                 combined_responses = {**responses, **route.responses}
++                current_tags = list(route.tags or [])
+                 self.add_api_route(
+                     prefix + route.path,
+                     route.endpoint,
+@@ -473,7 +473,7 @@ class APIRouter(routing.Router):
+                     tags=(route.tags or []) + (tags or []),
+                     dependencies=list(dependencies or [])
+                     + list(route.dependencies or []),
+-                    summary=route.summary,
++                    summary=route.summary,  # noqa
+                     description=route.description,
+                     response_description=route.response_description,
+                     responses=combined_responses,
+@@ -390,6 +391,15 @@ class APIRouter(routing.Router):
+                     response_class=route.response_class or default_response_class,
+                     name=route.name,
+                 )
++            elif isinstance(route, APIRoute):
++                self.add_api_route(
++                    prefix + route.path,
++                    route.endpoint,
++                    name=route.name,
++                )
++
++    def _get_route_class(self, route: APIRoute) -> Type[APIRoute]:
++        return type(route)
+
+     def include_router(
+         self,

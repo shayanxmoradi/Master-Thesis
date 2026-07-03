@@ -1,0 +1,83 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./maint/test/appengine/py27/tornado/curl_httpclient.py:67:    def close(self):
+./maint/test/appengine/py27/tornado/http1connection.py:297:    def close(self):
+./maint/test/appengine/py27/tornado/http1connection.py:692:    def close(self):
+./maint/test/appengine/py27/tornado/httpclient.py:87:    def close(self):
+./maint/test/appengine/py27/tornado/httpclient.py:188:    def close(self):
+./maint/test/appengine/py27/tornado/httpserver.py:181:    def close_all_connections(self):
+./maint/test/appengine/py27/tornado/ioloop.py:365:    def close(self, all_fds=False):
+./maint/test/appengine/py27/tornado/ioloop.py:816:    def close_fd(self, fd):
+./maint/test/appengine/py27/tornado/ioloop.py:886:    def close(self, all_fds=False):
+./maint/test/appengine/py27/tornado/iostream.py:290:    def close_fd(self):
+./maint/test/appengine/py27/tornado/iostream.py:556:    def close(self, exc_info=False):
+./maint/test/appengine/py27/tornado/iostream.py:624:    def closed(self):
+./maint/test/appengine/py27/tornado/iostream.py:1174:    def close_fd(self):
+./maint/test/appengine/py27/tornado/iostream.py:1331:        def close_callback():
+./maint/test/appengine/py27/tornado/iostream.py:1650:    def close_fd(self):
+./maint/test/appengine/py27/tornado/netutil.py:338:    def close(self):
+./maint/test/appengine/py27/tornado/netutil.py:398:    def close(self):
+./maint/test/appengine/py27/tornado/netutil.py:490:    def close(self):
+./maint/test/appengine/py27/tornado/platform/asyncio.py:44:    def close(self, all_fds=False):
+./maint/test/appengine/py27/tornado/platform/asyncio.py:205:    def close(self, all_fds=False):
+./maint/test/appengine/py27/tornado/platform/common.py:111:    def close(self):
+./maint/test/appengine/py27/tornado/platform/interface.py:60:    def close(self):
+./maint/test/appengine/py27/tornado/platform/kqueue.py:34:    def close(self):
+./maint/test/appengine/py27/tornado/platform/posix.py:67:    def close(self):
+./maint/test/appengine/py27/tornado/platform/select.py:34:    def close(self):
+./maint/test/appengine/py27/tornado/platform/twisted.py:423:    def close(self, all_fds=False):
+./maint/test/appengine/py27/tornado/simple_httpclient.py:104:    def close(self):
+./maint/test/appengine/py27/tornado/tcpclient.py:163:    def close_streams(self):
+./maint/test/appengine/py27/tornado/tcpclient.py:182:    def close(self):
+./maint/test/appengine/py27/tornado/test/httpserver_test.py:727:    def close(self):
+./maint/test/appengine/py27/tornado/test/ioloop_test.py:309:            def close(self):
+./maint/test/appengine/py27/tornado/test/iostream_test.py:225:        def closed_callback(chunk):
+./maint/test/appengine/py27/tornado/test/iostream_test.py:245:            def close_callback(data):
+./maint/test/appengine/py27/tornado/test/iostream_test.py:455:        def close_callback():
+./maint/test/appengine/py27/tornado/test/tcpclient_test.py:197:        def close(self):
+./maint/test/appengine/py27/tornado/test/twisted_test.py:236:        def close(self):
+./maint/test/appengine/py27/tornado/test/twisted_test.py:260:        def close(self):
+./maint/test/appengine/py27/tornado/test/twisted_test.py:706:        def close(self, all_fds=False):
+./maint/test/appengine/py27/tornado/test/websocket_test.py:155:    def close(self, ws):
+./maint/test/appengine/py27/tornado/websocket.py:357:    def close(self, code=None, reason=None):
+./maint/test/appengine/py27/tornado/websocket.py:1013:    def close(self, code=None, reason=None):
+./maint/test/appengine/py27/tornado/websocket.py:1131:    def close(self, code=None, reason=None):
+./tornado/curl_httpclient.py:67:    def close(self):
+./tornado/http1connection.py:297:    def close(self):
+./tornado/http1connection.py:692:    def close(self):
+./tornado/httpclient.py:87:    def close(self):
+./tornado/httpclient.py:188:    def close(self):
+./tornado/httpserver.py:181:    def close_all_connections(self):
+./tornado/ioloop.py:365:    def close(self, all_fds=False):
+./tornado/ioloop.py:816:    def close_fd(self, fd):
+./tornado/ioloop.py:886:    def close(self, all_fds=False):
+./tornado/iostream.py:290:    def close_fd(self):
+./tornado/iostream.py:556:    def close(self, exc_info=False):
+./tornado/iostream.py:624:    def closed(self):
+./tornado/iostream.py:1174:    def close_fd(self):
+./tornado/iostream.py:1331:        def close_callback():
+./tornado/iostream.py:1650:    def close_fd(self):
+./tornado/netutil.py:338:    def close(self):
+./tornado/netutil.py:398:    def close(self):
+./tornado/netutil.py:490:    def close(self):
+./tornado/platform/asyncio.py:44:    def close(self, all_fds=False):
+./tornado/platform/asyncio.py:205:    def close(self, all_fds=False):
+./tornado/platform/common.py:111:    def close(self):
+./tornado/platform/interface.py:60:    def close(self):
+./tornado/platform/kqueue.py:34:    def close(self):
+./tornado/platform/posix.py:67:    def close(self):
+./tornado/platform/select.py:34:    def close(self):
+./tornado/platform/twisted.py:423:    def close(self, all_fds=False):
+./tornado/simple_httpclient.py:104:    def close(self):
+./tornado/tcpclient.py:163:    def close_streams(self):
+./tornado/tcpclient.py:182:    def close(self):
+./tornado/test/httpserver_test.py:727:    def close(self):
+./tornado/test/ioloop_test.py:309:            def close(self):
+./tornado/test/iostream_test.py:225:        def closed_callback(chunk):
+./tornado/test/iostream_test.py:245:            def close_callback(data):
+./tornado/test/iostream_test.py:455:        def close_callback():
+./tornado/test/tcpclient_test.py:197:        def close(self):
+./tornado/test/twisted_test.py:236:        def close(self):
+./tornado/test/twisted_test.py:260:        def close(self):
+./tornado/test/twisted_test.py:706:        def close(self, all_fds=False):
+
+EXIT_CODE=0

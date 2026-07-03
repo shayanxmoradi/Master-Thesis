@@ -1,0 +1,15 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -30,6 +30,7 @@
+ CACHE_DIR = Path(user_cache_dir("black", version=__version__))
+ 
++NEWLINE = '\n'
++
+ # types
+ FileContent = str
+ Encoding = str
+@@ -569,7 +570,7 @@
+     if write_back == WriteBack.YES:
+-        with open(src, "w", encoding=encoding, newline=new
++        with open(src, "w", encoding=encoding, newline=NEWLINE):

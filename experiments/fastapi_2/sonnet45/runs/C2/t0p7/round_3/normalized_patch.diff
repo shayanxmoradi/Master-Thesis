@@ -1,0 +1,57 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -223,6 +223,7 @@ class APIWebSocketRoute(routing.WebSocketRoute):
+         self.path = path
+         self.endpoint = endpoint
+         self.name = get_name(endpoint) if name is None else name
++        self.dependency_overrides_provider = dependency_overrides_provider
+         self.dependant = get_dependant(path=path, call=self.endpoint)
+         self.app = websocket_session(
+             get_websocket_app(
+@@ -232,6 +232,14 @@ class APIWebSocketRoute(routing.WebSocketRoute):
+         )
+         self.path_regex, self.path_format, self.param_convertors = compile_path(path)
+
++    def get_websocket_handler(self) -> Callable:
++        return get_websocket_app(
++            dependant=self.dependant,
++            dependency_overrides_provider=self.dependency_overrides_provider,
++        )
++
++
++
+
+ class APIRoute(routing.Route):
+     def __init__(
+@@ -494,6 +502,10 @@ class APIRouter(routing.Router):
+                 current_tags = []
+                 if route.tags:
+                     current_tags = current_tags + route.tags
++                current_dependencies = list(dependencies or [])
++                if route.dependencies:
++                    current_dependencies = current_dependencies + route.dependencies
++                current_callbacks = list(callbacks or [])
+                 self.add_api_route(
+                     prefix + route.path,
+                     route.endpoint,
+@@ -501,7 +513,7 @@ class APIRouter(routing.Router):
+                     status_code=route.status_code,
+                     tags=current_tags,
+                     dependencies=list(dependencies or [])
+-                    + list(route.dependencies or []),
++                    + list(current_dependencies or []),
+                     summary=route.summary,
+                     description=route.description,
+                     response_description=route.response_description,
+@@ -522,8 +534,9 @@ class APIRouter(routing.Router):
+             elif isinstance(route, APIWebSocketRoute):
+                 self.add_api_websocket_route(
+                     prefix + route.path,
+-                    route.endpoint,
++                    route.endpoint,
+                     name=route.name,
++                    dependency_overrides_provider=self.dependency_overrides_provider,
+                 )
+
+     def get(

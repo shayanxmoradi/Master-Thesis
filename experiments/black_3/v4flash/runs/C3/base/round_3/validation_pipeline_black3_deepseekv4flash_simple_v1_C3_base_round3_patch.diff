@@ -1,0 +1,1 @@
+diff --git a/black.py b/black.py`. Then `--- a/black.py` and `+++ b/black.py`. We'll include the hunk header with line numbers. We need to guess line numbers. Let's examine the provided source: The function `read_pyproject_toml` appears after `parse_pyproject_toml`. The snippet shows:

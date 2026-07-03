@@ -1,0 +1,32 @@
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -17,6 +17,8 @@
+ .. versionadded:: 4.0
+ """
+ 
++from __future__ import annotations
++
+ import asyncio
+ import logging
+ import re
+@@ -32,7 +34,7 @@
+ from tornado.log import gen_log, app_log
+ from tornado.util import GzipDecompressor
+ 
+-
++from typing import Awaitable, Callable, Optional, Tuple, Type, Union, cast
+ from typing import cast, Optional, Type, Awaitable, Callable, Union, Tuple
+ 
+ 
+ class _QuietException(Exception):
+@@ -381,7 +383,7 @@
+             assert crlf == b"\r\n"
+ 
+     async def _read_body_until_close(
+-        self, delegate: httputil.HTTPMessageDelegate
+-    ) -> N
+-...[truncated]
++        self, delegate: httputil.HTTPMessageDelegate
++    ) -> None:
++        raise httputil.HTTPInputError("Connection closed before Content-Length was received")

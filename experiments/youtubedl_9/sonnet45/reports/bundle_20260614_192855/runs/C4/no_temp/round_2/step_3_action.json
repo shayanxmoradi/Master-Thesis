@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "run_safe_command",
+  "arguments": {
+    "command": "cd /home/user/youtube-dl && python -m unittest -q test.test_YoutubeDL.TestFormatSelection.test_youtube_format_selection 2>&1 | head -50"
+  }
+}

@@ -1,0 +1,33 @@
+Looking at the test, `_get_aliases` parses `alias` output. The test feeds `alias g git` which should produce `{'g': 'git'}`. But fish alias output format. Let me look at the test expectations.
+
+The test feeds functions list (cd, fish_config, fuck, funced, ...) and aliases (`alias fish_key_reader /usr/bin/fish_key_reader`, `alias g git`). Expected aliases include `g: git`.
+
+The current parsing: `alias.replace('alias ', '', 1).split(' ', 1)` → for `alias g git` → `g git` → split → `g`, `git`. That works.
+
+The issue is likely `_get_functions` returns ALL functions including overridden defaults. The expected `get_aliases` excludes `cd`, `grep`, `ls`, `man`, plus `fish_key_reader` should come from aliases. Expected output excludes `cd, grep, history`... wait it includes `history`. Let me check: defaults overridden = {cd, grep, ls, man, open}. Functions list filtered removes cd, grep, ls, man. Remaining: fish_config, fuck, funced, funcsave, history, ll, math, popd, pushd, ruby. That matches expected! Good.
+
+So `get_aliases` works. The `test_from_shell` - `g` should become `git`. The `_expand_aliases` for `g`: aliases['g']='git' != 'g' → replace → 'git'. Good.
+
+The failing test is likely `test_get_overridden_aliases`. Default lacks `git`? Test expects `{'cd', 'cut', 'git', 'grep', 'ls', 'man', 'open', 'sed'}`. With overridden = "cut,git,sed", default starts {cd, grep, ls, man, open}, adds cut, git, sed → 8 items. That matches.
+
+The real bug is likely in fish version comparison or the alias - let me reconsider. Actually the env may not have fish. But tests mock Popen. The likely actual bug: `_get_aliases` uses `split(' ', 1)` but real fish uses different. Test passes `alias g git`. Works.
+
+Let me think about what's actually broken. The history line format: test expects `'- cmd: ls\n   when: 1432613911'`. `_get_history_line` produces `- cmd: {}\n   when: {}\n`. That works.
+
+Let me check `get_history` and `_script_from_history` - test expects `['ls', 'rm']`. The `_script_from_history` returns `line.split('- cmd: ', 1)[1]` but doesn't strip newline. The line `- cmd: ls` → `ls`. OK.
+
+I should run the tests to see actual error.
+
+```json
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cd /tmp"}}
+```
+
+Let me check the app_alias test. `test_app_alias` checks `'TF_ALIAS=fuck PYTHONIOENCODING'`. The current code: `'TF_SHELL=fish TF_ALIAS={0} PYTHONIOENCODING=utf-8'`. That works.
+
+Given I can't run, let me look at the alias parsing edge case. Real fish `alias` output is like `alias g 'git'` or `g git`. Actually the issue may be when alias has no space — but `_get_aliases` could break with `ValueError` for blank lines. Not in test though.
+
+Let me re-examine: in the test, `_get_aliases` output `alias fish_key_reader /usr/bin/fish_key_reader\nalias g git`. The function `_get_history_file_name` references config path. 
+
+Let me check the `Generic.from_shell` flow. Actually I'll check generic.py.
+
+{"action":"tool","tool":"read_project_file","arguments":{"path":"thefuck/shells/fish.py"}}

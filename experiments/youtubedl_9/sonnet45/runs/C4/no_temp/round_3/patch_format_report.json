@@ -1,0 +1,12 @@
+{
+  "changed": true,
+  "errors": [
+    "no_unified_diff_found"
+  ],
+  "warnings": [],
+  "files": [],
+  "hunks": 0,
+  "reanchoring": {
+    "changed": false
+  }
+}

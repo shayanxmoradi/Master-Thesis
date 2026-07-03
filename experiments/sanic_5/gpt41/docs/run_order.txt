@@ -1,0 +1,14 @@
+Window 1
+cd "$HOME\Desktop\validation_pipeline_sanic_5_gpt41_full_c4_40_v1"
+.\scripts\prepare_session.ps1
+.\scripts\stop_server.ps1
+.\scripts\setup_existing_container.ps1
+.\scripts\show_run_size.ps1
+.\scripts\start_server.ps1
+
+Window 2
+cd "$HOME\Desktop\validation_pipeline_sanic_5_gpt41_full_c4_40_v1"
+.\scripts\prepare_session.ps1
+.\scripts\check_server.ps1
+.\scripts\test_model.ps1
+.\scripts\run_all.ps1

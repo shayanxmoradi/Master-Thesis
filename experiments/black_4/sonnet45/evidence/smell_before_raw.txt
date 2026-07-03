@@ -1,0 +1,237 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+{
+  "count": 35,
+  "items": [
+    {
+      "type": "long_function",
+      "line": 377,
+      "name": "main",
+      "value": 92,
+      "limit": 80
+    },
+    {
+      "type": "many_arguments",
+      "line": 377,
+      "name": "main",
+      "value": 16,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 377,
+      "name": "main",
+      "value": 20,
+      "limit": 12
+    },
+    {
+      "type": "many_branches",
+      "line": 471,
+      "name": "reformat_one",
+      "value": 14,
+      "limit": 12
+    },
+    {
+      "type": "many_arguments",
+      "line": 535,
+      "name": "schedule_formatting",
+      "value": 7,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 535,
+      "name": "schedule_formatting",
+      "value": 15,
+      "limit": 12
+    },
+    {
+      "type": "long_function",
+      "line": 1796,
+      "name": "whitespace",
+      "value": 228,
+      "limit": 80
+    },
+    {
+      "type": "many_returns",
+      "line": 1796,
+      "name": "whitespace",
+      "value": 47,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 1796,
+      "name": "whitespace",
+      "value": 93,
+      "limit": 12
+    },
+    {
+      "type": "long_function",
+      "line": 2091,
+      "name": "is_split_before_delimiter",
+      "value": 94,
+      "limit": 80
+    },
+    {
+      "type": "many_returns",
+      "line": 2091,
+      "name": "is_split_before_delimiter",
+      "value": 14,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 2091,
+      "name": "is_split_before_delimiter",
+      "value": 28,
+      "limit": 12
+    },
+    {
+      "type": "long_function",
+      "line": 2400,
+      "name": "right_hand_split",
+      "value": 87,
+      "limit": 80
+    },
+    {
+      "type": "many_branches",
+      "line": 2400,
+      "name": "right_hand_split",
+      "value": 18,
+      "limit": 12
+    },
+    {
+      "type": "many_branches",
+      "line": 2571,
+      "name": "delimiter_split",
+      "value": 19,
+      "limit": 12
+    },
+    {
+      "type": "many_branches",
+      "line": 2727,
+      "name": "normalize_string_quotes",
+      "value": 15,
+      "limit": 12
+    },
+    {
+      "type": "many_branches",
+      "line": 2847,
+      "name": "normalize_invisible_parens",
+      "value": 18,
+      "limit": 12
+    },
+    {
+      "type": "many_branches",
+      "line": 3201,
+      "name": "get_features_used",
+      "value": 17,
+      "limit": 12
+    },
+    {
+      "type": "many_branches",
+      "line": 3308,
+      "name": "get_future_imports",
+      "value": 13,
+      "limit": 12
+    },
+    {
+      "type": "many_branches",
+      "line": 3543,
+      "name": "assert_equivalent",
+      "value": 17,
+      "limit": 12
+    },
+    {
+      "type": "many_branches",
+      "line": 3762,
+      "name": "can_be_split",
+      "value": 13,
+      "limit": 12
+    },
+    {
+      "type": "long_function",
+      "line": 3798,
+      "name": "can_omit_invisible_parens",
+      "value": 87,
+      "limit": 80
+    },
+    {
+      "type": "many_returns",
+      "line": 3798,
+      "name": "can_omit_invisible_parens",
+      "value": 8,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 3798,
+      "name": "can_omit_invisible_parens",
+      "value": 22,
+      "limit": 12
+    },
+    {
+      "type": "many_returns",
+      "line": 1318,
+      "name": "maybe_remove_trailing_comma",
+      "value": 7,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 1318,
+      "name": "maybe_remove_trailing_comma",
+      "value": 16,
+      "limit": 12
+    },
+    {
+      "type": "many_branches",
+      "line": 1527,
+      "name": "_maybe_empty_lines_for_class_or_def",
+      "value": 18,
+      "limit": 12
+    },
+    {
+      "type": "broad_except",
+      "line": 500,
+      "detail": "Exception"
+    },
+    {
+      "type": "broad_except",
+      "line": 3592,
+      "detail": "Exception"
+    },
+    {
+      "type": "broad_except",
+      "line": 3600,
+      "detail": "Exception"
+    },
+    {
+      "type": "print_statement",
+      "line": 421,
+      "detail": "print call"
+    },
+    {
+      "type": "todo_fixme",
+      "line": 3512,
+      "detail": "# TODO: support Python 4+ ;)"
+    },
+    {
+      "type": "todo_fixme",
+      "line": 3921,
+      "detail": "todo, done = set(), set()"
+    },
+    {
+      "type": "todo_fixme",
+      "line": 3925,
+      "detail": "todo.add(src)"
+    },
+    {
+      "type": "todo_fixme",
+      "line": 3928,
+      "detail": "return todo, done"
+    }
+  ]
+}
+
+EXIT_CODE=0

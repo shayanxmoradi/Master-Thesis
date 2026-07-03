@@ -1,0 +1,1 @@
+{"case_id": "validation_pipeline_tornado2_claudesonnet45_simple_v1", "condition": "C4", "temperature_label": "base", "round_id": 3, "model_requested": "claude-sonnet-4-5-20250929", "patch_file": "validation_pipeline_tornado2_claudesonnet45_simple_v1_C4_base_round3_patch.diff", "patch_bytes": 885, "manual_edit": "none"}

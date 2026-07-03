@@ -1,0 +1,36 @@
+Looking at the bug: `assert 'http:///example.com/hello' == 'http://example.com/hello'`
+
+The issue is that when `_external=True` and `_scheme` is provided but no `_server` is passed, `netloc` becomes empty string `""` because `self.config.get("SERVER_NAME", "")` returns `""`. However, the route has a host (`host="example.com"`), so we need to get the netloc from the route's host.
+
+Let me check the route structure:
+
+The `url_for` method needs to use the route's host when `netloc` is empty. The `uri, route = self.router.find_route_by_view_name(view_name, **kw)` returns the route object. I need to check what the route object has.
+
+Looking at the code around line 863-873, when `netloc` is empty and external, we should fall back to the route's host.
+
+```diff
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -863,6 +863,8 @@ class Sanic:
+         netloc = kwargs.pop("_server", None)
+         if netloc is None and external:
+             netloc = self.config.get("SERVER_NAME", "")
++            if not netloc and route.host:
++                netloc = route.host
+ 
+         if external:
+             if not scheme:
+```
+
+diff --git a/sanic/app.py b/sanic/app.py
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -863,6 +863,8 @@ class Sanic:
+         netloc = kwargs.pop("_server", None)
+         if netloc is None and external:
+             netloc = self.config.get("SERVER_NAME", "")
++            if not netloc and route.host:
++                netloc = route.host
+ 
+         if external:
+             if not scheme:

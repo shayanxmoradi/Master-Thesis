@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/luigi/server.py b/luigi/server.py\n--- a/luigi/server.py\n+++ b/luigi/server.py\n@@ -222,5 +222,6 @@\n     def get(self):\n-        metrics = self._scheduler._state._metrics_collector.generate_latest()\n+        collector = self._scheduler._state._metrics_collector\n+        metrics = collector.generate_latest()\n         if metrics:\n-            metrics.configure_http_handler(self)\n+            collector.configure_http_handler(self)\n             self.write(metrics)"
+  }
+}

@@ -1,0 +1,6 @@
+bug: fastapi_8
+model: gpt-5.1
+design: C0-C3 temps 0.0 and 0.7, 3 repetitions each; C4 temp 0.0 only, 3 repetitions, max 10 steps each; selected test repeated 3 times.
+
+
+Note: this package does not send temperature in any model call. C0-C3 run three repetitions per condition. C4 runs three repetitions with max 10 steps each.

@@ -1,0 +1,55 @@
+The test mocks `black.ProcessPoolExecutor` and sets `side_effect = OSError()`. When `ProcessPoolExecutor(max_workers=worker_count)` raises `OSError`, the code should fall back to a single-process approach (using `None` as executor or `ThreadPoolExecutor`).
+
+Let me look at what the expected behavior should be:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '612,640p' black.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+def reformat_many(
+    sources: Set[Path], fast: bool, write_back: WriteBack, mode: Mode, report: "Report"
+) -> None:
+    """Reformat multiple files using a ProcessPoolExecutor."""
+    loop = asyncio.get_event_loop()
+    worker_count = os.cpu_count()
+    if sys.platform == "win32":
+        # Work around https://bugs.python.org/issue26903
+        worker_count = min(worker_count, 61)
+    executor = ProcessPoolExecutor(max_workers=worker_count)
+    try:
+        loop.run_until_complete(
+            schedule_formatting(
+                sources=sources,
+                fast=fast,
+                write_back=write_back,
+                mode=mode,
+                report=report,
+                loop=loop,
+                executor=executor,
+            )
+        )
+    finally:
+        shutdown(loop)
+        executor.shutdown()
+
+ 
+
+The fix is to wrap `ProcessPoolExecutor(max_workers=worker_count)` in a try/except to handle `OSError` and fall back to using `None` (which means the default executor, i.e., single-process).
+{"action": "tool", "tool": "submit_patch", "arguments": {"patch_text": "diff --git a/black.py b/black.py\n--- a/black.py\n+++ b/black.py\n@@ -619,7 +619,12 @@ def reformat_many(\n     if sys.platform == \"win32\":\n         # Work around https://bugs.python.org/issue26903\n         worker_count = min(worker_count, 61)\n-    executor = ProcessPoolExecutor(max_workers=worker_count)\n+    try:\n+        executor: Executor = ProcessPoolExecutor(max_workers=worker_count)\n+    except OSError:\n+        # We are running in an environment where multiprocessing is not available\n+        # (e.g. on AWS Lambda). Fallback to sequential execution.\n+        executor = None  # type: ignore\n     try:\n         loop.run_until_complete(\n             schedule_formatting(\n"}}
+
+Tool result:
+Patch validation: PASS
+Test results: 
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+OK
+Ran 1 test in 0.014s
+OK
+TEST_EXIT_CODE_0=0
+
+
+The patch passes all tests.
+
+**Summary of the fix:**
+
+The bug was in `reformat_many()` in `black.py`. When `ProcessPoolExecutor` raises an `OSError` (e.g., in environments where multiprocessing is not available, like AWS Lambda), the code would crash instead of falling back gracefully.
+
+The fix wraps the `ProcessPoolExecutor(max_workers=worker_count)` instantiation in a `try/except OSError` block, and falls back to `executor = None` when the error occurs. When `None` is passed as the executor to `loop.run_in_executor()`, Python uses the default executor (which runs in the same process), allowing formatting to continue in a single-process mode.

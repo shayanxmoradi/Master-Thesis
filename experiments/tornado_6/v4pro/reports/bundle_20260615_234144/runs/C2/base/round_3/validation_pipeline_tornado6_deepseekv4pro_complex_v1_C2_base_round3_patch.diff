@@ -1,0 +1,12 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -745,7 +745,9 @@ class PollIOLoop(IOLoop):
+                 self.remove_handler(fd)
+         self._waker.close()
+         self._impl.close()
++        self._callbacks = None
++        self._timeouts = None
+ 
+     def add_timeout(self, deadline, callback, *args, **kwargs):
+         if deadline is None:

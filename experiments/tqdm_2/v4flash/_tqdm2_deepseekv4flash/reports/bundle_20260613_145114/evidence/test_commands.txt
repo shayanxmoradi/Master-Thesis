@@ -1,0 +1,1 @@
+bash bugsinpy_run_test.sh

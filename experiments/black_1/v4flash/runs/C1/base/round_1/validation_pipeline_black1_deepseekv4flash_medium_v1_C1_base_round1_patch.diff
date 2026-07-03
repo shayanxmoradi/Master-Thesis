@@ -1,0 +1,22 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -800,10 +800,15 @@
+     while pending:
+         done, _ = await asyncio.wait(pending, return_when=asyncio.FIRST_COMPLETED)
+         for task in done:
+             src = tasks.pop(task)
+             if task.cancelled():
+                 cancelled.append(task)
+             elif task.exception():
+                 report.failed(src, str(task.exception()))
+             else:
+-                chang
++                changed = Changed.YES if task.result() else Changed.NO
++                report.done(src, changed)
++                if write_back == WriteBack.YES and changed is not Changed.CACHED:
++                    sources_to_cache.append(src)
++    if cancelled:
++        await asyncio.gather(*cancelled, return_exceptions=True)
++    if sources_to_cache:
++        write_cache(cache, sources_to_cache, mode)

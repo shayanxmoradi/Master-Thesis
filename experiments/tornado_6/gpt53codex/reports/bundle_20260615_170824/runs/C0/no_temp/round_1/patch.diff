@@ -1,0 +1,12 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -742,7 +742,7 @@ class IOLoop(Configurable):
+ 
+         timeout_handle = None
+         if timeout is not None:
+-            timeout_handle = self.add_timeout(timeout, self.stop)
++            timeout_handle = self.add_timeout(self.time() + timeout, self.stop)
+         while True:
+             self.start()
+             if not future.done():

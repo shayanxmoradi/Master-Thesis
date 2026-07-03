@@ -1,0 +1,37 @@
+Let me analyze the bug more carefully. The test is checking that `conn._chunking_output is True` for chunked PUT requests. 
+
+The current code sets `_chunking_output` to False when `"Transfer-Encoding" in headers`. But the issue is that when a client sends a PUT request with `Transfer-Encoding: chunked`, the `_chunking_output` should be True (to use chunked framing), but the current condition prevents this.
+
+Looking at the logic: the original condition `and "Transfer-Encoding" not in headers` means if there's already a Transfer-Encoding header, don't add chunked encoding. But this is wrong - if the client specifies `Transfer-Encoding: chunked`, we should still set `_chunking_output = True`.
+
+The fix should be: set `_chunking_output = True` when method is POST/PUT/PATCH AND no Content-Length AND (no Transfer-Encoding OR Transfer-Encoding is chunked).
+
+Actually, let me reconsider. The original intent seems to be: if neither Content-Length nor Transfer-Encoding is specified, use chunked. But if Transfer-Encoding is already set to "chunked", we should also set `_chunking_output = True`.
+
+So the condition should allow chunked output when Transfer-Encoding is either absent or already "chunked":
+
+```python
+self._chunking_output = (
+    start_line.method in ("POST", "PUT", "PATCH")
+    and "Content-Length" not in headers
+    and headers.get("Transfer-Encoding") != "chunked"  # This is wrong
+)
+```
+
+Wait, the test says chunked PUT must use chunked framing. So if Transfer-Encoding is chunked, `_chunking_output` should be True. The fix should be to change the condition so that Transfer-Encoding being chunked doesn't prevent `_chunking_output` from being True.
+
+The fix: `and "Transfer-Encoding" not in headers` should be changed to allow the case where Transfer-Encoding is chunked. Perhaps:
+
+```python
+and (headers.get("Transfer-Encoding", "").lower() != "chunked" 
+     or headers.get("Transfer-Encoding") == "chunked")
+```
+
+No wait, that's always true. The real fix is: if Transfer-Encoding is explicitly set to chunked, we should still set `_chunking_output = True`.
+
+The condition should be:
+- No Content-Length AND (no Transfer-Encoding header, OR Transfer-Encoding is chunked)
+
+This means: `and ("Transfer-Encoding" not in headers or headers.get("Transfer-Encoding", "").lower() == "chunked")`
+
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/tornado/http1connection.py b/tornado/http1connection.py\n--- a/tornado/http1connection.py\n+++ b/tornado/http1connection.py\n@@ -243,9 +243,10 @@ class HTTP1Connection(httputil.HTTPConnection):\n             self._request_start_line = start_line\n             lines.append(utf8(\"%s %s HTTP/1.1\" % (start_line[0], start_line[1])))\n             # Client requests with a non-empty body must have either a\n             # Content-Length or a Transfer-Encoding.\n             self._chunking_output = (\n                 start_line.method in (\"POST\", \"PUT\", \"PATCH\")\n                 and \"Content-Length\" not in headers\n-                and \"Transfer-Encoding\" not in headers\n+                and (\n+                    \"Transfer-Encoding\" not in headers\n+                    or headers.get(\"Transfer-Encoding\", \"\").lower() == \"chunked\"\n+                )\n             )\n         else:\n"}}

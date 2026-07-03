@@ -1,0 +1,54 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -75,7 +75,7 @@ async def serialize_response(
+     field: ModelField = None,
+     response_content: Any,
+     include: Union[SetIntStr, DictIntStrAny] = None,
+-    exclude: Union[SetIntStr, DictIntStrAny] = set(),
++    exclude: Union[SetIntStr, DictIntStrAny] = None,
+     by_alias: bool = True,
+     exclude_unset: bool = False,
+     is_coroutine: bool = True,
+@@ -100,7 +100,7 @@ async def serialize_response(
+         return jsonable_encoder(
+             value,
+             include=include,
+-            exclude=exclude,
++            exclude=exclude or set(),
+             by_alias=by_alias,
+             exclude_unset=exclude_unset,
+         )
+@@ -128,7 +128,7 @@ def get_request_handler(
+     response_class: Type[Response] = JSONResponse,
+     response_field: ModelField = None,
+     response_model_include: Union[SetIntStr, DictIntStrAny] = None,
+-    response_model_exclude: Union[SetIntStr, DictIntStrAny] = set(),
++    response_model_exclude: Union[SetIntStr, DictIntStrAny] = None,
+     response_model_by_alias: bool = True,
+     response_model_exclude_unset: bool = False,
+     dependency_overrides_provider: Any = None,
+@@ -253,6 +253,6 @@ class APIRoute(routing.Route):
+         operation_id: str = None,
+         response_model_include: Union[SetIntStr, DictIntStrAny] = None,
+-        response_model_exclude: Union[SetIntStr, DictIntStrAny] = set(),
++        response_model_exclude: Union[SetIntStr, DictIntStrAny] = None,
+         response_model_by_alias: bool = True,
+         response_model_exclude_unset: bool = False,
+         include_in_schema: bool = True,
+@@ -397,6 +397,6 @@ class APIRouter(routing.Router):
+         operation_id: str = None,
+         response_model_include: Union[SetIntStr, DictIntStrAny] = None,
+-        response_model_exclude: Union[SetIntStr, DictIntStrAny] = set(),
++        response_model_exclude: Union[SetIntStr, DictIntStrAny] = None,
+         response_model_by_alias: bool = True,
+         response_model_skip_defaults: bool = None,
+         response_model_exclude_unset: bool = False,
+@@ -397,6 +397,6 @@ class APIRouter(routing.Router):
+         operation_id: str = None,
+         response_model_include: Union[SetIntStr, DictIntStrAny] = None,
+-        response_model_exclude: Union[SetIntStr, DictIntStrAny] = set(),
++        response_model_exclude: Union[SetIntStr, DictIntStrAny] = None,
+         response_model_by_alias: bool = True,
+         response_model_skip_defaults: bool = None,
+         response_model_exclude_unset: bool = False,

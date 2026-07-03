@@ -1,0 +1,23 @@
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -1379,15 +1379,19 @@
+             # Extract URL and download all items
+             for ie_result in self.__extract_info(url, ie_key, extra, download, extra_info):
+                 # Do nothing with the result if we're just extracting
+                 if not download:
+                     yield ie_result
+                     continue
+
+                 if not ie_result:
+                     continue
+
+                 # extract_info may have returned info for single video
+                 if 'entries' not in ie_result:
+                     self.process_info(ie_result)
+                 else:
+                     self.process_ie_result(ie_result, download)
++        else:
++            # url_transparent extractors may return results without entries
++            if ie_result and 'entries' not in ie_result:
++                self.process_info(ie_result)

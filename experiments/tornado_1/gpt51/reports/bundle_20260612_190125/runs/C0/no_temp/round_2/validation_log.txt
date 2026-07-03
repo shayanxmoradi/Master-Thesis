@@ -1,0 +1,281 @@
+CASE_ID=validation_pipeline_tornado1_gpt51_medium_v1
+CONDITION=C0
+TEMPERATURE_LABEL=no_temp
+ROUND=2
+MODEL_REQUESTED=gpt-5.1
+VALIDATION_DIR=/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project
+PATCH_ORIGINAL=validation_pipeline_tornado1_gpt51_medium_v1_C0_no_temp_round2_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "tornado/websocket.py"
+  ],
+  "hunks": 1,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 1,
+    "hunks_reanchored": 1,
+    "warnings": []
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/tornado/websocket.py b/tornado/websocket.py
+--- a/tornado/websocket.py
++++ b/tornado/websocket.py
+@@ -103,6 +103,15 @@
+     class _Decompressor(Protocol):
+         unconsumed_tail = b""  # type: bytes
+ 
++        # In some versions of the stdlib the decompress() method of zlib
++        # objects is annotated as accepting only "bytes".  However, it also
++        # accepts "bytearray" and "memoryview" objects that provide the
++        # buffer interface.  Typing this as strictly "bytes" can cause type
++        # checkers to complain about valid uses in this module where
++        # memoryview objects are passed in.  Use "Union[bytes, bytearray,
++        # memoryview]" here to match the actual behaviour of zlib and avoid
++        # spurious type errors.
+-        def decompress(self, data: bytes, max_length: int) -> bytes:
++        def decompress(
++            self, data: Union[bytes, bytearray, memoryview], max_length: int
++        ) -> bytes:
+             pass
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/tornado/websocket.py b/tornado/websocket.py
+--- a/tornado/websocket.py
++++ b/tornado/websocket.py
+@@ -69,5 +69,15 @@
+     class _Decompressor(Protocol):
+         unconsumed_tail = b""  # type: bytes
+
++        # In some versions of the stdlib the decompress() method of zlib
++        # objects is annotated as accepting only "bytes".  However, it also
++        # accepts "bytearray" and "memoryview" objects that provide the
++        # buffer interface.  Typing this as strictly "bytes" can cause type
++        # checkers to complain about valid uses in this module where
++        # memoryview objects are passed in.  Use "Union[bytes, bytearray,
++        # memoryview]" here to match the actual behaviour of zlib and avoid
++        # spurious type errors.
+-        def decompress(self, data: bytes, max_length: int) -> bytes:
++        def decompress(
++            self, data: Union[bytes, bytearray, memoryview], max_length: int
++        ) -> bytes:
+             pass
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+ERROR:tornado.application:Uncaught exception GET /nodelay (127.0.0.1)
+HTTPServerRequest(protocol='http', host='127.0.0.1:45673', method='GET', uri='/nodelay', version='HTTP/1.1', remote_ip='127.0.0.1')
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/websocket.py", line 952, in _accept_connection
+    open_result = handler.open(*handler.open_args, **handler.open_kwargs)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/test/websocket_test.py", line 203, in open
+    self.set_nodelay(True)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/websocket.py", line 561, in set_nodelay
+    assert self.stream is not None
+AssertionError
+======================================================================
+FAIL: test_nodelay (tornado.test.websocket_test.WebSocketTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/testing.py", line 98, in __call__
+    result = self.orig_method(*args, **kwargs)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/testing.py", line 594, in post_coroutine
+    return self.io_loop.run_sync(
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/ioloop.py", line 532, in run_sync
+    return future_cell[0].result()
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/gen.py", line 742, in run
+    yielded = self.gen.send(value)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/test/websocket_test.py", line 576, in test_nodelay
+    self.assertEqual(res, "hello")
+AssertionError: None != 'hello'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.013s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+ERROR:tornado.application:Uncaught exception GET /nodelay (127.0.0.1)
+HTTPServerRequest(protocol='http', host='127.0.0.1:36883', method='GET', uri='/nodelay', version='HTTP/1.1', remote_ip='127.0.0.1')
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/websocket.py", line 952, in _accept_connection
+    open_result = handler.open(*handler.open_args, **handler.open_kwargs)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/test/websocket_test.py", line 203, in open
+    self.set_nodelay(True)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/websocket.py", line 561, in set_nodelay
+    assert self.stream is not None
+AssertionError
+======================================================================
+FAIL: test_nodelay (tornado.test.websocket_test.WebSocketTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/testing.py", line 98, in __call__
+    result = self.orig_method(*args, **kwargs)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/testing.py", line 594, in post_coroutine
+    return self.io_loop.run_sync(
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/ioloop.py", line 532, in run_sync
+    return future_cell[0].result()
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/gen.py", line 742, in run
+    yielded = self.gen.send(value)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/test/websocket_test.py", line 576, in test_nodelay
+    self.assertEqual(res, "hello")
+AssertionError: None != 'hello'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.022s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+ERROR:tornado.application:Uncaught exception GET /nodelay (127.0.0.1)
+HTTPServerRequest(protocol='http', host='127.0.0.1:37921', method='GET', uri='/nodelay', version='HTTP/1.1', remote_ip='127.0.0.1')
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/websocket.py", line 952, in _accept_connection
+    open_result = handler.open(*handler.open_args, **handler.open_kwargs)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/test/websocket_test.py", line 203, in open
+    self.set_nodelay(True)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/websocket.py", line 561, in set_nodelay
+    assert self.stream is not None
+AssertionError
+======================================================================
+FAIL: test_nodelay (tornado.test.websocket_test.WebSocketTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/testing.py", line 98, in __call__
+    result = self.orig_method(*args, **kwargs)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/testing.py", line 594, in post_coroutine
+    return self.io_loop.run_sync(
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/ioloop.py", line 532, in run_sync
+    return future_cell[0].result()
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/gen.py", line 742, in run
+    yielded = self.gen.send(value)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/test/websocket_test.py", line 576, in test_nodelay
+    self.assertEqual(res, "hello")
+AssertionError: None != 'hello'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.026s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+
+EXIT_CODE=0
+
+----- AFTER_TESTS -----
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+ERROR:tornado.application:Uncaught exception GET /nodelay (127.0.0.1)
+HTTPServerRequest(protocol='http', host='127.0.0.1:46699', method='GET', uri='/nodelay', version='HTTP/1.1', remote_ip='127.0.0.1')
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/websocket.py", line 962, in _accept_connection
+    open_result = handler.open(*handler.open_args, **handler.open_kwargs)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/test/websocket_test.py", line 203, in open
+    self.set_nodelay(True)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/websocket.py", line 571, in set_nodelay
+    assert self.stream is not None
+AssertionError
+======================================================================
+FAIL: test_nodelay (tornado.test.websocket_test.WebSocketTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/testing.py", line 98, in __call__
+    result = self.orig_method(*args, **kwargs)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/testing.py", line 594, in post_coroutine
+    return self.io_loop.run_sync(
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/ioloop.py", line 532, in run_sync
+    return future_cell[0].result()
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/gen.py", line 742, in run
+    yielded = self.gen.send(value)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/test/websocket_test.py", line 576, in test_nodelay
+    self.assertEqual(res, "hello")
+AssertionError: None != 'hello'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.012s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+ERROR:tornado.application:Uncaught exception GET /nodelay (127.0.0.1)
+HTTPServerRequest(protocol='http', host='127.0.0.1:43133', method='GET', uri='/nodelay', version='HTTP/1.1', remote_ip='127.0.0.1')
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/websocket.py", line 962, in _accept_connection
+    open_result = handler.open(*handler.open_args, **handler.open_kwargs)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/test/websocket_test.py", line 203, in open
+    self.set_nodelay(True)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/websocket.py", line 571, in set_nodelay
+    assert self.stream is not None
+AssertionError
+======================================================================
+FAIL: test_nodelay (tornado.test.websocket_test.WebSocketTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/testing.py", line 98, in __call__
+    result = self.orig_method(*args, **kwargs)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/testing.py", line 594, in post_coroutine
+    return self.io_loop.run_sync(
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/ioloop.py", line 532, in run_sync
+    return future_cell[0].result()
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/gen.py", line 742, in run
+    yielded = self.gen.send(value)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/test/websocket_test.py", line 576, in test_nodelay
+    self.assertEqual(res, "hello")
+AssertionError: None != 'hello'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.014s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+ERROR:tornado.application:Uncaught exception GET /nodelay (127.0.0.1)
+HTTPServerRequest(protocol='http', host='127.0.0.1:41697', method='GET', uri='/nodelay', version='HTTP/1.1', remote_ip='127.0.0.1')
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/websocket.py", line 962, in _accept_connection
+    open_result = handler.open(*handler.open_args, **handler.open_kwargs)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/test/websocket_test.py", line 203, in open
+    self.set_nodelay(True)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/websocket.py", line 571, in set_nodelay
+    assert self.stream is not None
+AssertionError
+======================================================================
+FAIL: test_nodelay (tornado.test.websocket_test.WebSocketTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/testing.py", line 98, in __call__
+    result = self.orig_method(*args, **kwargs)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/testing.py", line 594, in post_coroutine
+    return self.io_loop.run_sync(
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/ioloop.py", line 532, in run_sync
+    return future_cell[0].result()
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/gen.py", line 742, in run
+    yielded = self.gen.send(value)
+  File "/home/workspace/validation_pipeline_tornado1_gpt51_medium_v1_gpt51_C0_no_temp_r2/project/tornado/test/websocket_test.py", line 576, in test_nodelay
+    self.assertEqual(res, "hello")
+AssertionError: None != 'hello'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.012s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+APPLY_MODE=default
+APPLY_EXIT_CODE=0
+VALIDATION_STATUS=failed
+FAILURE_TYPE=failed_tests
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

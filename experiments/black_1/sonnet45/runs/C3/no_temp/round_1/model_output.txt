@@ -1,0 +1,71 @@
+Looking at the failing test `test_works_in_mono_process_only_environment`, this test likely checks that black works when `ProcessPoolExecutor` is not available (e.g., in environments where multiprocessing doesn't work).
+
+The issue is in `reformat_many` - when `ProcessPoolExecutor` fails or when running in a mono-process environment, it should fall back to a single-process executor. Let me analyze the `reformat_many` function:
+
+```python
+def reformat_many(
+    sources: Set[Path], fast: bool, write_back: WriteBack, mode: Mode, report: "Report"
+) -> None:
+    """Reformat multiple files using a ProcessPoolExecutor."""
+    loop = asyncio.get_event_loop()
+    worker_count = os.cpu_count()
+    if sys.platform == "win32":
+        # Work around https://bugs.python.org/issue26903
+        worker_count = min(worker_count, 61)
+    executor = ProcessPoolExecutor(max_workers=worker_count)
+    try:
+        loop.run_until_complete(
+            schedule_formatting(
+                sources=sources,
+                fast=fast,
+                write_back=write_back,
+                mode=mode,
+                report=report,
+                loop=loop,
+                executor=executor,
+            )
+        )
+    finally:
+        shutdown(loop)
+        executor.shutdown()
+```
+
+The fix should handle the case where `ProcessPoolExecutor` can't be used (raises `OSError`) and fall back to using the event loop's default executor or a `ThreadPoolExecutor`.
+
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -444,13 +444,20 @@ def reformat_many(
+     loop = asyncio.get_event_loop()
+     worker_count = os.cpu_count()
+     if sys.platform == "win32":
+         # Work around https://bugs.python.org/issue26903
+         worker_count = min(worker_count, 61)
+-    executor = ProcessPoolExecutor(max_workers=worker_count)
++    try:
++        executor = ProcessPoolExecutor(max_workers=worker_count)
++        # Installing the executor in the loop so that shutdown waits for it
++        # on loop close, which is needed on Python 3.9+.
++    except (ImportError, OSError):
++        # We arrive here if the underlying system does not support multi-processing
++        # like in AWS Lambda or Termux, in which case we gracefully fallback to
++        # a ThreadPoolExecutor with just a single worker (more workers would not do us
++        # any good due to the global interpreter lock).
++        executor = None
+     try:
+         loop.run_until_complete(
+             schedule_formatting(
+                 sources=sources,
+                 fast=fast,
+                 write_back=write_back,
+                 mode=mode,
+                 report=report,
+                 loop=loop,
+                 executor=executor,
+             )
+         )
+     finally:
+         shutdown(loop)
+-        executor.shutdown()
++        if executor:
++            executor.shutdown()

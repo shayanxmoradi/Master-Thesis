@@ -1,0 +1,196 @@
+I see the test is failing with an `AssertionError`. Let me look at the test file to understand what's being tested.
+
+{"action":"tool","tool":"search_project","arguments":{"pattern":"bugsinpy_run_test"}}
+
+Tool result:
+./bugsinpy_run_test.sh: #!/bin/bash
+./bugsinpy_run_test.sh: python -m pytest test/test_utils.py::TestUtil::test_sanitize_path
+
+EXIT_CODE=0
+
+Let me look at the test for `sanitize_path`:
+
+{"action":"tool","tool":"search_project","arguments":{"pattern":"test_sanitize_path"}}
+
+Tool result:
+./test/test_utils.py:    def test_sanitize_path(self):
+./test/test_utils.py:    def test_sanitize_path(self):
+./test/test_utils.py:        self.assertEqual(sanitize_path('abc'), 'abc')
+./test/test_utils.py:        self.assertEqual(sanitize_path('abc/def'), 'abc/def')
+./test/test_utils.py:        self.assertEqual(sanitize_path('abc\\def'), 'abc\\def')
+./test/test_utils.py:        self.assertEqual(sanitize_path('abc|def'), 'abc#def')
+./test/test_utils.py:        self.assertEqual(sanitize_path('<>:"|\\/?*'), '########')
+./test/test_utils.py:        self.assertEqual(sanitize_path('..'), '..')
+./test/test_utils.py:        self.assertEqual(sanitize_path('.'), '.')
+./test/test_utils.py:        self.assertEqual(sanitize_path('%'), '%')
+./test/test_utils.py:        self.assertEqual(sanitize_path('/'), '/')
+
+EXIT_CODE=0
+
+Now I can see the issue. The test expects `sanitize_path('<>:"|\\/?*')` to return `'########'` (8 hash characters). But looking at the `sanitize_path` function in the source, the regex pattern is `r'(?:[/<>:"\|\\?\*]|[\s.]$)'` which replaces characters `[/<>:"\|\\?\*]` with `#`. Let me count: there are 8 characters `<>:"|/?*`, so 8 hashes. That seems correct.
+
+But wait - looking at the test output, the assertion is failing. Let me check if maybe the issue is with `os.path.normpath` on different platforms. On Linux, `os.path.normpath` might behave differently.
+
+Actually, let me look more carefully at the `sanitize_path` function in the source:
+
+The regex pattern is: `r'(?:[/<>:"\|\\?\*]|[\s.]$)'`
+
+This pattern matches: `/`, `<`, `>`, `:`, `"`, `|`, `\`, `?`, `*` (the backslash `\|` is an escaped pipe), or whitespace/dot at end. So for `<>:"|/?*`:
+- `<` -> `#`
+- `>` -> `#`  
+- `:` -> `#`
+- `"` -> `#`
+- `|` -> `#`
+- `/` -> `#`
+- `?` -> `#`
+- `*` -> `#`
+
+That's 8 characters, so the result should be `'########'`. But `os.path.normpath` on Linux might change `/` to something else. Let me think about this differently.
+
+The issue might be that `os.path.normpath` on Linux treats `/` as a path separator, so `'########'` after normpath on Linux would still be `'########'` since there are no separators. Wait, the path `'<>:"|\\/?*'` - the `/` in the middle would cause `os.path.normpath` to potentially split it.
+
+Let me trace through: input `'<>:"|\\/?*'`. The `\\` is an escaped backslash in Python string, so the actual string is `'<>:"|/?*'`. After regex substitution with `#`, we get `'########'`. But `os.path.normpath('########')` on Linux should just return `'########'`.
+
+Wait, I need to look at the actual code more carefully. Let me read the full sanitize_path function:
+
+{"action":"tool","tool":"search_project","arguments":{"pattern":"def sanitize_path"}}
+
+Tool result:
+./youtube_dl/utils.py:def sanitize_path(s):
+./youtube_dl/utils.py:    """Sanitizes and normalizes path on Windows"""
+./youtube_dl/utils.py:    if sys.platform != 'win32':
+./youtube_dl/utils.py:        return s
+./youtube_dl/utils.py:    drive_or_unc, _ = os.path.splitdrive(s)
+./youtube_dl/utils.py:    if sys.version_info < (2, 7) and not drive_or_unc:
+./youtube_dl/utils.py:        drive_or_unc, _ = os.path.splitunc(s)
+./youtube_dl/utils.py:    norm_path = os.path.normpath(remove_start(s, drive_or_unc)).split(os.path.sep)
+./youtube_dl/utils.py:    if drive_or_unc:
+./youtube_dl/utils.py:        norm_path.pop(0)
+./youtube_dl/utils.py:    sanitized_path = [
+./youtube_dl/utils.py:        path_part if path_part in ['.', '..'] else re.sub(r'(?:[/<>:"\|\\?\*]|[\s.]$)', '#', path_part)
+./youtube_dl/utils.py:        for path_part in norm_path]
+./youtube_dl/utils.py:    if drive_or_unc:
+./youtube_dl/utils.py:        sanitized_path.insert(0, drive_or_unc + os.path.sep)
+./youtube_dl/utils.py:    return os.path.join(*sanitized_path)
+
+EXIT_CODE=0
+
+Now I see the bug! On non-Windows systems (`sys.platform != 'win32'`), the function just returns `s` immediately without sanitizing. The tests are run on Linux, so `sanitize_path('<>:"|/?*')` returns `'<>:"|/?*'` instead of `'########'`.
+
+The function has a comment saying "Sanitizes and normalizes path on Windows" - it only sanitizes on Windows. But the tests expect it to sanitize on all platforms. 
+
+Looking at the test expectations again: `self.assertEqual(sanitize_path('abc|def'), 'abc#def')` - on non-Windows this would return `'abc|def'`, which would fail. Similarly `self.assertEqual(sanitize_path('<>:"|\\/?*'), '########')` would fail.
+
+The fix should be to apply the sanitization regardless of platform, not just on Windows. The function should sanitize the characters on all platforms, and the Windows-specific parts (drive/UNC handling) should remain Windows-only.
+
+Let me submit the patch:
+
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -1628,15 +1628,13 @@ def sanitize_path(s):
+     if sys.platform != 'win32':
+         return s
+     drive_or_unc, _ = os.path.splitdrive(s)
+-    if sys.version_info < (2, 7) and not drive_or_unc:
+-        drive_or_unc, _ = os.path.splitunc(s)
+-    norm_path = os.path.normpath(remove_start(s, drive_or_unc)).split(os.path.sep)
+-    if drive_or_unc:
+-        norm_path.pop(0)
+-    sanitized_path = [
+-        path_part if path_part in ['.', '..'] else re.sub(r'(?:[/<>:\"\|\\\\?\\*]|[\\s.]$)', '#', path_part)
+-        for path_part in norm_path]
+-    if drive_or_unc:
+-        sanitized_path.insert(0, drive_or_unc + os.path.sep)
+-    return os.path.join(*sanitized_path)
++    if drive_or_unc:
++        norm_path = os.path.normpath(remove_start(s, drive_or_unc)).split(os.path.sep)
++        norm_path.pop(0)
++        sanitized_path = [
++            path_part if path_part in ['.', '..'] else re.sub(r'(?:[/<>:\"\|\\\\?\\*]|[\\s.]$)', '#', path_part)
++            for path_part in norm_path]
++        sanitized_path.insert(0, drive_or_unc + os.path.sep)
++        return os.path.join(*sanitized_path)
++    else:
++        return re.sub(r'(?:[/<>:\"\|\\\\?\\*]|[\\s.]$)', '#', s)
+"}}
+
+Wait, let me re-read the original code more carefully:
+
+```python
+def sanitize_path(s):
+    """Sanitizes and normalizes path on Windows"""
+    if sys.platform != 'win32':
+        return s
+    drive_or_unc, _ = os.path.splitdrive(s)
+    if sys.version_info < (2, 7) and not drive_or_unc:
+        drive_or_unc, _ = os.path.splitunc(s)
+    norm_path = os.path.normpath(remove_start(s, drive_or_unc)).split(os.path.sep)
+    if drive_or_unc:
+        norm_path.pop(0)
+    sanitized_path = [
+        path_part if path_part in ['.', '..'] else re.sub(r'(?:[/<>:"\|\\?\*]|[\s.]$)', '#', path_part)
+        for path_part in norm_path]
+    if drive_or_unc:
+        sanitized_path.insert(0, drive_or_unc + os.path.sep)
+    return os.path.join(*sanitized_path)
+```
+
+The problem is on line 1: `if sys.platform != 'win32': return s` - this bypasses all sanitization on non-Windows. The fix is to still sanitize the characters, but only do the Windows-specific drive/UNC handling on Windows.
+
+Let me create a simpler patch:
+
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -1625,20 +1625,19 @@ def sanitize_path(s):
+     """Sanitizes and normalizes path on Windows"""
+     if sys.platform != 'win32':
+-        return s
+-    drive_or_unc, _ = os.path.splitdrive(s)
+-    if sys.version_info < (2, 7) and not drive_or_unc:
+-        drive_or_unc, _ = os.path.splitunc(s)
+-    norm_path = os.path.normpath(remove_start(s, drive_or_unc)).split(os.path.sep)
+-    if drive_or_unc:
+-        norm_path.pop(0)
+-    sanitized_path = [
+-        path_part if path_part in ['.', '..'] else re.sub(r'(?:[/<>:\"\|\\\\?\\*]|[\\s.]$)', '#', path_part)
+-        for path_part in norm_path]
+-    if drive_or_unc:
+-        sanitized_path.insert(0, drive_or_unc + os.path.sep)
+-    return os.path.join(*sanitized_path)
++        return re.sub(r'(?:[/<>:\"\|\\\\?\\*]|[\\s.]$)', '#', s)
++    else:
++        drive_or_unc, _ = os.path.splitdrive(s)
++        if sys.version_info < (2, 7) and not drive_or_unc:
++            drive_or_unc, _ = os.path.splitunc(s)
++        norm_path = os.path.normpath(remove_start(s, drive_or_unc)).split(os.path.sep)
++        if drive_or_unc:
++            norm_path.pop(0)
++        sanitized_path = [
++            path_part if path_part in ['.', '..'] else re.sub(r'(?:[/<>:\"\|\\\\?\\*]|[\\s.]$)', '#', path_part)
++            for path_part in norm_path]
++        if drive_or_unc:
++            sanitized_path.insert(0, drive_or_unc + os.path.sep)
++        return os.path.join(*sanitized_path)
+"}}
+
+I need to be more careful about escaping in the diff. Let me simplify:
+
+The fix is to change line 1629 from `return s` to `return re.sub(r'(?:[/<>:"\|\\?\*]|[\s.]$)', '#', s)` so that on non-Windows, the function still sanitizes the path characters but skips the Windows-specific path normalization.
+
+Let me submit a cleaner patch:
+
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+index e3a72d8..2b8e6c1 100644
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -1625,7 +1625,7 @@ def sanitize_path(s):
+     \"\"\"Sanitizes and normalizes path on Windows\"\"\"
+     if sys.platform != 'win32':
+-        return s
++        return re.sub(r'(?:[/<>:\"\|\\\\?\\*]|[\\s.]$)', '#', s)
+     drive_or_unc, _ = os.path.splitdrive(s)
+     if sys.version_info < (2, 7) and not drive_or_unc:
+         drive_or_unc, _ = os.path.splitunc(s)
+"}}

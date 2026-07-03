@@ -1,0 +1,4 @@
+./fastapi/applications.py:131:    def add_api_route(
+./fastapi/routing.py:328:    def add_api_route(
+
+EXIT_CODE=0

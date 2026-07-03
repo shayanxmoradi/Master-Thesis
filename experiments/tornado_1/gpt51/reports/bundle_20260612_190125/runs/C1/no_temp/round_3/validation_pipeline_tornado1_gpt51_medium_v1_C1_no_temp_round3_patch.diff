@@ -1,0 +1,31 @@
+diff --git a/tornado/websocket.py b/tornado/websocket.py
+--- a/tornado/websocket.py
++++ b/tornado/websocket.py
+@@ -1318,6 +1318,26 @@
+         return self._compression_options
+ 
+     def is_closing(self) -> bool:
++        # ``_waiting`` holds Futures for various in-flight operations which
++        # should not be cancelled prematurely.  However, prior to the close
++        # handshake starting we may have outstanding read operations which
++        # must be cancelled so the close handshake can progress.  If a write
++        # failure has already closed the stream, cancelling these Futures can
++        # raise ``CancelledError`` into user coroutines that are awaiting a
++        # message.  To avoid this, treat the connection as closing as soon as
++        # ``self._final_result`` is resolved (i.e. the close handshake has
++        # begun) instead of waiting until the underlying stream is fully
++        # closed.  This mirrors the expectations of public APIs like
++        # ``WebSocketHandler.write_message`` and ``WebSocketClientConnection``
++        # which check ``is_closing()`` before sending.
++        #
++        # Without this check a race can happen:
++        # 1. Application awaits ``read_message()``.
++        # 2. A write fails, triggering ``_abort()``, which sets the final
++        #    result and starts closing the stream.
++        # 3. Application calls ``write_message()`` again before the stream is
++        #    fully closed and does not see the connection as closing.
++        if self._final_result is not None and self._final_result.done():
++            return True
+         return self._stream is None or self._stream.closed() or self._closing
+ 
+     def set_nodelay(self, value: bool) -> None:

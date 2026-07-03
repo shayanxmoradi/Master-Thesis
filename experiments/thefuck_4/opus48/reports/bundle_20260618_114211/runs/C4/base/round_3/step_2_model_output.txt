@@ -1,0 +1,11 @@
+Looking at the test `test_get_aliases`, the expected output includes `fish_config`, `fuck`, etc. but not `cd`, `grep`, `ls`, `man` (which are overridden). The Popen mock returns functions including those overridden ones.
+
+The issue: `_get_functions` reads functions output, but the actual fish `functions` command outputs them comma-separated or one per line. Looking at the mock - it's newline-separated which the code handles. But the test mocks return `cd\nfish_config\nfuck\n...` - the code splits on `\n` correctly.
+
+Wait - the expected `get_aliases` excludes `cd`, `grep`, `ls`, `man` because they're in the default overridden set. The functions list includes them but they should be filtered. That works.
+
+Let me look at `test_from_shell`: `('g', 'git')` - the alias `g` -> `git`. And `_expand_aliases` replaces. That looks fine.
+
+Let me check the real fish `functions` output format - it's actually comma-separated in newer fish. But the test mocks newline. Let me re-examine more carefully.
+
+{"action": "tool", "tool": "read_evidence_file", "arguments": {"path": "tests/shells/test_fish.py"}}

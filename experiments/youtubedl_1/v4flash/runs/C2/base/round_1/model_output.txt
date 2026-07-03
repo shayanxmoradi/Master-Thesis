@@ -1,0 +1,12 @@
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -333,7 +333,9 @@ def unescapeHTML(s):
+     if s is None:
+         return None
+-    assert type(s) == compat_str
++    if isinstance(s, bytes):
++        s = s.decode('utf-8', 'replace')
++    assert isinstance(s, compat_str)
+     return re.sub(
+         r'&([^&;]+;)', lambda m: _htmlentity_transform(m.group(1)), s)

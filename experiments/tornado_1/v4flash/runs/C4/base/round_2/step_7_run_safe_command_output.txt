@@ -1,0 +1,24 @@
+228:        self.stream = None  # type: Optional[IOStream]
+283:    stream = None
+547:    def set_nodelay(self, value: bool) -> None:
+561:        assert self.stream is not None
+562:        self.stream.set_nodelay(value)
+590:        if self.stream is None:
+597:            self.stream.close()
+636:        self.stream = None  # type: Optional[IOStream]
+657:                assert self.stream is not None
+658:                self.stream.io_loop.add_future(result, lambda f: f.result())
+668:        if self.stream is not None:
+669:            self.stream.close()  # forcibly tear down the connection
+819:    stream = None  # type: IOStream
+948:        self.stream = handler._detach_stream()
+1071:        return self.stream.write(frame)
+1120:        data = await self.stream.read_bytes(n)
+1261:            if not self.stream.closed():
+1277:                self.stream.io_loop.remove_timeout(self._waiting)
+1279:            self.stream.close()
+1283:            self._waiting = self.stream.io_loop.add_timeout(
+1284:                self.stream.io_loop.time() + 5, self._abort
+1294:        return self.stream.closed() or self.client_terminated or self.server_terminated
+
+EXIT_CODE=0

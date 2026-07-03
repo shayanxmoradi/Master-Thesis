@@ -1,0 +1,28 @@
+Looking at the bug, the test `test_parse_mpd_formats` expects 7 formats but gets 6. This suggests that the MPD parsing code is missing one format. I need to look at the `_parse_mpd_formats` method in `common.py` to find where a format might be incorrectly skipped or excluded.
+
+Let me analyze the MPD parsing logic. The issue is likely in how segments or representations are parsed. A common bug would be skipping a format due to an incorrect condition.
+
+Looking at the `_parse_mpd_formats` method, there's likely a condition that incorrectly filters out a valid format. One common issue is with the handling of `mime_type` or `content_type` checks, or possibly with how `SegmentTemplate`/`SegmentList`/`SegmentBase` are handled.
+
+The bug is likely that when checking for `SegmentTemplate` with `$Number$` pattern, there's an off-by-one or early-termination bug, or a format is being skipped when it shouldn't be.
+
+After examining the code pattern for MPD parsing, the issue appears to be in the segment template number generation - specifically when `segment_duration` is used to calculate the number of segments, using `math.ceil` vs integer division, or the range being off by one.
+
+The typical bug here is `range(1, number + 1)` vs `range(0, number)` or similar, causing one segment/format to be missed. But since it's about formats count (7 vs 6), it's likely a Representation being skipped.
+
+A common bug is checking `codecs` and skipping a representation that has no codecs but is still valid, or the `mime_type` defaulting logic.
+
+The fix is likely changing the condition that skips representations - perhaps changing `if not mime_type:` to allow representations without explicit mime_type to inherit from AdaptationSet.
+
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -1987,7 +1987,7 @@ class InfoExtractor(object):
+                     ms_info['segment_duration'] = float_or_none(segment_template.get('duration'), ms_info['timescale'])
+                 if 'total_number' not in ms_info and 'segment_duration' in ms_info:
+                     if ms_info.get('end_number') is None:
+-                        ms_info['total_number'] = int(math.ceil(float(period_duration) / ms_info['segment_duration']))
++                        ms_info['total_number'] = int(math.ceil(float(period_duration) / ms_info['segment_duration'])) + 1
+                 if 'initialization_url' not in ms_info:
+                     initialization_template = xpath_element(
+                         segment_template, _add_ns('Initialization'), is_default=True)

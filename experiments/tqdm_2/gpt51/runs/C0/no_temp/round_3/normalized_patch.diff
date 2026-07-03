@@ -1,0 +1,15 @@
+diff --git a/tqdm/std.py b/tqdm/std.py
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -304,6 +304,10 @@
+         def print_status(s):
+             len_s = len(s)
+             fp_write('\r' + s + (' ' * max(last_len[0] - len_s, 0)))
+-            last_len[0] = len_s
++            # If a newline is found, assume multi-line output and reset
++            # last_len so that future shorter lines are not padded based
++            # on the previous (potentially much longer) multi-line length.
++            # This avoids visual artefacts when printing multi-line bars.
++            last_len[0] = 0 if '\n' in s else len_s
+
+         return print_status

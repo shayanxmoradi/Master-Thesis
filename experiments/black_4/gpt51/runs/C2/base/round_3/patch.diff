@@ -1,0 +1,21 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -379,7 +379,7 @@
+         or supports_feature(versions, Feature.UNICODE_LITERALS),
+         is_pyi=mode.is_pyi,
+         normalize_strings=mode.string_normalization,
+-    )
++    ).visit(src_node)
+     elt = EmptyLineTracker(is_pyi=mode.is_pyi)
+     empty_line = Line()
+     after = 0
+@@ -389,7 +389,7 @@
+         for feature in {Feature.TRAILING_COMMA_IN_CALL, Feature.TRAILING_COMMA_IN_DEF}
+         if supports_feature(versions, feature)
+     }
+-    for current_line in lines.visit(src_node):
++    for current_line in lines:
+         for _ in range(after):
+             dst_contents.append(str(empty_line))
+         before, after = elt.maybe_empty_lines(current_line)

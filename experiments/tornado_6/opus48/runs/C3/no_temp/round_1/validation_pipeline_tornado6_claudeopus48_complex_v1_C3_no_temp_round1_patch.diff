@@ -1,0 +1,17 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -253,9 +253,10 @@ class IOLoop(Configurable):
+         IOLoop._ioloop_for_asyncio.
+
+         """
+         try:
+-            return IOLoop._ioloop_for_asyncio[asyncio.get_event_loop()]
++            loop = asyncio.get_event_loop()
+         except KeyError:
++            return None
++        return IOLoop._ioloop_for_asyncio.get(loop)
+-            return None
+
+     @classmethod
+     def make_current(self) -> None:

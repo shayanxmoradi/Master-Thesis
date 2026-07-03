@@ -1,0 +1,22 @@
+Looking at the error, the test expects `'  0%|          | 0/1000 [00:13<?, ?it/s]'` but gets `None`. This means `format_meter` is returning `None` in some case.
+
+Looking at the `format_meter` method, I can see the issue. When `total` is known and `ncols` is not set (None), after computing `res = bar_format.format(bar=full_bar, **format_dict)`, there's a check:
+
+```python
+if ncols:
+    return disp_trim(res, ncols)
+```
+
+But when `ncols` is `None`, this doesn't return anything, so `None` is returned implicitly! The function should return `res` regardless of whether `ncols` is set.
+
+Let me check the exact code:
+
+```python
+res = bar_format.format(bar=full_bar, **format_dict)
+if ncols:
+    return disp_trim(res, ncols)
+```
+
+There's no `return res` after this block. The fix is to add `return res` as an else clause (or just return res if ncols doesn't trigger).
+
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/tqdm/std.py b/tqdm/std.py\n--- a/tqdm/std.py\n+++ b/tqdm/std.py\n@@ -471,7 +471,8 @@ class tqdm(Comparable):\n             if not _is_ascii(full_bar.charset) and _is_ascii(bar_format):\n                 bar_format = _unicode(bar_format)\n             res = bar_format.format(bar=full_bar, **format_dict)\n-            if ncols:\n+            if ncols:\n                 return disp_trim(res, ncols)\n+            return res\n \n         elif bar_format:\n             # user-specified bar_format but no total\n@@ -482,7 +483,8 @@ class tqdm(Comparable):\n             full_bar = Bar(\n                 0,\n                 max(1, ncols - disp_len(nobar))\n                 if ncols else 10,\n                 charset=Bar.BLANK)\n             res = bar_format.format(bar=full_bar, **format_dict)\n-            if ncols:\n+            if ncols:\n                 return disp_trim(res, ncols)\n+            return res\n         else:\n             # no total: no progressbar, ETA, just progress stats\n             return ((prefix + \": \") if prefix else '') + \\\n"}}

@@ -1,0 +1,58 @@
+{
+  "case_id": "validation_pipeline_black1_deepseekv4flash_medium_v1",
+  "condition": "C4",
+  "temperature_label": "base",
+  "round_id": 3,
+  "model_requested": "deepseek-v4-flash",
+  "validation_status": "failed",
+  "failure_type": "patch_not_applicable",
+  "patch_file": "validation_pipeline_black1_deepseekv4flash_medium_v1_C4_base_round3_patch.diff",
+  "normalized_patch_file": "normalized_patch.diff",
+  "patch_bytes": 1925,
+  "normalized_patch_bytes": 1923,
+  "patch_format": {
+    "changed": true,
+    "errors": [],
+    "warnings": [],
+    "files": [
+      "black.py"
+    ],
+    "hunks": 2,
+    "reanchoring": {
+      "changed": false,
+      "hunks_checked": 2,
+      "hunks_reanchored": 0,
+      "warnings": [
+        "read_or_match_failed:black.py:TypeError",
+        "no_anchor_match:black.py:@@ -589,6 +589,39 @@ def read_cache(mode: Mode) -> Cache:",
+        "read_or_match_failed:black.py:TypeError",
+        "no_anchor_match:black.py:@@ -663,6 +690,18 @@ def reformat_many("
+      ]
+    }
+  },
+  "apply_mode": "none",
+  "apply_exit_code": 1,
+  "before_test_exit_codes": [
+    1,
+    1,
+    1
+  ],
+  "after_test_exit_codes": [],
+  "manual_edit": "none",
+  "code_quality": {
+    "before_pylint_messages": "",
+    "after_pylint_messages": "",
+    "before_smell_count": "",
+    "after_smell_count": "",
+    "before_cc_max": "",
+    "after_cc_max": "",
+    "before_cc_mean": "",
+    "after_cc_mean": "",
+    "before_maintainability_index": "",
+    "after_maintainability_index": "",
+    "before_tests_fail": true,
+    "patch_has_real_code_change": true,
+    "patch_normalized": true,
+    "patch_format_errors": ""
+  }
+}

@@ -1,0 +1,12 @@
+diff --git a/tornado/websocket.py b/tornado/websocket.py
+--- a/tornado/websocket.py
++++ b/tornado/websocket.py
+@@ -1030,7 +1030,7 @@ class WebSocketProtocol(object):
+         self._write_frame(True, OPCODE_PING, data)
+ 
+     def write_pong(self, data: bytes) -> None:
+-        self._write_frame(True, OPCODE_PONG, data)
++        self._write_frame(True, OPCODE_PONG, data)
+ 
+     def close(self, code: int = None, reason: str = None) -> None:
+         """Close the websocket connection."""

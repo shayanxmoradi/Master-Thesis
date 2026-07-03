@@ -1,0 +1,9 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./luigi/rpc.py:33:from luigi.scheduler import RPC_METHODS
+./luigi/rpc.py:169:for method_name, method in RPC_METHODS.items():
+./luigi/scheduler.py:87:RPC_METHODS = {}
+./luigi/scheduler.py:124:        RPC_METHODS[fn_name] = rpc_func
+./luigi/server.py:54:from luigi.scheduler import Scheduler, RPC_METHODS
+./luigi/server.py:113:        if method not in RPC_METHODS:
+
+EXIT_CODE=0

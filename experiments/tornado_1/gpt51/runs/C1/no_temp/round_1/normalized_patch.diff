@@ -1,0 +1,17 @@
+diff --git a/tornado/websocket.py b/tornado/websocket.py
+--- a/tornado/websocket.py
++++ b/tornado/websocket.py
+@@ -228,6 +228,13 @@
+         self.stream = None  # type: Optional[IOStream]
+         self._on_close_called = False
+
++    def initialize(self, **kwargs: Any) -> None:
++        # RequestHandler.__init__ assigns self._transforms based on the HTTP
++        # request. WebSocket connections are upgraded and no longer use the
++        # HTTP body, so any output transforms must be disabled to avoid
++        # interfering with the websocket stream.
++        self._transforms = []
++
+     async def get(self, *args: Any, **kwargs: Any) -> None:
+         self.open_args = args
+         self.open_kwargs = kwargs

@@ -1,0 +1,7 @@
+```diff
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -1,1 +1,1 @@
+-old
++new
+```

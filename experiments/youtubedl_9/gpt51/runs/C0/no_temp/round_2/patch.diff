@@ -1,0 +1,28 @@
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+index 4f58ca4..d4e3d4b 100644
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -128,6 +128,7 @@ class YoutubeDL(object):
+     _pps = []
+     _download_retcode = None
+     _num_downloads = None
++    _err_file = None
+     _screen_file = None
+ 
+     def __init__(self, params=None, auto_init=True):
+@@ -139,7 +140,12 @@ class YoutubeDL(object):
+         self._pps = []
+         self._progress_hooks = []
+         self._download_retcode = 0
+-        self._num_downloads = 0
+-        self._screen_file = [sys.stdout, sys.stderr][params.get('logtostderr', False)]
+-        self._err_file = sys.stderr
++        # _num_downloads must be per-instance. Earlier versions kept it
++        # as a class attribute, which caused incorrect behaviour when
++        # multiple YoutubeDL instances were used in the same process.
++        # Explicitly initialise here to ensure proper instance scoping.
++        self._num_downloads = 0
++        # Honour the logtostderr parameter for both screen and error
++        # output so that all console messages can be redirected
++        self._screen_file = [sys.stdout, sys.stderr][params.get('logtostderr', False)]
++        self._err_file = sys.stderr

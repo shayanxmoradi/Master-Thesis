@@ -1,0 +1,293 @@
+{"action":"tool","tool":"read_project_file","arguments":{"path":"test/test_YoutubeDL.py"}}
+
+Tool result:
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+
+from __future__ import unicode_literals
+
+import os
+import sys
+import unittest
+
+# Allow direct execution
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import collections
+import copy
+
+from test.helper import FakeYDL, assertRegexpMatches
+from youtube_dl import YoutubeDL
+from youtube_dl.compat import compat_str
+from youtube_dl.utils import match_filter_func
+
+TEST_URL = 'https://www.youtube.com/watch?v=UxxajLWwzqY'
+
+
+class YDL(FakeYDL):
+    def __init__(self, *args, **kwargs):
+        super(YDL, self).__init__(*args, **kwargs)
+        self.downloaded_info_dicts = []
+        self.msgs = []
+
+    def process_info(self, info_dict):
+        self.downloaded_info_dicts.append(info_dict)
+
+    def to_stderr(self, message):
+        self.msgs.append(message)
+
+
+def _make_result(formats, **kwargs):
+    res = {
+        'formats': formats,
+        'id': 'testid',
+        'title': 'testttitle',
+        'extractor': 'testex',
+    }
+    res.update(kwargs)
+    return res
+
+
+class TestFormatSelection(unittest.TestCase):
+    def test_prefer_free_formats(self):
+        # Same quality => prefer free formats
+        ydl = YDL({'prefer_free_formats': True})
+        formats = [
+            {'ext': 'webm', 'height': 460, 'url': TEST_URL},
+            {'ext': 'mp4', 'height': 460, 'url': TEST_URL},
+        ]
+        info_dict = _make_result(formats)
+        ydl.sort_formats(info_dict)
+        ydl.process_ie_result(info_dict)
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['ext'], 'webm')
+
+        # Prefer mp4 for higher quality
+        ydl = YDL({'prefer_free_formats': True})
+        formats = [
+            {'ext': 'webm', 'height': 720, 'url': TEST_URL},
+            {'ext': 'mp4', 'height': 1080, 'url': TEST_URL},
+        ]
+        info_dict = _make_result(formats)
+        ydl.sort_formats(info_dict)
+        ydl.process_ie_result(info_dict)
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['ext'], 'mp4')
+
+    def test_youtube_format_selection(self):
+        order = [
+            '38', '37', '46', '22', '45', '35', '44', '18', '34', '43', '6', '5', '36', '17', '13',
+            # Apple HTTP Live Streaming
+            '96', '95', '94', '93', '92', '132', '151',
+            # 3D videos
+            '85', '84', '102', '83', '101', '82', '100',
+            # Dash video
+            '137', '248', '264', '136', '247', '135', '246',
+            '245', '244', '134', '243', '133', '242', '160',
+            # Dash audio
+            '141', '172', '140', '171', '139',
+        ]
+
+        for f1id, f2id in zip(order, order[1:]):
+            f1 = YoutubeIE._formats[f1id]
+            f2 = YoutubeIE._formats[f2id]
+
+            f1['format_id'] = f1id
+            f2['format_id'] = f2id
+            f1['url'] = 'url:' + f1id
+            f2['url'] = 'url:' + f2id
+
+            info_dict = _make_result([f1, f2])
+            ydl = YDL({'format': 'bestvideo+bestaudio/best'})
+            yie = YoutubeIE(ydl)
+            yie._sort_formats(info_dict['formats'])
+            ydl.process_ie_result(info_dict)
+            if f1id in ('85', '84', '102', '83', '101', '82', '100'):
+                # 3D formats
+                self.assertEqual(ydl.downloaded_info_dicts[0]['format_id'], f2id)
+            elif f1['acodec'] == 'none' and f2['acodec'] == 'none':
+                self.assertEqual(ydl.downloaded_info_dicts[0]['format_id'], '%s+%s' % (f1id, f2id))
+            elif f1['acodec'] == 'none':
+                self.assertEqual(ydl.downloaded_info_dicts[0]['format_id'], '%s+%s' % (f1id, f2id))
+            elif f2['acodec'] == 'none':
+                self.assertEqual(ydl.downloaded_info_dicts[0]['format_id'], f1id)
+            else:
+                self.assertEqual(ydl.downloaded_info_dicts[0]['format_id'], f1id)
+
+    def test_audio_only_extractor_format_selection(self):
+        # For extractors with only audio formats, the 'best' format is
+        # supposed to be returned as the default one
+        ydl = YDL({'format': 'bestvideo+bestaudio/best'})
+        formats = [
+            {'format_id': 'audio-low', 'ext': 'webm', 'preference': -1, 'acodec': 'opus', 'vcodec': 'none', 'url': TEST_URL},
+            {'format_id': 'audio-mid', 'ext': 'webm', 'preference': -1, 'acodec': 'opus', 'vcodec': 'none', 'url': TEST_URL},
+            {'format_id': 'audio-high', 'ext': 'webm', 'preference': -1, 'acodec': 'opus', 'vcodec': 'none', 'url': TEST_URL},
+            {'format_id': 'video', 'ext': 'mp4', 'preference': -1, 'acodec': 'aac', 'vcodec': 'h264', 'url': TEST_URL},
+        ]
+        info_dict = _make_result(formats)
+        ydl.process_ie_result(info_dict)
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['format_id'], 'video')
+
+    def test_invalid_format_spec(self):
+        ydl = YDL({'format': 'best[foo>123]'})
+        info_dict = _make_result([{'format_id': 'bar', 'url': TEST_URL, 'ext': 'mp4'}])
+        self.assertRaises(
+            ExtractorError, ydl.process_ie_result, info_dict)
+
+    def test_format_filtering(self):
+        formats = [
+            {'format_id': 'A', 'filesize': 500, 'width': 1000},
+            {'format_id': 'B', 'filesize': 1000, 'width': 500},
+            {'format_id': 'C', 'filesize': 1000, 'width': 400},
+            {'format_id': 'D', 'filesize': 2000, 'width': 600},
+            {'format_id': 'E', 'filesize': 3000},
+            {'format_id': 'F'},
+            {'format_id': 'G', 'filesize': 1000000},
+        ]
+        for f in formats:
+            f['url'] = TEST_URL
+            f['ext'] = 'webm'
+        info_dict = _make_result(formats)
+
+        ydl = YDL({'format': 'best[filesize<3000]'})
+        ydl.process_ie_result(info_dict)
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['format_id'], 'D')
+
+        ydl = YDL({'format': 'best[filesize<=3000]'})
+        ydl.process_ie_result(info_dict)
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['format_id'], 'E')
+
+        ydl = YDL({'format': 'best[filesize != 3000]'})
+        ydl.process_ie_result(info_dict)
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['format_id'], 'G')
+
+        ydl = YDL({'format': 'best[filesize>1000][width>600]'})
+        ydl.process_ie_result(info_dict)
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['format_id'], 'E')
+
+        ydl = YDL({'format': 'best[filesize>1000][width>600]'})
+        ydl.process_ie_result(info_dict)
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['format_id'], 'E')
+
+        ydl = YDL({'format': 'best[filesize>1000][width>600]'})
+        ydl.process_ie_result(info_dict)
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['format_id'], 'E')
+
+        ydl = YDL({'format': 'best[height<1000]'})
+        ydl.process_ie_result(info_dict)
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['format_id'], 'G')
+
+        ydl = YDL({'format': 'best[height<=1000]'})
+        ydl.process_ie_result(info_dict)
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['format_id'], 'G')
+
+    def test_match_filter(self):
+        # ...
+
+
+...[truncated]
+
+Tool result:
+Read 271 lines out of 271
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cd /root/youtube_dl_bugsinpy && python -m unittest -q test.test_YoutubeDL.TestFormatSelection.test_youtube_format_selection 2>&1 | head -30"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+ERROR: test_youtube_format_selection (test.test_YoutubeDL.TestFormatSelection)
+Traceback (most recent call last):
+  File "/root/youtube_dl_bugsinpy/test/test_YoutubeDL.py", line 233, in test_youtube_format_selection
+    f1 = YoutubeIE._formats[f1id]
+NameError: name 'YoutubeIE' is not defined
+
+Ran 1 test in 0.040s
+
+FAILED (errors=1)
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cd /root/youtube_dl_bugsinpy && head -20 test/test_YoutubeDL.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+
+from __future__ import unicode_literals
+
+import os
+import sys
+import unittest
+
+# Allow direct execution
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import collections
+import copy
+
+from test.helper import FakeYDL, assertRegexpMatches
+from youtube_dl import YoutubeDL
+from youtube_dl.compat import compat_str
+from youtube_dl.utils import match_filter_func
+
+TEST_URL = 'https://www.youtube.com/watch?v=UxxajLWwzqY'
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cd /root/youtube_dl_bugsinpy && grep -n 'YoutubeIE\|ExtractorError' test/test_YoutubeDL.py | head -20"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+112:    def test_youtube_format_selection(self):
+150:    def test_youtube_format_selection(self):
+233:            f1 = YoutubeIE._formats[f1id]
+243:            yie = YoutubeIE(ydl)
+155:        from youtube_dl.extractor import YoutubeIE
+156:        from youtube_dl.utils import ExtractorError
+157:        order = [
+158:            '38', '37', '46', '22', '45', '35', '44', '18', '34', '43', '6', '5', '36', '17', '13',
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cd /root/youtube_dl_bugsinpy && sed -n '218,260p' test/test_YoutubeDL.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+    def test_youtube_format_selection(self):
+        order = [
+            '38', '37', '46', '22', '45', '35', '44', '18', '34', '43', '6', '5', '36', '17', '13',
+            # Apple HTTP Live Streaming
+            '96', '95', '94', '93', '92', '132', '151',
+            # 3D videos
+            '85', '84', '102', '83', '101', '82', '100',
+            # Dash video
+            '137', '248', '264', '136', '247', '135', '246',
+            '245', '244', '134', '243', '133', '242', '160',
+            # Dash audio
+            '141', '172', '140', '171', '139',
+        ]
+
+        for f1id, f2id in zip(order, order[1:]):
+            f1 = YoutubeIE._formats[f1id]
+            f2 = YoutubeIE._formats[f2id]
+
+The test at line 218 doesn't import `YoutubeIE`. The other test at line 150 does. This suggests there are two `test_youtube_format_selection` methods in the same class - but looking at what was shown earlier, line 150 is the start of a method that imports `YoutubeIE`. The method starting at 218 doesn't. Let me look more carefully.
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cd /root/youtube_dl_bugsinpy && sed -n '145,270p' test/test_YoutubeDL.py"}}
+
+Tool result:
+/root/.bashrc:  line 1: unexpected EOF while looking for matching `"'
+    def test_youtube_format_selection(self):
+        from youtube_dl.extractor import YoutubeIE
+        from youtube_dl.utils import ExtractorError
+        order = [
+            '38', '37', '46', '22', '45', '35', '44', '18', '34', '43', '6', '5', '36', '17', '13',
+            # Apple HTTP Live Streaming
+            '96', '95', '94', '93', '92', '132', '151',
+            # 3D videos
+            '85', '84', '102', '83', '101', '82', '100',
+            # Dash video
+            '137', '248', '264', '136

@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py\n--- a/youtube_dl/extractor/common.py\n+++ b/youtube_dl/extractor/common.py\n@@ -618,6 +618,12 @@\n                         continue\n                     if not representation_id:\n                         representation_id = media_id\n+\n+                    # MPD manifests may legally repeat the same Representation\n+                    # element multiple times. These would result in duplicate\n+                    # format dicts. Filter out exact duplicates here so that\n+                    # the resulting formats list only contains unique entries.\n \n                     f = {\n                         'format_id': '%s-%s' % (adaptation_set_id, representation_id),\n@@ -625,6 +631,9 @@\n                         'tbr': tbr,\n                     }\n \n+                    if f in formats:\n+                        continue\n+\n                     audio_channels = int_or_none(representation_attrib.get('audioChannels'))\n                     if audio_channels is not None:\n                         f['acodec'] = 'mp4a.40.2'\n"
+  }
+}

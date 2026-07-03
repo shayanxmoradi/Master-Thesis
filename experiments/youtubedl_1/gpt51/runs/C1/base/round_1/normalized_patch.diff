@@ -1,0 +1,35 @@
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -22,6 +22,7 @@ import email.header
+ import errno
+ import functools
+ import gzip
++import hashlib
+ import io
+ import itertools
+ import json
+@@ -223,6 +224,23 @@ def write_json_file(obj, fn):
+         raise
+
+
++def _remove_problematic_win32_chars(path):
++    # Helper for write_json_file on Windows: limit path component length to 255
++    if sys.platform != 'win32':
++        return path
++    # Split drive and path
++    drive, tail = os.path.splitdrive(path)
++    parts = tail.split(os.path.sep)
++    new_parts = []
++    for p in parts:
++        if len(p) > 255:
++            # keep extension, shorten basename, append hash to reduce collision risk
++            base, ext = os.path.splitext(p)
++            digest = hashlib.md5(p.encode('utf-8', 'ignore')).hexdigest()[:8]
++            p = (base[:240] + '_' + digest)[:255 - len(ext)] + ext
++        new_parts.append(p)
++    return drive + os.path.sep + os.path.join(*new_parts) if drive else os.path.join(*new_parts)
++
+ if sys.version_info >= (2, 7):
+     def find_xpath_attr(node, xpath, key, val=None):
+         """ Find the xpath xpath[@key=val] """

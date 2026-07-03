@@ -1,0 +1,234 @@
+Let me look at more of the MPD parsing code to understand the bug.
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '1800,1860p' youtube_dl/extractor/common.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+                    is_drm_protected(representation)):
+                        continue
+                    representation_attrib = adaptation_set.attrib.copy()
+                    representation_attrib.update(representation.attrib)
+                    # According to [1, 5.3.7.2, Table 9, page 41], @mimeType is mandatory
+                    mime_type = representation_attrib['mimeType']
+                    content_type = mime_type.split('/')[0]
+                    if content_type == 'text':
+                        # TODO implement WebVTT downloading
+                        pass
+                    elif content_type in ('video', 'audio'):
+                        base_url = ''
+                        for element in (representation, adaptation_set, period, mpd_doc):
+                            base_url_e = element.find(_add_ns('BaseURL'))
+                            if base_url_e is not None:
+                                base_url = base_url_e.text + base_url
+                                if re.match(r'^https?://', base_url):
+                                    break
+                        if mpd_base_url and not re.match(r'^https?://', base_url):
+                            if not mpd_base_url.endswith('/') and not base_url.startswith('/'):
+                                mpd_base_url += '/'
+                            base_url = mpd_base_url + base_url
+                        representation_id = representation_attrib.get('id')
+                        lang = representation_attrib.get('lang')
+                        url_el = representation.find(_add_ns('BaseURL'))
+                        filesize = int_or_none(url_el.attrib.get('{http://youtube.com/yt/2012/10/10}contentLength') if url_el is not None else None)
+                        bandwidth = int_or_none(representation_attrib.get('bandwidth'))
+                        f = {
+                            'format_id': '%s-%s' % (mpd_id, representation_id) if mpd_id else representation_id,
+                            'url': base_url,
+                            'manifest_url': mpd_url,
+                            'ext': mimetype2ext(mime_type),
+                            'width': int_or_none(representation_attrib.get('width')),
+                            'height': int_or_none(representation_attrib.get('height')),
+                            'tbr': float_or_none(bandwidth, 1000),
+                            'asr': int_or_none(representation_attrib.get('audioSamplingRate')),
+                            'fps': int_or_none(representation_attrib.get('frameRate')),
+                            'language': lang if lang not in ('mul', 'und', 'zxx', 'mis') else None,
+                            'format_note': 'DASH %s' % content_type,
+                            'filesize': filesize,
+                        }
+                        f.update(parse_codecs(representation_attrib.get('codecs')))
+                        representation_ms_info = extract_multisegment_info(representation, adaption_set_ms_info)
+
+                        def prepare_template(template_name, identifiers):
+                            t = representation_ms_info[template_name]
+                            t = t.replace('$RepresentationID$', representation_id)
+                            t = re.sub(r'\$(%s)\$' % '|'.join(identifiers), r'%(\1)d', t)
+                            t = re.sub(r'\$(%s)%%([^$]+)\$' % '|
+
+EXIT_CODE=0
+
+ 
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '1770,1810p' youtube_dl/extractor/common.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+        formats = []
+        for period in mpd_doc.findall(_add_ns('Period')):
+            for adaptation_set in period.findall(_add_ns('AdaptationSet')):
+                if is_drm_protected(adaptation_set):
+                    continue
+                adaption_set_ms_info = extract_multisegment_info(adaptation_set, {
+                    'start_number': 1,
+                    'timescale': 1,
+                })
+                for representation in adaptation_set.findall(_add_ns('Representation')):
+                    if (is_drm_protected(representation)):
+                        continue
+                    representation_attrib = adaptation_set.attrib.copy()
+                    representation_attrib.update(representation.attrib)
+                    # According to [1, 5.3.7.2, Table 9, page 41], @mimeType is mandatory
+                    mime_type = representation_attrib['mimeType']
+                    content_type = mime_type.split('/')[0]
+                    if content_type == 'text':
+                        # TODO implement WebVTT downloading
+                        pass
+                    elif content_type in ('video', 'audio'):
+                        base_url = ''
+                        for element in (representation, adaptation_set, period, mpd_doc):
+                            base_url_e = element.find(_add_ns('BaseURL'))
+                            if base_url_e is not None:
+                                base_url = base_url_e.text + base_url
+                                if re.match(r'^https?://', base_url):
+                                    break
+                        if mpd_base_url and not re.match(r'^https?://', base_url):
+                            if not mpd_base_url.endswith('/') and not base_url.startswith('/'):
+                                mpd_base_url += '/'
+                            base_url = mpd_base_url + base_url
+
+EXIT_CODE=0
+
+ 
+
+Now let me look at the test to understand what's expected:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n 'test_parse_mpd_formats\\|mpd_formats\\|length 7\\|length 6' test/test_InfoExtractor.py | head -30"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+265:    def test_parse_mpd_formats(self):
+265:    def test_parse_mpd_formats(self):
+265:    def test_parse_mpd_formats(self):
+
+EXIT_CODE=0
+
+ 
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '265,450p' test/test_InfoExtractor.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+    def test_parse_mpd_formats(self):
+        _DASH_MPD = r"""<?xml version="1.0" encoding="UTF-8"?>
+        <MPD xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+            xmlns="urn:mpeg:dash:schema:mpd:2011"
+            xsi:schemaLocation="urn:mpeg:dash:schema:mpd:2011 http://standards.iso.org/ittf/PubliclyAvailableStandards/MPEG-DASH_schema_files/DASH-MPD.xsd"
+            type="static"
+            mediaPresentationDuration="PT346S"
+            minBufferTime="PT2S">
+            <Period start="PT0S">
+            <AdaptationSet id="1" lang="en" contentType="video" subsegmentAlignment="true" subsegmentStartsWithSAP="1" par="16:9">
+                <SegmentTemplate timescale="10000000" media="sq/$Number$.m4v" startNumber="1">
+                    <SegmentTimeline>
+                        <S t="0" d="20000000" r="16"/>
+                    </SegmentTimeline>
+                </SegmentTemplate>
+                <Representation id="136" bandwidth="2668537" codecs="avc1.64001f" mimeType="video/mp4" sar="1:1" width="1280" height="720"/>
+                <Representation id="137" bandwidth="3978017" codecs="avc1.640028" mimeType="video/mp4" sar="1:1" width="1920" height="1080"/>
+            </AdaptationSet>
+            <AdaptationSet id="2" lang="en" contentType="audio" subsegmentAlignment="true" subsegmentStartsWithSAP="1">
+                <SegmentTemplate timescale="10000000" media="sq/$Number$.m4a" startNumber="1">
+                    <SegmentTimeline>
+                        <S t="0" d="20000000" r="16"/>
+                    </SegmentTimeline>
+                </SegmentTemplate>
+                <Representation id="140" bandwidth="127868" codecs="mp4a.40.2" mimeType="audio/mp4" audioSamplingRate="44100"/>
+            </AdaptationSet>
+            </Period>
+        </MPD>"""
+        self.ie._downloader = FakeYDL()
+        formats = self.ie._parse_mpd_formats(
+            compat_etree_fromstring(_DASH_MPD.encode('utf-8')))
+        self.assertEqual(len(formats), 3)
+        self.assertFalse(formats[0].get('is_live'))
+        self.assertFalse(formats[0].get('is_live'))
+        self.assertFalse(formats[2].get('is_live'))
+
+        _DASH_MPD_AES = r"""<?xml version="1.0" encoding="UTF-8"?>
+        ...
+        """
+
+        _DASH_MPD_2 = r"""<?xml version="1.0" encoding="UTF-8"?>
+        <MPD xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+            xmlns="urn:mpeg:dash:schema:mpd:2011"
+            xsi:schemaLocation="urn:mpeg:dash:schema:mpd:2011 http://standards.iso.org/ittf/PubliclyAvailableStandards/MPEG-DASH_schema_files/DASH-MPD.xsd"
+            type="static"
+            mediaPresentationDuration="PT346S"
+            minBufferTime="PT2S">
+            <Period start="PT0S">
+            <AdaptationSet id="1" lang="en" contentType="video" subsegmentAlignment="true" subsegmentStartsWithSAP="1" par="16:9">
+                <SegmentTemplate timescale="10000000" media="sq/$Number$.m4v" startNumber="1">
+                    <SegmentTimeline>
+                        <S t="0" d="20000000" r="16"/>
+                    </SegmentTimeline>
+                </SegmentTemplate>
+                <Representation id="136" bandwidth="2668537" codecs="avc1.64001f" mimeType="video/mp4" sar="1:1" width="1280" height="720"/>
+                <Representation id="137" bandwidth="3978017" codecs="avc1.640028" mimeType="video/mp4" sar="1:1" width="1920" height="1080"/>
+            </AdaptationSet>
+            <AdaptationSet id="2" lang="en" contentType="audio" subsegmentAlignment="true" subsegmentStartsWithSAP="1">
+                <SegmentTemplate timescale="10000000" media="sq/$Number$.m4a" startNumber="1">
+                    <SegmentTimeline>
+                        <S t="0" d="20000000" r="16"/>
+                    </SegmentTimeline>
+                </SegmentTemplate>
+                <Representation id="140" bandwidth="127868" codecs="mp4a.40.2" mimeType="audio/mp4" audioSamplingRate="44100"/>
+            </AdaptationSet>
+            </Period>
+        </MPD>"""
+        ...
+
+EXIT_CODE=0
+
+ 
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '340,550p' test/test_InfoExtractor.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+        ...
+        _DASH_MPD_2 = r"""<?xml version="1.0" encoding="UTF-8"?>
+        <MPD xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+            xmlns="urn:mpeg:dash:schema:mpd:2011"
+            xsi:schemaLocation="urn:mpeg:dash:schema:mpd:2011 http://standards.iso.org/ittf/PubliclyAvailableStandards/MPEG-DASH_schema_files/DASH-MPD.xsd"
+            type="static"
+            mediaPresentationDuration="PT346S"
+            minBufferTime="PT2S">
+            <Period start="PT0S">
+            <AdaptationSet id="1" lang="en" contentType="video" subsegmentAlignment="true" subsegmentStartsWithSAP="1" par="16:9">
+                <SegmentTemplate timescale="10000000" media="sq/$Number$.m4v" startNumber="1">
+                    <SegmentTimeline>
+                        <S t="0" d="20000000" r="16"/>
+                    </SegmentTimeline>
+                </SegmentTemplate>
+                <Representation id="136" bandwidth="2668537" codecs="avc1.64001f" mimeType="video/mp4" sar="1:1" width="1280" height="720"/>
+                <Representation id="137" bandwidth="3978017" codecs="avc1.640028" mimeType="video/mp4" sar="1:1" width="1920" height="1080"/>
+            </AdaptationSet>
+            <AdaptationSet id="2" lang="en" contentType="audio" subsegmentAlignment="true" subsegmentStartsWithSAP="1">
+                <SegmentTemplate timescale="10000000" media="sq/$Number$.m4a" startNumber="1">
+                    <SegmentTimeline>
+                        <S t="0" d="20000000" r="16"/>
+                    </SegmentTimeline>
+                </SegmentTemplate>
+                <Representation id="140" bandwidth="127868" codecs="mp4a.40.2" mimeType="audio/mp4" audioSamplingRate="44100"/>
+            </AdaptationSet>
+            </Period>
+        </MPD>"""
+
+        _DASH_MPD_2 = r"""<?xml version="1.0" encoding="UTF-8"?>
+        <MPD xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+            xmlns="urn:mpeg:dash:schema:mpd:2011"
+            xsi:schemaLocation="urn:mpeg:dash:schema:mpd:2011 http://standards.iso.org/ittf/PubliclyAvailableStandards/MPEG-DASH_schema_files/DASH-MPD.xsd"
+            type="static"
+            mediaPresentationDuration="PT346S"
+            minBufferTime="PT2S">
+            <Period start="PT0S">
+                <AdaptationSet id="1" lang="en" contentType="video" subsegmentAlignment="true" subsegmentStartsWithSAP="1" par="16:9">
+                    <SegmentTemplate timescale="10000000" media="sq/$Number$.m4v" startNumber="1">
+                        <SegmentTimeline>
+                            <S t="0" d="20000000" r="16"/>
+                        </SegmentTimeline>
+                    </SegmentTemplate>

@@ -1,0 +1,10 @@
+{
+  "case_id": "sanic_5_gpt41nano_full_c4_40_v1",
+  "condition": "C2",
+  "temperature_label": "t0p0",
+  "round_id": 1,
+  "model_requested": "gpt-4.1-nano",
+  "patch_file": "sanic_5_gpt41nano_full_c4_40_v1_C2_t0p0_round1_patch.diff",
+  "patch_bytes": 3382,
+  "manual_edit": "none"
+}

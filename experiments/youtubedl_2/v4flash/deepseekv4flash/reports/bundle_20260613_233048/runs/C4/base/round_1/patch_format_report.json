@@ -1,0 +1,20 @@
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "youtube_dl/extractor/common.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 2,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "read_or_match_failed:youtube_dl/extractor/common.py:TypeError",
+      "no_anchor_match:youtube_dl/extractor/common.py:@@ -1753,7 +1753,7 @@ class InfoExtractor(object):",
+      "read_or_match_failed:youtube_dl/extractor/common.py:TypeError",
+      "no_anchor_match:youtube_dl/extractor/common.py:@@ -1763,13 +1763,13 @@ class InfoExtractor(object):"
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/luigi/server.py b/luigi/server.py\nindex 271b7db..bca6f2e 100644\n--- a/luigi/server.py\n+++ b/luigi/server.py\n@@ -22,6 +22,8 @@ See :doc:`/central_scheduler` for more info.\n #\n # Copyright 2015 Naver Corp.\n # Author Yeseul Park (yeseul.park@navercorp.com)\n+#\n+# NOTE: This module is imported during unit tests; avoid running the server on import.\n #\n \n import atexit\n@@ -235,7 +237,3 @@ def stop():\n     tornado.ioloop.IOLoop.instance().stop()\n \n \n-if __name__ == \"__main__\":\n-    run()\n-\n"
+  }
+}

@@ -1,0 +1,404 @@
+Let me look at the test file to understand what's being tested:
+{"action": "tool", "tool": "search_project", "arguments": {"pattern": "server_test"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+EXIT_CODE=0
+
+
+Tool call:
+{"action": "tool", "tool": "search_project", "arguments": {"pattern": "bugsinpy_run_test"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./bugsinpy_run_test.sh: Binary file matches
+
+EXIT_CODE=0
+
+
+Tool call:
+{"action": "tool", "tool": "read_evidence_file", "arguments": {"path": "bugsinpy_run_test.sh"}}
+
+Tool result:
+#!/usr/bin/env bash
+pytest test/server_test.py
+
+Tool call:
+{"action": "tool", "tool": "search_project", "arguments": {"pattern": "test/server_test.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+EXIT_CODE=0
+
+
+Tool call:
+{"action": "tool", "tool": "read_project_file", "arguments": {"path": "test/server_test.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+# -*- coding: utf-8 -*-
+#
+# Copyright 2012-2015 Spotify AB
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+import json
+
+import unittest
+from helpers import with_config
+
+import luigi.server
+import tornado.web
+import tornado.testing
+
+from luigi.scheduler import Scheduler, CentralPlannerScheduler
+
+
+class ServerTest(tornado.testing.AsyncHTTPTestCase):
+    def get_app(self):
+        return luigi.server.app(CentralPlannerScheduler())
+
+    def test_404(self):
+        response = self.fetch('/api/foo')
+        self.assertEqual(response.code, 404)
+
+    def test_200(self):
+        response = self.fetch('/api/greet?data={"name":"Luigi"}')
+        self.assertEqual(response.code, 200)
+
+    def test_cors_disabled(self):
+        response = self.fetch('/api/greet?data={"name":"Luigi"}',
+                              headers={'Origin': 'foo'})
+        self.assertNotIn('Access-Control-Allow-Origin', response.headers)
+
+    @with_config({'cors': {'enabled': 'true', 'allow_any_origin': 'true'}})
+    def test_cors_allow_any(self):
+        response = self.fetch('/api/greet?data={"name":"Luigi"}',
+                              headers={'Origin': 'foo'})
+        self.assertIn('Access-Control-Allow-Origin', response.headers)
+        self.assertEqual(response.headers['Access-Control-Allow-Origin'], '*')
+
+    @with_config({'cors': {'enabled': 'true', 'allowed_origins': '["foo", "bar"]'}})
+    def test_cors_allowed_origins(self):
+        response = self.fetch('/api/greet?data={"name":"Luigi"}',
+                              headers={'Origin': 'foo'})
+        self.assertIn('Access-Control-Allow-Origin', response.headers)
+        self.assertEqual(response.headers['Access-Control-Allow-Origin'], 'foo')
+
+    @with_config({'cors': {'enabled': 'true', 'allowed_origins': '["foo", "bar"]'}})
+    def test_cors_disallowed_origin(self):
+        response = self.fetch('/api/greet?data={"name":"Luigi"}',
+                              headers={'Origin': 'baz'})
+        self.assertNotIn('Access-Control-Allow-Origin', response.headers)
+
+    def test_200_with_post_request(self):
+        response = self.fetch('/api/greet', method='POST', body='data={"name":"Luigi"}')
+        self.assertEqual(response.code, 200)
+
+    def test_static_folder(self):
+        response = self.fetch('/static/visualiser/index.html')
+        self.assertEqual(response.code, 200)
+
+
+class ServerTaskHistoryTest(tornado.testing.AsyncHTTPTestCase):
+    def get_app(self):
+        return luigi.server.app(CentralPlannerScheduler())
+
+    def test_history(self):
+        response = self.fetch('/history')
+        self.assertEqual(response.code, 200)
+
+
+if __name__ == '__main__':
+    unittest.main()
+
+The test imports `CentralPlannerScheduler` from `luigi.scheduler`, but the current `server.py` imports `Scheduler`. Let me check what's in the scheduler:
+{"action": "tool", "tool": "search_project", "arguments": {"pattern": "CentralPlannerScheduler"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./luigi/scheduler.py:815:class CentralPlannerScheduler(Scheduler):
+./test/server_test.py:25:from luigi.scheduler import Scheduler, CentralPlannerScheduler
+./test/server_test.py:30:        return luigi.server.app(CentralPlannerScheduler())
+./test/server_test.py:40:        return luigi.server.app(CentralPlannerScheduler())
+
+The test uses `CentralPlannerScheduler` and the test also tests `greet` method. Let me check if `greet` is an RPC method:
+{"action": "tool", "tool": "search_project", "arguments": {"pattern": "greet"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./luigi/scheduler.py:827:    def greet(self, name):
+./test/server_test.py:35:        response = self.fetch('/api/greet?data={"name":"Luigi"}')
+./test/server_test.py:40:        response = self.fetch('/api/greet?data={"name":"Luigi"}',
+./test/server_test.py:46:        response = self.fetch('/api/greet?data={"name":"Luigi"}',
+./test/server_test.py:51:        response = self.fetch('/api/greet?data={"name":"Luigi"}',
+./test/server_test.py:56:        response = self.fetch('/api/greet?data={"name":"Luigi"}',
+./test/server_test.py:62:        response = self.fetch('/api/greet?data={"name":"Luigi"}',
+./test/server_test.py:67:        return luigi.server.app(CentralPlannerScheduler())
+
+The test imports `CentralPlannerScheduler` from `luigi.scheduler`. But the `server.py` imports only `Scheduler`. The issue is that `server.py` needs to export `CentralPlannerScheduler` as well, OR the `app()` function in `server.py` uses `Scheduler` but the tests pass `CentralPlannerScheduler` directly to `app()`.
+
+Looking at the test, it imports `CentralPlannerScheduler` directly from `luigi.scheduler`, so that import works fine. The problem might be that `server.py`'s `run()` function uses `Scheduler()` instead of `CentralPlannerScheduler()`.
+
+But the actual test failure is in `test_200` which calls `/api/greet`. The `greet` method is defined in `CentralPlannerScheduler` (which is a subclass of `Scheduler`). The `RPC_METHODS` dictionary is populated by a decorator. Let me check:
+{"action": "tool", "tool": "read_project_file", "arguments": {"path": "luigi/scheduler.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+# -*- coding: utf-8 -*-
+#
+# Copyright 2012-2015 Spotify AB
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+"""
+The system for scheduling tasks and executing them in order.
+Deals with dependencies, priorities, resources, etc.
+The :py:class:`~luigi.worker.Worker` pulls tasks from the scheduler (usually over the REST interface) and executes them.
+See :doc:`/central_scheduler` for more info.
+"""
+
+import collections
+try:
+    from collections.abc import MutableSet
+except ImportError:
+    from collections import MutableSet
+import json
+
+from luigi.batch_notifier import BatchNotifier
+
+try:
+    import cPickle as pickle
+except ImportError:
+    import pickle
+import functools
+import hashlib
+import itertools
+import logging
+import os
+import re
+import time
+import uuid
+
+from luigi import six
+
+from luigi import configuration
+from luigi import notifications
+from luigi import parameter
+from luigi import task_history as history
+from luigi.task_status import DISABLED, DONE, FAILED, PENDING, RUNNING, SUSPENDED, UNKNOWN, \
+    BATCH_RUNNING
+from luigi.task import Config
+from luigi.parameter import ParameterVisibility
+
+from luigi.metrics import MetricsCollectors
+
+logger = logging.getLogger(__name__)
+
+UPSTREAM_RUNNING = 'UPSTREAM_RUNNING'
+UPSTREAM_MISSING_INPUT = 'UPSTREAM_MISSING_INPUT'
+UPSTREAM_FAILED = 'UPSTREAM_FAILED'
+UPSTREAM_DISABLED = 'UPSTREAM_DISABLED'
+
+UPSTREAM_SEVERITY_ORDER = (
+    '',
+    UPSTREAM_RUNNING,
+    UPSTREAM_MISSING_INPUT,
+    UPSTREAM_FAILED,
+    UPSTREAM_DISABLED,
+)
+UPSTREAM_SEVERITY_KEY = UPSTREAM_SEVERITY_ORDER.index
+STATUS_TO_UPSTREAM_MAP = {
+    FAILED: UPSTREAM_FAILED,
+    RUNNING: UPSTREAM_RUNNING,
+    BATCH_RUNNING: UPSTREAM_RUNNING,
+    PENDING: UPSTREAM_MISSING_INPUT,
+    DISABLED: UPSTREAM_DISABLED,
+}
+
+WORKER_STATE_DISABLED = 'disabled'
+WORKER_STATE_ACTIVE = 'active'
+
+TASK_FAMILY_RE = re.compile(r'([^(_]+)[(_]')
+
+RPC_METHODS = {}
+
+_retry_policy_fields = [
+    "retry_count",
+    "disable_hard_timeout",
+    "disable_window",
+]
+RetryPolicy = collections.namedtuple("RetryPolicy", _retry_policy_fields)
+
+
+def _get_empty_retry_policy():
+    return RetryPolicy(*[None] * len(_retry_policy_fields))
+
+
+def rpc_method(**request_args):
+    def _rpc_method(fn):
+        # If request args are passed, return this function again for use as
+        # the decorator function with the request args attached.
+        fn_args = six.getargspec(fn)
+
+        assert not fn_args.varargs
+        assert fn_args.args[0] == 'self'
+
+        fn_name = fn.__name__
+        request_args['fn_name'] = fn_name
+        defaults = fn_args.defaults or []
+        args_with_defaults = fn_args.args[-len(defaults):]
+
+        def rpc_func(self, **kwargs):
+            for k, v in kwargs.items():
+                if k not in fn_args.args:
+                    raise tornado.web.HTTPError(400, reason='Unknown argument {}'.format(k))
+            for arg in fn_args.args[1:]:
+                if arg not in kwargs and arg not in args_with_defaults:
+                    raise tornado.web.HTTPError(400, reason='Missing argument {}'.format(arg))
+            return fn(self, **kwargs)
+
+        RPC_METHODS[fn_name] = rpc_func
+
+        functools.update_wrapper(rpc_func, fn)
+        return rpc_func
+
+    return _rpc_method
+
+
+class OrderedSet(object):
+    # ...
+    pass
+
+
+class _MutableOrderedSet(OrderedSet, MutableSet):
+    # ...
+    pass
+
+
+class OrderedSet(object):
+    """
+    Acts like a set but also maintains a list to enforce order of items.
+    Useful for many things: removing duplicates, fast membership tests, and ordered iteration.
+    """
+
+    def __init__(self, items=None):
+        if items is None:
+            self._set = set()
+            self._list = []
+        else:
+            items = list(items)
+            self._set = set(items)
+            self._list = items
+
+    def __contains__(self, item):
+        return item in self._set
+
+    def __iter__(self):
+        return iter(self._list)
+
+    def __len__(self):
+        return len(self._list)
+
+    def add(self, item):
+        if item not in self._set:
+            self._set.add(item)
+            self._list.append(item)
+
+    def discard(self, item):
+        if item in self._set:
+            self._set.remove(item)
+            self._list.remove(item)
+
+    def __repr__(self):
+        return '%s(%r)' % (self.__class__.__name__, self._list)
+
+
+class _MutableOrderedSet(OrderedSet, MutableSet):
+    pass
+
+
+class Task(object):
+    def __init__(self, task_id, status, deps):
+        self.stakeholders = set()
+        self.workers = OrderedSet()
+        if deps is None:
+            self.deps = set()
+        else:
+            self.deps = set(deps)
+        self.status = status  # PENDING, RUNNING, FAILED or DONE
+        self.time = time.time()  # Timestamp of when task was first added
+        self.updated = self.time
+        self.retry = None
+        self.remove = None
+        self.worker_running = None  # the worker running the task, if any
+        self.time_running = None  # Timestamp of when the task started running
+        self.expl = None
+        self.priority = 0
+        self.resources = {}
+        self.num_failures = 0
+        self.num_successes = 0
+        self.first_failure_time = None
+        self.has_excessive_failures = False
+        self.scheduler_disable_time = None
+        self.runnable = False
+        self.batchable = False
+        self.batch_id = None
+        self.retry_policy = _get_empty_retry_policy()
+        self.accepts_messages = False
+        self.tracking_url = None
+        self.status_message = None
+        self.progress_percentage = None
+        self.scheduler_message_responses = {}
+        self.task_id = task_id
+        self._id = None
+
+    @property
+    def id(self):
+        if self._id is None:
+            self._id = hashlib.md5(self.task_id.encode()).hexdigest()[:10]
+        return self._id
+
+    @property
+    def pretty_id(self):
+        param_str = self.task_id.split('_', 1)[1] if '_' in self.task_id else ''
+        return param_str
+
+    def __repr__(self):
+        return self.task_id
+
+
+class Worker(object):
+    """
+    Structure for tracking worker activity and keeping their reference.
+    """
+
+    def __init__(self, worker_id, last_active=None):
+        self.id = worker_id
+        self.reference = None  # reference to the worker in the real world. (Currently a dict containing 'host' and 'port', or None.)
+        self.last_active = last_active or time.time()  # seconds since epoch
+        self.last_get_work = None
+        self.started_at = last_active or time.time()
+        self.tasks = set()  

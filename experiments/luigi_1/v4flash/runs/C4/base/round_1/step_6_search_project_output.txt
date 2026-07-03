@@ -1,0 +1,19 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./bugsinpy_run_test.sh:23:handler._scheduler = SimpleNamespace(_state=SimpleNamespace(_metrics_collector=collector))
+./luigi/scheduler.py:455:        self._metrics_collector = None
+./luigi/scheduler.py:681:            self._metrics_collector.handle_task_disabled(task, config)
+./luigi/scheduler.py:683:            self._metrics_collector.handle_task_done(task)
+./luigi/scheduler.py:685:            self._metrics_collector.handle_task_failed(task)
+./luigi/scheduler.py:720:        self._state._metrics_collector = MetricsCollectors.get(self._config.metrics_collector)
+./luigi/scheduler.py:1646:        self._state._metrics_collector.handle_task_started(task)
+./luigi/server.py:282:        metrics = self._scheduler._state._metrics_collector.generate_latest()
+./test/scheduler_test.py:240:    def test_default_metrics_collector(self):
+./test/scheduler_test.py:245:        collector = scheduler_state._metrics_collector
+./test/scheduler_test.py:249:    def test_datadog_metrics_collector(self):
+./test/scheduler_test.py:254:        collector = scheduler_state._metrics_collector
+./test/scheduler_test.py:258:    def test_prometheus_metrics_collector(self):
+./test/scheduler_test.py:263:        collector = scheduler_state._metrics_collector
+./test/server_test.py:464:        self.mock_scheduler._state._metrics_collector.generate_latest.return_value = mock_metrics
+./test/server_test.py:471:        self.mock_scheduler._state._metrics_collector.generate_latest.return_value = None
+
+EXIT_CODE=0

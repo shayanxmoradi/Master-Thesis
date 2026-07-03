@@ -1,0 +1,11 @@
+{
+  "model_requested": "gemini-2.5-flash",
+  "temperature_requested": 0.7,
+  "temperature_sent": true,
+  "api_mode": "responses",
+  "attempt": 1,
+  "elapsed_seconds": 20.394,
+  "input_tokens": 2051,
+  "output_tokens": 3123,
+  "total_tokens": 5174
+}

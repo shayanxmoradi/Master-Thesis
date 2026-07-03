@@ -1,0 +1,16 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -109,10 +109,9 @@ def read_pyproject_toml(
+
+     try:
+         config = parse_pyproject_toml(value)
+     except (toml.TomlDecodeError, OSError) as e:
+-        raise click.FileError(
+-            filename=value, hint=f"Error reading configuration file: {e}"
+-        )
++        click.secho(f"Error: Could not open file {value}: Error reading configuration file: {e}", err=True, fg="red")
++        ctx.exit(2)
+
+     if not config:
+         return None

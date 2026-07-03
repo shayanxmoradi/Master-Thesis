@@ -1,0 +1,174 @@
+CASE_ID=validation_pipeline_luigi1_gpt51_simple_v1
+CONDITION=C3
+TEMPERATURE_LABEL=base
+ROUND=3
+MODEL_REQUESTED=gpt-5.1
+VALIDATION_DIR=/home/workspace/validation_pipeline_luigi1_gpt51_simple_v1_gpt51_C3_base_r3/project
+PATCH_ORIGINAL=validation_pipeline_luigi1_gpt51_simple_v1_C3_base_round3_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "luigi/server.py"
+  ],
+  "hunks": 4,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 4,
+    "hunks_reanchored": 3,
+    "warnings": [
+      "no_anchor_match:luigi/server.py:@@ -22,6 +22,7 @@ See :doc:`/central_scheduler` for more info."
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/luigi/server.py b/luigi/server.py
+index 3c8f882..119afa8 100644
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -22,6 +22,7 @@ See :doc:`/central_scheduler` for more info.
+ # of how long each task takes
+ # running-time until it reaches the next status (failed or done)
+ # At "{base_url}/tasklist", all completed(failed or done) tasks are shown.
++# At "{base_url}/", a user can go to the visualiser UI.
+ # At "{base_url}/tasklist", a user can select one specific task to see
+ # how its running-time has changed over time.
+ # At "{base_url}/tasklist/{task_name}", it visualizes a multi-bar graph
+@@ -43,6 +44,7 @@ import signal
+ import sys
+ import time
+ 
++import tornado.escape
+ import pkg_resources
+ import tornado.httpserver
+ import tornado.ioloop
+@@ -184,7 +186,15 @@ class ByParamsHandler(BaseTaskHistoryHandler):
+ 
+ 
+ class RootPathHandler(BaseTaskHistoryHandler):
+-    def get(self):
++    def get(self, *args, **kwargs):
++        """
++        Redirect bare-root ("/") requests to the visualiser UI.
++
++        Historically this handler was registered for "/" only, but Luigi's
++        visualiser tests (and Tornado itself) can end up calling it with an
++        empty regex group or additional unused arguments. Accept *args/**kwargs
++        to avoid unexpected TypeError crashes when Tornado dispatches.
++        """
+         self.redirect("/static/visualiser/index.html")
+ 
+ 
+@@ -206,7 +216,7 @@ def app(scheduler):
+     settings = {"static_path": os.path.join(os.path.dirname(__file__), "static"),
+                 "unescape": tornado.escape.xhtml_unescape,
+                 "compress_response": True,
+-                }
++                "template_path": pkg_resources.resource_filename(__name__, 'templates')}
+     handlers = [
+         (r'/api/(.*)', RPCHandler, {"scheduler": scheduler}),
+         (r'/', RootPathHandler, {'scheduler': scheduler}),
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -22,6 +22,7 @@ See :doc:`/central_scheduler` for more info.
+ # of how long each task takes
+ # running-time until it reaches the next status (failed or done)
+ # At "{base_url}/tasklist", all completed(failed or done) tasks are shown.
++# At "{base_url}/", a user can go to the visualiser UI.
+ # At "{base_url}/tasklist", a user can select one specific task to see
+ # how its running-time has changed over time.
+ # At "{base_url}/tasklist/{task_name}", it visualizes a multi-bar graph
+@@ -45,6 +45,7 @@ import signal
+ import sys
+ import time
+
++import tornado.escape
+ import pkg_resources
+ import tornado.httpserver
+ import tornado.ioloop
+@@ -271,7 +271,15 @@ class ByParamsHandler(BaseTaskHistoryHandler):
+
+
+ class RootPathHandler(BaseTaskHistoryHandler):
+-    def get(self):
++    def get(self, *args, **kwargs):
++        """
++        Redirect bare-root ("/") requests to the visualiser UI.
++
++        Historically this handler was registered for "/" only, but Luigi's
++        visualiser tests (and Tornado itself) can end up calling it with an
++        empty regex group or additional unused arguments. Accept *args/**kwargs
++        to avoid unexpected TypeError crashes when Tornado dispatches.
++        """
+         self.redirect("/static/visualiser/index.html")
+
+
+@@ -290,7 +290,7 @@ def app(scheduler):
+     settings = {"static_path": os.path.join(os.path.dirname(__file__), "static"),
+                 "unescape": tornado.escape.xhtml_unescape,
+                 "compress_response": True,
+-                }
++                "template_path": pkg_resources.resource_filename(__name__, 'templates')}
+     handlers = [
+         (r'/api/(.*)', RPCHandler, {"scheduler": scheduler}),
+         (r'/', RootPathHandler, {'scheduler': scheduler}),
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_pipeline_luigi1_gpt51_simple_v1_gpt51_C3_base_r3/project/luigi/server.py", line 284, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_pipeline_luigi1_gpt51_simple_v1_gpt51_C3_base_r3/project/luigi/server.py", line 284, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_pipeline_luigi1_gpt51_simple_v1_gpt51_C3_base_r3/project/luigi/server.py", line 284, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: patch failed: luigi/server.py:22
+error: luigi/server.py: patch does not apply
+
+EXIT_CODE=1
+
+----- CHECK_P0 -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: a/luigi/server.py: No such file or directory
+
+EXIT_CODE=1
+
+----- AFTER_TESTS -----
+AFTER_TESTS_NOT_RUN
+APPLY_MODE=none
+APPLY_EXIT_CODE=1
+VALIDATION_STATUS=failed
+FAILURE_TYPE=patch_not_applicable
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

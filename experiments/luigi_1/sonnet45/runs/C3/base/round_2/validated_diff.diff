@@ -1,0 +1,16 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/luigi/server.py b/luigi/server.py
+index 3cb77ed..1daaa65 100644
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -292,7 +292,7 @@ def app(scheduler):
+                 }
+     handlers = [
+         (r'/api/(.*)', RPCHandler, {"scheduler": scheduler}),
+-        (r'/', RootPathHandler, {'scheduler': scheduler}),
++        (r'/', RootPathHandler, {}),
+         (r'/tasklist', AllRunHandler, {'scheduler': scheduler}),
+         (r'/tasklist/(.*?)', SelectedRunHandler, {'scheduler': scheduler}),
+         (r'/history', RecentRunHandler, {'scheduler': scheduler}),
+
+EXIT_CODE=0

@@ -1,0 +1,24 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+grep: ./docs/authors.md: No such file or directory
+grep: ./docs/blackd.md: No such file or directory
+grep: ./docs/change_log.md: No such file or directory
+grep: ./docs/contributing_to_black.md: No such file or directory
+grep: ./docs/editor_integration.md: No such file or directory
+grep: ./docs/ignoring_unmodified_files.md: No such file or directory
+grep: ./docs/installation_and_usage.md: No such file or directory
+grep: ./docs/license.md: No such file or directory
+grep: ./docs/pyproject_toml.md: No such file or directory
+grep: ./docs/show_your_style.md: No such file or directory
+grep: ./docs/testimonials.md: No such file or directory
+grep: ./docs/the_black_code_style.md: No such file or directory
+grep: ./docs/version_control_integration.md: No such file or directory
+./black.py:738:        before, after = elt.maybe_empty_lines(current_line)
+./black.py:1468:    are consumed by `maybe_empty_lines()` and included in the computation.
+./black.py:1476:    def maybe_empty_lines(self, current_line: Line) -> Tuple[int, int]:
+./black.py:1482:        before, after = self._maybe_empty_lines(current_line)
+./black.py:1488:    def _maybe_empty_lines(self, current_line: Line) -> Tuple[int, int]:
+./black.py:1508:            return self._maybe_empty_lines_for_class_or_def(current_line, before)
+./black.py:1527:    def _maybe_empty_lines_for_class_or_def(
+./bugsinpy_run_test.sh:16:before, after = EmptyLineTracker().maybe_empty_lines(line)
+
+EXIT_CODE=0

@@ -1,0 +1,19 @@
+{
+  "changed": true,
+  "errors": [
+    "file_not_allowed:tornado/http1"
+  ],
+  "warnings": [],
+  "files": [
+    "tornado/http1"
+  ],
+  "hunks": 1,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 1,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "no_anchor_match:tornado/http1:@@ -200,9 +200,9 @@"
+    ]
+  }
+}

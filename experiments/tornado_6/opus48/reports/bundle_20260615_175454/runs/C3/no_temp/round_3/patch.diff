@@ -1,0 +1,20 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -322,7 +322,8 @@ class IOLoop(Configurable):
+         IOLoop._ioloop_for_asyncio.pop(loop, None)
+         IOLoop._ioloop_for_asyncio[asyncio_loop] = self
+ 
+-        self._thread_identity = 0
++        # Track instances for the purpose of close leak detection.
++        self._thread_identity = 0
+ 
+         super(IOLoop, self).initialize(**kwargs)
+ 
+@@ -350,6 +351,7 @@ class IOLoop(Configurable):
+         try:
+             self._setup_logging()
+             AsyncIOMainLoop(make_current=False).install()
++            del IOLoop._ioloop_for_asyncio[asyncio.get_event_loop()]
+         except RuntimeError:
+             pass

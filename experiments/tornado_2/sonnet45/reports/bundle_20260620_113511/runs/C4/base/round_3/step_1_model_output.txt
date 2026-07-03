@@ -1,0 +1,28 @@
+Looking at the error message "chunked PUT requests must use chunked output framing", I need to find where this assertion is and understand the bug.
+
+The issue is in the `write_headers` method in `tornado/http1connection.py`. Looking at the `_chunking_output` logic for client requests:
+
+```python
+self._chunking_output = (
+    start_line.method in ("POST", "PUT", "PATCH")
+    and "Content-Length" not in headers
+    and "Transfer-Encoding" not in headers
+)
+```
+
+This looks correct - for PUT requests without Content-Length or Transfer-Encoding, chunking should be enabled.
+
+Wait, let me look more carefully. The test says "chunked PUT requests must use chunked output framing". This means when a PUT request is sent with chunked transfer encoding already specified in headers (`Transfer-Encoding: chunked`), the `_chunking_output` should still be `True`.
+
+But currently, if `Transfer-Encoding` is already in headers, `_chunking_output` is set to `False`. However, the real issue might be different.
+
+Let me look at the condition again. The condition says:
+- `"Transfer-Encoding" not in headers` - if the user already set Transfer-Encoding, we don't set chunking_output
+
+But wait - the test assertion is "chunked PUT requests must use chunked output framing". This means when a PUT has chunked transfer encoding, the output SHOULD be chunked.
+
+The bug might be that if `Transfer-Encoding` is already in headers (set to "chunked"), `_chunking_output` is False, so `_format_chunk` won't wrap chunks in chunked format, but the headers say chunked encoding is used.
+
+Actually, looking more carefully: the `_chunking_output` should be True if `Transfer-Encoding: chunked` is already in the headers for a PUT request, because the framing needs to match the header.
+
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/tornado/http1connection.py b/tornado/http1connection.py\n--- a/tornado/http1connection.py\n+++ b/tornado/http1connection.py\n@@ -243,9 +243,9 @@ class HTTP1Connection(httputil.HTTPConnection):\n             self._request_start_line = start_line\n             lines.append(utf8(\"%s %s HTTP/1.1\" % (start_line[0], start_line[1])))\n             # Client requests with a non-empty body must have either a\n             # Content-Length or a Transfer-Encoding.\n             self._chunking_output = (\n                 start_line.method in (\"POST\", \"PUT\", \"PATCH\")\n                 and \"Content-Length\" not in headers\n-                and \"Transfer-Encoding\" not in headers\n+                and headers.get(\"Transfer-Encoding\", None) != \"chunked\"\n             )\n         else:\n"}}

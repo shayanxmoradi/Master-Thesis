@@ -1,0 +1,10 @@
+project=tqdm
+bug_id=1
+difficulty=simple
+target_files=tqdm/contrib/__init__.py
+primary_target_file=tqdm/contrib/__init__.py
+test_file=tqdm/tests/tests_contrib.py
+buggy_commit_id=8cc777fe8401a05d07f2c97e65d15e4460feab88
+fixed_commit_id=c0dcf39b046d1b4ff6de14ac99ad9a1b10487512
+official_run_test=python3 -m pytest tqdm/tests/tests_contrib.py::test_enumerate
+selected_test=tenumerate start argument regression

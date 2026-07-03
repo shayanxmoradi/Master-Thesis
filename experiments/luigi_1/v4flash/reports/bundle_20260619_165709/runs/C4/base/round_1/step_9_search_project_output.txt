@@ -1,0 +1,11 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./bugsinpy_run_test.sh:15:    def generate_latest(self):
+./luigi/contrib/prometheus_metric.py:1:from prometheus_client import CollectorRegistry, Counter, Gauge, generate_latest, CONTENT_TYPE_LATEST
+./luigi/contrib/prometheus_metric.py:41:    def generate_latest(self):
+./luigi/contrib/prometheus_metric.py:42:        return generate_latest(self.registry)
+./luigi/metrics.py:53:    def generate_latest(self):
+./luigi/server.py:282:        metrics = self._scheduler._state._metrics_collector.generate_latest()
+./test/server_test.py:464:        self.mock_scheduler._state._metrics_collector.generate_latest.return_value = mock_metrics
+./test/server_test.py:471:        self.mock_scheduler._state._metrics_collector.generate_latest.return_value = None
+
+EXIT_CODE=0

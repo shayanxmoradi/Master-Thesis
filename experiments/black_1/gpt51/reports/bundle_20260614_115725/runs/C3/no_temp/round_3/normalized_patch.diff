@@ -1,0 +1,83 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -303,6 +303,50 @@ class TargetVersion(Enum):
+ PY36_VERSIONS = {TargetVersion.PY36, TargetVersion.PY37, TargetVersion.PY38}
+
+
++def _cpu_count() -> int:
++    """Return the number of CPUs, but be robust to misconfigured environments.
++
++    Some CI / sandboxed environments set CPU affinity to an empty set which makes
++    ``os.cpu_count()`` return ``None``. This in turn breaks ``ProcessPoolExecutor``
++    which expects a positive integer.  Fall back to ``1`` in such cases so that
++    Black still works (albeit without parallelism).
++    """
++
++    # First, try the standard library helper.
++    try:
++        count = os.cpu_count()
++    except NotImplementedError:
++        count = None
++
++    if count is None or count < 1:
++        # As a last resort, run in mono-process mode.
++        return 1
++
++    return count
++
++
++def _executor_for_workers(worker_count: int) -> Optional[Executor]:
++    """Return an Executor for the requested worker count.
++
++    When *worker_count* is 1, using a ``ProcessPoolExecutor`` brings no benefit and
++    may even fail in constrained environments where process spawning is disabled.
++    In that case we return ``None`` and let the caller fall back to sequential
++    execution.
++    """
++
++    if worker_count <= 1:
++        return None
++
++    # Normal multi-process case
++    return ProcessPoolExecutor(max_workers=worker_count)
++
++
++def _should_use_mono_process() -> bool:
++    """Return True if Black should run without spawning worker processes."""
++
++    return _cpu_count() == 1
++
++
+ class Feature(Enum):
+     # All string literals are unicode
+     UNICODE_LITERALS = 1
+@@ -605,7 +648,18 @@ def reformat_many(
+ ) -> None:
+     """Reformat multiple files using a ProcessPoolExecutor."""
+     loop = asyncio.get_event_loop()
+-    worker_count = os.cpu_count()
++    # Determine how many workers we can safely use.  In some environments
++    # (notably those with an empty CPU affinity mask) ``os.cpu_count()`` can
++    # return ``None`` which would break ``ProcessPoolExecutor``.  Additionally,
++    # if we effectively have only a single CPU available, it's both simpler and
++    # more robust to just run sequentially without spawning child processes.
++    worker_count = _cpu_count()
++
++    # If we only have a single worker, fall back to mono-process operation.
++    if worker_count == 1:
++        for src in sorted(sources):
++            reformat_one(src, fast=fast, write_back=write_back, mode=mode, report=report)
++        return
+     if sys.platform == "win32":
+         # Work around https://bugs.python.org/issue26903
+         worker_count = min(worker_count, 61)
+@@ -617,7 +671,7 @@ def reformat_many(
+                 sources=sources,
+                 fast=fast,
+                 write_back=write_back,
+-                mode=mode,
++                mode=mode,
+                 report=report,
+                 loop=loop,
+                 executor=executor,

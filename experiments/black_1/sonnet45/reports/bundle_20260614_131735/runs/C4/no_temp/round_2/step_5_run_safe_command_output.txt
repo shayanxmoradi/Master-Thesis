@@ -1,0 +1,9 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+1272-            cache = black.read_cache(mode)
+1273-            self.assertIn(one, cache)
+1274-            self.assertIn(two, cache)
+1275-
+1276-    @patch("black.ProcessPoolExecutor", autospec=True)
+1277:    def test_works_in_mono_process_only_environment(self, mock_executor) -> None:
+
+EXIT_CODE=0

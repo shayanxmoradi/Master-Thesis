@@ -1,0 +1,10 @@
+{
+  "case_id": "validation_pipeline_tornado6_gpt53codex_complex_v1",
+  "condition": "C1",
+  "temperature_label": "no_temp",
+  "round_id": 1,
+  "model_requested": "gpt-5.3-codex",
+  "patch_file": "validation_pipeline_tornado6_gpt53codex_complex_v1_C1_no_temp_round1_patch.diff",
+  "patch_bytes": 563,
+  "manual_edit": "none"
+}

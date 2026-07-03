@@ -1,0 +1,9 @@
+Looking at the test failure, the issue is that `format_meter` returns `None` when `ncols` is not set (falsy). The bug is that after computing `res`, the code only returns it if `ncols` is truthy - otherwise it falls through and returns `None`.
+
+The fix needs to always return `res`. Let me look at the actual source more carefully. The key issue is that the `if ncols: return disp_trim(res, ncols)` blocks don't have an `else` clause, so when `ncols` is None/0/falsy, nothing is returned.
+
+Let me look at the test case: `'  0%|          | 0/1000 [00:13<?, ?it/s]'` - this has a bar with no ncols specified, so `ncols=None`.
+
+The fix is to return `res` when `ncols` is not set. Let me try with a cleaner patch that has proper context lines:
+
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/tqdm/std.py b/tqdm/std.py\n--- a/tqdm/std.py\n+++ b/tqdm/std.py\n@@ -461,7 +461,8 @@ class tqdm(Comparable):\n             if not _is_ascii(full_bar.charset) and _is_ascii(bar_format):\n                 bar_format = _unicode(bar_format)\n             res = bar_format.format(bar=full_bar, **format_dict)\n-            if ncols:\n-                return disp_trim(res, ncols)\n+            if ncols:\n+                return disp_trim(res, ncols)\n+            return res\n \n         elif bar_format:\n             # user-specified bar_format but no total\n@@ -474,7 +475,8 @@ class tqdm(Comparable):\n                 charset=Bar.BLANK)\n             res = bar_format.format(bar=full_bar, **format_dict)\n             if ncols:\n                 return disp_trim(res, ncols)\n+            return res\n         else:\n             # no total: no progressbar, ETA, just progress stats\n             return ((prefix + \": \") if prefix else '') + \\\n"}}

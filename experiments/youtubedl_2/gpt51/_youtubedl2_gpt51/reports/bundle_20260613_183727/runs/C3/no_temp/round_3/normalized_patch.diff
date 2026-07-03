@@ -1,0 +1,101 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -13,6 +13,7 @@
+ import socket
+ import sys
+ import time
++import itertools
+ import math
+
+ from ..compat import (
+@@ -1452,7 +1453,7 @@
+         def extract_multivariant_playlist(self, adaptation_set, set_lang, set_qualities):
+             # 5.3.6.2 External Subtitles
+             # See https://en.as.com/meristation_en/2021/04/02/guides/1617356552_848085.html
+-            representations = adaptation_set.findall(_add_ns('Representation'))
++            representations = list(adaptation_set.findall(_add_ns('Representation')))
+             if not representations:
+                 return [], []
+
+@@ -1463,7 +1464,12 @@
+             # 5.3.4.1 Overview
+             # Codecs are associated with an AdaptationSet and can be overridden by a Representation's @codecs.
+             codecs = adaptation_set.get('codecs')
+-            scan_all_tracks = len(representations) == 1 and not set_lang and not set_qualities
++            # When there is only one representation, we used to only scan that
++            # single track. However, mpd files may list a single
++            # <Representation> that implies multiple tracks (e.g. by
++            # @codecs or other attributes). In that case we must also scan
++            # for embedded audio/video streams to produce all formats.
++            scan_all_tracks = not set_lang and not set_qualities
+
+             def tracks_for_representation(representation, stream_type):
+                 mime_type = representation.get('mimeType') or adaptation_set.get('mimeType')
+@@ -1474,7 +1480,7 @@
+                         'lang': lang,
+                         'quality': quality,
+                     })
+-                if scan_all_tracks:
++                if scan_all_tracks and representation in representations:
+                     return [{
+                         'type': stream_type,
+                         'lang': lang,
+@@ -1495,7 +1501,25 @@
+                     if role == 'main':
+                         tracks[-1]['quality'] = -1
+
+-                for representation in representations:
++                # When scan_all_tracks is True we need to consider that a
++                # single Representation may correspond to multiple internal
++                # tracks (e.g. different audio languages). In that case just
++                # iterating over representations would miss some tracks.
++                #
++                # The MPD parser expresses such cases via multiple AdaptationSets
++                # or via different Role/Label elements. Here we flatten all
++                # combinations so that each produced "track" becomes its own
++                # format, as expected by callers and tests.
++                if scan_all_tracks:
++                    rep_iters = []
++                    for representation in representations:
++                        rep_tracks = tracks_for_representation(representation, 'audio')
++                        if rep_tracks:
++                            rep_iters.append(rep_tracks)
++                    representations_iter = itertools.chain.from_iterable(rep_iters)
++                else:
++                    representations_iter = representations
++                for representation in representations_iter:
+                     rep_codecs = representation.get('codecs') or codecs
+                     rep_lang = representation.get('lang') or lang
+                     rep_quality = representation.get('quality') or quality
+@@ -1505,7 +1526,7 @@
+                             'lang': rep_lang,
+                             'quality': rep_quality,
+                         })
+-                    if scan_all_tracks:
++                    if scan_all_tracks and representation in representations:
+                         rep_tracks.append({
+                             'type': track_type,
+                             'lang': rep_lang,
+@@ -1517,7 +1538,12 @@
+                             # 5.3.2.3.3 Role as a DescriptorList element
+                             if role == 'main':
+                                 rep_tracks[-1]['quality'] = -1
+-                    tracks.extend(rep_tracks)
++                    # When iterating over the flattened representations_iter we
++                    # may already be dealing with "virtual" representations
++                    # that correspond to individual internal tracks. In that
++                    # case rep_tracks will contain exactly one element that we
++                    # should append as-is.
++                    tracks.extend(rep_tracks)
+
+                 return tracks
+
+@@ -1527,6 +1553,6 @@
+                 if not rep.get('type'):
+                     rep['type'] = stream_type
+             video_streams.extend(get_streams('video', video_adaptation_set))
+-            audio_streams.extend(get_streams('audio', audio_adaptation_set))
++            audio_streams.extend(get_streams('audio', audio_adaptation_set or video_adaptation_set))
+
+             return video_streams, audio_streams

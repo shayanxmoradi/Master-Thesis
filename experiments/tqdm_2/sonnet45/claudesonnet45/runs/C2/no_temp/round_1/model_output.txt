@@ -1,0 +1,33 @@
+Looking at the bug, the test expects `format_meter` to return a string when `total` is known but `rate` is 0/None (n=0, elapsed=13s, so rate=0/13=0). 
+
+The issue is in the `format_meter` method. When `total` is known and we have a result, the function should always return `res`. But looking at the code:
+
+```python
+res = bar_format.format(bar=full_bar, **format_dict)
+if ncols:
+    return disp_trim(res, ncols)
+```
+
+There's no `return res` after the `if ncols:` block when `ncols` is None! The function falls through and returns `None`.
+
+Same issue exists in the `elif bar_format:` branch.
+
+diff --git a/tqdm/std.py b/tqdm/std.py
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -566,6 +566,7 @@ class tqdm(Comparable):
+             res = bar_format.format(bar=full_bar, **format_dict)
+             if ncols:
+                 return disp_trim(res, ncols)
++            return res
+ 
+         elif bar_format:
+             # user-specified bar_format but no total
+@@ -579,6 +579,7 @@ class tqdm(Comparable):
+             res = bar_format.format(bar=full_bar, **format_dict)
+             if ncols:
+                 return disp_trim(res, ncols)
++            return res
+         else:
+             # no total: no progressbar, ETA, just progress stats
+             return ((prefix + ": ") if prefix else '') + \

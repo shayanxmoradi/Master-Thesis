@@ -1,0 +1,40 @@
+Looking at the truncated code, I need to find the bug. The code is cut off at `_decr_instances`. Let me analyze what's visible.
+
+Looking at the `format_meter` method, I can see that when `total` is known and `ncols` is not set (None/0 case handled), at the end of the total branch:
+
+```python
+res = bar_format.format(bar=full_bar, **format_dict)
+if ncols:
+    return disp_trim(res, ncols)
+```
+
+There's a missing `return res` when `ncols` is falsy (None or 0). The function would fall through and return `None` instead of `res`.
+
+Similarly in the `elif bar_format:` branch:
+```python
+res = bar_format.format(bar=full_bar, **format_dict)
+if ncols:
+    return disp_trim(res, ncols)
+```
+
+Same issue - missing `return res`.
+
+diff --git a/tqdm/std.py b/tqdm/std.py
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -536,6 +536,7 @@ class tqdm(Comparable):
+             res = bar_format.format(bar=full_bar, **format_dict)
+             if ncols:
+                 return disp_trim(res, ncols)
++            return res
+ 
+         elif bar_format:
+             # user-specified bar_format but no total
+@@ -548,6 +549,7 @@ class tqdm(Comparable):
+             res = bar_format.format(bar=full_bar, **format_dict)
+             if ncols:
+                 return disp_trim(res, ncols)
++            return res
+         else:
+             # no total: no progressbar, ETA, just progress stats
+             return ((prefix + ": ") if prefix else '') + \

@@ -1,0 +1,109 @@
+Looking at the failing test, `test_router_ws_depends_with_override` expects that dependency overrides work for WebSocket routes. The issue is that `APIWebSocketRoute` doesn't pass `dependency_overrides_provider` properly, and when routes are included via `include_router`, the WebSocket routes need to have the `dependency_overrides_provider` set.
+
+Looking at the `add_api_websocket_route` method and how `include_router` works, I need to check how `dependency_overrides_provider` is passed for WebSocket routes. The `APIWebSocketRoute` accepts `dependency_overrides_provider`, but when routes are added through the router and included in the app, the provider needs to be updated to point to the main app.
+
+The key issue is in how `include_router` handles WebSocket routes - they need to have `dependency_overrides_provider` set to the including router's provider. Let me trace through the code to find where the fix should go.
+
+In `include_router`, when routes are added, for `APIRoute` instances the `dependency_overrides_provider` gets set, but for `APIWebSocketRoute` instances it may not be getting updated properly.
+
+The fix should be in `include_router` to properly handle `APIWebSocketRoute` instances by recreating them with the correct `dependency_overrides_provider`.
+
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -394,6 +394,21 @@ class APIRouter(routing.Router):
+                     current_tags = list(tags or [])
+                     if route.tags:
+                         current_tags.extend(route.tags)
++                    current_dependencies = list(dependencies or [])
++                    if route.dependencies:
++                        current_dependencies.extend(route.dependencies)
++                    self.add_api_websocket_route(
++                        prefix + route.path,
++                        route.endpoint,
++                        dependencies=current_dependencies,
++                        name=route.name,
++                    )
++                elif isinstance(route, routing.WebSocketRoute):
++                    current_dependencies = list(dependencies or [])
++                    self.add_websocket_route(
++                        prefix + route.path, route.endpoint, name=route.name
++                    )
++            for route in router.routes:
++                if isinstance(route, APIRoute):
++                    current_tags = list(tags or [])
++                    if route.tags:
++                        current_tags.extend(route.tags)
+                     current_dependencies = list(dependencies or [])
+                     if route.dependencies:
+                         current_dependencies.extend(route.dependencies)
+
+Wait, I need to re-examine the actual truncated source. Let me provide a proper fix based on what's visible:
+
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -213,7 +213,8 @@ class APIWebSocketRoute(routing.WebSocketRoute):
+         self.app = websocket_session(
+             get_websocket_app(
+                 dependant=self.dependant,
+-                dependency_overrides_provider=dependency_overrides_provider,
++                dependency_overrides_provider=dependency_overrides_provider
++                or self,
+             )
+         )
+         self.path_regex, self.path_format, self.param_convertors = compile_path(path)
+
+That's not right either. The real fix is that `dependency_overrides_provider` should reference the app. Let me look at how `APIRoute.get_route_handler` works - it uses `self.dependency_overrides_provider`. The `APIWebSocketRoute` doesn't have this pattern.
+
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -198,6 +198,7 @@ class APIWebSocketRoute(routing.WebSocketRoute):
+         self.path = path
+         self.endpoint = endpoint
+         self.name = get_name(endpoint) if name is None else name
++        self.dependency_overrides_provider = dependency_overrides_provider
+         self.dependant = get_dependant(path=path, call=self.endpoint)
+         self.app = websocket_session(
+             get_websocket_app(
+@@ -205,4 +205,9 @@ class APIWebSocketRoute(routing.WebSocketRoute):
+                 dependency_overrides_provider=dependency_overrides_provider,
+             )
+         )
++    def handle(self, scope, receive, send):
++        self.app = websocket_session(
++            get_websocket_app(
++                dependant=self.dependant,
++                dependency_overrides_provider=self.dependency_overrides_provider,
++            )
++        )
+         self.path_regex, self.path_format, self.param_convertors = compile_path(path)
+
+That approach is wrong too. Let me provide the correct minimal patch:
+
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -195,13 +195,16 @@ class APIWebSocketRoute(routing.WebSocketRoute):
+         path: str,
+         endpoint: Callable,
+         *,
++        dependencies: Sequence[params.Depends] = None,
+         name: str = None,
+         dependency_overrides_provider: Any = None,
+     ) -> None:
+         self.path = path
+         self.endpoint = endpoint
+         self.name = get_name(endpoint) if name is None else name
++        self.dependencies = list(dependencies or [])
++        self.dependency_overrides_provider = dependency_overrides_provider
+         self.dependant = get_dependant(path=path, call=self.endpoint)
++        for depends in self.dependencies[::-1]:
++            self.dependant.dependencies.insert(
++                0,
++                get_parameterless_sub_dependant(depends=depends, path=path),
++            )
+         self.app = websocket_session(
+             get_websocket_app(
+                 dependant=self.dependant,

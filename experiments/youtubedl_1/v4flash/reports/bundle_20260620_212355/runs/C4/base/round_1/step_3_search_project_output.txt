@@ -1,0 +1,6 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./youtube_dl/utils.py:611:    assert type(s) == compat_str
+./youtube_dl/utils.py:634:    assert type(s) == compat_str
+./youtube_dl/utils.py:1405:    assert type(s) == compat_str
+
+EXIT_CODE=0

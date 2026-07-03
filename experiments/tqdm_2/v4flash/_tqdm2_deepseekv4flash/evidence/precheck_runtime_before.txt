@@ -1,0 +1,111 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-5.4.3, py-1.8.1, pluggy-0.13.1
+rootdir: /home/workspace/validation_case/validation_pipeline_tqdm2_deepseekv4flash_medium_v1/tqdm
+collected 1 item
+
+tqdm/tests/tests_tqdm.py F                                               [100%]
+
+=================================== FAILURES ===================================
+______________________________ test_format_meter _______________________________
+
+    def test_format_meter():
+        """Test statistics and progress bar formatting"""
+        try:
+            unich = unichr
+        except NameError:
+            unich = chr
+    
+        format_meter = tqdm.format_meter
+    
+>       assert format_meter(0, 1000, 13) == \
+            "  0%|          | 0/1000 [00:13<?, ?it/s]"
+E       AssertionError: assert None == '  0%|          | 0/1000 [00:13<?, ?it/s]'
+E        +  where None = <function tqdm.format_meter at 0x7f45adc07790>(0, 1000, 13)
+
+tqdm/tests/tests_tqdm.py:259: AssertionError
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/nose/importer.py:12
+  /home/env/lib/python3.8/site-packages/nose/importer.py:12: DeprecationWarning: the imp module is deprecated in favour of importlib; see the module's documentation for alternative uses
+    from imp import find_module, load_module, acquire_lock, release_lock
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ============================
+FAILED tqdm/tests/tests_tqdm.py::test_format_meter - AssertionError: assert N...
+========================= 1 failed, 1 warning in 0.20s =========================
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-5.4.3, py-1.8.1, pluggy-0.13.1
+rootdir: /home/workspace/validation_case/validation_pipeline_tqdm2_deepseekv4flash_medium_v1/tqdm
+collected 1 item
+
+tqdm/tests/tests_tqdm.py F                                               [100%]
+
+=================================== FAILURES ===================================
+______________________________ test_format_meter _______________________________
+
+    def test_format_meter():
+        """Test statistics and progress bar formatting"""
+        try:
+            unich = unichr
+        except NameError:
+            unich = chr
+    
+        format_meter = tqdm.format_meter
+    
+>       assert format_meter(0, 1000, 13) == \
+            "  0%|          | 0/1000 [00:13<?, ?it/s]"
+E       AssertionError: assert None == '  0%|          | 0/1000 [00:13<?, ?it/s]'
+E        +  where None = <function tqdm.format_meter at 0x78f4a7f6b790>(0, 1000, 13)
+
+tqdm/tests/tests_tqdm.py:259: AssertionError
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/nose/importer.py:12
+  /home/env/lib/python3.8/site-packages/nose/importer.py:12: DeprecationWarning: the imp module is deprecated in favour of importlib; see the module's documentation for alternative uses
+    from imp import find_module, load_module, acquire_lock, release_lock
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ============================
+FAILED tqdm/tests/tests_tqdm.py::test_format_meter - AssertionError: assert N...
+========================= 1 failed, 1 warning in 0.22s =========================
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-5.4.3, py-1.8.1, pluggy-0.13.1
+rootdir: /home/workspace/validation_case/validation_pipeline_tqdm2_deepseekv4flash_medium_v1/tqdm
+collected 1 item
+
+tqdm/tests/tests_tqdm.py F                                               [100%]
+
+=================================== FAILURES ===================================
+______________________________ test_format_meter _______________________________
+
+    def test_format_meter():
+        """Test statistics and progress bar formatting"""
+        try:
+            unich = unichr
+        except NameError:
+            unich = chr
+    
+        format_meter = tqdm.format_meter
+    
+>       assert format_meter(0, 1000, 13) == \
+            "  0%|          | 0/1000 [00:13<?, ?it/s]"
+E       AssertionError: assert None == '  0%|          | 0/1000 [00:13<?, ?it/s]'
+E        +  where None = <function tqdm.format_meter at 0x7c1f404e1790>(0, 1000, 13)
+
+tqdm/tests/tests_tqdm.py:259: AssertionError
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/nose/importer.py:12
+  /home/env/lib/python3.8/site-packages/nose/importer.py:12: DeprecationWarning: the imp module is deprecated in favour of importlib; see the module's documentation for alternative uses
+    from imp import find_module, load_module, acquire_lock, release_lock
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ============================
+FAILED tqdm/tests/tests_tqdm.py::test_format_meter - AssertionError: assert N...
+========================= 1 failed, 1 warning in 0.22s =========================
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0

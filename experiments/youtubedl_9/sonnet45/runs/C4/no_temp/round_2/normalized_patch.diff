@@ -1,0 +1,11 @@
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -970,6 +970,6 @@ class YoutubeDL(object):
+                 else:
+                     raise
+             elif type == tokenize.ENDMARKER:
+-                break
++                pass
+         else:
+             current_selector = FormatSelector(SINGLE, 'best', [])

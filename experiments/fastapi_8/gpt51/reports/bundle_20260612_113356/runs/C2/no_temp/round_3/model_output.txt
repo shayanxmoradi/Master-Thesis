@@ -1,0 +1,32 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -296,7 +296,12 @@
+         responses: Dict[Union[int, str], Dict[str, Any]] = None,
+         default_response_class: Optional[Type[Response]] = None,
+     ) -> None:
+-        if prefix:
++        if isinstance(router, APIRouter) and router.dependency_overrides_provider:
++            # inherit dependency_overrides_provider only if not already set
++            if not self.dependency_overrides_provider:
++                self.dependency_overrides_provider = router.dependency_overrides_provider
++
++        if prefix:
+             assert prefix.startswith("/"), "A path prefix must start with '/'"
+             assert not prefix.endswith(
+                 "/"
+@@ -318,7 +323,13 @@
+                     deprecated=route.deprecated,
+                     methods=route.methods,
+                     operation_id=route.operation_id,
+-                    response_model_include=route.response_model_include,
++                    # When including a router, the parent router defines the
++                    # "entrypoint" for path operations. Custom route classes
++                    # may need to know the original route instance, so keep
++                    # a reference on the route class when possible.
++                    response_model_include=getattr(
++                        route, "response_model_include", route.response_model_include
++                    ),
+                     response_model_exclude=route.response_model_exclude,
+                     response_model_by_alias=route.response_model_by_alias,
+                     response_model_skip_defaults=route.response_model_skip_defaults,

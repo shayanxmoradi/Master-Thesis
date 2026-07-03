@@ -1,0 +1,32 @@
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "youtube_dl/extractor/common.py"
+  ],
+  "hunks": 8,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 8,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "read_or_match_failed:youtube_dl/extractor/common.py:TypeError",
+      "no_anchor_match:youtube_dl/extractor/common.py:@@ -13,6 +13,7 @@",
+      "read_or_match_failed:youtube_dl/extractor/common.py:TypeError",
+      "no_anchor_match:youtube_dl/extractor/common.py:@@ -1452,7 +1453,7 @@",
+      "read_or_match_failed:youtube_dl/extractor/common.py:TypeError",
+      "no_anchor_match:youtube_dl/extractor/common.py:@@ -1463,7 +1464,12 @@",
+      "read_or_match_failed:youtube_dl/extractor/common.py:TypeError",
+      "no_anchor_match:youtube_dl/extractor/common.py:@@ -1474,7 +1480,7 @@",
+      "read_or_match_failed:youtube_dl/extractor/common.py:TypeError",
+      "no_anchor_match:youtube_dl/extractor/common.py:@@ -1495,7 +1501,25 @@",
+      "read_or_match_failed:youtube_dl/extractor/common.py:TypeError",
+      "no_anchor_match:youtube_dl/extractor/common.py:@@ -1505,7 +1526,7 @@",
+      "read_or_match_failed:youtube_dl/extractor/common.py:TypeError",
+      "no_anchor_match:youtube_dl/extractor/common.py:@@ -1517,7 +1538,12 @@",
+      "read_or_match_failed:youtube_dl/extractor/common.py:TypeError",
+      "no_anchor_match:youtube_dl/extractor/common.py:@@ -1527,6 +1553,6 @@"
+    ]
+  }
+}

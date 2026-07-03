@@ -1,0 +1,3 @@
+I don't have the buggy source content for `tornado/ioloop.py` to produce an accurate patch.
+
+Could you please paste the contents of `tornado/ioloop.py` (or at least the relevant buggy section) so I can generate the correct unified diff?

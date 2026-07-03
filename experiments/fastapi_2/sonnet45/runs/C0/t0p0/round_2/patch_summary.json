@@ -1,0 +1,10 @@
+{
+  "case_id": "validation_pipeline_fastapi_2_claudesonnet45_full_c4_10_allx3_v1",
+  "condition": "C0",
+  "temperature_label": "t0p0",
+  "round_id": 2,
+  "model_requested": "claude-sonnet-4-5",
+  "patch_file": "validation_pipeline_fastapi_2_claudesonnet45_full_c4_10_allx3_v1_C0_t0p0_round2_patch.diff",
+  "patch_bytes": 1146,
+  "manual_edit": "none"
+}

@@ -1,0 +1,12 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -83,6 +83,8 @@ def get_app(
+
+     async def app(request: Request) -> Response:
+         try:
++            if body_field:
++                request.state.body_field = body_field
+             body = None
+             if body_field:
+                 if is_body_form:

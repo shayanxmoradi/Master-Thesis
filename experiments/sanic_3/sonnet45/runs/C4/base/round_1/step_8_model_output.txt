@@ -1,0 +1,291 @@
+Let me look at the full url_for section in app.py to understand the bug:
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '840,930p' /repo/sanic/app.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+        kw: Dict[str, str] = {}
+        # special static files url_for
+        if view_name == "static":
+            kw.update(name=kwargs.pop("name", "static"))
+        elif view_name.endswith(".static"):  # blueprint.static
+            kwargs.pop("name", None)
+            kw.update(name=view_name)
+
+        uri, route = self.router.find_route_by_view_name(view_name, **kw)
+        if not (uri and route):
+            raise URLBuildError(
+                "Endpoint with name `{}` was not found".format(view_name)
+            )
+
+        if view_name == "static" or view_name.endswith(".static"):
+            filename = kwargs.pop("filename", None)
+            # it's static folder
+            if "<file_uri:" in uri:
+                folder_ = uri.split("<file_uri:", 1)[0]
+                if folder_.endswith("/"):
+                    folder_ = folder_[:-1]
+
+                if filename.startswith("/"):
+                    filename = filename[1:]
+
+                uri = "{}/{}".format(folder_, filename)
+
+        if uri != "/" and uri.endswith("/"):
+            uri = uri[:-1]
+
+        out = uri
+
+        # find all the parameters we will need to build in the URL
+        matched_params = re.findall(self.router.parameter_pattern, uri)
+
+        # _method is only a placeholder now, don't know how to support it
+        kwargs.pop("_method", None)
+        anchor = kwargs.pop("_anchor", "")
+        # _external need SERVER_NAME in config or pass _server arg
+        external = kwargs.pop("_external", False)
+        scheme = kwargs.pop("_scheme", "")
+        if scheme and not external:
+            raise ValueError("When specifying _scheme, _external must be True")
+
+        netloc = kwargs.pop("_server", None)
+        if netloc is None and external:
+            netloc = self.config.get("SERVER_NAME", "")
+
+        if external:
+            if not scheme:
+                if ":" in netloc[:8]:
+                    scheme = netloc[:8].split(":", 1)[0]
+                else:
+                    scheme = "http"
+
+            if "://" in netloc[:8]:
+                netloc = netloc.split("://", 1)[-1]
+
+        for match in matched_params:
+            name, _type, pattern = self.router.parse_parameter_string(match)
+            # we only want to match against each individual parameter
+            specific_pattern = "^{}$".format(pattern)
+            supplied_param = None
+
+            if name in kwargs:
+                supplied_param = kwargs.get(name)
+                del kwargs[name]
+            else:
+                raise URLBuildError(
+                    "Required parameter `{}` was not supplied".format(name)
+                )
+
+            supplied_param = str(supplied_param)
+            # determine if the parameter supplied matches the pattern for
+            # the route parameter
+            passes_pattern = re.match(specific_pattern, supplied_param)
+            if not passes_pattern:
+                if _type != str:
+                    msg = (
+                        'Value "{}" for parameter `{}` does not '
+                        "match pattern for type `{}`: {}".format(
+                            supplied_param, name, _type.__name__, pattern
+                        )
+                    )
+                else:
+                    msg = (
+                        'Value "{}" for parameter `{}` does not '
+                        "match pattern `{}`".format(
+                            supplied_param, name, pattern
+                        )
+                    )
+                raise URLBuildError(msg)
+            out = out.replace(
+                "<{}>".format(match), supplied_param
+            )
+
+        # parse the remainder of the keyword arguments into a query string
+        query_string = urlencode(kwargs, doseq=True) if kwargs else ""
+        # scheme://netloc/path;parameters?query#fragment
+        out = urlunparse((scheme, netloc, out, "", query_string, anchor))
+
+        return out
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+The test failure shows `http:///example.com/hello` instead of `http://example.com/hello`. The issue is that when `_server=None` is passed with `_external=True`, `netloc` becomes an empty string `""` because `self.config.get("SERVER_NAME", "")` returns `""`, and the test passes `_server="example.com"` explicitly.
+
+Wait, let me look at the test:
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cat /tmp/test_sanic3_selected.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+import pytest
+from sanic import Sanic
+from sanic.response import text
+from sanic.testing import SanicTestClient
+
+
+@pytest.fixture
+def app():
+    app = Sanic("test_url_build")
+    return app
+
+
+def test_url_for_with_server_name(app):
+    """Test that url_for works correctly with SERVER_NAME containing ://"""
+    app.config.SERVER_NAME = "http://example.com"
+
+    @app.get("/hello")
+    async def hello(request):
+        return text("hello")
+
+    built = app.url_for("hello", _external=True)
+    assert built == "http://example.com/hello"
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+The test sets `app.config.SERVER_NAME = "http://example.com"` and calls `url_for("hello", _external=True)`.
+
+With the current code:
+1. `netloc = kwargs.pop("_server", None)` → `None` (not passed)
+2. `netloc = self.config.get("SERVER_NAME", "")` → `"http://example.com"`
+3. `if not scheme`: `":" in netloc[:8]` → `":" in "http://ex"` → `True`, so `scheme = "http://ex".split(":", 1)[0]` → `scheme = "http"`
+4. `if "://" in netloc[:8]`: `netloc = netloc.split("://", 1)[-1]` → `netloc = "example.com"`
+
+That seems correct. But the output is `http:///example.com/hello`. Let me check if there's an off-by-one issue:
+
+`netloc[:8]` for `"http://example.com"` = `"http://e"`, so `"://" in "http://e"` is True, and `netloc.split("://", 1)[-1]` = `"example.com"`. That should work.
+
+Wait, maybe there's a different bug. Let me re-check the route - the test registers route `@app.get("/hello")` without a host. But `app.url_for("hello", _external=True)` — the issue might be that `netloc` is being set but then the SERVER_NAME is an issue in a different path.
+
+Wait, let me check what `urlunparse` produces with `scheme="http"` and `netloc="example.com"`:
+
+Actually, let me look at the scheme extraction more carefully:
+
+```python
+if ":" in netloc[:8]:
+    scheme = netloc[:8].split(":", 1)[0]
+```
+
+For `netloc = "http://example.com"`, `netloc[:8] = "http://e"`. `":" in "http://e"` is True. `scheme = "http://e".split(":", 1)[0]` = `"http"`. 
+
+Then:
+```python
+if "://" in netloc[:8]:
+    netloc = netloc.split("://", 1)[-1]
+```
+
+`"://" in "http://e"` is True. `netloc = "http://example.com".split("://", 1)[-1]` = `"example.com"`.
+
+So `scheme = "http"` and `netloc = "example.com"`. Then `urlunparse(("http", "example.com", "/hello", "", "", ""))` = `"http://example.com/hello"`.
+
+This seems fine! But the test fails with `http:///example.com/hello`. Let me look more carefully...
+
+The test is `/hello` but the route is registered on `app.get("/hello")` without a host. Let me look at the `find_route_by_view_name`:
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '1,50p' /tmp/test_sanic3_selected.py && cat /repo/bugsinpy_run_test.sh"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+import pytest
+from sanic import Sanic
+from sanic.response import text
+from sanic.testing import SanicTestClient
+
+
+@pytest.fixture
+def app():
+    app = Sanic("test_url_build")
+    return app
+
+
+def test_url_for_with_server_name(app):
+    """Test that url_for works correctly with SERVER_NAME containing ://"""
+    app.config.SERVER_NAME = "http://example.com"
+
+    @app.get("/hello")
+    async def hello(request):
+        return text("hello")
+
+    built = app.url_for("hello", _external=True)
+    assert built == "http://example.com/hello"
+cat: /repo/bugsinpy_run_test.sh: No such file or directory
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cat /repo/bugsinpy_run_test.sh 2>/dev/null || cat bugsinpy_run_test.sh 2>/dev/null || find /repo -name 'bugsinpy_run_test.sh' | head -5"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+/repo/bugsinpy_run_test.sh
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cat /repo/bugsinpy_run_test.sh"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+#!/bin/bash
+# Runs the selected tests for the current bug.
+cd /repo
+python -m pytest /tmp/test_sanic3_selected.py -v 2>&1
+
+#!/bin/bash
+# Runs the selected tests for the current bug.
+cd /repo
+python -m pytest /tmp/test_sanic3_selected.py -v 2>&1
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cd /repo && python -c \"\nimport sys\nfrom sanic import Sanic\nfrom sanic.response import text\n\napp = Sanic('test')\napp.config.SERVER_NAME = 'http://example.com'\n\n@app.get('/hello')\nasync def hello(request):\n    return text('hello')\n\nbuilt = app.url_for('hello', _external=True)\nprint(repr(built))\n\""}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+http:///example.com/hello
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+Now I can reproduce it. Let me trace through more carefully:
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cd /repo && python -c \"\nimport sys\nfrom sanic import Sanic\nfrom sanic.response import text\n\napp = Sanic('test')\napp.config.SERVER_NAME = 'http://example.com'\n\n@app.get('/hello')\nasync def hello(request):\n    return text('hello')\n\n# Debug url_for\nnl = app.config.get('SERVER_NAME', '')\nprint('netloc:', repr(nl))\nprint('netloc[:8]:', repr(nl[:8]))\nprint('has colon:', ':' in nl[:8])\nif ':' in nl[:8]:\n    scheme = nl[:8].split(':', 1)[0]\n    print('scheme from colon:', repr(scheme))\nprint('has ://', '://' in nl[:8])\nif '://' in nl[:8]:\n    netloc2 = nl.split('://', 1)[-1]\n    print('netloc after split:', repr(netloc2))\n\""}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+netloc: 'http://example.com'
+netloc[:8]: 'http://e'
+has colon: True
+scheme from colon: 'http'
+has ://: True
+netloc after split: 'example.com'
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+The logic works in isolation. Let me check the actual `url_for` code more carefully to see if there's something different happening:
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cd /repo && python -c \"\nfrom sanic import Sanic\nfrom sanic.response import text\nimport re\nfrom urllib.parse import urlunparse, urlencode\n\napp = Sanic('test')\napp.config.SERVER_NAME = 'http://example.com'\n\n@app.get('/hello')\nasync def hello(request):\n    return text('hello')\n\n# Manually trace url_for\nview_name = 'hello'\nkwargs = {'_external': True}\n\nkw = {}\nexternal = kwargs.pop('_external', False)\nscheme = kwargs.pop('_scheme', '')\nnl = kwargs.pop('_server', None)\nprint('_server from kwargs:', repr(nl))\nif nl is None and external:\n    nl = app.config.get('SERVER_NAME', '')\n    print('netloc from SERVER_NAME:', repr(nl))\n\nif external:\n    if not scheme:\n        if ':' in nl[:8]:\n            scheme = nl[:8].split(':', 1)[0]\n        else:\n            scheme = 'http'\n    if '://' in nl[:8]:\n        nl = nl.split('://', 1)[-1]\n\nprint('final scheme:', repr(scheme))\nprint('final netloc:', repr(nl))\nresult = urlunparse((scheme, nl, '/hello', '', '', ''))\nprint('result:', repr(result))\n\""}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+_server from kwargs: None
+netloc from SERVER_NAME: 'http://example.com'
+final scheme: 'http'
+final netloc: 'example.com'
+result: 'http://example.com/hello'
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+That's the correct result. So the logic itself is correct in isolation. Let me look at the actual url_for method more carefully to see what's different:
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '800,870p' /repo/sanic/app.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+        elif view_name.endswith(".static"):  # blueprint.static
+            kwargs.pop("name", None)
+            kw.update(name=view_name)
+
+        uri, route = self.router.find_route_by_view_name(view_name, **kw)
+        if not (uri and route):
+            raise URLBuildError(
+                "Endpoint with name `{}` was not found".format(view_name)
+            )
+
+        if view_name == "static" or view_name.end

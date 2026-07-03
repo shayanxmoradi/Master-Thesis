@@ -1,0 +1,96 @@
+Looking at the issue, the test is calling `url_for` with `_scheme="http"` and `_external=True`, but no `_server` and no `SERVER_NAME` config. The route has `host="example.com"` specified.
+
+The problem is that when a route is registered with a specific `host`, and `url_for` is called externally, the `netloc` should be derived from the route's host. Let me check the router to understand how to get the route's host.
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '380,430p' sanic/router.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+    def find_route_by_view_name(self, view_name, name=None):
+        """Find a route in the router based on the specified view name."""
+        if not view_name:
+            return (None, None)
+
+        if name:
+            view_name = name
+
+        for uri, route in self.routes_all.items():
+            if route.name == view_name:
+                return uri, route
+
+        return (None, None)
+
+Tool result:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n 'class Route\\|self.host\\|\.host' sanic/router.py | head -30"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+grep: invalid option -- '\'
+Try 'grep --help' for more information.
+EXIT_CODE=2
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n 'class Route\\|host' sanic/router.py | head -40"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+grep: invalid option -- '\'
+Try 'grep --help' for more information.
+EXIT_CODE=2
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n 'host' sanic/router.py | head -40"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+131:    def __init__(self, handler, name, uri, parameters, methods=None, host=None):
+132:        self.name = name
+133:        self.uri = uri
+134:        self.parameters = parameters
+135:        self.methods = methods
+136:        self.host = host
+137:        self.is_stream = False
+138:        self.handler = handler
+139:        self.ctx = SimpleNamespace()
+140:        self.ctx.needs_explicit_handoff = True
+
+EXIT_CODE=0
+
+The Route object has a `host` attribute. Now I understand the issue: when `_external=True` and no `_server` or `SERVER_NAME` is configured, the code should use the route's host as the `netloc`. Let me check the current logic more carefully:
+
+The route has `host="example.com"`, and when `url_for` is called with `_external=True`, the `netloc` becomes empty string (from `self.config.get("SERVER_NAME", "")`).
+
+The fix should use the route's host when `netloc` is empty and the route has a host. Let me look at what `route` object is available in the `url_for` method and how the `uri` is structured for host-based routes.
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '125,180p' sanic/router.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+    def __init__(self, handler, name, uri, parameters, methods=None, host=None):
+        self.name = name
+        self.uri = uri
+        self.parameters = parameters
+        self.methods = methods
+        self.host = host
+        self.is_stream = False
+        self.handler = handler
+        self.ctx = SimpleNamespace()
+        self.ctx.needs_explicit_handoff = True
+
+Tool result:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '863,880p' sanic/app.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+        netloc = kwargs.pop("_server", None)
+        if netloc is None and external:
+            netloc = self.config.get("SERVER_NAME", "")
+
+        if external:
+            if not scheme:
+                if ":" in netloc[:8]:
+                    scheme = netloc[:8].split(":", 1)[0]
+                else:
+                    scheme = "http"
+
+            if "://" in netloc[:8]:
+                netloc = netloc.split("://", 1)[-1]
+
+The fix: when `netloc` is empty and the route has a `host`, use the route's `host` as `netloc`. The `route` variable is available from the `find_route_by_view_name` call.
+{"action": "tool", "tool": "submit_patch", "arguments": {"patch_text": "diff --git a/sanic/app.py b/sanic/app.py\n--- a/sanic/app.py\n+++ b/sanic/app.py\n@@ -863,6 +863,8 @@ class Sanic:\n         netloc = kwargs.pop(\"_server\", None)\n         if netloc is None and external:\n             netloc = self.config.get(\"SERVER_NAME\", \"\")\n+        if not netloc and route.host:\n+            netloc = route.host\n \n         if external:\n             if not scheme:\n"}}

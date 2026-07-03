@@ -1,0 +1,11 @@
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -49,6 +49,7 @@
+ import tornado.httpserver
+ import tornado.ioloop
+ import tornado.netutil
++import tornado.escape
+ import tornado.web
+
+ from luigi import Config, parameter

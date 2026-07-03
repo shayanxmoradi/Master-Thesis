@@ -1,0 +1,13 @@
+diff --git a/tqdm/std.py b/tqdm/std.py
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -376,7 +376,8 @@
+         # sanity check: total
+         if total and n >= (total + 0.5):  # allow float imprecision (#849)
+             total = None
+-
++        if elapsed is None:
++            elapsed = 0
+         # apply custom scale if necessary
+         if unit_scale and unit_scale not in (True, 1):
+             if total:

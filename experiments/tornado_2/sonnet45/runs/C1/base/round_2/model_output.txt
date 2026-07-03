@@ -1,0 +1,35 @@
+Looking at the code, I can see a bug in the `_read_message` method. When reading a response body, `resp_start_line` is used but it's only defined in the `if self.is_client:` branch. If `self.is_client` is False (server mode), `resp_start_line` would be undefined when calling `self._read_body(resp_start_line.code if self.is_client else 0, ...)`.
+
+Wait, actually that part looks okay since `resp_start_line.code` is only accessed when `self.is_client` is True.
+
+Let me look more carefully. The bug is that `resp_start_line` is referenced in the body reading section:
+
+```python
+body_future = self._read_body(
+    resp_start_line.code if self.is_client else 0, headers, delegate
+)
+```
+
+This references `resp_start_line` which is only assigned in the `if self.is_client:` branch. In Python, this would cause an `UnboundLocalError` if `self.is_client` is False... but wait, it's inside `resp_start_line.code if self.is_client else 0`, so if `self.is_client` is False, it evaluates `0` without accessing `resp_start_line`. That should be fine.
+
+Looking more carefully at the `_read_chunked_body` method - the final `assert crlf == b"\r\n"` should probably be a proper error check instead of an assert.
+
+The real bug: in `_read_message`, when `self.is_client` is False, `resp_start_line` is not defined, but the expression `resp_start_line.code if self.is_client else 0` - Python evaluates the condition first. If `self.is_client` is False, `resp_start_line` is never accessed. This is actually fine.
+
+Looking at the truncated file more carefully - the issue seems to be in `_read_chunked_body` where `assert crlf == b"\r\n"` should raise `HTTPInputError` instead.
+
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -517,7 +517,10 @@ class HTTP1Connection(httputil.HTTPConnection):
+                     with _ExceptionLoggingContext(app_log):
+                         ret = delegate.data_received(chunk)
+                         if ret is not None:
+                             await ret
+             # chunk ends with \r\n
+             crlf = await self.stream.read_bytes(2)
+-            assert crlf == b"\r\n"
++            if crlf != b"\r\n":
++                raise httputil.HTTPInputError(
++                    "improperly terminated chunked request"
++                )

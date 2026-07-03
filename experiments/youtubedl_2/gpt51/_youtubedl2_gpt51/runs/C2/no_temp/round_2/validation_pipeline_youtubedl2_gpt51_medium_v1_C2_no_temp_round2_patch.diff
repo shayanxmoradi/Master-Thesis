@@ -1,0 +1,44 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -1517,7 +1517,7 @@
+                 })
+         return subtitles
+ 
+-    def _parse_mpd_formats(self, mpd_doc, mpd_id=None, mpd_base_url='', mpd_url=None):
++    def _parse_mpd_formats(self, mpd_doc, mpd_id=None, mpd_base_url='', mpd_url=None, mpd_content_type=None):
+         """
+         Parse formats from MPD manifest.
+ 
+@@ -1526,6 +1526,10 @@
+         MPD manifest URL (mpd_url) is optionally used for determining
+         the MPD's base URL and for some sanity checks.
+         """
++        # Backward compatibility: if mpd_content_type not explicitly given,
++        # determine it from the MPD itself (if possible). This ensures that
++        # contentType present only on the MPD level is respected.
++        mpd_content_type = mpd_doc.get('type') if mpd_content_type is None else mpd_content_type
+         if not mpd_base_url:
+             mpd_base_url = mpd_doc.get('base_url') or mpd_doc.get('BaseURL') or ''
+         if mpd_url:
+@@ -1578,7 +1582,10 @@
+                     base_url = representation_attrib.get('BaseURL') or adapt_ftp_base_url
+ 
+                     protocol = representation_attrib.get('protocol')
+-                    if not protocol:
++                    # If protocol is not explicitly set on the representation,
++                    # fall back to the MPD's content type (passed in from
++                    # _extract_mpd_formats) when available.
++                    if not protocol and mpd_content_type:
+                         if mpd_content_type == 'audio':
+                             protocol = 'http_dash_segments'
+                         elif mpd_content_type == 'video':
+@@ -1597,7 +1604,8 @@
+                         'height': height,
+                         'tbr': tbr,
+                         'asr': asr,
+-                        'fps': fps
++                        'fps': fps,
++                        'protocol': protocol,
+                     })
+         return formats

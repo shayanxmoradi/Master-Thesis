@@ -1,0 +1,25 @@
+Looking at the code, I can see the bug. On line 1892:
+
+```python
+t.replace('$$', '$')
+```
+
+This should be:
+```python
+t = t.replace('$$', '$')
+```
+
+The result of `replace` is not being assigned back to `t`, so the `$$` -> `$` substitution is lost. This would cause format URL generation to fail for certain MPD manifests, potentially resulting in fewer formats being parsed.
+
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -1889,7 +1889,7 @@ class InfoExtractor(object):
+                             t = t.replace('$RepresentationID$', representation_id)
+                             t = re.sub(r'\$(%s)\$' % '|'.join(identifiers), r'%(\1)d', t)
+                             t = re.sub(r'\$(%s)%%([^$]+)\$' % '|'.join(identifiers), r'%(\1)\2', t)
+-                            t.replace('$$', '$')
++                            t = t.replace('$$', '$')
+                             return t
+ 
+                         # @initialization is a regular template like @media one

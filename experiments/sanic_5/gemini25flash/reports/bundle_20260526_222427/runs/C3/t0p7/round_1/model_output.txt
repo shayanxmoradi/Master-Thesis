@@ -1,0 +1,26 @@
+```diff
+--- a/sanic/log.py
++++ b/sanic/log.py
+@@ -1,8 +1,10 @@
+ import logging
+ import sys
++import copy
++from types import MappingProxyType
+ 
+ 
+-LOGGING_CONFIG_DEFAULTS = dict(
++_LOGGING_CONFIG_DEFAULTS_BASE = dict(
+     version=1,
+     disable_existing_loggers=False,
+     loggers={
+@@ -58,6 +60,9 @@
+     },
+ )
+ 
++# Make the default configuration immutable and a deep copy to prevent
++# accidental modification by external code.
++LOGGING_CONFIG_DEFAULTS = MappingProxyType(copy.deepcopy(_LOGGING_CONFIG_DEFAULTS_BASE))
+ 
+ logger = logging.getLogger("sanic.root")
+ error_logger = logging.getLogger("sanic.error")
+```

@@ -1,0 +1,18 @@
+{
+  "case_id": "validation_pipeline_tqdm1_deepseekv4flash_simple_v2",
+  "project": "tqdm",
+  "bug_id": 1,
+  "model": "deepseek-v4-flash",
+  "target_file": "tqdm/contrib/__init__.py",
+  "target_files": [
+    "tqdm/contrib/__init__.py"
+  ],
+  "test_commands": [
+    "bash bugsinpy_run_test.sh"
+  ],
+  "temperatures": [
+    null
+  ],
+  "repository_checkout": "8cc777fe8401a05d07f2c97e65d15e4460feab88",
+  "fixed_commit_id": "c0dcf39b046d1b4ff6de14ac99ad9a1b10487512"
+}

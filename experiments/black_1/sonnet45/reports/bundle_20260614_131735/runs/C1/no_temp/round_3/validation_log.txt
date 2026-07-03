@@ -1,0 +1,205 @@
+CASE_ID=validation_pipeline_black1_claudesonnet45_medium_v1
+CONDITION=C1
+TEMPERATURE_LABEL=no_temp
+ROUND=3
+MODEL_REQUESTED=claude-sonnet-4-5-20250929
+VALIDATION_DIR=/home/workspace/validation_pipeline_black1_claudesonnet45_medium_v1_claudesonnet4520250929_C1_no_temp_r3/project
+PATCH_ORIGINAL=validation_pipeline_black1_claudesonnet45_medium_v1_C1_no_temp_round3_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "black.py"
+  ],
+  "hunks": 3,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 3,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "read_or_match_failed:black.py:TypeError",
+      "no_anchor_match:black.py:@@ -430,10 +430,10 @@ def reformat_one(",
+      "read_or_match_failed:black.py:TypeError",
+      "no_anchor_match:black.py:@@ -440,8 +440,8 @@ def reformat_one(",
+      "read_or_match_failed:black.py:TypeError",
+      "no_anchor_match:black.py:@@ -488,17 +488,17 @@ async def schedule_formatting("
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -430,7 +430,7 @@ def reformat_one(
+         changed = Changed.NO
+         if not src.is_file() and str(src) == "-":
+             if format_stdin_to_stdout(fast=fast, write_back=write_back, mode=mode):
+                 changed = Changed.YES
+         else:
+             cache: Cache = {}
+-            if write_back != WriteBack.DIFF:
++            if write_back not in (WriteBack.DIFF, WriteBack.COLOR_DIFF):
+                 cache = read_cache(mode)
+                 res_src = src.resolve()
+                 if res_src in cache and cache[res_src] == get_cache_info(res_src):
+@@ -440,7 +440,7 @@ def reformat_one(
+             if changed is not Changed.CACHED and format_file_in_place(
+                 src, fast=fast, write_back=write_back, mode=mode
+             ):
+                 changed = Changed.YES
+             if (write_back is WriteBack.YES and changed is not Changed.CACHED) or (
+                 write_back is WriteBack.CHECK and changed is Changed.NO
+             ):
+                 write_cache(cache, [src], mode)
+@@ -488,12 +488,12 @@ async def schedule_formatting(
+     cache: Cache = {}
+-    if write_back != WriteBack.DIFF:
++    if write_back not in (WriteBack.DIFF, WriteBack.COLOR_DIFF):
+         cache = read_cache(mode)
+         sources, cached = filter_cached(cache, sources)
+         for src in sorted(cached):
+             report.done(src, Changed.CACHED)
+     if not sources:
+         return
+ 
+     cancelled = []
+     sources_to_cache = []
+     lock = None
+-    if write_back == WriteBack.DIFF:
++    if write_back in (WriteBack.DIFF, WriteBack.COLOR_DIFF):
+         # For diff output, we need locks to ensure we don't interleave output
+         # from different processes.
+         manager = Manager()
+         lock = manager.Lock()
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -430,10 +430,10 @@ def reformat_one(
+         changed = Changed.NO
+         if not src.is_file() and str(src) == "-":
+             if format_stdin_to_stdout(fast=fast, write_back=write_back, mode=mode):
+                 changed = Changed.YES
+         else:
+             cache: Cache = {}
+-            if write_back != WriteBack.DIFF:
++            if write_back not in (WriteBack.DIFF, WriteBack.COLOR_DIFF):
+                 cache = read_cache(mode)
+                 res_src = src.resolve()
+                 if res_src in cache and cache[res_src] == get_cache_info(res_src):
+@@ -440,8 +440,8 @@ def reformat_one(
+             if changed is not Changed.CACHED and format_file_in_place(
+                 src, fast=fast, write_back=write_back, mode=mode
+             ):
+                 changed = Changed.YES
+             if (write_back is WriteBack.YES and changed is not Changed.CACHED) or (
+                 write_back is WriteBack.CHECK and changed is Changed.NO
+             ):
+                 write_cache(cache, [src], mode)
+@@ -488,17 +488,17 @@ async def schedule_formatting(
+     cache: Cache = {}
+-    if write_back != WriteBack.DIFF:
++    if write_back not in (WriteBack.DIFF, WriteBack.COLOR_DIFF):
+         cache = read_cache(mode)
+         sources, cached = filter_cached(cache, sources)
+         for src in sorted(cached):
+             report.done(src, Changed.CACHED)
+     if not sources:
+         return
+
+     cancelled = []
+     sources_to_cache = []
+     lock = None
+-    if write_back == WriteBack.DIFF:
++    if write_back in (WriteBack.DIFF, WriteBack.COLOR_DIFF):
+         # For diff output, we need locks to ensure we don't interleave output
+         # from different processes.
+         manager = Manager()
+         lock = manager.Lock()
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_works_in_mono_process_only_environment (tests.test_black.BlackTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.8/unittest/mock.py", line 1325, in patched
+    return func(*newargs, **newkeywargs)
+  File "/home/workspace/validation_pipeline_black1_claudesonnet45_medium_v1_claudesonnet4520250929_C1_no_temp_r3/project/tests/test_black.py", line 1288, in test_works_in_mono_process_only_environment
+    self.invokeBlack([str(workspace)])
+  File "/home/workspace/validation_pipeline_black1_claudesonnet45_medium_v1_claudesonnet4520250929_C1_no_temp_r3/project/tests/test_black.py", line 162, in invokeBlack
+    self.assertEqual(result.exit_code, exit_code, msg=runner.stderr_bytes.decode())
+AssertionError: 1 != 0 : 
+
+----------------------------------------------------------------------
+Ran 1 test in 0.012s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_works_in_mono_process_only_environment (tests.test_black.BlackTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.8/unittest/mock.py", line 1325, in patched
+    return func(*newargs, **newkeywargs)
+  File "/home/workspace/validation_pipeline_black1_claudesonnet45_medium_v1_claudesonnet4520250929_C1_no_temp_r3/project/tests/test_black.py", line 1288, in test_works_in_mono_process_only_environment
+    self.invokeBlack([str(workspace)])
+  File "/home/workspace/validation_pipeline_black1_claudesonnet45_medium_v1_claudesonnet4520250929_C1_no_temp_r3/project/tests/test_black.py", line 162, in invokeBlack
+    self.assertEqual(result.exit_code, exit_code, msg=runner.stderr_bytes.decode())
+AssertionError: 1 != 0 : 
+
+----------------------------------------------------------------------
+Ran 1 test in 0.011s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_works_in_mono_process_only_environment (tests.test_black.BlackTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.8/unittest/mock.py", line 1325, in patched
+    return func(*newargs, **newkeywargs)
+  File "/home/workspace/validation_pipeline_black1_claudesonnet45_medium_v1_claudesonnet4520250929_C1_no_temp_r3/project/tests/test_black.py", line 1288, in test_works_in_mono_process_only_environment
+    self.invokeBlack([str(workspace)])
+  File "/home/workspace/validation_pipeline_black1_claudesonnet45_medium_v1_claudesonnet4520250929_C1_no_temp_r3/project/tests/test_black.py", line 162, in invokeBlack
+    self.assertEqual(result.exit_code, exit_code, msg=runner.stderr_bytes.decode())
+AssertionError: 1 != 0 : 
+
+----------------------------------------------------------------------
+Ran 1 test in 0.011s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: corrupt patch at line 25
+
+EXIT_CODE=128
+
+----- CHECK_P0 -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: corrupt patch at line 25
+
+EXIT_CODE=128
+
+----- AFTER_TESTS -----
+AFTER_TESTS_NOT_RUN
+APPLY_MODE=none
+APPLY_EXIT_CODE=1
+VALIDATION_STATUS=failed
+FAILURE_TYPE=patch_not_applicable
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

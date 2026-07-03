@@ -1,0 +1,52 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -374,6 +374,7 @@ class APIRouter(routing.Router):
+         path: str,
+         endpoint: Callable,
+         *,
++        dependency_overrides_provider: Any = None,
+         name: str = None,
+     ) -> None:
+         self.routes.append(
+@@ -381,7 +382,7 @@ class APIRouter(routing.Router):
+                 path,
+                 endpoint=endpoint,
+                 name=name,
+-                dependency_overrides_provider=self.dependency_overrides_provider,
++                dependency_overrides_provider=dependency_overrides_provider or self.dependency_overrides_provider,
+             )
+         )
+ 
+@@ -389,6 +390,7 @@ class APIRouter(routing.Router):
+         path: str,
+         *,
+         name: str = None,
++        dependency_overrides_provider: Any = None,
+     ) -> Callable:
+         def decorator(func: Callable) -> Callable:
+             self.add_api_websocket_route(
+@@ -396,6 +398,7 @@ class APIRouter(routing.Router):
+                 func,
+                 name=name,
+             )
++            self.routes[-1].dependency_overrides_provider = dependency_overrides_provider or self.dependency_overrides_provider
+             return func
+ 
+         return decorator
+@@ -494,6 +497,14 @@ class APIRouter(routing.Router):
+                 )
+             elif isinstance(route, routing.WebSocketRoute):
+                 current_tags = list(tags or [])
++                use_dependency_overrides_provider = (
++                    dependency_overrides_provider or router.dependency_overrides_provider
++                )
++                self.add_api_websocket_route(
++                    prefix + route.path,
++                    route.endpoint,
++                    name=route.name,
++                    dependency_overrides_provider=use_dependency_overrides_provider,
++                )
+             elif isinstance(route, routing.Route):
+                 methods = list(route.methods or [])
+                 self.add_route(

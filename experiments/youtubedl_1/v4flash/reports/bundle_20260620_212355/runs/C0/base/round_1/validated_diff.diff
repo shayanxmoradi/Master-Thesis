@@ -1,0 +1,16 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+index 027d12785..9a2de8421 100644
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -539,6 +539,8 @@ def sanitize_path(s):
+ 
+ 
+ def sanitize_url(url):
++    if url is None:
++        return url
+     # Prepend protocol-less URLs with `http:` scheme in order to mitigate
+     # the number of unwanted failures due to missing protocol
+     if url.startswith('//'):
+
+EXIT_CODE=0

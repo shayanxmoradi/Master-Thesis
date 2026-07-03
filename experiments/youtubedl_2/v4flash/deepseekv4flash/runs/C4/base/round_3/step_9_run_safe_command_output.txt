@@ -1,0 +1,5 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+test/test_InfoExtractor.py:492:    def test_parse_mpd_formats(self):
+grep: test/__pycache__/test_InfoExtractor.cpython-38.pyc: binary file matches
+
+EXIT_CODE=0

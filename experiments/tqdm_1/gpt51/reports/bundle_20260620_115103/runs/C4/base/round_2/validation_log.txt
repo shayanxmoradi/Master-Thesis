@@ -1,0 +1,106 @@
+CASE_ID=validation_pipeline_tqdm1_gpt51_simple_v1
+CONDITION=C4
+TEMPERATURE_LABEL=base
+ROUND=2
+MODEL_REQUESTED=gpt-5.1
+VALIDATION_DIR=/home/workspace/validation_pipeline_tqdm1_gpt51_simple_v1_gpt51_C4_base_r2/project
+PATCH_ORIGINAL=validation_pipeline_tqdm1_gpt51_simple_v1_C4_base_round2_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "tqdm/contrib/__init__.py"
+  ],
+  "hunks": 1,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 1,
+    "hunks_reanchored": 1,
+    "warnings": []
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/tqdm/contrib/__init__.py b/tqdm/contrib/__init__.py
+--- a/tqdm/contrib/__init__.py
++++ b/tqdm/contrib/__init__.py
+@@ -34,7 +34,7 @@
+     else:
+         if isinstance(iterable, np.ndarray):
+             return tqdm_class(np.ndenumerate(iterable),
+                               total=total or len(iterable), **tqdm_kwargs)
+-    return enumerate(tqdm_class(iterable, start, **tqdm_kwargs))
++    return enumerate(tqdm_class(iterable, **tqdm_kwargs), start)
+ 
+ 
+ def _tzip(iter1, *iter2plus, **tqdm_kwargs):
+     """
+     Equivalent of builtin `zip`.
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/tqdm/contrib/__init__.py b/tqdm/contrib/__init__.py
+--- a/tqdm/contrib/__init__.py
++++ b/tqdm/contrib/__init__.py
+@@ -38,10 +38,10 @@
+     else:
+         if isinstance(iterable, np.ndarray):
+             return tqdm_class(np.ndenumerate(iterable),
+                               total=total or len(iterable), **tqdm_kwargs)
+-    return enumerate(tqdm_class(iterable, start, **tqdm_kwargs))
++    return enumerate(tqdm_class(iterable, **tqdm_kwargs), start)
+
+
+ def _tzip(iter1, *iter2plus, **tqdm_kwargs):
+     """
+     Equivalent of builtin `zip`.
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_tqdm1_selected.py", line 6, in <module>
+    assert observed == expected, "tenumerate must pass start to enumerate, not to tqdm_class"
+AssertionError: tenumerate must pass start to enumerate, not to tqdm_class
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_tqdm1_selected.py", line 6, in <module>
+    assert observed == expected, "tenumerate must pass start to enumerate, not to tqdm_class"
+AssertionError: tenumerate must pass start to enumerate, not to tqdm_class
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_tqdm1_selected.py", line 6, in <module>
+    assert observed == expected, "tenumerate must pass start to enumerate, not to tqdm_class"
+AssertionError: tenumerate must pass start to enumerate, not to tqdm_class
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+EXIT_CODE=0
+
+----- AFTER_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+TEST_EXIT_CODE_0=0
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+TEST_EXIT_CODE_1=0
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+TEST_EXIT_CODE_2=0
+
+EXIT_CODE=0
+
+APPLY_MODE=default
+APPLY_EXIT_CODE=0
+VALIDATION_STATUS=passed
+FAILURE_TYPE=none
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

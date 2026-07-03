@@ -1,0 +1,503 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+     1	#
+     2	# Copyright 2009 Facebook
+     3	#
+     4	# Licensed under the Apache License, Version 2.0 (the "License"); you may
+     5	# not use this file except in compliance with the License. You may obtain
+     6	# a copy of the License at
+     7	#
+     8	#     http://www.apache.org/licenses/LICENSE-2.0
+     9	#
+    10	# Unless required by applicable law or agreed to in writing, software
+    11	# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+    12	# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+    13	# License for the specific language governing permissions and limitations
+    14	# under the License.
+    15	
+    16	"""An I/O event loop for non-blocking sockets.
+    17	
+    18	On Python 3, `.IOLoop` is a wrapper around the `asyncio` event loop.
+    19	
+    20	Typical applications will use a single `IOLoop` object, accessed via
+    21	`IOLoop.current` class method. The `IOLoop.start` method (or
+    22	equivalently, `asyncio.AbstractEventLoop.run_forever`) should usually
+    23	be called at the end of the ``main()`` function. Atypical applications
+    24	may use more than one `IOLoop`, such as one `IOLoop` per thread, or
+    25	per `unittest` case.
+    26	
+    27	In addition to I/O events, the `IOLoop` can also schedule time-based
+    28	events. `IOLoop.add_timeout` is a non-blocking alternative to
+    29	`time.sleep`.
+    30	
+    31	"""
+    32	
+    33	from __future__ import absolute_import, division, print_function
+    34	
+    35	import collections
+    36	import datetime
+    37	import errno
+    38	import functools
+    39	import heapq
+    40	import itertools
+    41	import logging
+    42	import numbers
+    43	import os
+    44	import select
+    45	import sys
+    46	import threading
+    47	import time
+    48	import traceback
+    49	import math
+    50	import weakref
+    51	
+    52	from tornado.concurrent import Future, is_future, chain_future, future_set_exc_info, future_add_done_callback  # noqa: E501
+    53	from tornado.log import app_log, gen_log
+    54	from tornado.platform.auto import set_close_exec, Waker
+    55	from tornado import stack_context
+    56	from tornado.util import (
+    57	    PY3, Configurable, errno_from_exception, timedelta_to_seconds,
+    58	    TimeoutError, unicode_type, import_object,
+    59	)
+    60	
+    61	try:
+    62	    import signal
+    63	except ImportError:
+    64	    signal = None
+    65	
+    66	try:
+    67	    from concurrent.futures import ThreadPoolExecutor
+    68	except ImportError:
+    69	    ThreadPoolExecutor = None
+    70	
+    71	if PY3:
+    72	    import _thread as thread
+    73	else:
+    74	    import thread
+    75	
+    76	try:
+    77	    import asyncio
+    78	except ImportError:
+    79	    asyncio = None
+    80	
+    81	
+    82	_POLL_TIMEOUT = 3600.0
+    83	
+    84	
+    85	class IOLoop(Configurable):
+    86	    """A level-triggered I/O loop.
+    87	
+    88	    On Python 3, `IOLoop` is a wrapper around the `asyncio` event
+    89	    loop. On Python 2, it uses ``epoll`` (Linux) or ``kqueue`` (BSD
+    90	    and Mac OS X) if they are available, or else we fall back on
+    91	    select(). If you are implementing a system that needs to handle
+    92	    thousands of simultaneous connections, you should use a system
+    93	    that supports either ``epoll`` or ``kqueue``.
+    94	
+    95	    Example usage for a simple TCP server:
+    96	
+    97	    .. testcode::
+    98	
+    99	        import errno
+   100	        import functools
+   101	        import socket
+   102	
+   103	        import tornado.ioloop
+   104	        from tornado import gen
+   105	        from tornado.iostream import IOStream
+   106	
+   107	        @gen.coroutine
+   108	        def handle_connection(connection, address):
+   109	            stream = IOStream(connection)
+   110	            message = yield stream.read_until_close()
+   111	            print("message from client:", message.decode().strip())
+   112	
+   113	        def connection_ready(sock, fd, events):
+   114	            while True:
+   115	                try:
+   116	                    connection, address = sock.accept()
+   117	                except socket.error as e:
+   118	                    if e.args[0] not in (errno.EWOULDBLOCK, errno.EAGAIN):
+   119	                        raise
+   120	                    return
+   121	                connection.setblocking(0)
+   122	                handle_connection(connection, address)
+   123	
+   124	        if __name__ == '__main__':
+   125	            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM, 0)
+   126	            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+   127	            sock.setblocking(0)
+   128	            sock.bind(("", 8888))
+   129	            sock.listen(128)
+   130	
+   131	            io_loop = tornado.ioloop.IOLoop.current()
+   132	            callback = functools.partial(connection_ready, sock)
+   133	            io_loop.add_handler(sock.fileno(), callback, io_loop.READ)
+   134	            io_loop.start()
+   135	
+   136	    .. testoutput::
+   137	       :hide:
+   138	
+   139	    By default, a newly-constructed `IOLoop` becomes the thread's current
+   140	    `IOLoop`, unless there already is a current `IOLoop`. This behavior
+   141	    can be controlled with the ``make_current`` argument to the `IOLoop`
+   142	    constructor: if ``make_current=True``, the new `IOLoop` will always
+   143	    try to become current and it raises an error if there is already a
+   144	    current instance. If ``make_current=False``, the new `IOLoop` will
+   145	    not try to become current.
+   146	
+   147	    In general, an `IOLoop` cannot survive a fork or be shared across
+   148	    processes in any way. When multiple processes are being used, each
+   149	    process should create its own `IOLoop`, which also implies that
+   150	    any objects which depend on the `IOLoop` (such as
+   151	    `.AsyncHTTPClient`) must also be created in the child processes.
+   152	    As a guideline, anything that starts processes (including the
+   153	    `tornado.process` and `multiprocessing` modules) should do so as
+   154	    early as possible, ideally the first thing the application does
+   155	    after loading its configuration in ``main()``.
+   156	
+   157	    .. versionchanged:: 4.2
+   158	       Added the ``make_current`` keyword argument to the `IOLoop`
+   159	       constructor.
+   160	
+   161	    .. versionchanged:: 5.0
+   162	
+   163	       Uses the `asyncio` event loop by default. The
+   164	       ``IOLoop.configure`` method cannot be used on Python 3 except
+   165	       to redundantly specify the `asyncio` event loop.
+   166	
+   167	    """
+   168	    # Constants from the epoll module
+   169	    _EPOLLIN = 0x001
+   170	    _EPOLLPRI = 0x002
+   171	    _EPOLLOUT = 0x004
+   172	    _EPOLLERR = 0x008
+   173	    _EPOLLHUP = 0x010
+   174	    _EPOLLRDHUP = 0x2000
+   175	    _EPOLLONESHOT = (1 << 30)
+   176	    _EPOLLET = (1 << 31)
+   177	
+   178	    # Our events map exactly to the epoll events
+   179	    NONE = 0
+   180	    READ = _EPOLLIN
+   181	    WRITE = _EPOLLOUT
+   182	    ERROR = _EPOLLERR | _EPOLLHUP
+   183	
+   184	    # In Python 2, _current.instance points to the current IOLoop.
+   185	    _current = threading.local()
+   186	
+   187	    # In Python 3, _ioloop_for_asyncio maps from asyncio loops to IOLoops.
+   188	    _ioloop_for_asyncio = weakref.WeakKeyDictionary()
+   189	
+   190	    @classmethod
+   191	    def configure(cls, impl, **kwargs):
+   192	        if asyncio is not None:
+   193	            from tornado.platform.asyncio import BaseAsyncIOLoop
+   194	
+   195	            if isinstance(impl, (str, unicode_type)):
+   196	                impl = import_object(impl)
+   197	            if not issubclass(impl, BaseAsyncIOLoop):
+   198	                raise RuntimeError(
+   199	                    "only AsyncIOLoop is allowed when asyncio is available")
+   200	        super(IOLoop, cls).configure(impl, **kwargs)
+   201	
+   202	    @staticmethod
+   203	    def instance():
+   204	        """Deprecated alias for `IOLoop.current()`.
+   205	
+   206	        .. versionchanged:: 5.0
+   207	
+   208	           Previously, this method returned a global singleton
+   209	           `IOLoop`, in contrast with the per-thread `IOLoop` returned
+   210	           by `current()`. In nearly all cases the two were the same
+   211	           (when they differed, it was generally used from non-Tornado
+   212	           threads to communicate back to the main thread's `IOLoop`).
+   213	           This distinction is not present in `asyncio`, so in order
+   214	           to facilitate integration with that package `instance()`
+   215	           was changed to be an alias to `current()`. Applications
+   216	           using the cross-thread communications aspect of
+   217	           `instance()` should instead set their own global variable
+   218	           to point to the `IOLoop` they want to use.
+   219	
+   220	        .. deprecated:: 5.0
+   221	        """
+   222	        return IOLoop.current()
+   223	
+   224	    def install(self):
+   225	        """Deprecated alias for `make_current()`.
+   226	
+   227	        .. versionchanged:: 5.0
+   228	
+   229	           Previously, this method would set this `IOLoop` as the
+   230	           global singleton used by `IOLoop.instance()`. Now that
+   231	           `instance()` is an alias for `current()`, `install()`
+   232	           is an alias for `make_current()`.
+   233	
+   234	        .. deprecated:: 5.0
+   235	        """
+   236	        self.make_current()
+   237	
+   238	    @staticmethod
+   239	    def clear_instance():
+   240	        """Deprecated alias for `clear_current()`.
+   241	
+   242	        .. versionchanged:: 5.0
+   243	
+   244	           Previously, this method would clear the `IOLoop` used as
+   245	           the global singleton by `IOLoop.instance()`. Now that
+   246	           `instance()` is an alias for `current()`,
+   247	           `clear_instance()` is an alias for `clear_current()`.
+   248	
+   249	        .. deprecated:: 5.0
+   250	
+   251	        """
+   252	        IOLoop.clear_current()
+   253	
+   254	    @staticmethod
+   255	    def current(instance=True):
+   256	        """Returns the current thread's `IOLoop`.
+   257	
+   258	        If an `IOLoop` is currently running or has been marked as
+   259	        current by `make_current`, returns that instance.  If there is
+   260	        no current `IOLoop` and ``instance`` is true, creates one.
+   261	
+   262	        .. versionchanged:: 4.1
+   263	           Added ``instance`` argument to control the fallback to
+   264	           `IOLoop.instance()`.
+   265	        .. versionchanged:: 5.0
+   266	           On Python 3, control of the current `IOLoop` is delegated
+   267	           to `asyncio`, with this and other methods as pass-through accessors.
+   268	           The ``instance`` argument now controls whether an `IOLoop`
+   269	           is created automatically when there is none, instead of
+   270	           whether we fall back to `IOLoop.instance()` (which is now
+   271	           an alias for this method). ``instance=False`` is deprecated,
+   272	           since even if we do not create an `IOLoop`, this method
+   273	           may initialize the asyncio loop.
+   274	        """
+   275	        if asyncio is None:
+   276	            current = getattr(IOLoop._current, "instance", None)
+   277	            if current is None and instance:
+   278	                current = IOLoop()
+   279	                if IOLoop._current.instance is not current:
+   280	                    raise RuntimeError("new IOLoop did not become current")
+   281	        else:
+   282	            try:
+   283	                loop = asyncio.get_event_loop()
+   284	            except (RuntimeError, AssertionError):
+   285	                if not instance:
+   286	                    return None
+   287	                raise
+   288	            try:
+   289	                return IOLoop._ioloop_for_asyncio[loop]
+   290	            except KeyError:
+   291	                if instance:
+   292	                    from tornado.platform.asyncio import AsyncIOMainLoop
+   293	                    current = AsyncIOMainLoop(make_current=True)
+   294	                else:
+   295	                    current = None
+   296	        return current
+   297	
+   298	    def make_current(self):
+   299	        """Makes this the `IOLoop` for the current thread.
+   300	
+   301	        An `IOLoop` automatically becomes current for its thread
+   302	        when it is started, but it is sometimes useful to call
+   303	        `make_current` explicitly before starting the `IOLoop`,
+   304	        so that code run at startup time can find the right
+   305	        instance.
+   306	
+   307	        .. versionchanged:: 4.1
+   308	           An `IOLoop` created while there is no current `IOLoop`
+   309	           will automatically become current.
+   310	
+   311	        .. versionchanged:: 5.0
+   312	           This method also sets the current `asyncio` event loop.
+   313	        """
+   314	        # The asyncio event loops override this method.
+   315	        assert asyncio is None
+   316	        old = getattr(IOLoop._current, "instance", None)
+   317	        if old is not None:
+   318	            old.clear_current()
+   319	        IOLoop._current.instance = self
+   320	
+   321	    @staticmethod
+   322	    def clear_current():
+   323	        """Clears the `IOLoop` for the current thread.
+   324	
+   325	        Intended primarily for use by test frameworks in between tests.
+   326	
+   327	        .. versionchanged:: 5.0
+   328	           This method also clears the current `asyncio` event loop.
+   329	        """
+   330	        old = IOLoop.current(instance=False)
+   331	        if old is not None:
+   332	            old._clear_current_hook()
+   333	        if asyncio is None:
+   334	            IOLoop._current.instance = None
+   335	
+   336	    def _clear_current_hook(self):
+   337	        """Instance method called when an IOLoop ceases to be current.
+   338	
+   339	        May be overridden by subclasses as a counterpart to make_current.
+   340	        """
+   341	        pass
+   342	
+   343	    @classmethod
+   344	    def configurable_base(cls):
+   345	        return IOLoop
+   346	
+   347	    @classmethod
+   348	    def configurable_default(cls):
+   349	        if asyncio is not None:
+   350	            from tornado.platform.asyncio import AsyncIOLoop
+   351	            return AsyncIOLoop
+   352	        return PollIOLoop
+   353	
+   354	    def initialize(self, make_current=None):
+   355	        if make_current is None:
+   356	            if IOLoop.current(instance=False) is None:
+   357	                self.make_current()
+   358	        elif make_current:
+   359	            current = IOLoop.current(instance=False)
+   360	            # AsyncIO loops can already be current by this point.
+   361	            if current is not None and current is not self:
+   362	                raise RuntimeError("current IOLoop already exists")
+   363	            self.make_current()
+   364	
+   365	    def close(self, all_fds=False):
+   366	        """Closes the `IOLoop`, freeing any resources used.
+   367	
+   368	        If ``all_fds`` is true, all file descriptors registered on the
+   369	        IOLoop will be closed (not just the ones created by the
+   370	        `IOLoop` itself).
+   371	
+   372	        Many applications will only use a single `IOLoop` that runs for the
+   373	        entire lifetime of the process.  In that case closing the `IOLoop`
+   374	        is not necessary since everything will be cleaned up when the
+   375	        process exits.  `IOLoop.close` is provided mainly for scenarios
+   376	        such as unit tests, which create and destroy a large number of
+   377	        ``IOLoops``.
+   378	
+   379	        An `IOLoop` must be completely stopped before it can be closed.  This
+   380	        means that `IOLoop.stop()` must be called *and* `IOLoop.start()` must
+   381	        be allowed to return before attempting to call `IOLoop.close()`.
+   382	        Therefore the call to `close` will usually appear just after
+   383	        the call to `start` rather than near the call to `stop`.
+   384	
+   385	        .. versionchanged:: 3.1
+   386	           If the `IOLoop` implementation supports non-integer objects
+   387	           for "file descriptors", those objects will have their
+   388	           ``close`` method when ``all_fds`` is true.
+   389	        """
+   390	        raise NotImplementedError()
+   391	
+   392	    def add_handler(self, fd, handler, events):
+   393	        """Registers the given handler to receive the given events for ``fd``.
+   394	
+   395	        The ``fd`` argument may either be an integer file descriptor or
+   396	        a file-like object with a ``fileno()`` method (and optionally a
+   397	        ``close()`` method, which may be called when the `IOLoop` is shut
+   398	        down).
+   399	
+   400	        The ``events`` argument is a bitwise or of the constants
+   401	        ``IOLoop.READ``, ``IOLoop.WRITE``, and ``IOLoop.ERROR``.
+   402	
+   403	        When an event occurs, ``handler(fd, events)`` will be run.
+   404	
+   405	        .. versionchanged:: 4.0
+   406	           Added the ability to pass file-like objects in addition to
+   407	           raw file descriptors.
+   408	        """
+   409	        raise NotImplementedError()
+   410	
+   411	    def update_handler(self, fd, events):
+   412	        """Changes the events we listen for ``fd``.
+   413	
+   414	        .. versionchanged:: 4.0
+   415	           Added the ability to pass file-like objects in addition to
+   416	           raw file descriptors.
+   417	        """
+   418	        raise NotImplementedError()
+   419	
+   420	    def remove_handler(self, fd):
+   421	        """Stop listening for events on ``fd``.
+   422	
+   423	        .. versionchanged:: 4.0
+   424	           Added the ability to pass file-like objects in addition to
+   425	           raw file descriptors.
+   426	        """
+   427	        raise NotImplementedError()
+   428	
+   429	    def set_blocking_signal_threshold(self, seconds, action):
+   430	        """Sends a signal if the `IOLoop` is blocked for more than
+   431	        ``s`` seconds.
+   432	
+   433	        Pass ``seconds=None`` to disable.  Requires Python 2.6 on a unixy
+   434	        platform.
+   435	
+   436	        The action parameter is a Python signal handler.  Read the
+   437	        documentation for the `signal` module for more information.
+   438	        If ``action`` is None, the process will be killed if it is
+   439	        blocked for too long.
+   440	
+   441	        .. deprecated:: 5.0
+   442	
+   443	           Not implemented on the `asyncio` event loop. Use the environment
+   444	           variable ``PYTHONASYNCIODEBUG=1`` instead.
+   445	        """
+   446	        raise NotImplementedError()
+   447	
+   448	    def set_blocking_log_threshold(self, seconds):
+   449	        """Logs a stack trace if the `IOLoop` is blocked for more than
+   450	        ``s`` seconds.
+   451	
+   452	        Equivalent to ``set_blocking_signal_threshold(seconds,
+   453	        self.log_stack)``
+   454	
+   455	        .. deprecated:: 5.0
+   456	
+   457	           Not implemented on the `asyncio` event loop. Use the environment
+   458	           variable ``PYTHONASYNCIODEBUG=1`` instead.
+   459	        """
+   460	        self.set_blocking_signal_threshold(seconds, self.log_stack)
+   461	
+   462	    def log_stack(self, signal, frame):
+   463	        """Signal handler to log the stack trace of the current thread.
+   464	
+   465	        For use with `set_blocking_signal_threshold`.
+   466	        """
+   467	        gen_log.warning('IOLoop blocked for %f seconds in\n%s',
+   468	                        self._blocking_signal_threshold,
+   469	                        ''.join(traceback.format_stack(frame)))
+   470	
+   471	    def start(self):
+   472	        """Starts the I/O loop.
+   473	
+   474	        The loop will run until one of the callbacks calls `stop()`, which
+   475	        will make the loop stop after the current event iteration completes.
+   476	        """
+   477	        raise NotImplementedError()
+   478	
+   479	    def _setup_logging(self):
+   480	        """The IOLoop catches and logs exceptions, so it's
+   481	        important that log output be visible.  However, python's
+   482	        default behavior for non-root loggers (prior to python
+   483	        3.2) is to print an unhelpful "no handlers could be
+   484	        found" message rather than the actual log entry, so we
+   485	        must explicitly configure logging if we've made it this
+   486	        far without anything.
+   487	
+   488	        This method should be called from start() in subclasses.
+   489	        """
+   490	        if not any([logging.getLogger().handlers,
+   491	                    logging.getLogger('tornado').handlers,
+   492	                    logging.getLogger('tornado.application').handlers]):
+   493	            logging.basicConfig()
+   494	
+   495	    def stop(self):
+   496	        """Stop the I/O loop.
+   497	
+   498	        If the event loop is not currently running, the next call to `start()`
+   499	        will return immediately.
+   500	
+
+EXIT_CODE=0

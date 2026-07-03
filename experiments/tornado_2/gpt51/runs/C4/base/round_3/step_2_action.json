@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/tornado/http1connection.py b/tornado/http1connection.py\n--- a/tornado/http1connection.py\n+++ b/tornado/http1connection.py\n@@ -43,7 +43,7 @@\n         :arg float body_timeout: how long to wait while reading body (seconds)\n         :arg bool decompress: if true, decode incoming\n             ``Content-Encoding: gzip``\n         \"\"\"\n-        self.no_keep_alive = n\n+        self.no_keep_alive = no_keep_alive\n         self.chunk_size = chunk_size or 65536\n         self.max_header_size = max_header_size or 65536\n         self.header_timeout = header_timeout\n         self.max_body_size = max_body_size\n         self.body_timeout = body_timeout\n@@ -140,7 +140,14 @@\n             if self.params.header_timeout is None:\n \n ...[truncated]\n"
+  }
+}

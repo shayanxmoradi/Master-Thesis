@@ -1,0 +1,196 @@
+CASE_ID=validation_pipeline_youtubedl2_gpt51_medium_v1
+CONDITION=C2
+TEMPERATURE_LABEL=no_temp
+ROUND=2
+MODEL_REQUESTED=gpt-5.1
+VALIDATION_DIR=/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C2_no_temp_r2/project
+PATCH_ORIGINAL=validation_pipeline_youtubedl2_gpt51_medium_v1_C2_no_temp_round2_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "youtube_dl/extractor/common.py"
+  ],
+  "hunks": 4,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 4,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "read_or_match_failed:youtube_dl/extractor/common.py:TypeError",
+      "no_anchor_match:youtube_dl/extractor/common.py:@@ -1517,7 +1517,7 @@",
+      "read_or_match_failed:youtube_dl/extractor/common.py:TypeError",
+      "no_anchor_match:youtube_dl/extractor/common.py:@@ -1526,6 +1526,10 @@",
+      "read_or_match_failed:youtube_dl/extractor/common.py:TypeError",
+      "no_anchor_match:youtube_dl/extractor/common.py:@@ -1578,7 +1582,10 @@",
+      "read_or_match_failed:youtube_dl/extractor/common.py:TypeError",
+      "no_anchor_match:youtube_dl/extractor/common.py:@@ -1597,6 +1604,7 @@"
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -1517,7 +1517,7 @@
+                 })
+         return subtitles
+ 
+-    def _parse_mpd_formats(self, mpd_doc, mpd_id=None, mpd_base_url='', mpd_url=None):
++    def _parse_mpd_formats(self, mpd_doc, mpd_id=None, mpd_base_url='', mpd_url=None, mpd_content_type=None):
+         """
+         Parse formats from MPD manifest.
+ 
+@@ -1526,6 +1526,10 @@
+         MPD manifest URL (mpd_url) is optionally used for determining
+         the MPD's base URL and for some sanity checks.
+         """
++        # Backward compatibility: if mpd_content_type not explicitly given,
++        # determine it from the MPD itself (if possible). This ensures that
++        # contentType present only on the MPD level is respected.
++        mpd_content_type = mpd_doc.get('type') if mpd_content_type is None else mpd_content_type
+         if not mpd_base_url:
+             mpd_base_url = mpd_doc.get('base_url') or mpd_doc.get('BaseURL') or ''
+         if mpd_url:
+@@ -1578,7 +1582,10 @@
+                     base_url = representation_attrib.get('BaseURL') or adapt_ftp_base_url
+ 
+                     protocol = representation_attrib.get('protocol')
+-                    if not protocol:
++                    # If protocol is not explicitly set on the representation,
++                    # fall back to the MPD's content type (passed in from
++                    # _extract_mpd_formats) when available.
++                    if not protocol and mpd_content_type:
+                         if mpd_content_type == 'audio':
+                             protocol = 'http_dash_segments'
+                         elif mpd_content_type == 'video':
+@@ -1597,7 +1604,8 @@
+                         'height': height,
+                         'tbr': tbr,
+                         'asr': asr,
+-                        'fps': fps
++                        'fps': fps,
++                 
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -1517,7 +1517,7 @@
+                 })
+         return subtitles
+
+-    def _parse_mpd_formats(self, mpd_doc, mpd_id=None, mpd_base_url='', mpd_url=None):
++    def _parse_mpd_formats(self, mpd_doc, mpd_id=None, mpd_base_url='', mpd_url=None, mpd_content_type=None):
+         """
+         Parse formats from MPD manifest.
+
+@@ -1526,6 +1526,10 @@
+         MPD manifest URL (mpd_url) is optionally used for determining
+         the MPD's base URL and for some sanity checks.
+         """
++        # Backward compatibility: if mpd_content_type not explicitly given,
++        # determine it from the MPD itself (if possible). This ensures that
++        # contentType present only on the MPD level is respected.
++        mpd_content_type = mpd_doc.get('type') if mpd_content_type is None else mpd_content_type
+         if not mpd_base_url:
+             mpd_base_url = mpd_doc.get('base_url') or mpd_doc.get('BaseURL') or ''
+         if mpd_url:
+@@ -1578,7 +1582,10 @@
+                     base_url = representation_attrib.get('BaseURL') or adapt_ftp_base_url
+
+                     protocol = representation_attrib.get('protocol')
+-                    if not protocol:
++                    # If protocol is not explicitly set on the representation,
++                    # fall back to the MPD's content type (passed in from
++                    # _extract_mpd_formats) when available.
++                    if not protocol and mpd_content_type:
+                         if mpd_content_type == 'audio':
+                             protocol = 'http_dash_segments'
+                         elif mpd_content_type == 'video':
+@@ -1597,6 +1604,7 @@
+                         'height': height,
+                         'tbr': tbr,
+                         'asr': asr,
+-                        'fps': fps
++                        'fps': fps,
++                    
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_parse_mpd_formats (test.test_InfoExtractor.TestInfoExtractor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C2_no_temp_r2/project/test/test_InfoExtractor.py", line 668, in test_parse_mpd_formats
+    expect_value(self, formats, expected_formats, None)
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C2_no_temp_r2/project/test/helper.py", line 137, in expect_value
+    self.assertEqual(
+AssertionError: 7 != 6 : Expect a list of length 7, but got a list of length 6 for field None
+
+----------------------------------------------------------------------
+Ran 1 test in 0.039s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_parse_mpd_formats (test.test_InfoExtractor.TestInfoExtractor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C2_no_temp_r2/project/test/test_InfoExtractor.py", line 668, in test_parse_mpd_formats
+    expect_value(self, formats, expected_formats, None)
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C2_no_temp_r2/project/test/helper.py", line 137, in expect_value
+    self.assertEqual(
+AssertionError: 7 != 6 : Expect a list of length 7, but got a list of length 6 for field None
+
+----------------------------------------------------------------------
+Ran 1 test in 0.033s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_parse_mpd_formats (test.test_InfoExtractor.TestInfoExtractor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C2_no_temp_r2/project/test/test_InfoExtractor.py", line 668, in test_parse_mpd_formats
+    expect_value(self, formats, expected_formats, None)
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C2_no_temp_r2/project/test/helper.py", line 137, in expect_value
+    self.assertEqual(
+AssertionError: 7 != 6 : Expect a list of length 7, but got a list of length 6 for field None
+
+----------------------------------------------------------------------
+Ran 1 test in 0.034s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: patch failed: youtube_dl/extractor/common.py:1517
+error: youtube_dl/extractor/common.py: patch does not apply
+
+EXIT_CODE=1
+
+----- CHECK_P0 -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: a/youtube_dl/extractor/common.py: No such file or directory
+
+EXIT_CODE=1
+
+----- AFTER_TESTS -----
+AFTER_TESTS_NOT_RUN
+APPLY_MODE=none
+APPLY_EXIT_CODE=1
+VALIDATION_STATUS=failed
+FAILURE_TYPE=patch_not_applicable
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

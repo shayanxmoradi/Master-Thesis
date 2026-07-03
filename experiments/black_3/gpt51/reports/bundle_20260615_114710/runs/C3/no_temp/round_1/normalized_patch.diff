@@ -1,0 +1,32 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -178,9 +178,17 @@
+     if not value:
+         value = find_pyproject_toml(ctx.params.get("src", ()))
+         if value is None:
+-            return None
+-
+-    try:
++            # No configuration file found; nothing to do.
++            return None
++
++    # If a path was explicitly provided (value is not None here), but it doesn't
++    # exist, behave like Click would for invalid file arguments and raise a
++    # FileError with a helpful message.  This ensures a consistent, predictable
++    # exit code for invalid configuration paths.
++    if not os.path.exists(value):
++        raise click.FileError(filename=value, hint="Configuration file not found.")
++
++    try:
+         config = parse_pyproject_toml(value)
+     except (toml.TomlDecodeError, OSError) as e:
+         raise click.FileError(
+@@ -228,6 +236,7 @@
+         "Don't write the files back, just output a diff for each file on stdout.",
+ )
+ @click.option(
++    "--fast/--safe",
+     "--fast/--safe",
+     is_flag=True,
+     help="If --fast given, skip temporary sanity checks. [default: --safe]",

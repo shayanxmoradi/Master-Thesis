@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/tornado/websocket.py b/tornado/websocket.py\n--- a/tornado/websocket.py\n+++ b/tornado/websocket.py\n@@ -280,7 +280,6 @@ class WebSocketHandler(tornado.web.RequestHandler):\n             self.set_status(426, \"Upgrade Required\")\n             self.set_header(\"Sec-WebSocket-Version\", \"7, 8, 13\")\n \n-    stream = None\n \n     @property\n     def ping_interval(self) -> Optional[float]:"
+  }
+}

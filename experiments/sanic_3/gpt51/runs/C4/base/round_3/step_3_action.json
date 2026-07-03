@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/sanic/app.py b/sanic/app.py\n--- a/sanic/app.py\n+++ b/sanic/app.py\n@@ -327,7 +327,7 @@\n-        scheme = kwargs.pop(\"_scheme\", \"\")\n-        if scheme and not external:\n-            raise ValueError(\"When specifying _scheme, _external must be True\")\n-\n-        netloc = kwargs.pop(\"_server\", Non\n+        scheme = kwargs.pop(\"_scheme\", \"\")\n+        if scheme and not external:\n+            raise ValueError(\"When specifying _scheme, _external must be True\")\n+\n+        netloc = kwargs.pop(\"_server\", None)\n@@ -335,6 +335,19 @@\n         # ... the rest of url_for implementation ...\n+\n+        if external:\n+            # If an explicit server is provided, prefer it\n+            if not netloc:\n+                # Fallback to SERVER_NAME in app config if available\n+                netloc = self.config.get(\"SERVER_NAME\", None)\n+\n+            # If we still do not have a netloc, we cannot build an external URL\n+            if not netloc:\n+                raise URLBuildError(\n+                    \"When specifying _external, a _server argument or \"\n+                    \"SERVER_NAME config must be provided\"\n+                )\n+\n+            if not scheme:\n+                scheme = \"http\"\n+\n+            out = urlunparse((scheme, netloc, out, \"\", \"\", \"\"))\n\n         return out\n"
+  }
+}

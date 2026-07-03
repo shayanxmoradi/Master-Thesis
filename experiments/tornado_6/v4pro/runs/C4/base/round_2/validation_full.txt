@@ -1,0 +1,244 @@
+CASE_ID=validation_pipeline_tornado6_deepseekv4pro_complex_v1
+CONDITION=C4
+TEMPERATURE_LABEL=base
+ROUND=2
+MODEL_REQUESTED=deepseek-v4-pro
+VALIDATION_DIR=/home/workspace/validation_pipeline_tornado6_deepseekv4pro_complex_v1_deepseekv4pro_C4_base_r2/project
+PATCH_ORIGINAL=validation_pipeline_tornado6_deepseekv4pro_complex_v1_C4_base_round2_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "tornado/ioloop.py"
+  ],
+  "hunks": 1,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 1,
+    "hunks_reanchored": 1,
+    "warnings": []
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -886,11 +886,12 @@ class PollIOLoop(IOLoop):
+         from tornado.platform.select import SelectIOLoop
+         return SelectIOLoop
+ 
+     def close(self, all_fds=False):
+         self._closing = True
+         self.remove_handler(self._waker.fileno())
+         if all_fds:
+-            for fd, handler in list(self._handlers.values()):
++            for fd in list(self._handlers):
+                 self.close_fd(fd)
+         self._waker.close()
+         self._impl.close()
+         self._callbacks = None
+         self._timeouts = None
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -884,13 +884,13 @@ class PollIOLoop(IOLoop):
+         from tornado.platform.select import SelectIOLoop
+         return SelectIOLoop
+
+     def close(self, all_fds=False):
+         self._closing = True
+         self.remove_handler(self._waker.fileno())
+         if all_fds:
+-            for fd, handler in list(self._handlers.values()):
++            for fd in list(self._handlers):
+                 self.close_fd(fd)
+         self._waker.close()
+         self._impl.close()
+         self._callbacks = None
+         self._timeouts = None
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_ioloop_close_leak (tornado.test.asyncio_test.LeakTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado6_deepseekv4pro_complex_v1_deepseekv4pro_C4_base_r2/project/tornado/test/asyncio_test.py", line 146, in test_ioloop_close_leak
+    self.assertEqual(new_count, 0)
+AssertionError: 10 != 0
+
+----------------------------------------------------------------------
+Ran 1 test in 0.009s
+
+FAILED (failures=1)
+======================================================================
+FAIL: test_asyncio_close_leak (tornado.test.asyncio_test.LeakTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado6_deepseekv4pro_complex_v1_deepseekv4pro_C4_base_r2/project/tornado/test/asyncio_test.py", line 160, in test_asyncio_close_leak
+    self.assertEqual(new_count, 1)
+AssertionError: 10 != 1
+
+----------------------------------------------------------------------
+Ran 1 test in 0.006s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_ioloop_close_leak (tornado.test.asyncio_test.LeakTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado6_deepseekv4pro_complex_v1_deepseekv4pro_C4_base_r2/project/tornado/test/asyncio_test.py", line 146, in test_ioloop_close_leak
+    self.assertEqual(new_count, 0)
+AssertionError: 10 != 0
+
+----------------------------------------------------------------------
+Ran 1 test in 0.007s
+
+FAILED (failures=1)
+======================================================================
+FAIL: test_asyncio_close_leak (tornado.test.asyncio_test.LeakTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado6_deepseekv4pro_complex_v1_deepseekv4pro_C4_base_r2/project/tornado/test/asyncio_test.py", line 160, in test_asyncio_close_leak
+    self.assertEqual(new_count, 1)
+AssertionError: 10 != 1
+
+----------------------------------------------------------------------
+Ran 1 test in 0.028s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_ioloop_close_leak (tornado.test.asyncio_test.LeakTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado6_deepseekv4pro_complex_v1_deepseekv4pro_C4_base_r2/project/tornado/test/asyncio_test.py", line 146, in test_ioloop_close_leak
+    self.assertEqual(new_count, 0)
+AssertionError: 10 != 0
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (failures=1)
+======================================================================
+FAIL: test_asyncio_close_leak (tornado.test.asyncio_test.LeakTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado6_deepseekv4pro_complex_v1_deepseekv4pro_C4_base_r2/project/tornado/test/asyncio_test.py", line 160, in test_asyncio_close_leak
+    self.assertEqual(new_count, 1)
+AssertionError: 10 != 1
+
+----------------------------------------------------------------------
+Ran 1 test in 0.036s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+EXIT_CODE=0
+
+----- AFTER_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_ioloop_close_leak (tornado.test.asyncio_test.LeakTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado6_deepseekv4pro_complex_v1_deepseekv4pro_C4_base_r2/project/tornado/test/asyncio_test.py", line 146, in test_ioloop_close_leak
+    self.assertEqual(new_count, 0)
+AssertionError: 10 != 0
+
+----------------------------------------------------------------------
+Ran 1 test in 0.033s
+
+FAILED (failures=1)
+======================================================================
+FAIL: test_asyncio_close_leak (tornado.test.asyncio_test.LeakTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado6_deepseekv4pro_complex_v1_deepseekv4pro_C4_base_r2/project/tornado/test/asyncio_test.py", line 160, in test_asyncio_close_leak
+    self.assertEqual(new_count, 1)
+AssertionError: 10 != 1
+
+----------------------------------------------------------------------
+Ran 1 test in 0.007s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_ioloop_close_leak (tornado.test.asyncio_test.LeakTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado6_deepseekv4pro_complex_v1_deepseekv4pro_C4_base_r2/project/tornado/test/asyncio_test.py", line 146, in test_ioloop_close_leak
+    self.assertEqual(new_count, 0)
+AssertionError: 10 != 0
+
+----------------------------------------------------------------------
+Ran 1 test in 0.024s
+
+FAILED (failures=1)
+======================================================================
+FAIL: test_asyncio_close_leak (tornado.test.asyncio_test.LeakTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado6_deepseekv4pro_complex_v1_deepseekv4pro_C4_base_r2/project/tornado/test/asyncio_test.py", line 160, in test_asyncio_close_leak
+    self.assertEqual(new_count, 1)
+AssertionError: 10 != 1
+
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_ioloop_close_leak (tornado.test.asyncio_test.LeakTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado6_deepseekv4pro_complex_v1_deepseekv4pro_C4_base_r2/project/tornado/test/asyncio_test.py", line 146, in test_ioloop_close_leak
+    self.assertEqual(new_count, 0)
+AssertionError: 10 != 0
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (failures=1)
+======================================================================
+FAIL: test_asyncio_close_leak (tornado.test.asyncio_test.LeakTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_tornado6_deepseekv4pro_complex_v1_deepseekv4pro_C4_base_r2/project/tornado/test/asyncio_test.py", line 160, in test_asyncio_close_leak
+    self.assertEqual(new_count, 1)
+AssertionError: 10 != 1
+
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+APPLY_MODE=default
+APPLY_EXIT_CODE=0
+VALIDATION_STATUS=failed
+FAILURE_TYPE=failed_tests
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

@@ -1,0 +1,8 @@
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -700,3 +700,3 @@
+     async def _read_body_until_close(
+         self, delegate: httputil.HTTPMessageDelegate
+-    ) -> N
++    ) -> None:

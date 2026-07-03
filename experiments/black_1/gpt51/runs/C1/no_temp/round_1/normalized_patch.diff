@@ -1,0 +1,13 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -396,8 +396,8 @@
+         for task in done:
+             src = tasks.pop(task)
+             if task.cancelled():
+                 cancelled.append(task)
+             elif task.exception():
+                 report.failed(src, str(task.exception()))
+             else:
+-                chang
++                change = task.result()

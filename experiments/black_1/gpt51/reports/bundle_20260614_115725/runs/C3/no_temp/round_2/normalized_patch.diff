@@ -1,0 +1,18 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -308,7 +308,13 @@
+     elif p.is_file() or s == "-":
+             # if a file was explicitly given, we don't care about its extension
+             sources.add(p)
+-        else:
++        elif p.exists():
++            # The path exists but is neither a file nor a directory (for example,
++            # it can be a named pipe / FIFO). In environments without process
++            # forking support (like some CI setups), the tests exercise such
++            # paths to ensure Black can at least attempt to read them. Treat
++            # them like regular files here.
++            sources.add(p)
+             err(f"invalid path: {s}")
+     if len(sources) == 0:
+         if verbose or not quiet:

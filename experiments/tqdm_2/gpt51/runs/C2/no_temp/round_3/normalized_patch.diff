@@ -1,0 +1,35 @@
+diff --git a/tqdm/std.py b/tqdm/std.py
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -375,11 +375,11 @@
+
+         # sanity check: total
+         if total and n >= (total + 0.5):  # allow float imprecision (#849)
+-            total = None
++            n = total
+
+         # apply custom scale if necessary
+         if unit_scale and unit_scale not in (True, 1):
+-            if total:
++            if total is not None:
+                 total *= unit_scale
+             n *= unit_scale
+             if rate:
+@@ -415,7 +415,7 @@
+         except TypeError:
+             pass
+
+-        remaining = (total - n) / rate if rate and total else 0
++        remaining = (total - n) / rate if rate and total is not None else 0
+         remaining_str = tqdm.format_interval(remaining) if rate else '?'
+
+         # format the stats displayed to the left and right sides of the bar
+@@ -447,7 +447,7 @@
+             **extra_kwargs)
+
+         # total is known: we can predict some stats
+-        if total:
++        if total is not None:
+             # fractional and percentage progress
+             frac = n / total
+             percentage = frac * 100

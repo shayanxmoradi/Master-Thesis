@@ -1,0 +1,54 @@
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -272,6 +272,7 @@
+     _pps = []
+     _download_retcode = None
+     _num_downloads = None
++    _output_process = None
+     _screen_file = None
+
+     def __init__(self, params=None, auto_init=True):
+@@ -309,6 +309,7 @@
+                 except OSError:
+                     self._output_process = subprocess.Popen(
+                         ['fribidi', '-c', 'UTF-8'] + width_args, **sp_kwargs)
++                self._output_process.stdin = self._output_process.stdin or open(os.devnull, 'wb')
+                 self._output_channel = os.fdopen(master, 'rb')
+             except OSError as ose:
+                 if ose.errno == 2:
+@@ -347,6 +347,16 @@
+         for ph in self.params.get('progress_hooks', []):
+             self.add_progress_hook(ph)
+
++    def __del__(self):
++        # Ensure the bidi helper subprocess is terminated to avoid zombies
++        proc = getattr(self, '_output_process', None)
++        if not proc:
++            return
++        try:
++            proc.terminate()
++        except Exception:
++            pass
++
+     def warn_if_short_id(self, argv):
+         # short YouTube ID starting with dash?
+         idxs = [
+@@ -397,12 +397,15 @@
+         """Add the progress hook (currently only for the file downloader)"""
+         self._progress_hooks.append(ph)
+
+     def _bidi_workaround(self, message):
+-        if not hasattr(self, '_output_channel'):
++        if not hasattr(self, '_output_channel'):
+             return message
+
+-        assert hasattr(self, '_output_process')
++        proc = getattr(self, '_output_process', None)
++        if proc is None or proc.stdin is None:
++            return message
++
+         assert isinstance(message, compat_str)
+         line_count = message.count('\n') + 1
+         self._output_process.stdin.write((message + '\n').encode('utf-8'))
+         self._output_process.stdin.flush()

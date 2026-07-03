@@ -1,0 +1,19 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./CHANGELOG.rst:18:- Fix `url_for` behavior with missing SERVER_NAME
+./CHANGELOG.rst:20:  If the `SERVER_NAME` was missing in the `app.config` entity, the `url_for` on the `request` and  `app` were failing
+./CHANGELOG.rst:21:  due to an `AttributeError`. This fix makes the availability of `SERVER_NAME` on our `app.config` an optional behavior. (`#1707 <https://github.com/huge-success/sanic/issues/1707>`__)
+./docs/sanic/request_data.rst:150:- `server_name`: The hostname of the server, without port number. the value is seeked in this order: `config.SERVER_NAME`, `x-forwarded-host` header, :func:`Request.host`
+./docs/sanic/routing.rst:234:    # _external requires you to pass an argument _server or set SERVER_NAME in app.config if not url will be same as no _external
+./sanic/app.py:857:        # _external need SERVER_NAME in config or pass _server arg
+./sanic/app.py:865:            netloc = self.config.get("SERVER_NAME", "")
+./sanic/request.py:400:        `config.SERVER_NAME`, proxied or direct Host headers
+./sanic/request.py:406:        server_name = self.app.config.get("SERVER_NAME")
+./sanic/request.py:426:        `config.SERVER_NAME`, proxied or direct Host headers
+./sanic/request.py:525:        # Full URL SERVER_NAME can only be handled in app.url_for
+./sanic/request.py:527:            if "//" in self.app.config.SERVER_NAME:
+./tests/test_requests.py:1977:    app.config.SERVER_NAME = "my-server"
+./tests/test_requests.py:1985:    app.config.SERVER_NAME = "https://my-server/path"
+./tests/test_requests.py:2001:    app.config.SERVER_NAME = "my-server"
+./tests/test_url_building.py:92:    app.config.update({"SERVER_NAME": server_name})
+
+EXIT_CODE=0

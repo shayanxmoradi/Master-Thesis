@@ -1,0 +1,22 @@
+Looking at the bug, the test expects `'  0%|          | 0/1000 [00:13<?, ?it/s]'` but gets `None`. This happens in `format_meter` when `total` is known but `ncols` is not specified (None).
+
+Looking at the code in the `total` branch:
+```python
+res = bar_format.format(bar=full_bar, **format_dict)
+if ncols:
+    return disp_trim(res, ncols)
+```
+
+When `ncols` is `None`, the function falls through without returning `res`. The fix is to add a `return res` after the `if ncols:` block.
+
+diff --git a/tqdm/std.py b/tqdm/std.py
+index 1234567..abcdefg 100644
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -469,6 +469,7 @@ class tqdm(Comparable):
+             if ncols:
+                 return disp_trim(res, ncols)
++            return res
+ 
+         elif bar_format:
+             # user-specified bar_format but no total

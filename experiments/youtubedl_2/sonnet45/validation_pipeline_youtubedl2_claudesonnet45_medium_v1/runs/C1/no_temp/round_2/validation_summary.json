@@ -1,0 +1,56 @@
+{
+  "case_id": "validation_pipeline_youtubedl2_claudesonnet45_medium_v1",
+  "condition": "C1",
+  "temperature_label": "no_temp",
+  "round_id": 2,
+  "model_requested": "claude-sonnet-4-5-20250929",
+  "validation_status": "failed",
+  "failure_type": "patch_not_applicable",
+  "patch_file": "validation_pipeline_youtubedl2_claudesonnet45_medium_v1_C1_no_temp_round2_patch.diff",
+  "normalized_patch_file": "normalized_patch.diff",
+  "patch_bytes": 845,
+  "normalized_patch_bytes": 847,
+  "patch_format": {
+    "changed": true,
+    "errors": [],
+    "warnings": [],
+    "files": [
+      "youtube_dl/extractor/common.py"
+    ],
+    "hunks": 1,
+    "reanchoring": {
+      "changed": false,
+      "hunks_checked": 1,
+      "hunks_reanchored": 0,
+      "warnings": [
+        "read_or_match_failed:youtube_dl/extractor/common.py:TypeError",
+        "no_anchor_match:youtube_dl/extractor/common.py:@@ -340,11 +340,11 @@ class InfoExtractor(object):"
+      ]
+    }
+  },
+  "apply_mode": "none",
+  "apply_exit_code": 1,
+  "before_test_exit_codes": [
+    1,
+    1,
+    1
+  ],
+  "after_test_exit_codes": [],
+  "manual_edit": "none",
+  "code_quality": {
+    "before_pylint_messages": "",
+    "after_pylint_messages": "",
+    "before_smell_count": "",
+    "after_smell_count": "",
+    "before_cc_max": "",
+    "after_cc_max": "",
+    "before_cc_mean": "",
+    "after_cc_mean": "",
+    "before_maintainability_index": "",
+    "after_maintainability_index": "",
+    "before_tests_fail": true,
+    "patch_has_real_code_change": true,
+    "patch_normalized": true,
+    "patch_format_errors": ""
+  }
+}

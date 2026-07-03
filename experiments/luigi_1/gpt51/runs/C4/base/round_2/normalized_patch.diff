@@ -1,0 +1,39 @@
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -278,12 +278,31 @@
+ class MetricsHandler(tornado.web.RequestHandler):
+     def initialize(self, scheduler):
+         self._scheduler = scheduler
+
+     def get(self):
+-        metrics = self._scheduler._state._metrics_collector.generate_latest()
+-        if metrics:
+-            metrics.configure_http_handler(self)
+-            self.write(metrics)
++        """Expose scheduler metrics if available.
++
++        Some Luigi scheduler implementations (for example in older versions
++        or in tests) may not provide an internal metrics collector. Accessing
++        it unguarded would raise an ``AttributeError`` and cause this handler
++        to fail with a 500 error.
++
++        To remain backwards compatible we defensively access the collector and
++        respond with 204 No Content when metrics are not configured, instead
++        of raising an exception.
++        """
++
++        state = getattr(self._scheduler, "_state", None)
++        metrics_collector = getattr(state, "_metrics_collector", None)
++
++        if metrics_collector is None:
++            self.set_status(204)
++            return
++
++        metrics = metrics_collector.generate_latest()
++        if metrics:
++            metrics.configure_http_handler(self)
++            self.write(metrics)
+
+
+ def app(scheduler):

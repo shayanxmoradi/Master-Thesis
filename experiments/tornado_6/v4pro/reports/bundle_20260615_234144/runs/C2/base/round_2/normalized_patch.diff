@@ -1,0 +1,14 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -739,8 +739,10 @@
+         self.remove_handler(self._waker.fileno())
+         if all_fds:
+             for fd in list(self._handlers):
+                 self.remove_handler(fd)
+                 self.close_fd(fd)
++        if self._waker is not None:
++            self._waker.close()
+         self._waker = None
+         self._impl.close()
+         self._impl = None

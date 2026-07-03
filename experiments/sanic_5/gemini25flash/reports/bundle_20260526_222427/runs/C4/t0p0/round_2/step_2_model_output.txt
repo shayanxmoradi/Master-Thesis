@@ -1,0 +1,31 @@
+The previous patch attempted to change `LOGGING_CONFIG_DEFAULTS` from a dictionary to a callable that returns a deep copy. However, this patch failed to apply. The subsequent test run revealed a `KeyError: 'sanic.root'` in `tests/test_logging.py::test_logging_modified_root_logger_config`.
+
+Upon inspection of the `sanic/log.py` file (as provided in the "Full target source evidence"), the `LOGGING_CONFIG_DEFAULTS` dictionary, specifically the `loggers` section, defines a logger named `"root"`, but does not define a logger named `"sanic.root"`. The test, however, explicitly tries to modify the configuration for `'sanic.root'`:
+
+```python
+    modified_config = LOGGING_CONFIG_DEFAULTS
+    modified_config['loggers']['sanic.root']['level'] = 'DEBUG' # This line causes the KeyError
+```
+
+The `KeyError: 'sanic.root'` occurs because the `'sanic.root'` key is missing from the `modified_config['loggers']` dictionary. This is a pre-existing mismatch between the test's expectation and the actual `LOGGING_CONFIG_DEFAULTS` definition. The line `logger = logging.getLogger("sanic.root")` further down in the `sanic/log.py` file indicates that a "sanic.root" logger is intended to be used.
+
+The fix is to add an explicit configuration for `"sanic.root"` to the `loggers` dictionary within `LOGGING_CONFIG_DEFAULTS`, similar to how other Sanic loggers are configured. This will allow the test to successfully find and modify the `sanic.root` logger's level.
+
+```diff
+--- a/sanic/log.py
++++ b/sanic/log.py
+@@ -8,6 +8,12 @@
+     disable_existing_loggers=False,
+     loggers={
+         "root": {"level": "INFO", "handlers": ["console"]},
++        "sanic.root": {
++            "level": "INFO",
++            "handlers": ["console"],
++            "propagate": True,
++            "qualname": "sanic.root",
++        },
+         "sanic.error": {
+             "level": "INFO",
+             "handlers": ["error_console"],
+
+```

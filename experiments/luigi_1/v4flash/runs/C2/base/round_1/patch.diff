@@ -1,0 +1,13 @@
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -165,7 +165,7 @@ class SelectedRunHandler(BaseTaskHistoryHandler):
+             if tasks.get(task.task_id) == str(name):
+                 status = str(task.event_name)
+                 if status not in statusResults:
+                     statusResults[status] = []
+-                statusResults[status].append(({
++                statusResults[status].append({
+                                                   'id': str(task.id), 'task_id': str(task.task_id),
+                                                   'x': from_utc(str(task.ts)), 'y': 0, 'next_process': ''}))
+                 # append the id, task_name, task_id, status, datetime, timestamp

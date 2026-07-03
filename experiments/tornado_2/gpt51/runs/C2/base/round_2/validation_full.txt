@@ -1,0 +1,183 @@
+CASE_ID=validation_pipeline_tornado2_gpt51_simple_v1
+CONDITION=C2
+TEMPERATURE_LABEL=base
+ROUND=2
+MODEL_REQUESTED=gpt-5.1
+VALIDATION_DIR=/home/workspace/validation_pipeline_tornado2_gpt51_simple_v1_gpt51_C2_base_r2/project
+PATCH_ORIGINAL=validation_pipeline_tornado2_gpt51_simple_v1_C2_base_round2_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "tornado/http1connection.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 2,
+    "hunks_reanchored": 1,
+    "warnings": [
+      "no_anchor_match:tornado/http1connection.py:@@ -600,4 +607,80 @@"
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -408,6 +408,13 @@
+             self._pending_write = self.stream.write(self._format_chunk(chunk))
+             future_add_done_callback(self._pending_write, self._on_write_complete)
+         return future
++
++    def headers_received(
++        self,
++        start_line: Union[httputil.RequestStartLine, httputil.ResponseStartLine],
++        headers: httputil.HTTPHeaders,
++    ) -> None:
++        return None
+ 
+     def finish(self) -> None:
+         """Implements `.HTTPConnection.finish`."""
+@@ -600,4 +607,77 @@
+ 
+     async def _read_body_until_close(
+         self, delegate: httputil.HTTPMessageDelegate
+-    ) -> N
++    ) -> None:
++        bytes_to_read = self._max_body_size
++        while bytes_to_read > 0:
++            try:
++                chunk = await self.stream.read_bytes(
++                    min(bytes_to_read, self.params.chunk_size), partial=True
++                )
++            except iostream.StreamClosedError:
++                return
++            bytes_to_read -= len(chunk)
++            if not self._write_finished or self.is_client:
++                with _ExceptionLoggingContext(app_log):
++                    ret = delegate.data_received(chunk)
++                    if ret is not None:
++                        await ret
++
++
++class _GzipMessageDelegate(httputil.HTTPMessageDelegate):
++    def __init__(
++        self, delegate: httputil.HTTPMessageDelegate, chunk_size: int
++    ) -> None:
++        self._delegate = delegate
++        self._decompressor = None  # type: Optional[GzipDecompressor]
++        self._chunk_size = chunk_size
++
++    def headers_received(
++        self,
++        start_line: Union[httputil.RequestStartLine, httputil.ResponseStartLine],
++        headers: httputil.HTTPHeaders,
++    ) -> Optional[Awaitable[None]]:
++        if headers.get("Content-Encoding") == "gzip":
++            self._decompressor = GzipD
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -495,6 +495,13 @@
+             self._pending_write = self.stream.write(self._format_chunk(chunk))
+             future_add_done_callback(self._pending_write, self._on_write_complete)
+         return future
++
++    def headers_received(
++        self,
++        start_line: Union[httputil.RequestStartLine, httputil.ResponseStartLine],
++        headers: httputil.HTTPHeaders,
++    ) -> None:
++        return None
+
+     def finish(self) -> None:
+         """Implements `.HTTPConnection.finish`."""
+@@ -600,4 +607,80 @@
+
+     async def _read_body_until_close(
+         self, delegate: httputil.HTTPMessageDelegate
+-    ) -> N
++    ) -> None:
++        bytes_to_read = self._max_body_size
++        while bytes_to_read > 0:
++            try:
++                chunk = await self.stream.read_bytes(
++                    min(bytes_to_read, self.params.chunk_size), partial=True
++                )
++            except iostream.StreamClosedError:
++                return
++            bytes_to_read -= len(chunk)
++            if not self._write_finished or self.is_client:
++                with _ExceptionLoggingContext(app_log):
++                    ret = delegate.data_received(chunk)
++                    if ret is not None:
++                        await ret
++
++
++class _GzipMessageDelegate(httputil.HTTPMessageDelegate):
++    def __init__(
++        self, delegate: httputil.HTTPMessageDelegate, chunk_size: int
++    ) -> None:
++        self._delegate = delegate
++        self._decompressor = None  # type: Optional[GzipDecompressor]
++        self._chunk_size = chunk_size
++
++    def headers_received(
++        self,
++        start_line: Union[httputil.RequestStartLine, httputil.ResponseStartLine],
++        headers: httputil.HTTPHeaders,
++    ) -> Optional[Awaitable[None]]:
++        if headers.get("Content-Encoding") == "gzip":
++            self._decompressor = GzipDec
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_tornado2_selected.py", line 24, in <module>
+    assert conn._chunking_output is True, "chunked PUT requests must use chunked output framing"
+AssertionError: chunked PUT requests must use chunked output framing
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_tornado2_selected.py", line 24, in <module>
+    assert conn._chunking_output is True, "chunked PUT requests must use chunked output framing"
+AssertionError: chunked PUT requests must use chunked output framing
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_tornado2_selected.py", line 24, in <module>
+    assert conn._chunking_output is True, "chunked PUT requests must use chunked output framing"
+AssertionError: chunked PUT requests must use chunked output framing
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: patch failed: tornado/http1connection.py:600
+error: tornado/http1connection.py: patch does not apply
+
+EXIT_CODE=1
+
+----- CHECK_P0 -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: a/tornado/http1connection.py: No such file or directory
+
+EXIT_CODE=1
+
+----- AFTER_TESTS -----
+AFTER_TESTS_NOT_RUN
+APPLY_MODE=none
+APPLY_EXIT_CODE=1
+VALIDATION_STATUS=failed
+FAILURE_TYPE=patch_not_applicable
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/thefuck/shells/fish.py b/thefuck/shells/fish.py\n--- a/thefuck/shells/fish.py\n+++ b/thefuck/shells/fish.py\n@@ -31,11 +31,11 @@ def _get_aliases(overridden):\n class Fish(Generic):\n     def _get_overridden_aliases(self):\n         overridden = os.environ.get('THEFUCK_OVERRIDDEN_ALIASES',\n                                     os.environ.get('TF_OVERRIDDEN_ALIASES', ''))\n         default = {'cd', 'grep', 'ls', 'man', 'open'}\n-        for alias in overridden.split(','):\n-            default.add(alias.strip())\n-        return default\n+        return default | {alias.strip() for alias in overridden.split(',')\n+                          if alias.strip()}\n \n     def app_alias(self, alias_name):\n         if settings.alter_history:\n"
+  }
+}

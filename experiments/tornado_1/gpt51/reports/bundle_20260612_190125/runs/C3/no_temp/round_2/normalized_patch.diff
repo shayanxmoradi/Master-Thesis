@@ -1,0 +1,55 @@
+diff --git a/tornado/websocket.py b/tornado/websocket.py
+--- a/tornado/websocket.py
++++ b/tornado/websocket.py
+@@ -547,6 +547,11 @@
+     def set_nodelay(self, value: bool) -> None:
+         """Set the no-delay flag for this stream.
+
++        This method may be called before the websocket connection is
++        fully established. In that case, the flag is saved and applied
++        to the stream as soon as it becomes available (in
++        WebSocketProtocol.accept_connection).
++
+         By default, small messages may be delayed and/or combined to minimize
+         the number of packets sent.  This can sometimes cause 200-500ms delays
+         due to the interaction between Nagle's algorithm and TCP delayed
+@@ -694,7 +699,14 @@
+
+         .. versionadded:: 4.0
+         """
+-        self.stream.set_nodelay(value)
++        # ``self.stream`` is normally set by the HTTP server before the
++        # WebSocketHandler is instantiated, but tests or alternative setups
++        # may call set_nodelay earlier.  Defer the call until the stream
++        # exists in that case.
++        if self.stream is not None:
++            self.stream.set_nodelay(value)
++        else:
++            self._pending_nodelay = value
+
+     def on_connection_close(self) -> None:
+         if self.ws_connection is not None:
+@@ -1183,6 +1194,12 @@
+         self.compression_options = compression_options
+         self._decompressor = None  # type: Optional[_Decompressor]
+
++        # If the handler requested TCP_NODELAY before the protocol was
++        # set up, apply it now that we have access to the stream.
++        pending_nodelay = getattr(handler, "_pending_nodelay", None)
++        if pending_nodelay is not None:
++            self.stream.set_nodelay(pending_nodelay)
++
+     @classmethod
+     async def accept_connection(
+         cls, handler: WebSocketHandler, delegate: _WebSocketDelegate = None
+@@ -1251,6 +1268,10 @@
+             stream = request.connection.detach()
+             stream.set_close_callback(None)
+
++        # Make the stream available on the handler early so that methods like
++        # set_nodelay (which access handler.stream) can work during open().
++        handler.stream = stream
++
+         compression_options = handler.get_compression_options()
+         if "Sec-WebSocket-Extensions" in request.headers:
+             assert compression_options is not None, (

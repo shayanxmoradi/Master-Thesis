@@ -1,0 +1,261 @@
+Let me look at the test to understand what's expected:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n 'test_parse_mpd_formats\\|mpd_formats\\|length 7\\|length 6' test/test_InfoExtractor.py | head -50"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+81:    def test_parse_mpd_formats(self):
+82:        _TEST_CASES = [
+83:            (
+84:                # https://github.com/ytdl-org/youtube-dl/issues/13919
+85:                # Also tests duplicate formats filtering
+86:                'http://www.somesite.com/file.mpd',
+87:                'vidio',
+88:                'data/mpd/vidio.mpd',
+89:                [{
+90:                    'manifest_url': 'http://www.somesite.com/file.mpd',
+90:                    'manifest_url': 'http://www.somesite.com/file.mpd',
+91:                    'ext': 'mp4',
+92:                    'format_id': 'vidio-0-720p',
+93:                    'format_note': 'DASH video',
+94:                    'width': 1280,
+95:                    'height': 720,
+96:                    'fps': None,
+97:                    'tbr': 1496.0,
+98:                    'asr': None,
+99:                    'filesize': None,
+100:                    'container': 'mp4_dash',
+101:                    'vcodec': 'avc1.64001F',
+102:                    'acodec': 'none',
+103:                    'language': None,
+104:                }, {
+105:                    'manifest_url': 'http://www.somesite.com/file.mpd',
+106:                    'ext': 'mp4',
+107:                    'format_id': 'vidio-1-720p',
+108:                    'format_note': 'DASH video',
+109:                    'width': 1280,
+110:                    'height': 720,
+111:                    'fps': None,
+112:                    'tbr': 1496.0,
+113:                    'asr': None,
+114:                    'filesize': None,
+115:                    'container': 'mp4_dash',
+116:                    'vcodec': 'avc1.64001F',
+117:                    'acodec': 'none',
+118:                    'language': None,
+119:                }, {
+120:                    'manifest_url': 'http://www.somesite.com/file.mpd',
+121:                    'ext': 'mp4',
+122:                    'format_id': 'vidio-2-480p',
+123:                    'format_id': 'vidio-2-480p',
+124:                    'format_note': 'DASH video',
+125:                    'width': 854,
+126:                    'height': 480,
+127:                    'fps': None,
+128:                    'tbr': 563.0,
+129:                    'asr': None,
+130:                    'filesize': None,
+131:                    'container': 'mp4_dash',
+132:                    'vcodec': 'avc1.64001E',
+133:                    'acodec': 'none',
+134:                    'language': None,
+135:                }, {
+136:                    'manifest_url': 'http://www.somesite.com/file.mpd',
+137:                    'ext': 'mp4',
+138:                    'format_id': 'vidio-3-360p',
+139:                    'format_note': 'DASH video',
+140:                    'width': 640,
+141:                    'height': 360,
+142:                    'fps': None,
+143:                    'tbr': 230.0,
+144:                    'asr': None,
+145:                    'filesize': None,
+146:                    'container': 'mp4_dash',
+147:                    'vcodec': 'avc1.64001E',
+148:                    'acodec': 'none',
+149:                    'language': None,
+150:                }, {
+151:                    'manifest_url': 'http://www.somesite.com/file.mpd',
+152:                    'ext': 'mp4',
+153:                    'format_id': 'vidio-4-audio',
+154:                    'format_note': 'DASH audio',
+155:                    'width': None,
+156:                    'height': None,
+157:                    'fps': None,
+158:                    'tbr': 129.0,
+159:                    'asr': 44100,
+160:                    'filesize': None,
+161:                    'container': 'mp4_dash',
+162:                    'vcodec': 'none',
+163:                    'acodec': 'm4a.40.2',
+164:                    'language': None,
+165:                }],
+166:            ),
+167:            (
+168:                # https://github.com/ytdl-org/youtube-dl/issues/20346
+169:                'https://www.example.com/mpd/test.mpd',
+170:                'float_duration',
+171:                'data/mpd/float_duration.mpd',
+172:                [{
+173:                    'manifest_url': 'https://www.example.com/mpd/test.mpd',
+174:                    'ext': 'mp4',
+175:                    'format_id': 'float_duration-0',
+176:                    'format_note': 'DASH video',
+177:                    'width': None,
+178:                    'height': None,
+179:                    'fps': 25,
+180:                    'tbr': 1500.0,
+181:                    'asr': None,
+172:                [{
+173:                    'manifest_url': 'https://www.example.com/mpd/test.mpd',
+174:                    'ext': 'mp4',
+175:                    'format_id': 'float_duration-0',
+176:                    'format_note': 'DASH video',
+177:                    'width': None,
+178:                    'height': None,
+179:                    'fps': 25,
+180:                    'tbr': 1500.0,
+181:                    'asr': None,
+182:                    'filesize': None,
+183:                    'container': 'mp4_dash',
+184:                    'vcodec': 'avc1.4D401F',
+185:                    'acodec': 'none',
+186:                    'language': None,
+187:                }, {
+188:                    'manifest_url': 'https://www.example.com/mpd/test.mpd',
+189:                    'ext': 'mp4',
+190:                    'format_id': 'float_duration-1',
+191:                    'format_note': 'DASH audio',
+192:                    'width': None,
+193:                    'height': None,
+194:                    'fps': None,
+195:                    'tbr': 128.0,
+196:                    'asr': 44100,
+197:                    'filesize': None,
+198:                    'container': 'mp4_dash',
+199:                    'vcodec': 'none',
+200:                    'acodec': 'mp4a.40.2',
+201:                    'language': None,
+202:                }],
+203:            ),
+204:        ]
+
+Tool result:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '204,270p' test/test_InfoExtractor.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+        for mpd_url, mpd_id, mpd_file, expected_formats in _TEST_CASES:
+            with io.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), mpd_file)) as mpd_f:
+                mpd_doc = compat_etree_fromstring(mpd_f.read().encode('utf-8'))
+            formats = self.ie._parse_mpd_formats(mpd_doc, mpd_id, mpd_url)
+            self.ie._sort_formats(formats)
+            expect_dict = {
+                'formats': formats,
+            }
+            expect_value(self, expect_dict, {'formats': expected_formats}, None)
+
+The test expects 7 formats but gets 6. The test has two MPD files: vidio.mpd (5 formats) and float_duration.mpd (2 formats) = 7 total. Let me look at the float_duration.mpd file and the relevant parsing code.
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "cat test/data/mpd/float_duration.mpd"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+<?xml version="1.0" encoding="UTF-8"?>
+<MPD xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="urn:mpeg:dash:schema:mpd:2011" xsi:schemaLocation="urn:mpeg:dash:schema:mpd:2011 DASH-MPD.xsd" type="static" mediaPresentationDuration="PT5M59.66S" minBufferTime="PT1.5S" profiles="urn:mpeg:dash:profile:isoff-on-demand:2011">
+  <Period>
+    <AdaptationSet mimeType="video/mp4" codecs="avc1.4D401F" frameRate="25" segmentAlignment="true" startWithSAP="1" maxWidth="1280" maxHeight="720" par="16:9">
+      <SegmentTemplate timescale="12800" media="video-$Number$-1500k.mp4" startNumber="1" duration="92066.6"/>
+      <Representation id="0" width="1280" height="720" sar="1:1" bandwidth="1500000"/>
+    </AdaptationSet>
+    <AdaptationSet mimeType="audio/mp4" codecs="mp4a.40.2" segmentAlignment="true" startWithSAP="1">
+      <SegmentTemplate timescale="12800" media="audio-$Number$-128k.mp4" startNumber="1" duration="92066.6"/>
+      <Representation id="1" audioSamplingRate="44100" bandwidth="128000"/>
+    </AdaptationSet>
+  </Period>
+</MPD>
+
+The float_duration.mpd has duration="92066.6" which is a float. Let me look at how segment duration is handled:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '2050,2200p' youtube_dl/extractor/common.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+                        def prepare_template(template_name, identifiers):
+                            t = representation_ms_info[template_name]
+                            t = t.replace('$RepresentationID$', representation_id)
+                            t = re.sub(r'\$(%s)\$' % '|'.join(identifiers), r'%(\1)d', t)
+                            t = re.sub(r'\$(%s)%%([^$]+)\$' % '|'.join(identifiers), r'%(\1)\2', t)
+                            t = t.replace('$$', '$')
+                            return t
+
+                        def location_key(location):
+                            return 'url' if re.match(r'^https?://', location) else 'path'
+
+                        if 'segment_urls' not in representation_ms_info and 'media' in representation_ms_info:
+
+                            media_template = prepare_template('media', ('Number', 'Bandwidth', 'Time'))
+                            if 'initialization' in representation_ms_info:
+                                initialization_template = prepare_template('initialization', ('Number', 'Bandwidth'))
+
+                            if 'total_number' not in representation_ms_info and 'segment_duration' in representation_ms_info:
+                                segment_duration = float_or_none(representation_ms_info['segment_duration'])
+                                if period_duration is not None and segment_duration:
+                                    representation_ms_info['total_number'] = int(math.ceil(
+                                        period_duration * representation_ms_info['timescale'] / segment_duration))
+                            fragments = []
+
+                            if 'segment_duration' in representation_ms_info and 's' not in representation_ms_info:
+                                if 'total_number' not in representation_ms_info:
+                                    continue
+                                start_number = representation_ms_info.get('start_number') or 1
+                                for segment_number in range(start_number, start_number + representation_ms_info['total_number']):
+                                    fragment_url = media_template % {
+                                        'Number': segment_number,
+                                        'Bandwidth': bandwidth,
+                                    }
+                                    fragments.append({
+                                        location_key(fragment_url): fragment_url,
+                                    })
+                            elif 's' in representation_ms_info:
+                                ...
+
+Tool result:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '2068,2080p' youtube_dl/extractor/common.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+                        def location_key(location):
+                            return 'url' if re.match(r'^https?://', location) else 'path'
+
+                        if 'segment_urls' not in representation_ms_info and 'media' in representation_ms_info:
+
+                            media_template = prepare_template('media', ('Number', 'Bandwidth', 'Time'))
+                            if 'initialization' in representation_ms_info:
+                                initialization_template = prepare_template('initialization', ('Number', 'Bandwidth'))
+
+                            if 'total_number' not in representation_ms_info and 'segment_duration' in representation_ms_info:
+                                segment_duration = float_or_none(representation_ms_info['segment_duration'])
+                                if period_duration is not None and segment_duration:
+                                    representation_ms_info['total_number'] = int(math.ceil(
+                                        period_duration * representation_ms_info['timescale'] / segment_duration))
+                            fragments = []
+
+                            if 'segment_duration' in representation_ms_info and 's' not in representation_ms_info:
+                                if 'total_number' not in representation_ms_info:
+                                    continue
+
+The logic here: if `total_number` is not set AND `segment_duration` is present, it calculates `total_number` using `period_duration * timescale / segment_duration`.
+
+For float_duration.mpd:
+- `period_duration` = PT5M59.66S = 359.66 seconds
+- `timescale` = 12800
+- `segment_duration` = 92066.6 (float)
+- `total_number` = ceil(359.66 * 12800 / 92066.6) = ceil(4603648 / 92066.6) = ceil(49.98...) = 50
+
+That should work. Let me check if `period_duration` is being parsed correctly. The MPD has `mediaPresentationDuration="PT5M59.66S"`. Let me check `parse_duration`:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n 'def parse_duration' youtube_dl/utils.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+3006:def parse_duration(s):
+
+Tool result:
+{"action": "

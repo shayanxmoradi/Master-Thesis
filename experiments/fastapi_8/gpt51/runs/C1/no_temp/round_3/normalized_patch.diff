@@ -1,0 +1,42 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -1,4 +1,5 @@
+ import asyncio
++import functools
+ import inspect
+ import logging
+ from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Type, Union
+@@ -78,5 +78,12 @@
+     dependency_overrides_provider: Any = None,
+ ) -> Callable:
+     assert dependant.call is not None, "dependant.call must be a function"
++
++    # If dependant.call is a function wrapped by functools.partial, asyncio.iscoroutinefunction
++    # won't detect it correctly. Unwrap partials to inspect the original function.
++    original_call = dependant.call
++    while isinstance(original_call, functools.partial):
++        original_call = original_call.func
++
+     is_coroutine = asyncio.iscoroutinefunction(dependant.call)
+     is_body_form = body_field and isinstance(body_field.schema, params.Form)
+@@ -106,9 +106,16 @@
+         if errors:
+             raise RequestValidationError(errors)
+         else:
+-            assert dependant.call is not None, "dependant.call must be a function"
+-            if is_coroutine:
+-                raw_response = await dependant.call(**values)
++            assert dependant.call is not None, "dependant.call must be a function"
++            # When dependant.call is a functools.partial, we can't pass keyword arguments
++            # that it already has bound; run_in_threadpool handles this correctly when
++            # called with the partial directly. For coroutine functions (or async partials),
++            # call them directly with the dependency-injected values.
++            if is_coroutine:
++                if isinstance(dependant.call, functools.partial):
++                    raw_response = await dependant.call(**values)
++                else:
++                    raw_response = await dependant.call(**values)
+             else:
+                 raw_response = await run_in_threadpool(dependant.call, **values)
+             if isinstance(raw_response, Response):

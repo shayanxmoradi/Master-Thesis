@@ -1,0 +1,63 @@
+diff --git a/sanic/app.py b/sanic/app.py
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -607,7 +607,7 @@ class Sanic:
+         external = kwargs.pop("_external", False)
+         scheme = kwargs.pop("_scheme", "")
+         if scheme and not external:
+             raise ValueError("When specifying _scheme, _external must be True")
+ 
+-        netloc = kwargs.pop("_server", Non
++        netloc = kwargs.pop("_server", None)
++        if external and not netloc:
++            if "SERVER_NAME" in self.config:
++                netloc = self.config.SERVER_NAME
++
++        # build the URL
++        for match in matched_params:
++            name, _type, pattern = self.router.parse_parameter_string(match)
++            # we only want to match against each individual parameter
++            specific_pattern = "^{}$".format(pattern)
++            supplied_param = None
++
++            if name in kwargs:
++                supplied_param = kwargs.get(name)
++                del kwargs[name]
++            else:
++                raise URLBuildError(
++                    "Required parameter `{}` was not passed to url_for".format(
++                        name
++                    )
++                )
++
++            supplied_param = str(supplied_param)
++            # determine if the parameter supplied by the caller
++            # passes the test in the URL
++            passes_pattern = re.match(specific_pattern, supplied_param)
++            if not passes_pattern:
++                if _type != str:
++                    msg = (
++                        'Value "{}" for parameter `{}` does not '
++                        "match pattern for type `{}`: {}".format(
++                            supplied_param, name, _type.__name__, pattern
++                        )
++                    )
++                else:
++                    msg = (
++                        'Value "{}" for parameter `{}` '
++                        "does not satisfy pattern {}".format(
++                            supplied_param, name, pattern
++                        )
++                    )
++                raise URLBuildError(msg)
++
++            # replace the parameter in the URL with the supplied value
++            replacement_regex = "(<{}.*?>)".format(name)
++            out = re.sub(replacement_regex, supplied_param, out)
++
++        # parse the remainder of the keyword arguments into a query string
++        query_string = urlencode(kwargs, doseq=True) if kwargs else ""
++        # scheme://netloc/path;parameters?query#fragment
++        out = urlunparse((scheme, netloc, out, "", query_string, anchor))
++
++        return out

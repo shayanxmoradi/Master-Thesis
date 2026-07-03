@@ -1,0 +1,10 @@
+diff --git a/sanic/app.py b/sanic/app.py
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -18,5 +18,5 @@
+ from sanic.config import BASE_LOGO, Config
+ from sanic.constants import HTTP_METHODS
+-from sanic.exceptions import SanicException, ServerError, URLBuildError
++from sanic.exceptions import SanicException, URLBuildError
+ from sanic.handlers import ErrorHandler
+ from sanic.log import LOGGING_CONFIG_DEFAULTS, error_logger, logger

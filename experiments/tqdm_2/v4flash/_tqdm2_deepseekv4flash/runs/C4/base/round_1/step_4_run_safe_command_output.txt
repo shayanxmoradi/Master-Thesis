@@ -1,0 +1,39 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+   475	            if not full_bar.format_called:
+   476	                # no {bar}, we can just format and return
+   477	                return nobar
+   478	
+   479	            # Formatting progress bar space available for bar's display
+   480	            full_bar = Bar(
+   481	                frac,
+   482	                max(1, ncols - disp_len(nobar))
+   483	                if ncols else 10,
+   484	                charset=Bar.ASCII if ascii is True else ascii or Bar.UTF)
+   485	            if not _is_ascii(full_bar.charset) and _is_ascii(bar_format):
+   486	                bar_format = _unicode(bar_format)
+   487	            res = bar_format.format(bar=full_bar, **format_dict)
+   488	            if ncols:
+   489	                return disp_trim(res, ncols)
+   490	
+   491	        elif bar_format:
+   492	            # user-specified bar_format but no total
+   493	            l_bar += '|'
+   494	            format_dict.update(l_bar=l_bar, percentage=0)
+   495	            full_bar = FormatReplace()
+   496	            nobar = bar_format.format(bar=full_bar, **format_dict)
+   497	            if not full_bar.format_called:
+   498	                return nobar
+   499	            full_bar = Bar(
+   500	                0,
+   501	                max(1, ncols - disp_len(nobar))
+   502	                if ncols else 10,
+   503	                charset=Bar.BLANK)
+   504	            res = bar_format.format(bar=full_bar, **format_dict)
+   505	            if ncols:
+   506	                return disp_trim(res, ncols)
+   507	        else:
+   508	            # no total: no progressbar, ETA, just progress stats
+   509	            return ((prefix + ": ") if prefix else '') + \
+   510	                '{0}{1} [{2}, {3}{4}]'.format(
+
+EXIT_CODE=0

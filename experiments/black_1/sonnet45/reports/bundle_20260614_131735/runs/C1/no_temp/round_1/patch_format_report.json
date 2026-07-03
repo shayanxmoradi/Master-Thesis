@@ -1,0 +1,22 @@
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "black.py"
+  ],
+  "hunks": 3,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 3,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "read_or_match_failed:black.py:TypeError",
+      "no_anchor_match:black.py:@@ -441,10 +441,10 @@ def reformat_one(",
+      "read_or_match_failed:black.py:TypeError",
+      "no_anchor_match:black.py:@@ -452,8 +454,10 @@ def reformat_one(",
+      "read_or_match_failed:black.py:TypeError",
+      "no_anchor_match:black.py:@@ -493,5 +497,5 @@ async def schedule_formatting("
+    ]
+  }
+}

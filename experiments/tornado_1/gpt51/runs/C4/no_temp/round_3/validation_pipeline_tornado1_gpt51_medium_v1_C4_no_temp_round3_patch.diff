@@ -1,0 +1,36 @@
+diff --git a/tornado/websocket.py b/tornado/websocket.py
+--- a/tornado/websocket.py
++++ b/tornado/websocket.py
+@@ -538,6 +538,26 @@
+         # Check to see that origin matches host directly, including ports
+         return origin == host
+ 
+     def set_nodelay(self, value: bool) -> None:
+         """Set the no-delay flag for this stream.
+ 
+         By default, small messages may be delayed and/or combined to minimize
+         the number of packets sent.  This can sometimes cause 200-500ms delays
+         due to the interaction between Nagle's algorithm and TCP delayed
+         ACKs.  To reduce this delay (at the expense of possibly increasing
+         bandwidth usage), call ``self.set_nodelay(True)`` once the websocket
+         connection is established.
+ 
+         See `.BaseIOStream.set_nodelay` for additional details.
+ 
+-        .. versionadded:: 
++        .. versionadded:: 4.0
+         """
+-        assert self.stream is not None
+-        self.stream.set_nodelay(value)
++        # ``self.stream`` is normally set by the underlying
++        # WebSocketProtocol implementation. However, if ``set_nodelay``
++        # is called very early (e.g. at the beginning of ``open()``),
++        # ``self.stream`` may not yet be populated even though the
++        # connection object already has a reference to the IOStream.
++        stream = self.stream
++        if stream is None and self.ws_connection is not None:
++            # ``ws_connection.stream`` is part of Tornado's internal
++            # WebSocketProtocol interface.
++            stream = getattr(self.ws_connection, "stream", None)
++        assert stream is not None
++        stream.set_nodelay(value)

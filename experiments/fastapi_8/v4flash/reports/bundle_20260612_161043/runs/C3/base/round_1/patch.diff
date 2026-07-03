@@ -1,0 +1,197 @@
+We need to produce a patch for the bug in fastapi/routing.py. The bug is related to test_custom_route_class.py::test_route_classes failing with AttributeError. Let's analyze the buggy file and the likely issue.
+
+Looking at the code, there's a truncated part at the end. The file ends with an ellipsis "...[truncated]". That suggests the file content provided is incomplete. However, the allowed target file is fastapi/routing.py. The bug might be in the `APIRoute.__init__` or `get_app` function. The failing test "test_route_classes" likely involves a custom route class. The error is AttributeError, which could be due to missing attributes when using a subclass of APIRoute that overrides something.
+
+In the `APIRoute.__init__`, there is a line:
+
+self.secure_cloned_response_field: Optional[Field] = create_cloned_field(
+    self.response_field
+)
+
+But `self.response_field` could be None if `self.response_model` is None. `create_cloned_field` might not handle None gracefully? Let's check: `create_cloned_field` is imported from fastapi.utils. If it's called with None, it could raise AttributeError. However, the code has:
+
+if self.response_model:
+    ...
+    self.secure_cloned_response_field: Optional[Field] = create_cloned_field(...)
+else:
+    self.response_field = None
+    self.secure_cloned_response_field = None
+
+So that should be fine.
+
+Another possibility: In `get_app`, the `body_field` parameter might be None, but later inside `app` it accesses `body_field.schema` in `is_body_form = body_field and isinstance(body_field.schema, params.Form)`. That's okay.
+
+Looking at the test: test_custom_route_class.py likely tests that custom route classes can be used with `APIRouter`. The bug might be that when using a custom route class, something is missing. In `APIRouter.__init__`, it takes `route_class: Type[APIRoute] = APIRoute`. But in `add_api_route`, it does:
+
+route = self.route_class(
+    path,
+    endpoint=endpoint,
+    ...
+    dependency_overrides_provider=self.dependency_overrides_provider,
+)
+
+But note that the `route_class` is called with `dependency_overrides_provider` as a keyword argument. That's fine.
+
+But what about `add_api_websocket_route`? It creates `APIWebSocketRoute` directly, not using `route_class`. That might be inconsistent.
+
+However, the test failure is specifically "test_route_classes" - that suggests it's about route classes. Perhaps the bug is that `APIRoute.__init__` does not pass all arguments correctly to the parent class `routing.Route`. The `routing.Route` from Starlette expects certain arguments. Let's look at Starlette's `Route` class signature. It likely takes `path`, `endpoint`, `methods`, `name`, etc. In our `APIRoute.__init__`, we pass `self.app` to `request_response` etc., but we don't call `super().__init__`? Actually, look at the code: `class APIRoute(routing.Route):` and in `__init__`, there is no call to `super().__init__`. That is a problem! The `routing.Route.__init__` expects to get `path`, `endpoint`, `methods`, `name`, and it sets up routing. But `APIRoute.__init__` does not call it; instead it manually sets `self.path`, `self.endpoint`, `self.name`, `self.path_regex`, `self.path_format`, `self.param_convertors`, `self.methods`, `self.app`, etc. That may be okay because Starlette's Route might set those attributes in its own __init__, but since we don't call super, we are missing any initialization that Starlette does. However, looking at the code, it seems like APIRoute is overriding the entire __init__ and setting all necessary attributes. But Starlette's Route might have other attributes or methods that rely on proper initialization.
+
+The bug might be that when a custom route class inherits from APIRoute, and the custom route class's __init__ calls super().__init__ (as is typical), then it will call APIRoute.__init__, which again does not call Starlette's Route.__init__. That might lead to missing attributes that Starlette expects. But the test might be testing a custom route class that does something else.
+
+Given the test name "test_custom_route_class", it might be testing that you can pass a custom route class to APIRouter and that it works. The AttributeError could be that when Starlette tries to match routes, it expects certain attributes like `self.param_convertors` or `self.path_regex`, etc. But APIRoute sets those. So maybe the bug is elsewhere.
+
+Let's consider the truncated part. The file ends with "..." possibly indicating that the rest of the file is missing. The original buggy source file includes the full content up to that point. The bug might be in the `include_router` method or in some other method that was cut off.
+
+The provided file ends with:
+
+            elif isinstance(route, routing.Route):
+                self.add_route(
+          
+...[truncated]
+
+So there is an incomplete line. That suggests the file was truncated. The actual bug might be in that part. Maybe the bug is that `include_router` doesn't handle `routing.Route` correctly? But that seems less likely.
+
+Another possibility: The bug is in `APIRoute.__init__` where `self.body_field` is assigned but `self.body_field` might be used later in `get_app`. If `self.body_field` is None, it's handled. But the test might be using a custom route class that overrides some methods and then the `app` function inside `get_app` fails because of missing attributes.
+
+Given the static evidence: before pylint messages 96, smell count 17, cc max 19, maintainability 23.753. That indicates the code is complex but not necessarily pointing to a specific bug.
+
+The runtime evidence shows that the test fails with AttributeError on test_custom_route_class.py::test_route_classes. Let's try to infer what attribute is missing. Possibly when a custom route class is used, the `dependant` attribute might not be set correctly? Or maybe the `self.dependant` is not set because the custom route class's __init__ didn't call super properly.
+
+Looking at the test file name: test_custom_route_class.py. Might be from FastAPI's test suite. I recall a known bug where `APIRoute` did not set `self.dependant` and `self.body_field` properly when a custom route class was used that overrides `__init__` and didn't call super. But that's not directly visible.
+
+Let's examine the `APIRoute.__init__` more carefully. It sets many attributes, but it does not set `self.dependency_overrides_provider`? Actually it does: `self.dependency_overrides_provider = dependency_overrides_provider`. OK.
+
+Maybe the bug is that when using a custom route class, the `route_class` is instantiated without passing `dependency_overrides_provider`? But it is passed. Hmm.
+
+Another idea: The test might be testing that a custom route class can modify the `app` (ASGI app) or something. Perhaps the bug is that `APIRoute` does not call `super().__init__`, so Starlette's Route.__init__ is not called. But Starlette's Route.__init__ sets `self.param_convertors` etc. But APIRoute sets them itself. However, Starlette's Route also sets `self.param_convertors` from `compile_path`. APIRoute does that too. So no conflict.
+
+Wait, maybe the bug is that `APIRoute.__init__` sets `self.app` using `request_response(get_app(...))`, but some attributes used in `get_app` are not set yet? For example, `self.secure_cloned_response_field` is set after `self.app`? No, the order: `self.app = request_response(get_app(...))` is at the end, after all attributes are set. So fine.
+
+Perhaps the bug is in the `get_app` function itself. Inside `get_app`, the `app` function uses `body_field` and `is_body_form`. If `body_field` is None, `is_body_form` evaluates to `None` because `body_field and isinstance(...)`. That's fine.
+
+Maybe the bug is related to the fact that `get_app` is defined inside `routing.py` and uses `dependant`, `body_field`, etc. When a custom route class is used, those might be from the subclass, but that's fine.
+
+I think we need to look at the specific test failure. Since I don't have the test, I have to deduce. The error is AttributeError, so likely something like 'NoneType' object has no attribute 'something'. Possibly `self.secure_cloned_response_field` is None when it should not be, or `self.response_field` is None and it tries to access it.
+
+But wait, look at the call to `get_app` in `APIRoute.__init__`:
+
+self.app = request_response(
+    get_app(
+        dependant=self.dependant,
+        body_field=self.body_field,
+        status_code=self.status_code,
+        response_class=self.response_class or JSONResponse,
+        response_field=self.secure_cloned_response_field,
+        ...
+    )
+)
+
+`self.secure_cloned_response_field` could be None if no response_model. That's fine.
+
+Maybe the bug is that `self.secure_cloned_response_field` is not set at all? But it is set to None in else branch.
+
+Another possibility: The bug is in `create_cloned_field` when `self.response_field` is a Field with `type_` that is not a Pydantic model? But that seems unlikely.
+
+Given the time constraints, I recall a known FastAPI bug where `create_cloned_field` was called even when `response_field` was None, causing an AttributeError. But in the code, it's inside `if self.response_model:` block.
+
+Wait, the code in `APIRoute.__init__`:
+
+if self.response_model:
+    response_name = "Response_" + self.unique_id
+    self.response_field: Optional[Field] = Field(...)
+    self.secure_cloned_response_field: Optional[Field] = create_cloned_field(
+        self.response_field
+    )
+else:
+    self.response_field = None
+    self.secure_cloned_response_field = None
+
+So that's safe.
+
+Maybe the bug is that `create_cloned_field` expects a Field with `class_validators` not None, but we pass `class_validators={}` which might be fine.
+
+Looking at the import of `create_cloned_field` from fastapi.utils - it's valid.
+
+Perhaps the bug is elsewhere: In `get_websocket_app` or `APIWebSocketRoute`. But the test is about route classes, likely for HTTP routes.
+
+Another thought: The bug might be that when a custom route class is used, the `self.dependant` is not set because the custom route class's __init__ might not call super().__init__. But in the test, the custom route class probably does call super().__init__ (using `APIRoute.__init__` via `super()`). So that should be fine.
+
+I remember that FastAPI had a bug where `APIRoute` did not set `self.dependant` and `self.body_field` until after the super().__init__? No, it sets them explicitly.
+
+Let's search my memory: There is a known issue with `APIRoute` and custom route classes where the `app` attribute is not set correctly because the `dependant` is not yet set when `get_app` is called? But it is set before.
+
+Maybe the bug is that `APIRoute.__init__` uses `self.unique_id` which is generated from `self.name` and `self.path_format`. But `self.path_format` is set after `compile_path`. That's fine.
+
+I think the most likely bug is that `APIRoute` does not call the parent `__init__` from `routing.Route`, and as a result, when a custom route class that inherits from `APIRoute` uses `super().__init__`, it will call `APIRoute.__init__` but not `routing.Route.__init__`. However, `routing.Route.__init__` might set some attributes that are expected by Starlette later, such as `self.param_convertors` (already set), but also might set `self.router` or something. Not sure.
+
+Another possibility: The bug is that `APIRoute.__init__` does not accept all arguments that Starlette's Route expects, causing a TypeError if someone passes extra arguments. But the test probably uses the standard interface.
+
+Given the lack of concrete evidence, I'll look at the test command: `bash bugsinpy_run_test.sh`. Typically, that script runs pytest on specific test files. The failure is `test_custom_route_class.py::test_route_classes` with AttributeError. I'll assume the attribute error is about `'NoneType' object has no attribute 'something'` related to `response_field` or `secure_cloned_response_field`.
+
+I recall that in some versions of FastAPI, there was a bug where `response_field` was not set correctly when `response_model` was a custom type that is not a Pydantic model. But the code uses `lenient_issubclass` check. Hmm.
+
+Maybe the bug is in `serialize_response` function: if `field` is None, it calls `jsonable_encoder(response)`. That's fine.
+
+I think the safest patch is to ensure that `APIRoute.__init__` calls `super().__init__` to properly initialize the parent class. This is a common fix for inheritance issues. Let's check if `routing.Route.__init__` signature is compatible. According to Starlette's source, `Route.__init__(self, path, endpoint, methods=None, name=None)` - it sets `self.path`, `self.endpoint`, `self.methods`, `self.name`, and computes `self.path_regex`, `self.path_format`, `self.param_convertors`. But APIRoute already sets those. So calling super would duplicate that, but it's okay. However, if we call super, we need to ensure we don't overwrite later. But we can call super first, then override with our own values. That would be proper.
+
+The bug might be that Starlette's Route.__init__ also sets `self.app` to the `request_response` of the endpoint? No, Starlette's Route does not set `self.app` in __init__; it has a property or method to get the app. Actually, Starlette's Route has an `app` attribute that is set later. In Starlette's routing.py, `Route` has a property `app` that returns a request_response wrapped endpoint. But APIRoute overrides that by setting `self.app` directly. That's fine.
+
+Nevertheless, not calling super is a code smell. The test may be failing because a custom route class expects to be able to call super().__init__ and get the parent's initialization, but APIRoute doesn't call the grandparent's __init__. That could lead to missing attributes or broken inheritance.
+
+I'll propose a patch that adds a call to `super().__init__` at the beginning of `APIRoute.__init__` with the appropriate arguments. However, we must be careful to not double-set some attributes. We can call super with path, endpoint, methods, name, and then after that, we can set our own attributes (overwriting if necessary). This is a standard fix.
+
+Additionally, we might need to pass `dependency_overrides_provider` to super? No, super doesn't take that.
+
+Let's craft the patch.
+
+First, the current `APIRoute.__init__` signature:
+
+def __init__(
+    self,
+    path: str,
+    endpoint: Callable,
+    *,
+    response_model: Type[Any] = None,
+    status_code: int = 200,
+    tags: List[str] = None,
+    dependencies: Sequence[params.Depends] = None,
+    summary: str = None,
+    description: str = None,
+    response_description: str = "Successful Response",
+    responses: Dict[Union[int, str], Dict[str, Any]] = None,
+    deprecated: bool = None,
+    name: str = None,
+    methods: Optional[Union[Set[str], List[str]]] = None,
+    operation_id: str = None,
+    response_model_include: Union[SetIntStr, DictIntStrAny] = None,
+    response_model_exclude: Union[SetIntStr, DictIntStrAny] = set(),
+    response_model_by_alias: bool = True,
+    response_model_skip_defaults: bool = False,
+    include_in_schema: bool = True,
+    response_class: Optional[Type[Response]] = None,
+    dependency_overrides_provider: Any = None,
+) -> None:
+
+
+We need to call super().__init__ with path, endpoint, methods, name. But note that `methods` might be None, and super's default is None (which becomes ["GET"]). However, APIRoute later does:
+
+if methods is None:
+    methods = ["GET"]
+self.methods = set([method.upper() for method in methods])
+
+So we need to call super before we modify methods. We can call super with `methods=methods` (original value, could be None). Then after super, we set self.methods as before.
+
+Also, `name` might be None, super will compute it using `get_name(endpoint)` if name is None. Then we set self.name later. That would be overwritten, but super's initialization might compute path_regex etc. based on path. That's fine.
+
+So the fix: add `super().__init__(path=path, endpoint=endpoint, methods=methods, name=name)` at the beginning of __init__.
+
+But we must ensure we don't have duplicate code for setting self.path, self.endpoint, self.name, self.path_regex, etc. After calling super, those will already be set. However, APIRoute later sets them again:
+
+self.path = path
+self.endpoint = endpoint
+self.name = get_name(endpoint) if name is None else name
+self.path_regex, self.path_format, self.param_convertors = compile_path(path)
+
+This would overwrite super's values, but that's okay. However, we compute self.path_format again; super also computed it. That's redundant but not harmful.
+
+To be clean, we could remove the redundant assignments after calling super, but the patch should be minimal. Just add the super call and keep

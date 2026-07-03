@@ -1,0 +1,23 @@
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -250,8 +250,16 @@
+     # Unknown entity in name, return its literal representation
+     return '&%s;' % entity
+ 
+ 
+ def unescapeHTML(s):
+     if s is None:
+         return None
+-    return re.sub(
+-        r'&([^&;]+;)', lambda m: _htmlentity_transform(m.group(1)), s)
++
++    # ``s`` is normally expected to be a text string (``compat_str``).
++    # However, some legacy call sites may still pass ``bytes``. In such
++    # cases, applying the regular expression directly would fail under
++    # Python 3. To be robust, coerce ``bytes`` to text using UTF-8 with
++    # error suppression.
++    if isinstance(s, bytes):
++        s = s.decode('utf-8', 'ignore')
++
++    return re.sub(r'&([^&;]+;)', lambda m: _htmlentity_transform(m.group(1)), s)

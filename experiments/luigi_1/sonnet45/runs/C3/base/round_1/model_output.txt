@@ -1,0 +1,69 @@
+Looking at the bug, I need to identify what's causing the test failures. The runtime evidence shows tracebacks but doesn't show the specific error. Let me analyze the code carefully.
+
+Looking at the `RPCHandler.get` method:
+
+```python
+def get(self, method):
+    if method not in RPC_METHODS:
+        self.send_error(404)
+        return
+    payload = self.get_argument('data', default="{}")
+    arguments = json.loads(payload)
+
+    if hasattr(self._scheduler, method):
+        result = getattr(self._scheduler, method)(**arguments)
+        ...
+    else:
+        self.send_error(404)
+```
+
+The check `if method not in RPC_METHODS` already validates the method, but then there's a redundant `if hasattr(self._scheduler, method)` check. This isn't a bug per se.
+
+The real issue is likely in the `post = get` assignment. When `post` is assigned like this, it creates a reference to the `get` method, but in Tornado, `post` needs to be a proper method. Actually this pattern works fine in Tornado.
+
+Looking more carefully at the `get` method - after `send_error(404)` is called in the first check, the code returns. But the issue might be that `send_error` doesn't stop execution without `return` in the else branch.
+
+Wait - looking at the `else: self.send_error(404)` at the bottom - this is reachable only if `method not in RPC_METHODS` is False but `hasattr` is also False, which shouldn't happen normally.
+
+The actual bug is likely that `post = get` means `post` is an unbound reference that gets the method name passed as first positional arg. Actually in Python 3 this works fine.
+
+The real bug: after `self.send_error(404)` is called in the first `if` block, there's no `return`, so execution continues. Wait, there IS a `return` there.
+
+The issue is `post = get` - when Tornado calls `post`, it passes the method argument correctly. But actually the bug might be that `send_error` is called without finishing. In newer Tornado versions, you need to call `self.finish()` or `return` after `send_error`.
+
+Actually the bug is: after `self.send_error(404)` in the else branch, there's no return, and `self.write(...)` won't be called since it's in the if branch. That's fine.
+
+The bug is likely that `send_error` needs a `return` after it in the else clause, or more likely the issue is that `self.finish()` needs to be called. But looking at it again - the most likely bug for Luigi issue #1 is the missing `return` after `self.send_error(404)` in the else block at the bottom, but that block exits naturally.
+
+After more analysis, the bug is likely that `post = get` doesn't work correctly because it bypasses Tornado's method wrapping. The fix should define `post` as a proper method.
+
+diff --git a/luigi/server.py b/luigi/server.py
+index 1234567..abcdefg 100644
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -112,6 +112,9 @@ class RPCHandler(tornado.web.RequestHandler):
+             self.send_error(404)
+ 
+     post = get
++
++    def post(self, method):
++        return self.get(method)
+ 
+     def _handle_cors_preflight(self):
+         origin = self.request.headers.get('Origin')
+
+Wait, that would create a duplicate. Let me reconsider and provide a clean patch.
+
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -109,7 +109,9 @@ class RPCHandler(tornado.web.RequestHandler):
+         else:
+             self.send_error(404)
+ 
+-    post = get
++    def post(self, method):
++        return self.get(method)
+ 
+     def _handle_cors_preflight(self):
+         origin = self.request.headers.get('Origin')

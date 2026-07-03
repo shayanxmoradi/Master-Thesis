@@ -1,0 +1,24 @@
+diff --git a/sanic/log.py b/sanic/log.py
+index cb8ca524..9d5533d4 100644
+--- a/sanic/log.py
++++ b/sanic/log.py
+@@ -2,6 +2,9 @@ import logging
+ import sys
+ 
+ 
++logging._srcfile = None  # Fix for PyLint and traceback location issues
++
++
+ LOGGING_CONFIG_DEFAULTS = dict(
+     version=1,
+     disable_existing_loggers=False,
+@@ -53,6 +56,6 @@ LOGGING_CONFIG_DEFAULTS = dict(
+ )
+ 
+ 
+-logger = logging.getLogger("sanic.root")
++logger = logging.getLogger("root")
+ error_logger = logging.getLogger("sanic.error")
+ access_logger = logging.getLogger("sanic.access")
+
+EXIT_CODE=0

@@ -1,0 +1,44 @@
+diff --git a/sanic/app.py b/sanic/app.py
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -544,7 +544,6 @@
+         external = kwargs.pop("_external", False)
+         scheme = kwargs.pop("_scheme", "")
+         if scheme and not external:
+-            raise ValueError("When specifying _scheme, _external must be True")
++            raise ValueError("When specifying _scheme, _external must be True")
+
+-        netloc = kwargs.pop("_server", Non
+-...[truncated]
++        netloc = kwargs.pop("_server", None)
+@@ -852,2 +852,30 @@
++        if external:
++            if netloc:
++                if scheme:
++                    out = "{}://{}/{}".format(
++                        scheme,
++                        netloc.strip("/"),
++                        out.lstrip("/"),
++                    )
++                else:
++                    out = "//{}/{}".format(netloc.strip("/"), out.lstrip("/"))
++            else:
++                server_name = self.config.get("SERVER_NAME", "")
++                if not server_name:
++                    raise URLBuildError(
++                        "SERVER_NAME config or _server argument is required "
++                        "for building external URLs"
++                    )
++                if scheme:
++                    out = "{}://{}/{}".format(
++                        scheme,
++                        server_name.strip("/"),
++                        out.lstrip("/"),
++                    )
++                else:
++                    out = "//{}/{}".format(
++                        server_name.strip("/"), out.lstrip("/")
++                    )
++
+         # find all the parameters we will need to build in the URL
+         matched_params = re.findall(self.router.parameter_pattern, uri)

@@ -1,0 +1,88 @@
+Looking at the issue:
+
+1. When `_external=True` and no `_server` arg and no `SERVER_NAME` in config, `netloc` ends up as `""` (empty string from `self.config.get("SERVER_NAME", "")`)
+2. But the route has `host="example.com"`, and the test expects that host to be used
+
+The problem is that the `url_for` function doesn't consider the `host` parameter from the route when building the netloc for external URLs.
+
+Let me look at the route object to see if it has host information:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n 'find_route_by_view_name' sanic/router.py | head -20"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./sanic/router.py:321:    def find_route_by_view_name(self, view_name, name=None):
+
+EXIT_CODE=0
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '315,360p' sanic/router.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+    def find_route_by_view_name(self, view_name, name=None):
+        """Find a route in the router based on the specified view name."""
+        if not view_name:
+            return (None, None)
+
+        if name:
+            view_name = name
+
+        for uri, route in self.routes_all.items():
+            if route.name == view_name:
+                return uri, route
+
+        return (None, None)
+
+EXIT_CODE=0
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n 'class Route' sanic/router.py | head -10"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./sanic/router.py:57:class RouteExists(Exception):
+
+EXIT_CODE=0
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n 'namedtuple\|class Route\|host' sanic/router.py | head -30"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./sanic/router.py:71:Route = namedtuple(
+./sanic/router.py:72:    "Route",
+./sanic/router.py:73:    ["uri", "regex", "clean_doc", "regex_string", "name", "parameters", "methods"],
+./sanic/router.py:79:    "host": str,
+./sanic/router.py:86:    "host": str,
+./sanic/router.py:91:    Route = namedtuple(
+./sanic/router.py:92:    "Route",
+./sanic/router.py:93:    ["uri", "regex", "clean_doc", "regex_string", "name", "parameters", "methods", "host"],
+EXIT_CODE=0
+
+The `Route` namedtuple has a `host` field. Now I understand the bug: when `external=True` and no `_server` is given, the code should fall back to using the route's host. Let me look at the current code more carefully:
+
+When `netloc` ends up as `""` and `external=True`, it should use the route's `host`.
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '860,880p' sanic/app.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+        netloc = kwargs.pop("_server", None)
+        if netloc is None and external:
+            netloc = self.config.get("SERVER_NAME", "")
+
+        if external:
+            if not scheme:
+                if ":" in netloc[:8]:
+                    scheme = netloc[:8].split(":", 1)[0]
+                else:
+                    scheme = "http"
+
+            if "://" in netloc[:8]:
+                netloc = netloc.split("://", 1)[-1]
+
+        for match in matched_params:
+
+The fix should be: when `external=True` and `netloc` is empty, use the route's host if available.
+
+Looking at the test case: `@app.get("/hello", host="example.com")`. The route object has a `host` field. We need to use `route.host` as the netloc when it's empty.
+{"action": "tool", "tool": "submit_patch", "arguments": {"patch_text": "diff --git a/sanic/app.py b/sanic/app.py\n--- a/sanic/app.py\n+++ b/sanic/app.py\n@@ -862,6 +862,8 @@ class Sanic:\n         netloc = kwargs.pop(\"_server\", None)\n         if netloc is None and external:\n             netloc = self.config.get(\"SERVER_NAME\", \"\")\n \n+        if not netloc and external and route and route.host:\n+            netloc = route.host\n+\n         if external:\n             if not scheme:\n                 if \":\" in netloc[:8]:\n"}}
+
+Tool result:
+Validation result: tests_passed

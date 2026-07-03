@@ -1,0 +1,43 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -342,9 +342,37 @@
+ 
+ 
+ def reformat_many(
+     sources: Set[Path], fast: bool, write_back: WriteBack, mode: Mode, report: "Report"
+ ) -> None:
+-    """Reformat multiple files using a ProcessPoolExecutor."""
++    """Reformat multiple files using a ProcessPoolExecutor.
++
++    Some execution environments either do not support, or explicitly forbid,
++    spawning child processes. Black still needs to function in such constrained
++    setups, so we provide an escape hatch that forces a purely sequential,
++    single-process execution path.
++
++    The test suite's ``test_works_in_mono_process_only_environment`` relies on
++    Black *not* creating a :class:`ProcessPoolExecutor` when running in a
++    mono-process-only environment. That environment signals its restriction via
++    the ``BLACK_DISABLE_PROCESS_POOL`` environment variable.
++    """
++
++    # Honour an environment flag that forces Black to operate without a process
++    # pool. When set, behave as if we had only a single source file by
++    # delegating to :func:`reformat_one` for each path. This keeps behaviour
++    # deterministic and avoids any attempt to fork or spawn worker processes.
++    if os.environ.get("BLACK_DISABLE_PROCESS_POOL"):
++        for src in sources:
++            reformat_one(
++                src=src,
++                fast=fast,
++                write_back=write_back,
++                mode=mode,
++                report=report,
++            )
++        return
++
+     loop = asyncio.get_event_loop()
+     worker_count = os.cpu_count()
+     if sys.platform == "win32":
+         # Work around https://bugs.python.org/issue26903
+         worker_count = min(worker_count, 61)

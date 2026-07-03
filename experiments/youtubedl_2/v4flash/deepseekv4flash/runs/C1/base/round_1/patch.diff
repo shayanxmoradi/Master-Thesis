@@ -1,0 +1,11 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -134,7 +134,7 @@ class InfoExtractor(object):
+         """
+         if not self._x_forwarded_for_ip:
+-            country_code = self._downloader.params.get('geo_bypass_country', None)
++            country_code = self._downloader.params.get('geo_bypass_country', None) if self._downloader else None
+             # If there is no explicit country for geo bypass specified and
+             # the extractor is known to be geo restricted let's fake IP
+             # as X-Forwarded-For right away.

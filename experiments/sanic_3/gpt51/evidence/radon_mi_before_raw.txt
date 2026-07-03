@@ -1,0 +1,4 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+{"sanic/app.py": {"mi": 21.886956928728377, "rank": "A"}}
+
+EXIT_CODE=0

@@ -1,0 +1,21 @@
+{
+  "changed": true,
+  "errors": [
+    "empty_hunk"
+  ],
+  "warnings": [],
+  "files": [
+    "youtube_dl/YoutubeDL.py"
+  ],
+  "hunks": 21,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 21,
+    "hunks_reanchored": 8,
+    "warnings": [
+      "no_anchor_match:youtube_dl/YoutubeDL.py:@@ -74 +74 @@ class YoutubeDL(object):",
+      "no_anchor_match:youtube_dl/YoutubeDL.py:@@ -79 +79 @@ class YoutubeDL(object):",
+      "no_anchor_match:youtube_dl/YoutubeDL.py:@@ -84 +84 @@ class YoutubeDL(object):"
+    ]
+  }
+}

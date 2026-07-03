@@ -1,0 +1,7 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+{
+  "count": 0,
+  "items": []
+}
+
+EXIT_CODE=0

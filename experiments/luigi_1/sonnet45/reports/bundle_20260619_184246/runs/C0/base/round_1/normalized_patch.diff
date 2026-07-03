@@ -1,0 +1,10 @@
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -282,5 +282,4 @@ class MetricsHandler(tornado.web.RequestHandler):
+     def get(self):
+         metrics = self._scheduler._state._metrics_collector.generate_latest()
+         if metrics:
+-            metrics.configure_http_handler(self)
+-            self.write(metrics)
++            metrics.configure_http_handler(self)

@@ -1,0 +1,100 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+================================================
+  NLOC    CCN   token  PARAM  length  location  
+------------------------------------------------
+      63     15    415      3      72 __init__@276-347@youtube_dl/YoutubeDL.py
+      14      7     86      2      15 warn_if_short_id@349-363@youtube_dl/YoutubeDL.py
+       4      1     34      2       5 add_info_extractor@365-369@youtube_dl/YoutubeDL.py
+       6      2     39      2      11 get_info_extractor@371-381@youtube_dl/YoutubeDL.py
+       3      2     19      1       6 add_default_info_extractors@383-388@youtube_dl/YoutubeDL.py
+       3      1     22      2       4 add_post_processor@390-393@youtube_dl/YoutubeDL.py
+       2      1     16      2       3 add_progress_hook@395-397@youtube_dl/YoutubeDL.py
+      11      3    106      2      12 _bidi_workaround@399-410@youtube_dl/YoutubeDL.py
+       2      1     25      3       3 to_screen@412-414@youtube_dl/YoutubeDL.py
+       2      1     30      3       2 _write_string@416-417@youtube_dl/YoutubeDL.py
+       8      4     86      4      10 to_stdout@419-428@youtube_dl/YoutubeDL.py
+       8      2     61      2       9 to_stderr@430-438@youtube_dl/YoutubeDL.py
+       7      5     72      2       9 to_console_title@440-448@youtube_dl/YoutubeDL.py
+       5      3     36      1       6 save_console_title@450-455@youtube_dl/YoutubeDL.py
+       5      3     36      1       6 restore_console_title@457-462@youtube_dl/YoutubeDL.py
+       3      1     12      1       3 __enter__@464-466@youtube_dl/YoutubeDL.py
+       4      2     33      2       5 __exit__@468-472@youtube_dl/YoutubeDL.py
+      21     11    228      3      29 trouble@474-502@youtube_dl/YoutubeDL.py
+      12      6     93      2      16 report_warning@504-519@youtube_dl/YoutubeDL.py
+       7      4     62      3      11 report_error@521-531@youtube_dl/YoutubeDL.py
+       5      2     27      2       6 report_file_already_downloaded@533-538@youtube_dl/YoutubeDL.py
+      35     13    347      2      42 prepare_filename@540-581@youtube_dl/YoutubeDL.py
+      36     18    316      3      41 _match_entry@583-623@youtube_dl/YoutubeDL.py
+       3      2     27      2       4 add_extra_info@626-629@youtube_dl/YoutubeDL.py
+      41     14    228      7      52 extract_info@631-682@youtube_dl/YoutubeDL.py
+       7      1     45      4       7 add_default_extra_info@684-690@youtube_dl/YoutubeDL.py
+       8      4     60      1       8 process_ie_result.iter_playlistitems@755-762@youtube_dl/YoutubeDL.py
+      11      1     47      1      11 process_ie_result._fixup@837-847@youtube_dl/YoutubeDL.py
+     119     32    809      4     163 process_ie_result@692-854@youtube_dl/YoutubeDL.py
+       5      2     37      1       5 _build_format_filter._filter@906-910@youtube_dl/YoutubeDL.py
+      36      8    255      2      56 _build_format_filter@856-911@youtube_dl/YoutubeDL.py
+       5      1     32      2       5 build_format_selector.syntax_error@914-918@youtube_dl/YoutubeDL.py
+       7      4     48      1       7 build_format_selector._parse_filter@926-932@youtube_dl/YoutubeDL.py
+      43     16    283      2      45 build_format_selector._parse_format_selection@934-978@youtube_dl/YoutubeDL.py
+       4      3     20      1       4 build_format_selector.build_format_selector._build_selector_function.selector_function@984-987@youtube_dl/YoutubeDL.py
+       6      3     27      1       6 build_format_selector.build_format_selector._build_selector_function.selector_function@994-999@youtube_dl/YoutubeDL.py
+      47     31    311      1      48 build_format_selector.build_format_selector._build_selector_function.selector_function@1003-1050@youtube_dl/YoutubeDL.py
+      28      4    247      1      30 build_format_selector.build_format_selector._build_selector_function._merge@1052-1081@youtube_dl/YoutubeDL.py
+       4      2     34      1       4 build_format_selector.build_format_selector._build_selector_function.selector_function@1084-1087@youtube_dl/YoutubeDL.py
+       4      2     26      1       4 build_format_selector.build_format_selector._build_selector_function.final_selector@1091-1094@youtube_dl/YoutubeDL.py
+      20      9    124      1     116 build_format_selector._build_selector_function@980-1095@youtube_dl/YoutubeDL.py
+       3      1     17      2       3 build_format_selector.__init__@1104-1106@youtube_dl/YoutubeDL.py
+       2      1      7      1       2 build_format_selector.__iter__@1108-1109@youtube_dl/YoutubeDL.py
+       6      2     38      1       6 build_format_selector.__next__@1111-1116@youtube_dl/YoutubeDL.py
+       2      1     10      1       2 build_format_selector.restore_last_token@1120-1121@youtube_dl/YoutubeDL.py
+      23      2    122      2     212 build_format_selector@913-1124@youtube_dl/YoutubeDL.py
+       9      3     50      2      12 _calc_headers@1126-1137@youtube_dl/YoutubeDL.py
+       4      1     33      2       4 _calc_cookies@1139-1142@youtube_dl/YoutubeDL.py
+     105     45    871      3     139 process_video_result@1144-1282@youtube_dl/YoutubeDL.py
+      44     19    310      4      48 process_subtitles@1284-1331@youtube_dl/YoutubeDL.py
+       7      3     69      2       7 process_info.dl@1477-1483@youtube_dl/YoutubeDL.py
+      12      6     73      1      14 process_info.compatible_formats@1497-1510@youtube_dl/YoutubeDL.py
+     210     73   1671      2     263 process_info@1333-1595@youtube_dl/YoutubeDL.py
+      19      8    127      2      23 download@1597-1619@youtube_dl/YoutubeDL.py
+      15      3    108      2      16 download_with_info_file@1621-1636@youtube_dl/YoutubeDL.py
+       4      3     33      1       4 filter_requested_info@1639-1642@youtube_dl/YoutubeDL.py
+      20      8    140      3      21 post_process@1644-1664@youtube_dl/YoutubeDL.py
+       8      4     53      2      10 _make_archive_id@1666-1675@youtube_dl/YoutubeDL.py
+      16      7     88      2      18 in_download_archive@1677-1694@youtube_dl/YoutubeDL.py
+       8      2     55      2       8 record_download_archive@1696-1703@youtube_dl/YoutubeDL.py
+      15      6    110      2      15 format_resolution@1706-1720@youtube_dl/YoutubeDL.py
+      49     25    352      2      49 _format_note@1722-1770@youtube_dl/YoutubeDL.py
+      12      6    135      2      13 list_formats@1772-1784@youtube_dl/YoutubeDL.py
+      15      4    121      2      16 list_thumbnails@1786-1801@youtube_dl/YoutubeDL.py
+      10      4     88      4      10 list_subtitles@1803-1812@youtube_dl/YoutubeDL.py
+      13      5    106      2      24 urlopen@1814-1837@youtube_dl/YoutubeDL.py
+      57     13    394      1      64 print_debug_header@1839-1902@youtube_dl/YoutubeDL.py
+      31      9    229      1      40 _setup_opener@1904-1943@youtube_dl/YoutubeDL.py
+       8      3     45      2       9 encode@1945-1953@youtube_dl/YoutubeDL.py
+       5      2     27      1       5 get_encoding@1955-1959@youtube_dl/YoutubeDL.py
+      31     11    297      3      35 _write_thumbnails@1961-1995@youtube_dl/YoutubeDL.py
+1 file analyzed.
+==============================================================
+NLOC    Avg.NLOC  AvgCCN  Avg.token  function_cnt    file
+--------------------------------------------------------------
+   1504      20.1     7.4      149.9        71     youtube_dl/YoutubeDL.py
+
+===========================================================================================================
+!!!! Warnings (cyclomatic_complexity > 15 or length > 1000 or nloc > 1000000 or parameter_count > 100) !!!!
+================================================
+  NLOC    CCN   token  PARAM  length  location  
+------------------------------------------------
+      36     18    316      3      41 _match_entry@583-623@youtube_dl/YoutubeDL.py
+     119     32    809      4     163 process_ie_result@692-854@youtube_dl/YoutubeDL.py
+      43     16    283      2      45 build_format_selector._parse_format_selection@934-978@youtube_dl/YoutubeDL.py
+      47     31    311      1      48 build_format_selector.build_format_selector._build_selector_function.selector_function@1003-1050@youtube_dl/YoutubeDL.py
+     105     45    871      3     139 process_video_result@1144-1282@youtube_dl/YoutubeDL.py
+      44     19    310      4      48 process_subtitles@1284-1331@youtube_dl/YoutubeDL.py
+     210     73   1671      2     263 process_info@1333-1595@youtube_dl/YoutubeDL.py
+      49     25    352      2      49 _format_note@1722-1770@youtube_dl/YoutubeDL.py
+==========================================================================================
+Total nloc   Avg.NLOC  AvgCCN  Avg.token   Fun Cnt  Warning cnt   Fun Rt   nloc Rt
+------------------------------------------------------------------------------------------
+      1504      20.1     7.4      149.9       71            8      0.11    0.46
+
+EXIT_CODE=0

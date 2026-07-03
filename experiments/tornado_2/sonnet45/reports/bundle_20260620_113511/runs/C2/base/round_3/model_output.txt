@@ -1,0 +1,37 @@
+Looking at the bug, the error is "chunked PUT requests must use chunked output framing". 
+
+In the `write_headers` method, the `_chunking_output` flag for clients is only set for POST, PUT, and PATCH methods when there's no Content-Length or Transfer-Encoding. But the issue is that the condition doesn't include "DELETE" or other methods that might have a body... wait, let me re-read.
+
+The actual error suggests that a chunked PUT request is NOT using chunked output. Looking at the code:
+
+```python
+self._chunking_output = (
+    start_line.method in ("POST", "PUT", "PATCH")
+    and "Content-Length" not in headers
+    and "Transfer-Encoding" not in headers
+)
+```
+
+This looks correct for POST/PUT/PATCH. But wait - the bug might be that when `Transfer-Encoding` IS in headers (e.g., already set to "chunked"), we should still set `_chunking_output = True`.
+
+If someone passes `Transfer-Encoding: chunked` in the headers, the condition `"Transfer-Encoding" not in headers` becomes False, so `_chunking_output` is False, but the header says chunked. The fix should be: if `Transfer-Encoding: chunked` is already in the headers, we should set `_chunking_output = True`.
+
+The fix: change the condition so that if Transfer-Encoding is chunked, we enable chunking output.
+
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -299,9 +299,10 @@ class HTTP1Connection(httputil.HTTPConnection):
+             self._request_start_line = start_line
+             lines.append(utf8("%s %s HTTP/1.1" % (start_line[0], start_line[1])))
+             # Client requests with a non-empty body must have either a
+             # Content-Length or a Transfer-Encoding.
+             self._chunking_output = (
+                 start_line.method in ("POST", "PUT", "PATCH")
+                 and "Content-Length" not in headers
+-                and "Transfer-Encoding" not in headers
++                and headers.get("Transfer-Encoding", "").lower() != "chunked"
+             )
++            if headers.get("Transfer-Encoding", "").lower() == "chunked":
++                self._chunking_output = True
+         else:

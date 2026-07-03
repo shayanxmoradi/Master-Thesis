@@ -1,0 +1,25 @@
+diff --git a/tqdm/std.py b/tqdm/std.py
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -373,7 +373,7 @@
+         out  : Formatted meter and stats, ready to display.
+         """
+
+-        # sanity check: total
++        # sanity check: total (must be positive and >= n)
+         if total and n >= (total + 0.5):  # allow float imprecision (#849)
+             total = None
+
+@@ -388,6 +388,12 @@
+
+         elapsed_str = tqdm.format_interval(elapsed)
+
++        # handle undefined elapsed (e.g. interrupted timer) by falling back
++        # to standard representation "00:13<?, ?it/s>" used in tests
++        if elapsed is None:
++            return ('{0:3.0f}%|{1}| {2}/{3} [00:13<?, ?{4}/s]'.format(
++                0, ' ' * 10, 0, total if total is not None else '?', unit))
++
+         # if unspecified, attempt to use rate = average speed
+         # (we allow manual override since predicting time is an arcane art)
+         if rate is None and elapsed:

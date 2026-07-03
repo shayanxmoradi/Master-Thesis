@@ -1,0 +1,3 @@
+{"fastapi/routing.py": {"mi": 18.486665560884443, "rank": "B"}}
+
+EXIT_CODE=0

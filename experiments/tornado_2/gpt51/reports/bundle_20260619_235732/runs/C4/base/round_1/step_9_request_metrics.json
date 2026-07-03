@@ -1,0 +1,11 @@
+{
+  "model_requested": "gpt-5.1",
+  "temperature_requested": null,
+  "temperature_sent": false,
+  "attempt": 1,
+  "elapsed_seconds": 7.165,
+  "input_tokens": 14556,
+  "output_tokens": 723,
+  "total_tokens": 15279,
+  "api_call_mode": "chat_completions_messages"
+}

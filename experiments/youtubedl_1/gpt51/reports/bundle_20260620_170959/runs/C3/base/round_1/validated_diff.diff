@@ -1,0 +1,62 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+index 027d12785..3dd75ebd1 100644
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -627,7 +627,18 @@ def get_subprocess_encoding():
+ 
+ 
+ def encodeFilename(s, for_subprocess=False):
++    """Encode a filename for the file system and/or subprocess calls.
++
++    This function is expected to be able to handle both byte and unicode
++    strings transparently. Historically youtube-dl used byte strings in
++    some places; some tests still pass bytes here.  Treating bytes as text
++    caused assertion failures under some environments.
++
++    @param s: The name of the file (unicode or bytes)
++    @param for_subprocess: Whether the encoded value will be passed to a
++        subprocess (affects encoding choice on Python 2).
+     """
++
+     @param s The name of the file
+     """
+ 
+@@ -635,6 +646,12 @@ def encodeFilename(s, for_subprocess=False):
+ 
+     # Python 3 has a Unicode API
+     if sys.version_info >= (3, 0):
++        # On Python 3 we should always work with text.  Some legacy code may
++        # still pass a bytes filename; decode it using the filesystem
++        # encoding to avoid assertion errors (see Bug ID 1).
++        if isinstance(s, bytes):
++            return s.decode(get_filesystem_encoding() or 'utf-8', 'ignore')
++
+         return s
+ 
+     # Pass '' directly to use Unicode APIs on Windows 2000 and up
+@@ -647,6 +664,10 @@ def encodeFilename(s, for_subprocess=False):
+     if sys.platform.startswith('java'):
+         return s
+ 
++    # For robustness, transparently handle bytes input on Python 2 as well.
++    if isinstance(s, bytes):
++        return s
++
+     return s.encode(get_subprocess_encoding(), 'ignore')
+ 
+ 
+@@ -671,6 +692,11 @@ def encodeArgument(s):
+ 
+ 
+ def decodeArgument(b):
++    # Some callers may accidentally pass in unicode strings; in that case
++    # we simply return the value unchanged instead of attempting to decode
++    # again. This mirrors the robustness of encodeFilename.
++    if isinstance(b, compat_str):
++        return b
+     return decodeFilename(b, True)
+ 
+ 
+
+EXIT_CODE=0

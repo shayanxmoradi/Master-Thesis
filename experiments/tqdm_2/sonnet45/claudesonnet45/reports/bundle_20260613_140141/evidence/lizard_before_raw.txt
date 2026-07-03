@@ -1,0 +1,81 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+================================================
+  NLOC    CCN   token  PARAM  length  location  
+------------------------------------------------
+       6      2     65      5       6 __init__@47-52@tqdm/std.py
+       5      3     45      1       7 __init__@79-85@tqdm/std.py
+       3      2     28      3       3 acquire@87-89@tqdm/std.py
+       3      2     22      1       3 release@91-93@tqdm/std.py
+       2      1     10      1       2 __enter__@95-96@tqdm/std.py
+       2      1     13      2       2 __exit__@98-99@tqdm/std.py
+       9      4     43      1       9 create_mp_lock@102-110@tqdm/std.py
+       6      3     33      1       6 create_th_lock@113-118@tqdm/std.py
+       8      2     67      4       8 __init__@145-152@tqdm/std.py
+      27      6    171      2      31 __format__@154-184@tqdm/std.py
+      10      5    111      3      28 format_sizeof@198-225@tqdm/std.py
+       7      2     54      1      20 format_interval@228-247@tqdm/std.py
+       4      2     48      1      17 format_num@250-266@tqdm/std.py
+       2      2     36      3      17 ema@269-285@tqdm/std.py
+       3      1     17      1       3 status_printer.fp_write@297-299@tqdm/std.py
+       4      1     39      1       4 status_printer.print_status@303-306@tqdm/std.py
+       7      1     32      1      21 status_printer@288-308@tqdm/std.py
+     106     46    772     13     201 format_meter@311-511@tqdm/std.py
+      16      6    114      3      21 __new__@513-533@tqdm/std.py
+       4      4     60      2       5 _get_free_pos@536-540@tqdm/std.py
+      19      9    106      2      29 _decr_instances@543-571@tqdm/std.py
+       5      2     58      5       7 write@574-580@tqdm/std.py
+      15     10    136      3      25 external_write_mode@584-608@tqdm/std.py
+       2      1     13      2       3 set_lock@611-613@tqdm/std.py
+       4      2     26      1       5 get_lock@616-620@tqdm/std.py
+       3      3     41      2       7 pandas.pandas.inner_generator.pandas.pandas.inner_generator.inner.wrapper@745-751@tqdm/std.py
+      35     11    215      4      67 pandas.pandas.inner_generator.inner@693-759@tqdm/std.py
+       3      1     11      1      70 pandas.inner_generator@692-761@tqdm/std.py
+      50     11    285      3     162 pandas@623-784@tqdm/std.py
+     109     35    689     25     248 __init__@786-1033@tqdm/std.py
+       6      3     38      1       6 __bool__@1035-1040@tqdm/std.py
+       2      1     11      1       2 __nonzero__@1042-1043@tqdm/std.py
+       5      4     61      1       5 __len__@1045-1049@tqdm/std.py
+       2      1      7      1       2 __enter__@1051-1052@tqdm/std.py
+       7      3     49      4       8 __exit__@1054-1061@tqdm/std.py
+       2      1     10      1       2 __del__@1063-1064@tqdm/std.py
+       2      1     15      1       2 __repr__@1066-1067@tqdm/std.py
+       2      1     20      1       2 _comparable@1070-1071@tqdm/std.py
+       2      1     10      1       2 __hash__@1073-1074@tqdm/std.py
+      56     17    307      1      84 __iter__@1076-1159@tqdm/std.py
+      39     16    269      2      75 update@1161-1235@tqdm/std.py
+       2      1     16      1       2 close.fp_write@1254-1255@tqdm/std.py
+      25      8    126      1      39 close@1237-1275@tqdm/std.py
+      11      4     75      2      13 clear@1277-1289@tqdm/std.py
+      13      6     68      3      26 refresh@1291-1316@tqdm/std.py
+       4      1     27      1       5 unpause@1318-1322@tqdm/std.py
+       6      2     48      2      15 reset@1324-1338@tqdm/std.py
+       4      3     33      3      13 set_description@1340-1352@tqdm/std.py
+       4      3     29      3       5 set_description_str@1354-1358@tqdm/std.py
+      13      8    146      4      30 set_postfix@1360-1389@tqdm/std.py
+       4      2     30      3       7 set_postfix_str@1391-1397@tqdm/std.py
+       3      1     34      2       4 moveto@1399-1402@tqdm/std.py
+      12      4    117      1      13 format_dict@1405-1417@tqdm/std.py
+       8      5     62      3      21 display@1419-1439@tqdm/std.py
+       7      2     63      6      18 wrapattr@1443-1460@tqdm/std.py
+       2      1     22      2       6 trange@1463-1468@tqdm/std.py
+1 file analyzed.
+==============================================================
+NLOC    Avg.NLOC  AvgCCN  Avg.token  function_cnt    file
+--------------------------------------------------------------
+    774      12.9     5.0       90.2        56     tqdm/std.py
+
+===========================================================================================================
+!!!! Warnings (cyclomatic_complexity > 15 or length > 1000 or nloc > 1000000 or parameter_count > 100) !!!!
+================================================
+  NLOC    CCN   token  PARAM  length  location  
+------------------------------------------------
+     106     46    772     13     201 format_meter@311-511@tqdm/std.py
+     109     35    689     25     248 __init__@786-1033@tqdm/std.py
+      56     17    307      1      84 __iter__@1076-1159@tqdm/std.py
+      39     16    269      2      75 update@1161-1235@tqdm/std.py
+==========================================================================================
+Total nloc   Avg.NLOC  AvgCCN  Avg.token   Fun Cnt  Warning cnt   Fun Rt   nloc Rt
+------------------------------------------------------------------------------------------
+       774      12.9     5.0       90.2       56            4      0.07    0.43
+
+EXIT_CODE=0

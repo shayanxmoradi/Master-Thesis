@@ -1,0 +1,14 @@
+```diff
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -3638,7 +3638,7 @@ class InfoExtractor(object):
+             representation_id = mpd_doc.get('id')
+
+             mime_type = representation.get('mimeType')
+-            if mime_type and mime_type.startswith('video/'):
++            if mime_type and mime_type.startswith('audio/'):
+                 continue
+
+             # Fallback for representations missing mimeType
+```

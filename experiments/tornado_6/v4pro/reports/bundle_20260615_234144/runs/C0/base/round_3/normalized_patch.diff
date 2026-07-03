@@ -1,0 +1,16 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -755,10 +755,12 @@ def add_callback(self, callback, *args, **kwargs):
+         except from a signal handler. Note that this is the **only**
+         method in `IOLoop` that makes this thread-safety guarantee; all
+         other interaction with the `IOLoop` must be done from that
+         `IOLoop`'s thread. `add_callback()` may be used to transfer
+         control from other threads to the `IOLoop`'s thread.
+         """
+         with self._callback_lock:
++            if self._closing:
++                raise RuntimeError("IOLoop is closed")
+             list_empty = not self._callbacks
+             self._callbacks.append(functools.partial(
+                 stack_context.wrap(callback), *args, **kwargs))

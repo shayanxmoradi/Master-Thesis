@@ -1,0 +1,178 @@
+CASE_ID=validation_pipeline_luigi1_gpt51_simple_v1
+CONDITION=C4
+TEMPERATURE_LABEL=base
+ROUND=2
+MODEL_REQUESTED=gpt-5.1
+VALIDATION_DIR=/home/workspace/validation_pipeline_luigi1_gpt51_simple_v1_gpt51_C4_base_r2/project
+PATCH_ORIGINAL=validation_pipeline_luigi1_gpt51_simple_v1_C4_base_round2_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "luigi/server.py"
+  ],
+  "hunks": 1,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 1,
+    "hunks_reanchored": 1,
+    "warnings": []
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -260,11 +260,28 @@
+ class MetricsHandler(tornado.web.RequestHandler):
+     def initialize(self, scheduler):
+         self._scheduler = scheduler
+ 
+     def get(self):
+-        metrics = self._scheduler._state._metrics_collector.generate_latest()
+-        if metrics:
+-            metrics.configure_http_handler(self)
+-            self.write(metrics)
++        """Expose scheduler metrics if available.
++
++        Some Luigi scheduler implementations (for example in older versions
++        or in tests) may not provide an internal metrics collector. Accessing
++        it unguarded would raise an ``AttributeError`` and cause this handler
++        to fail with a 500 error.
++
++        To remain backwards compatible we defensively access the collector and
++        respond with 204 No Content when metrics are not configured, instead
++        of raising an exception.
++        """
++
++        state = getattr(self._scheduler, "_state", None)
++        metrics_collector = getattr(state, "_metrics_collector", None)
++
++        if metrics_collector is None:
++            self.set_status(204)
++            return
++
++        metrics = metrics_collector.generate_latest()
++        if metrics:
++            metrics.configure_http_handler(self)
++            self.write(metrics)
+ 
+ 
+ def app(scheduler):
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -278,12 +278,31 @@
+ class MetricsHandler(tornado.web.RequestHandler):
+     def initialize(self, scheduler):
+         self._scheduler = scheduler
+
+     def get(self):
+-        metrics = self._scheduler._state._metrics_collector.generate_latest()
+-        if metrics:
+-            metrics.configure_http_handler(self)
+-            self.write(metrics)
++        """Expose scheduler metrics if available.
++
++        Some Luigi scheduler implementations (for example in older versions
++        or in tests) may not provide an internal metrics collector. Accessing
++        it unguarded would raise an ``AttributeError`` and cause this handler
++        to fail with a 500 error.
++
++        To remain backwards compatible we defensively access the collector and
++        respond with 204 No Content when metrics are not configured, instead
++        of raising an exception.
++        """
++
++        state = getattr(self._scheduler, "_state", None)
++        metrics_collector = getattr(state, "_metrics_collector", None)
++
++        if metrics_collector is None:
++            self.set_status(204)
++            return
++
++        metrics = metrics_collector.generate_latest()
++        if metrics:
++            metrics.configure_http_handler(self)
++            self.write(metrics)
+
+
+ def app(scheduler):
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_pipeline_luigi1_gpt51_simple_v1_gpt51_C4_base_r2/project/luigi/server.py", line 284, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_pipeline_luigi1_gpt51_simple_v1_gpt51_C4_base_r2/project/luigi/server.py", line 284, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_pipeline_luigi1_gpt51_simple_v1_gpt51_C4_base_r2/project/luigi/server.py", line 284, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+EXIT_CODE=0
+
+----- AFTER_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_pipeline_luigi1_gpt51_simple_v1_gpt51_C4_base_r2/project/luigi/server.py", line 303, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_pipeline_luigi1_gpt51_simple_v1_gpt51_C4_base_r2/project/luigi/server.py", line 303, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_pipeline_luigi1_gpt51_simple_v1_gpt51_C4_base_r2/project/luigi/server.py", line 303, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+APPLY_MODE=default
+APPLY_EXIT_CODE=0
+VALIDATION_STATUS=failed
+FAILURE_TYPE=failed_tests
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

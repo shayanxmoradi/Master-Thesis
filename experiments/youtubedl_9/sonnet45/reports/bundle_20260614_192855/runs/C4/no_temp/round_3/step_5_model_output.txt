@@ -1,0 +1,314 @@
+Let me look at the format selection code more carefully, particularly around the test that's failing.
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '218,400p' test/test_YoutubeDL.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+    def test_youtube_format_selection(self):
+        order = [
+            '38', '37', '46', '22', '45', '35', '44', '18', '34', '43',
+            '6', '5', '36', '17', '13',
+            # Apple HTTP Live Streaming
+            '96', '95', '94', '93', '92', '132', '151',
+            # 3D videos
+            '85', '84', '102', '83', '101', '60', '100', '82', '99', '61',
+            # Dash video
+            '137', '248', '264', '271', '313', '136', '247', '278', '303', '308',
+            '135', '246',
+            '245', '244', '134', '243', '133', '242', '160',
+            # Dash audio
+            '141', '172', '140', '171', '139',
+        ]
+
+        for f1id, f2id in zip(order, order[1:]):
+            f1 = YoutubeIE._formats[f1id].copy()
+            f1['format_id'] = f1id
+            f1['url'] = 'url:' + f1id
+            f2 = YoutubeIE._formats[f2id].copy()
+            f2['format_id'] = f2id
+            f2['url'] = 'url:' + f2id
+
+            info_dict = _make_result([f1, f2], extractor='youtube')
+
+            ydl = YDL({'format': 'bestvideo+bestaudio'})
+            yie = YoutubeIE(ydl)
+            yie._sort_formats(info_dict['formats'])
+            ydl.process_ie_result(info_dict)
+            if f1.get('vcodec') == 'none' or f2.get('vcodec') == 'none':
+                downloaded = ydl.downloaded_info_dicts[0]
+                self.assertEqual(downloaded['format_id'], '%s+%s' % (f1id, f2id))
+            else:
+                downloaded = ydl.downloaded_info_dicts[0]
+                self.assertEqual(downloaded['format_id'], '%s' % f1id)
+
+        # test automatic number of requested downloads
+        ydl = YDL({'format': 'bestvideo+bestaudio/best'})
+        yie = YoutubeIE(ydl)
+        formats = [
+            {'format_id': 'vid', 'ext': 'mp4', 'url': TEST_URL, 'vcodec': 'x264'},
+            {'format_id': 'aud', 'ext': 'm4a', 'url': TEST_URL, 'acodec': 'aac', 'vcodec': 'none'},
+        ]
+        info_dict = _make_result(formats, extractor='youtube')
+        yie._sort_formats(info_dict['formats'])
+        ydl.process_ie_result(info_dict)
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['format_id'], 'vid+aud')
+
+        ydl = YDL({'format': 'bestvideo+bestaudio/best'})
+        yie = YoutubeIE(ydl)
+        formats = [
+            {'format_id': 'vid', 'ext': 'mp4', 'url': TEST_URL, 'vcodec': 'x264'},
+            {'format_id': 'aud', 'ext': 'm4a', 'url': TEST_URL, 'acodec': 'aac', 'vcodec': 'none'},
+        ]
+        info_dict = _make_result(formats, extractor='youtube')
+        yie._sort_formats(info_dict['formats'])
+        ydl.process_ie_result(info_dict)
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['format_id'], 'vid+aud')
+
+        ydl = YDL({'format': 'bestvideo+bestaudio/best'})
+        yie = YoutubeIE(ydl)
+        formats = [
+            {'format_id': 'vid', 'ext': 'mp4', 'url': TEST_URL, 'vcodec': 'x264'},
+        ]
+        info_dict = _make_result(formats, extractor='youtube')
+        yie._sort_formats(info_dict['formats'])
+        ydl.process_ie_result(info_dict)
+        downloaded = ydl.downloaded_info_dicts[0]
+        self.assertEqual(downloaded['format_id'], 'vid')
+
+    def test_add_extra_info(self):
+        test_dict = {
+            'extractor': 'Foo',
+        }
+        extra_dict = {
+            'extractor': 'Bar',
+            'id': '1234',
+        }
+        YDL.add_extra_info(test_dict, extra_dict)
+        self.assertEqual(test_dict['extractor'], 'Foo')
+        self.assertEqual(test_dict['id'], '1234')
+
+    def test_prepare_outtmpl(self):
+
+Tool result:
+/root/.bashrc: the `}"' is not expected
+ 
+
+Now let me look at the format selection code in YoutubeDL.py more carefully:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '900,1100p' youtube_dl/YoutubeDL.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+        if 'formats' not in info_dict:
+            # There is only one format available
+            formats = [info_dict]
+        else:
+            formats = info_dict['formats']
+
+        if not formats:
+            raise ExtractorError('No video formats found!')
+
+        # We also try to decide the best format for compatibility
+        # purposes, per extractor request if nothing else works.
+        # TODO: This is a bit hacky. The true fix is to integrate extractor
+        # logic into the format selection.
+        # FIXME: formats_to_download could be empty and we're missing a
+        # fallback in that case
+        req_format = self.params.get('format')
+
+        # self.to_stdout(repr(req_format))  # for debugging
+
+        if req_format is None:
+            req_format_list = []
+            if (self.params.get('outtmpl', DEFAULT_OUTTMPL) != '-'):
+                can_merge = FFmpegMergerPP(self).available
+                if can_merge:
+                    req_format_list.append('bestvideo+bestaudio')
+                req_format_list.append('best')
+            req_format = '/'.join(req_format_list)
+
+        format_spec = req_format if req_format is not None else 'best'
+
+        if format_spec == '-':
+            # Special case to avoid downloading
+            formats_to_download = [formats[-1]]
+        else:
+            formats_to_download = list(self.build_format_selector(format_spec)(formats))
+
+        # We check that all the formats have the format and format_id fields
+        # correctly filled.
+        # TODO: This is also a bit hacky. Again, better to integrate extractor
+        # TODO: There should also be an extractor-specific check to filter
+        #       unsupported combinations.
+        for i, fmt in enumerate(formats_to_download):
+            if fmt.get('format_id') is None:
+                fmt['format_id'] = '%d' % i
+            if fmt.get('format') is None:
+                fmt['format'] = '{id} - {res}{note}'.format(
+                    id=fmt['format_id'],
+                    res=self.format_resolution(fmt),
+                    note=' ({0})'.format(fmt.get('format_note')) if fmt.get('format_note') is not None else '')
+        # TODO: Move this to corresponding postprocessor
+        if len(formats_to_download) > 1:
+            self.to_screen('[info] %s: downloading video in %s formats' % (info_dict['id'], len(formats_to_download)))
+
+        if len(formats_to_download) > 1:
+            self.to_screen('[info] %s: downloading video in %s formats' % (info_dict['id'], len(formats_to_download)))
+        for fmt in formats_to_download:
+            new_info = dict(info_dict)
+            new_info.update(fmt)
+            self.process_info(new_info)
+
+    # And finally, convert
+    def process_info(self, info_dict):
+        """Process a single resolved IE result."""
+
+        assert info_dict.get('_type', 'video') == 'video'
+
+        max_downloads = self.params.get('max_downloads')
+        if max_downloads is not None:
+            if self._num_downloads >= max_downloads:
+                raise MaxDownloadsReached()
+
+        filename = self.prepare_filename(info_dict)
+
+        # Forced printings
+        if self.params.get('forcetitle', False):
+            self.to_stdout(info_dict['title'])
+        if self.params.get('forceid', False):
+            self.to_stdout(info_dict['id'])
+        if self.params.get('forceurl', False):
+            if info_dict.get('requested_formats') is not None:
+                for f in info_dict['requested_formats']:
+                    self.to_stdout(f['url'] + f.get('play_path', ''))
+            else:
+                self.to_stdout(info_dict['url'] + info_dict.get('play_path', ''))
+        if self.params.get('forcethumbnail', False):
+            self.to_stdout(info_dict.get('thumbnail', 'NA'))
+        if self.params.get('forcedescription', False):
+            self.to_stdout(info_dict.get('description', 'NA'))
+        if self.params.get('forcefilename', False):
+            self.to_stdout(filename)
+        if self.params.get('forceduration', False):
+            self.to_stdout(formatSeconds(info_dict.get('duration', 0)))
+        if self.params.get('forcejson', False):
+            self.to_stdout(json.dumps(info_dict))
+        if self.params.get('dump_single_json', False):
+            self.to_stdout(json.dumps(info_dict))
+
+        # Do nothing else if in simulate mode
+        if self.params.get('simulate', False):
+            return
+
+        if filename is None:
+            return
+
+        try:
+            dn = os.path.dirname(encodeFilename(filename))
+            if dn and not os.path.exists(dn):
+                os.makedirs(dn)
+        except (OSError, IOError) as err:
+            self.report_error('unable to create directory ' + compat_str(err))
+            return
+
+        if self.params.get('writedescription', False):
+            descfn = filename + '.description'
+            if self.params.get('nooverwrites', False) and os.path.exists(encodeFilename(descfn)):
+                self.to_screen('[info] Video description is already present')
+            else:
+                try:
+                    self.to_screen('[info] Writing video description to: ' + descfn)
+                    with io.open(encodeFilename(descfn), 'w', encoding='utf-8') as descfile:
+                        descfile.write(info_dict['description'])
+                except (OSError, IOError):
+                    self.report_error('Cannot write description file ' + descfn)
+                    return
+
+        if self.params.get('writeannotations', False):
+            annofn = filename + '.annotations.xml'
+            if self.params.get('nooverwrites', False) and os.path.exists(encodeFilename(annofn)):
+                self.to_screen('[info] Video annotations are already present')
+            else:
+                try:
+                    self.to_screen('[info] Writing video annotations to: ' + annofn)
+                    with io.open(encodeFilename(annofn), 'w', encoding='utf-8') as annofile:
+                        annofile.write(info_dict['annotations'])
+                except (KeyError, TypeError, IOError, OSError):
+                    self.report_error('Cannot write annotations file: ' + annofn)
+                    return
+
+        subtitles_are_requested = any([self.params.get('writesubtitles', False),
+                                       self.params.get('writeautomaticsub')])
+
+        if subtitles_are_requested and 'subtitles' not in info_dict:
+            self.to_screen('[%s] %s: Looking for subtitles' % (info_dict['extractor'], info_dict['id']))
+            info_dict['subtitles'] = self.extract_info(info_dict['webpage_url'], ie_key=info_dict['extractor_key'],
+                                                       process=True)['subtitles']
+
+        # Process subtitles
+        subtitles = info_dict.get('subtitles')
+        if subtitles and self.params.get('writesubtitles', False):
+            ...
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+ 
+
+Now let me look at the build_format_selector function:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n 'build_format_selector\|def build_format\|MERGE\|SINGLE\|GROUP\|PICKFIRST' youtube_dl/YoutubeDL.py | head -60"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+762:    def build_format_selector(self, format_spec):
+763:        MERGE = 'MERGE'
+764:        PICKFIRST = 'PICKFIRST'
+765:        SINGLE = 'SINGLE'
+766:        GROUP = 'GROUP'
+767:        FormatSelector = collections.namedtuple('FormatSelector', ['type', 'selector', 'filters'])
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+ 
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '762,900p' youtube_dl/YoutubeDL.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+    def build_format_selector(self, format_spec):
+        MERGE = 'MERGE'
+        PICKFIRST = 'PICKFIRST'
+        SINGLE = 'SINGLE'
+        GROUP = 'GROUP'
+        FormatSelector = collections.namedtuple('FormatSelector', ['type', 'selector', 'filters'])
+
+        def syntax_error(note, start):
+            message = (
+                'Invalid format specification: '
+                '{0}\n\t{1}\n\t{2}^'.format(note, format_spec, ' ' * start[1]))
+            return SyntaxError(message)
+
+        PICKFIRST_CURRENT_WEIGHT = 1
+
+        class TokenIterator(object):
+            def __init__(self, tokens):
+                self.tokens = tokens
+                self.counter = 0
+
+            def __iter__(self):
+                return self
+
+            def __next__(self):
+                if self.counter >= len(self.tokens):
+                    raise StopIteration()
+                value = self.tokens[self.counter]
+                self.counter += 1
+                return value
+
+            def restore_last_token(self):
+                self.counter -= 1
+
+            next = __next__
+
+        def tokenize_expression(format_spec):
+            symbols = '[+/(),]'
+            sep = re.compile(symbols)
+            for tok, delim in itertools.zip_longest(

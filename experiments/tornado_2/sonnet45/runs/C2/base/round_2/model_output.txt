@@ -1,0 +1,38 @@
+Looking at the bug, the error is "chunked PUT requests must use chunked output framing". 
+
+The issue is in the `write_headers` method where `_chunking_output` is set for client requests. Currently it only enables chunking for `POST`, `PUT`, `PATCH` methods when there's no `Content-Length` or `Transfer-Encoding`. But `PUT` is included, so that's not the issue.
+
+Wait, let me re-read. The assertion says "chunked PUT requests must use chunked output framing" - this means when making a PUT request, the chunked encoding should be used but isn't being set correctly.
+
+Looking more carefully at the condition:
+```python
+self._chunking_output = (
+    start_line.method in ("POST", "PUT", "PATCH")
+    and "Content-Length" not in headers
+    and "Transfer-Encoding" not in headers
+)
+```
+
+This looks correct. But wait - what if the method is `PUT` and `Transfer-Encoding: chunked` IS in the headers? Then `_chunking_output` would be `False`, but the data should still be formatted as chunks.
+
+Actually, looking at the bug more carefully - the issue might be that when `Transfer-Encoding: chunked` is already set in the headers by the caller, `_chunking_output` is set to `False` (because `"Transfer-Encoding" not in headers` is `False`), so chunks won't be formatted properly.
+
+The fix should be: if `Transfer-Encoding: chunked` is already in the headers, we should still set `_chunking_output = True` for client requests.
+
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -296,9 +296,10 @@ class HTTP1Connection(httputil.HTTPConnection):
+             self._request_start_line = start_line
+             lines.append(utf8("%s %s HTTP/1.1" % (start_line[0], start_line[1])))
+             # Client requests with a non-empty body must have either a
+             # Content-Length or a Transfer-Encoding.
+             self._chunking_output = (
+                 start_line.method in ("POST", "PUT", "PATCH")
+                 and "Content-Length" not in headers
+-                and "Transfer-Encoding" not in headers
++                and (
++                    "Transfer-Encoding" not in headers
++                    or headers.get("Transfer-Encoding", "").lower() == "chunked"
++                )
+             )

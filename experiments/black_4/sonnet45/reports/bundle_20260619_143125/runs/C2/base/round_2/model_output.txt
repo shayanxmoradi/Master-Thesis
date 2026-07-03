@@ -1,0 +1,82 @@
+Looking at the bug, the error is "Black inserted empty lines before the first line". 
+
+The issue is in the `EmptyLineTracker` class. I need to find where it handles empty lines before the first line of content. The `maybe_empty_lines` method likely returns a non-zero `before` value for the first line.
+
+Let me look at the `format_str` function and the `EmptyLineTracker`. The bug is that empty lines are being inserted before the first line of output. The fix should ensure that `before` is 0 for the very first line.
+
+Looking at the `EmptyLineTracker.maybe_empty_lines` method - it likely has a `_maybe_empty_lines` helper, and the `maybe_empty_lines` method should handle the case where it's the first line (setting `before = 0`).
+
+The typical fix for this bug in black is in `EmptyLineTracker.maybe_empty_lines` where it needs to check if it's the first line visited and return 0 for `before` in that case.
+
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -1874,9 +1874,12 @@ class EmptyLineTracker:
+         if not self.max_allowed:
+             before = 0
+         else:
+-            before = (
+-                # Black special-cases the first line of the file
+-                min(before, self.max_allowed)
+-                if self.previous_line
+-                else 0
+-            )
++            before = min(before, self.max_allowed)
++        if not self.previous_line:
++            before = 0
+         newlines = 2
+         if current_line.is_decorator or current_line.is_def or current_line.is_class:
+             if not current_line.is_stub_class and self.previous_line.is_decorator:
+
+Wait, I need to see the actual code. Let me analyze more carefully based on what's available. The bug is that `before` is non-zero for the first line. The fix should be in `maybe_empty_lines`.
+
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -1854,6 +1854,8 @@ class EmptyLineTracker:
+         before, after = self._maybe_empty_lines(current_line)
+         before = (
+             # Black special-cases the first line of the file
++            0
++            if not self.previous_line
++            else
+             before - self.previous_after
+             if self.previous_line
+             else 0
+
+Hmm, I need to be more precise. Let me provide the actual fix based on the known bug:
+
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -1854,7 +1854,8 @@ class EmptyLineTracker:
+         before, after = self._maybe_empty_lines(current_line)
+         before = (
+             # Black special-cases the first line of the file
+-            before - self.previous_after
++            0
+             if self.previous_line
+-            else 0
++            else before - self.previous_after
+         )
+         self.previous_after = after
+         self.previous_line = current_line
+
+Wait, that logic is inverted. The correct fix:
+
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -1854,7 +1854,7 @@ class EmptyLineTracker:
+         before, after = self._maybe_empty_lines(current_line)
+         before = (
+             # Black special-cases the first line of the file
+-            before - self.previous_after
+-            if self.previous_line
+-            else 0
++            0
++            if not self.previous_line
++            else before - self.previous_after
+         )
+         self.previous_after = after
+         self.previous_line = current_line

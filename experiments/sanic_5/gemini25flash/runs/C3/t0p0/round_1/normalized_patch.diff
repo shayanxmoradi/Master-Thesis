@@ -1,0 +1,26 @@
+diff --git a/sanic/log.py b/sanic/log.py
+--- a/sanic/log.py
++++ b/sanic/log.py
+@@ -1,10 +1,11 @@
+ import logging
+ import sys
++import copy
+
+
+-LOGGING_CONFIG_DEFAULTS = dict(
++_LOGGING_CONFIG_DEFAULTS_TEMPLATE = dict(
+     version=1,
+     disable_existing_loggers=False,
+     loggers={
+         "root": {"level": "INFO", "handlers": ["console"]},
+         "sanic.error": {
+@@ -52,6 +52,9 @@
+     },
+ )
+
++def LOGGING_CONFIG_DEFAULTS():
++    return copy.deepcopy(_LOGGING_CONFIG_DEFAULTS_TEMPLATE)
++
+
+ logger = logging.getLogger("sanic.root")
+ error_logger = logging.getLogger("sanic.error")

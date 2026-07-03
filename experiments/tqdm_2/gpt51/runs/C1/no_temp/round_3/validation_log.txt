@@ -1,0 +1,321 @@
+CASE_ID=validation_pipeline_tqdm2_gpt51_medium_v1
+CONDITION=C1
+TEMPERATURE_LABEL=no_temp
+ROUND=3
+MODEL_REQUESTED=gpt-5.1
+VALIDATION_DIR=/home/workspace/validation_pipeline_tqdm2_gpt51_medium_v1_gpt51_C1_no_temp_r3/project
+PATCH_ORIGINAL=validation_pipeline_tqdm2_gpt51_medium_v1_C1_no_temp_round3_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "tqdm/std.py"
+  ],
+  "hunks": 1,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 1,
+    "hunks_reanchored": 1,
+    "warnings": []
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/tqdm/std.py b/tqdm/std.py
+index 80a2f0c..a0aaf0d 100644
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -422,9 +422,18 @@ class tqdm(Comparable):
+             try:
+                 cls._instances.remove(instance)
+             except KeyError:
+-                # if not instance.gui:  # pragma: no cover
+-                #     raise
+-                pass  # py2: maybe magically removed already
++                # instance may already have been garbage-collected or
++                # removed elsewhere. On some Python implementations,
++                # `WeakSet` can also raise a `TypeError` during interpreter
++                # shutdown when it tries to access a cleared weakref.
++                # In both cases we should fail silently as the interpreter
++                # is tearing down anyway or the instance is already gone.
++                try:  # pragma: no cover
++                    raise
++                except TypeError:
++                    # ignore "weak object has gone away" errors at shutdown
++                    pass
++                except KeyError:
++                    pass
+             # else:
+             if not instance.gui:
+                 for inst in cls._instances:
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/tqdm/std.py b/tqdm/std.py
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -550,9 +550,19 @@ class tqdm(Comparable):
+             try:
+                 cls._instances.remove(instance)
+             except KeyError:
+-                # if not instance.gui:  # pragma: no cover
+-                #     raise
+-                pass  # py2: maybe magically removed already
++                # instance may already have been garbage-collected or
++                # removed elsewhere. On some Python implementations,
++                # `WeakSet` can also raise a `TypeError` during interpreter
++                # shutdown when it tries to access a cleared weakref.
++                # In both cases we should fail silently as the interpreter
++                # is tearing down anyway or the instance is already gone.
++                try:  # pragma: no cover
++                    raise
++                except TypeError:
++                    # ignore "weak object has gone away" errors at shutdown
++                    pass
++                except KeyError:
++                    pass
+             # else:
+             if not instance.gui:
+                 for inst in cls._instances:
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-5.4.3, py-1.8.1, pluggy-0.13.1
+rootdir: /home/workspace/validation_pipeline_tqdm2_gpt51_medium_v1_gpt51_C1_no_temp_r3/project
+collected 1 item
+
+tqdm/tests/tests_tqdm.py F                                               [100%]
+
+=================================== FAILURES ===================================
+______________________________ test_format_meter _______________________________
+
+    def test_format_meter():
+        """Test statistics and progress bar formatting"""
+        try:
+            unich = unichr
+        except NameError:
+            unich = chr
+    
+        format_meter = tqdm.format_meter
+    
+>       assert format_meter(0, 1000, 13) == \
+            "  0%|          | 0/1000 [00:13<?, ?it/s]"
+E       AssertionError: assert None == '  0%|          | 0/1000 [00:13<?, ?it/s]'
+E        +  where None = <function tqdm.format_meter at 0x7e8017135790>(0, 1000, 13)
+
+../../validation_case/validation_pipeline_tqdm2_gpt51_medium_v1/tqdm/tqdm/tests/tests_tqdm.py:259: AssertionError
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/nose/importer.py:12
+  /home/env/lib/python3.8/site-packages/nose/importer.py:12: DeprecationWarning: the imp module is deprecated in favour of importlib; see the module's documentation for alternative uses
+    from imp import find_module, load_module, acquire_lock, release_lock
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ============================
+FAILED tqdm/tests/tests_tqdm.py::test_format_meter - AssertionError: assert N...
+========================= 1 failed, 1 warning in 0.48s =========================
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-5.4.3, py-1.8.1, pluggy-0.13.1
+rootdir: /home/workspace/validation_pipeline_tqdm2_gpt51_medium_v1_gpt51_C1_no_temp_r3/project
+collected 1 item
+
+tqdm/tests/tests_tqdm.py F                                               [100%]
+
+=================================== FAILURES ===================================
+______________________________ test_format_meter _______________________________
+
+    def test_format_meter():
+        """Test statistics and progress bar formatting"""
+        try:
+            unich = unichr
+        except NameError:
+            unich = chr
+    
+        format_meter = tqdm.format_meter
+    
+>       assert format_meter(0, 1000, 13) == \
+            "  0%|          | 0/1000 [00:13<?, ?it/s]"
+E       AssertionError: assert None == '  0%|          | 0/1000 [00:13<?, ?it/s]'
+E        +  where None = <function tqdm.format_meter at 0x7210658cf790>(0, 1000, 13)
+
+../../validation_case/validation_pipeline_tqdm2_gpt51_medium_v1/tqdm/tqdm/tests/tests_tqdm.py:259: AssertionError
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/nose/importer.py:12
+  /home/env/lib/python3.8/site-packages/nose/importer.py:12: DeprecationWarning: the imp module is deprecated in favour of importlib; see the module's documentation for alternative uses
+    from imp import find_module, load_module, acquire_lock, release_lock
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ============================
+FAILED tqdm/tests/tests_tqdm.py::test_format_meter - AssertionError: assert N...
+========================= 1 failed, 1 warning in 0.55s =========================
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-5.4.3, py-1.8.1, pluggy-0.13.1
+rootdir: /home/workspace/validation_pipeline_tqdm2_gpt51_medium_v1_gpt51_C1_no_temp_r3/project
+collected 1 item
+
+tqdm/tests/tests_tqdm.py F                                               [100%]
+
+=================================== FAILURES ===================================
+______________________________ test_format_meter _______________________________
+
+    def test_format_meter():
+        """Test statistics and progress bar formatting"""
+        try:
+            unich = unichr
+        except NameError:
+            unich = chr
+    
+        format_meter = tqdm.format_meter
+    
+>       assert format_meter(0, 1000, 13) == \
+            "  0%|          | 0/1000 [00:13<?, ?it/s]"
+E       AssertionError: assert None == '  0%|          | 0/1000 [00:13<?, ?it/s]'
+E        +  where None = <function tqdm.format_meter at 0x707a497a2790>(0, 1000, 13)
+
+../../validation_case/validation_pipeline_tqdm2_gpt51_medium_v1/tqdm/tqdm/tests/tests_tqdm.py:259: AssertionError
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/nose/importer.py:12
+  /home/env/lib/python3.8/site-packages/nose/importer.py:12: DeprecationWarning: the imp module is deprecated in favour of importlib; see the module's documentation for alternative uses
+    from imp import find_module, load_module, acquire_lock, release_lock
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ============================
+FAILED tqdm/tests/tests_tqdm.py::test_format_meter - AssertionError: assert N...
+========================= 1 failed, 1 warning in 0.44s =========================
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+EXIT_CODE=0
+
+----- AFTER_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-5.4.3, py-1.8.1, pluggy-0.13.1
+rootdir: /home/workspace/validation_pipeline_tqdm2_gpt51_medium_v1_gpt51_C1_no_temp_r3/project
+collected 1 item
+
+tqdm/tests/tests_tqdm.py F                                               [100%]
+
+=================================== FAILURES ===================================
+______________________________ test_format_meter _______________________________
+
+    def test_format_meter():
+        """Test statistics and progress bar formatting"""
+        try:
+            unich = unichr
+        except NameError:
+            unich = chr
+    
+        format_meter = tqdm.format_meter
+    
+>       assert format_meter(0, 1000, 13) == \
+            "  0%|          | 0/1000 [00:13<?, ?it/s]"
+E       AssertionError: assert None == '  0%|          | 0/1000 [00:13<?, ?it/s]'
+E        +  where None = <function tqdm.format_meter at 0x7b9d6ec7b790>(0, 1000, 13)
+
+../../validation_case/validation_pipeline_tqdm2_gpt51_medium_v1/tqdm/tqdm/tests/tests_tqdm.py:259: AssertionError
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/nose/importer.py:12
+  /home/env/lib/python3.8/site-packages/nose/importer.py:12: DeprecationWarning: the imp module is deprecated in favour of importlib; see the module's documentation for alternative uses
+    from imp import find_module, load_module, acquire_lock, release_lock
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ============================
+FAILED tqdm/tests/tests_tqdm.py::test_format_meter - AssertionError: assert N...
+========================= 1 failed, 1 warning in 0.28s =========================
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-5.4.3, py-1.8.1, pluggy-0.13.1
+rootdir: /home/workspace/validation_pipeline_tqdm2_gpt51_medium_v1_gpt51_C1_no_temp_r3/project
+collected 1 item
+
+tqdm/tests/tests_tqdm.py F                                               [100%]
+
+=================================== FAILURES ===================================
+______________________________ test_format_meter _______________________________
+
+    def test_format_meter():
+        """Test statistics and progress bar formatting"""
+        try:
+            unich = unichr
+        except NameError:
+            unich = chr
+    
+        format_meter = tqdm.format_meter
+    
+>       assert format_meter(0, 1000, 13) == \
+            "  0%|          | 0/1000 [00:13<?, ?it/s]"
+E       AssertionError: assert None == '  0%|          | 0/1000 [00:13<?, ?it/s]'
+E        +  where None = <function tqdm.format_meter at 0x7753d886b700>(0, 1000, 13)
+
+../../validation_case/validation_pipeline_tqdm2_gpt51_medium_v1/tqdm/tqdm/tests/tests_tqdm.py:259: AssertionError
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/nose/importer.py:12
+  /home/env/lib/python3.8/site-packages/nose/importer.py:12: DeprecationWarning: the imp module is deprecated in favour of importlib; see the module's documentation for alternative uses
+    from imp import find_module, load_module, acquire_lock, release_lock
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ============================
+FAILED tqdm/tests/tests_tqdm.py::test_format_meter - AssertionError: assert N...
+========================= 1 failed, 1 warning in 0.24s =========================
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-5.4.3, py-1.8.1, pluggy-0.13.1
+rootdir: /home/workspace/validation_pipeline_tqdm2_gpt51_medium_v1_gpt51_C1_no_temp_r3/project
+collected 1 item
+
+tqdm/tests/tests_tqdm.py F                                               [100%]
+
+=================================== FAILURES ===================================
+______________________________ test_format_meter _______________________________
+
+    def test_format_meter():
+        """Test statistics and progress bar formatting"""
+        try:
+            unich = unichr
+        except NameError:
+            unich = chr
+    
+        format_meter = tqdm.format_meter
+    
+>       assert format_meter(0, 1000, 13) == \
+            "  0%|          | 0/1000 [00:13<?, ?it/s]"
+E       AssertionError: assert None == '  0%|          | 0/1000 [00:13<?, ?it/s]'
+E        +  where None = <function tqdm.format_meter at 0x7a6c35623700>(0, 1000, 13)
+
+../../validation_case/validation_pipeline_tqdm2_gpt51_medium_v1/tqdm/tqdm/tests/tests_tqdm.py:259: AssertionError
+=============================== warnings summary ===============================
+/home/env/lib/python3.8/site-packages/nose/importer.py:12
+  /home/env/lib/python3.8/site-packages/nose/importer.py:12: DeprecationWarning: the imp module is deprecated in favour of importlib; see the module's documentation for alternative uses
+    from imp import find_module, load_module, acquire_lock, release_lock
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ============================
+FAILED tqdm/tests/tests_tqdm.py::test_format_meter - AssertionError: assert N...
+========================= 1 failed, 1 warning in 0.31s =========================
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+APPLY_MODE=default
+APPLY_EXIT_CODE=0
+VALIDATION_STATUS=failed
+FAILURE_TYPE=failed_tests
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

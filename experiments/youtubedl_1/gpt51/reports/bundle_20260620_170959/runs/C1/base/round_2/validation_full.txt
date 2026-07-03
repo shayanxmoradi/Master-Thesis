@@ -1,0 +1,137 @@
+CASE_ID=validation_pipeline_youtubedl1_gpt51_simple_v1
+CONDITION=C1
+TEMPERATURE_LABEL=base
+ROUND=2
+MODEL_REQUESTED=gpt-5.1
+VALIDATION_DIR=/home/workspace/validation_pipeline_youtubedl1_gpt51_simple_v1_gpt51_C1_base_r2/project
+PATCH_ORIGINAL=validation_pipeline_youtubedl1_gpt51_simple_v1_C1_base_round2_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "youtube_dl/utils.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 2,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "read_or_match_failed:youtube_dl/utils.py:TypeError",
+      "no_anchor_match:youtube_dl/utils.py:@@ -366,7 +366,12 @@ def sanitize_path(s):",
+      "read_or_match_failed:youtube_dl/utils.py:TypeError",
+      "no_anchor_match:youtube_dl/utils.py:@@ -374,4 +379,6 @@ def sanitize_path(s):"
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+index 84a991a..e9af2f8 100644
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -366,7 +366,12 @@ def sanitize_path(s):
+     drive_or_unc, _ = os.path.splitdrive(s)
+     if sys.version_info < (2, 7) and not drive_or_unc:
+         drive_or_unc, _ = os.path.splitunc(s)
+-    norm_path = os.path.normpath(remove_start(s, drive_or_unc)).split(os.path.sep)
++    # os.path.normpath('C:') returns 'C:', which when split on os.path.sep
++    # would yield ['C:'] and later be treated as a relative component.
++    # Ensure that we only normalize the path part after the drive/UNC prefix.
++    path_without_prefix = s[len(drive_or_unc):] if drive_or_unc else s
++    norm_path = os.path.normpath(path_without_prefix).split(os.path.sep) if path_without_prefix else []
++
+     if drive_or_unc:
+         norm_path.pop(0)
+     sanitized_path = [
+@@ -374,7 +379,9 @@ def sanitize_path(s):
+         for path_part in norm_path]
+     if drive_or_unc:
+         sanitized_path.insert(0, drive_or_unc + os.path.sep)
+-    return os.path.join(*sanitized_path)
++    if not sanitized_path:
++        return drive_or_unc if drive_or_unc else ''
++    return os.path.join(*sanitized_path)
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -366,7 +366,12 @@ def sanitize_path(s):
+     drive_or_unc, _ = os.path.splitdrive(s)
+     if sys.version_info < (2, 7) and not drive_or_unc:
+         drive_or_unc, _ = os.path.splitunc(s)
+-    norm_path = os.path.normpath(remove_start(s, drive_or_unc)).split(os.path.sep)
++    # os.path.normpath('C:') returns 'C:', which when split on os.path.sep
++    # would yield ['C:'] and later be treated as a relative component.
++    # Ensure that we only normalize the path part after the drive/UNC prefix.
++    path_without_prefix = s[len(drive_or_unc):] if drive_or_unc else s
++    norm_path = os.path.normpath(path_without_prefix).split(os.path.sep) if path_without_prefix else []
++
+     if drive_or_unc:
+         norm_path.pop(0)
+     sanitized_path = [
+@@ -374,4 +379,6 @@ def sanitize_path(s):
+         for path_part in norm_path]
+     if drive_or_unc:
+         sanitized_path.insert(0, drive_or_unc + os.path.sep)
+-    return os.path.join(*sanitized_path)
++    if not sanitized_path:
++        return drive_or_unc if drive_or_unc else ''
++    return os.path.join(*sanitized_path)
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+/home/workspace/validation_pipeline_youtubedl1_gpt51_simple_v1_gpt51_C1_base_r2/project/youtube_dl/extractor/pandatv.py:39: SyntaxWarning: "is not" with a literal. Did you mean "!="?
+  if error_code is not 0:
+Traceback (most recent call last):
+  File "/tmp/test_youtubedl1_selected.py", line 9, in <module>
+    assert match_str("is_live", info_false) is False
+AssertionError
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+/home/workspace/validation_pipeline_youtubedl1_gpt51_simple_v1_gpt51_C1_base_r2/project/youtube_dl/extractor/pandatv.py:39: SyntaxWarning: "is not" with a literal. Did you mean "!="?
+  if error_code is not 0:
+Traceback (most recent call last):
+  File "/tmp/test_youtubedl1_selected.py", line 9, in <module>
+    assert match_str("is_live", info_false) is False
+AssertionError
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+/home/workspace/validation_pipeline_youtubedl1_gpt51_simple_v1_gpt51_C1_base_r2/project/youtube_dl/extractor/pandatv.py:39: SyntaxWarning: "is not" with a literal. Did you mean "!="?
+  if error_code is not 0:
+Traceback (most recent call last):
+  File "/tmp/test_youtubedl1_selected.py", line 9, in <module>
+    assert match_str("is_live", info_false) is False
+AssertionError
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: patch failed: youtube_dl/utils.py:374
+error: youtube_dl/utils.py: patch does not apply
+
+EXIT_CODE=1
+
+----- CHECK_P0 -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: a/youtube_dl/utils.py: No such file or directory
+
+EXIT_CODE=1
+
+----- AFTER_TESTS -----
+AFTER_TESTS_NOT_RUN
+APPLY_MODE=none
+APPLY_EXIT_CODE=1
+VALIDATION_STATUS=failed
+FAILURE_TYPE=patch_not_applicable
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

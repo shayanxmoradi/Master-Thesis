@@ -1,0 +1,16 @@
+diff --git a/tornado/websocket.py b/tornado/websocket.py
+--- a/tornado/websocket.py
++++ b/tornado/websocket.py
+@@ -228,7 +228,10 @@
+ 
+         See `.BaseIOStream.set_nodelay` for additional details.
+ 
+-        .. versionadded:: 
++        .. versionadded:: 4.0
+         """
+-        self.stream.set_nodelay(value)
++        # ``self.stream`` is normally set by the underlying HTTP server
++        # before the WebSocket handshake. However, some tests or custom
++        # integrations may call this method earlier.
++        if self.stream is not None:
++            self.stream.set_nodelay(value)

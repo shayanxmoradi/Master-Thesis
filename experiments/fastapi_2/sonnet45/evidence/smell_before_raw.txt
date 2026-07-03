@@ -1,0 +1,136 @@
+{
+  "count": 19,
+  "items": [
+    {
+      "type": "many_arguments",
+      "line": 73,
+      "name": "serialize_response",
+      "value": 7,
+      "limit": 6
+    },
+    {
+      "type": "many_arguments",
+      "line": 124,
+      "name": "get_request_handler",
+      "value": 10,
+      "limit": 6
+    },
+    {
+      "type": "long_function",
+      "line": 237,
+      "name": "__init__",
+      "value": 106,
+      "limit": 80
+    },
+    {
+      "type": "many_arguments",
+      "line": 237,
+      "name": "__init__",
+      "value": 23,
+      "limit": 6
+    },
+    {
+      "type": "many_arguments",
+      "line": 360,
+      "name": "__init__",
+      "value": 9,
+      "limit": 6
+    },
+    {
+      "type": "many_arguments",
+      "line": 382,
+      "name": "add_api_route",
+      "value": 24,
+      "limit": 6
+    },
+    {
+      "type": "many_arguments",
+      "line": 440,
+      "name": "api_route",
+      "value": 22,
+      "limit": 6
+    },
+    {
+      "type": "many_arguments",
+      "line": 511,
+      "name": "include_router",
+      "value": 7,
+      "limit": 6
+    },
+    {
+      "type": "many_branches",
+      "line": 511,
+      "name": "include_router",
+      "value": 18,
+      "limit": 12
+    },
+    {
+      "type": "many_arguments",
+      "line": 585,
+      "name": "get",
+      "value": 21,
+      "limit": 6
+    },
+    {
+      "type": "many_arguments",
+      "line": 636,
+      "name": "put",
+      "value": 21,
+      "limit": 6
+    },
+    {
+      "type": "many_arguments",
+      "line": 687,
+      "name": "post",
+      "value": 21,
+      "limit": 6
+    },
+    {
+      "type": "many_arguments",
+      "line": 738,
+      "name": "delete",
+      "value": 21,
+      "limit": 6
+    },
+    {
+      "type": "many_arguments",
+      "line": 789,
+      "name": "options",
+      "value": 21,
+      "limit": 6
+    },
+    {
+      "type": "many_arguments",
+      "line": 840,
+      "name": "head",
+      "value": 21,
+      "limit": 6
+    },
+    {
+      "type": "many_arguments",
+      "line": 891,
+      "name": "patch",
+      "value": 21,
+      "limit": 6
+    },
+    {
+      "type": "many_arguments",
+      "line": 942,
+      "name": "trace",
+      "value": 21,
+      "limit": 6
+    },
+    {
+      "type": "broad_except",
+      "line": 150,
+      "detail": "Exception"
+    },
+    {
+      "type": "todo_fixme",
+      "line": 46,
+      "detail": "# TODO: remove when removing support for Pydantic < 1.0.0"
+    }
+  ]
+}
+
+EXIT_CODE=0

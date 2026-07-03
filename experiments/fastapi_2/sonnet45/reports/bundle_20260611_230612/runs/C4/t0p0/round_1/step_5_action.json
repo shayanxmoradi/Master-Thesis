@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "search_project",
+  "arguments": {
+    "query": "add_api_websocket_route dependency_overrides_provider"
+  }
+}

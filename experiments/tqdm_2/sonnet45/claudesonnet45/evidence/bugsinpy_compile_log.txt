@@ -1,0 +1,292 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+dos2unix: converting file /home/workspace/validation_case/validation_pipeline_tqdm2_claudesonnet45_medium_v1/tqdm/bugsinpy_requirements.txt to Unix format...
+python setup.py install
+pip3 install nose
+pip3 install flake8
+pip3 install coverage
+pip3 install pytest
+Collecting attrs==19.3.0
+  Using cached attrs-19.3.0-py2.py3-none-any.whl (39 kB)
+Installing collected packages: attrs
+Successfully installed attrs-19.3.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting coverage==5.1
+  Using cached coverage-5.1-cp38-cp38-manylinux1_x86_64.whl (229 kB)
+Installing collected packages: coverage
+Successfully installed coverage-5.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting flake8==3.8.3
+  Using cached flake8-3.8.3-py2.py3-none-any.whl (72 kB)
+Collecting pycodestyle<2.7.0,>=2.6.0a1
+  Using cached pycodestyle-2.6.0-py2.py3-none-any.whl (41 kB)
+Collecting pyflakes<2.3.0,>=2.2.0
+  Using cached pyflakes-2.2.0-py2.py3-none-any.whl (66 kB)
+Collecting mccabe<0.7.0,>=0.6.0
+  Using cached mccabe-0.6.1-py2.py3-none-any.whl (8.6 kB)
+Installing collected packages: mccabe, pyflakes, pycodestyle, flake8
+Successfully installed flake8-3.8.3 mccabe-0.6.1 pycodestyle-2.6.0 pyflakes-2.2.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting importlib-metadata==1.6.1
+  Using cached importlib_metadata-1.6.1-py2.py3-none-any.whl (31 kB)
+Collecting zipp>=0.5
+  Using cached zipp-3.20.2-py3-none-any.whl (9.2 kB)
+Installing collected packages: zipp, importlib-metadata
+Successfully installed importlib-metadata-1.6.1 zipp-3.20.2
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: mccabe==0.6.1 in ./env/lib/python3.8/site-packages (0.6.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting more-itertools==8.3.0
+  Using cached more_itertools-8.3.0-py3-none-any.whl (44 kB)
+Installing collected packages: more-itertools
+Successfully installed more-itertools-8.3.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting nose==1.3.7
+  Using cached nose-1.3.7-py3-none-any.whl (154 kB)
+Installing collected packages: nose
+Successfully installed nose-1.3.7
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting packaging==20.4
+  Using cached packaging-20.4-py2.py3-none-any.whl (37 kB)
+Collecting six
+  Using cached six-1.17.0-py2.py3-none-any.whl (11 kB)
+Collecting pyparsing>=2.0.2
+  Using cached pyparsing-3.1.4-py3-none-any.whl (104 kB)
+Installing collected packages: six, pyparsing, packaging
+Successfully installed packaging-20.4 pyparsing-3.1.4 six-1.17.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+ERROR: Could not find a version that satisfies the requirement pkg-resources==0.0.0 (from versions: none)
+ERROR: No matching distribution found for pkg-resources==0.0.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting pluggy==0.13.1
+  Using cached pluggy-0.13.1-py2.py3-none-any.whl (18 kB)
+Installing collected packages: pluggy
+Successfully installed pluggy-0.13.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting py==1.8.1
+  Using cached py-1.8.1-py2.py3-none-any.whl (83 kB)
+Installing collected packages: py
+Successfully installed py-1.8.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pycodestyle==2.6.0 in ./env/lib/python3.8/site-packages (2.6.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pyflakes==2.2.0 in ./env/lib/python3.8/site-packages (2.2.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting pyparsing==2.4.7
+  Using cached pyparsing-2.4.7-py2.py3-none-any.whl (67 kB)
+Installing collected packages: pyparsing
+  Attempting uninstall: pyparsing
+    Found existing installation: pyparsing 3.1.4
+    Uninstalling pyparsing-3.1.4:
+      Successfully uninstalled pyparsing-3.1.4
+Successfully installed pyparsing-2.4.7
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting pytest==5.4.3
+  Using cached pytest-5.4.3-py3-none-any.whl (248 kB)
+Requirement already satisfied: packaging in ./env/lib/python3.8/site-packages (from pytest==5.4.3) (20.4)
+Collecting wcwidth
+  Using cached wcwidth-0.8.1-py3-none-any.whl (323 kB)
+Requirement already satisfied: attrs>=17.4.0 in ./env/lib/python3.8/site-packages (from pytest==5.4.3) (19.3.0)
+Requirement already satisfied: pluggy<1.0,>=0.12 in ./env/lib/python3.8/site-packages (from pytest==5.4.3) (0.13.1)
+Requirement already satisfied: more-itertools>=4.0.0 in ./env/lib/python3.8/site-packages (from pytest==5.4.3) (8.3.0)
+Requirement already satisfied: py>=1.5.0 in ./env/lib/python3.8/site-packages (from pytest==5.4.3) (1.8.1)
+Requirement already satisfied: pyparsing>=2.0.2 in ./env/lib/python3.8/site-packages (from packaging->pytest==5.4.3) (2.4.7)
+Requirement already satisfied: six in ./env/lib/python3.8/site-packages (from packaging->pytest==5.4.3) (1.17.0)
+Installing collected packages: wcwidth, pytest
+Successfully installed pytest-5.4.3 wcwidth-0.8.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting six==1.15.0
+  Using cached six-1.15.0-py2.py3-none-any.whl (10 kB)
+Installing collected packages: six
+  Attempting uninstall: six
+    Found existing installation: six 1.17.0
+    Uninstalling six-1.17.0:
+      Successfully uninstalled six-1.17.0
+Successfully installed six-1.15.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting tqdm==4.44.1
+  Using cached tqdm-4.44.1-py2.py3-none-any.whl (60 kB)
+Installing collected packages: tqdm
+Successfully installed tqdm-4.44.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting wcwidth==0.2.4
+  Using cached wcwidth-0.2.4-py2.py3-none-any.whl (30 kB)
+Installing collected packages: wcwidth
+  Attempting uninstall: wcwidth
+    Found existing installation: wcwidth 0.8.1
+    Uninstalling wcwidth-0.8.1:
+      Successfully uninstalled wcwidth-0.8.1
+Successfully installed wcwidth-0.2.4
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting zipp==3.1.0
+  Using cached zipp-3.1.0-py3-none-any.whl (4.9 kB)
+Installing collected packages: zipp
+  Attempting uninstall: zipp
+    Found existing installation: zipp 3.20.2
+    Uninstalling zipp-3.20.2:
+      Successfully uninstalled zipp-3.20.2
+Successfully installed zipp-3.1.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+python: can't open file 'setup.py': [Errno 2] No such file or directory
+Requirement already satisfied: nose in ./env/lib/python3.8/site-packages (1.3.7)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: flake8 in ./env/lib/python3.8/site-packages (3.8.3)
+Requirement already satisfied: mccabe<0.7.0,>=0.6.0 in ./env/lib/python3.8/site-packages (from flake8) (0.6.1)
+Requirement already satisfied: pycodestyle<2.7.0,>=2.6.0a1 in ./env/lib/python3.8/site-packages (from flake8) (2.6.0)
+Requirement already satisfied: pyflakes<2.3.0,>=2.2.0 in ./env/lib/python3.8/site-packages (from flake8) (2.2.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: coverage in ./env/lib/python3.8/site-packages (5.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pytest in ./env/lib/python3.8/site-packages (5.4.3)
+Requirement already satisfied: wcwidth in ./env/lib/python3.8/site-packages (from pytest) (0.2.4)
+Requirement already satisfied: attrs>=17.4.0 in ./env/lib/python3.8/site-packages (from pytest) (19.3.0)
+Requirement already satisfied: more-itertools>=4.0.0 in ./env/lib/python3.8/site-packages (from pytest) (8.3.0)
+Requirement already satisfied: pluggy<1.0,>=0.12 in ./env/lib/python3.8/site-packages (from pytest) (0.13.1)
+Requirement already satisfied: py>=1.5.0 in ./env/lib/python3.8/site-packages (from pytest) (1.8.1)
+Requirement already satisfied: packaging in ./env/lib/python3.8/site-packages (from pytest) (20.4)
+Requirement already satisfied: six in ./env/lib/python3.8/site-packages (from packaging->pytest) (1.15.0)
+Requirement already satisfied: pyparsing>=2.0.2 in ./env/lib/python3.8/site-packages (from packaging->pytest) (2.4.7)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: attrs==19.3.0 in ./env/lib/python3.8/site-packages (19.3.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: coverage==5.1 in ./env/lib/python3.8/site-packages (5.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: flake8==3.8.3 in ./env/lib/python3.8/site-packages (3.8.3)
+Requirement already satisfied: pycodestyle<2.7.0,>=2.6.0a1 in ./env/lib/python3.8/site-packages (from flake8==3.8.3) (2.6.0)
+Requirement already satisfied: mccabe<0.7.0,>=0.6.0 in ./env/lib/python3.8/site-packages (from flake8==3.8.3) (0.6.1)
+Requirement already satisfied: pyflakes<2.3.0,>=2.2.0 in ./env/lib/python3.8/site-packages (from flake8==3.8.3) (2.2.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: importlib-metadata==1.6.1 in ./env/lib/python3.8/site-packages (1.6.1)
+Requirement already satisfied: zipp>=0.5 in ./env/lib/python3.8/site-packages (from importlib-metadata==1.6.1) (3.1.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: mccabe==0.6.1 in ./env/lib/python3.8/site-packages (0.6.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: more-itertools==8.3.0 in ./env/lib/python3.8/site-packages (8.3.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: nose==1.3.7 in ./env/lib/python3.8/site-packages (1.3.7)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: packaging==20.4 in ./env/lib/python3.8/site-packages (20.4)
+Requirement already satisfied: pyparsing>=2.0.2 in ./env/lib/python3.8/site-packages (from packaging==20.4) (2.4.7)
+Requirement already satisfied: six in ./env/lib/python3.8/site-packages (from packaging==20.4) (1.15.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+ERROR: Could not find a version that satisfies the requirement pkg-resources==0.0.0 (from versions: none)
+ERROR: No matching distribution found for pkg-resources==0.0.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pluggy==0.13.1 in ./env/lib/python3.8/site-packages (0.13.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: py==1.8.1 in ./env/lib/python3.8/site-packages (1.8.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pycodestyle==2.6.0 in ./env/lib/python3.8/site-packages (2.6.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pyflakes==2.2.0 in ./env/lib/python3.8/site-packages (2.2.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pyparsing==2.4.7 in ./env/lib/python3.8/site-packages (2.4.7)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pytest==5.4.3 in ./env/lib/python3.8/site-packages (5.4.3)
+Requirement already satisfied: py>=1.5.0 in ./env/lib/python3.8/site-packages (from pytest==5.4.3) (1.8.1)
+Requirement already satisfied: attrs>=17.4.0 in ./env/lib/python3.8/site-packages (from pytest==5.4.3) (19.3.0)
+Requirement already satisfied: wcwidth in ./env/lib/python3.8/site-packages (from pytest==5.4.3) (0.2.4)
+Requirement already satisfied: pluggy<1.0,>=0.12 in ./env/lib/python3.8/site-packages (from pytest==5.4.3) (0.13.1)
+Requirement already satisfied: more-itertools>=4.0.0 in ./env/lib/python3.8/site-packages (from pytest==5.4.3) (8.3.0)
+Requirement already satisfied: packaging in ./env/lib/python3.8/site-packages (from pytest==5.4.3) (20.4)
+Requirement already satisfied: pyparsing>=2.0.2 in ./env/lib/python3.8/site-packages (from packaging->pytest==5.4.3) (2.4.7)
+Requirement already satisfied: six in ./env/lib/python3.8/site-packages (from packaging->pytest==5.4.3) (1.15.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: six==1.15.0 in ./env/lib/python3.8/site-packages (1.15.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: tqdm==4.44.1 in ./env/lib/python3.8/site-packages (4.44.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: wcwidth==0.2.4 in ./env/lib/python3.8/site-packages (0.2.4)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: zipp==3.1.0 in ./env/lib/python3.8/site-packages (3.1.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+PYTHONPATH="$pythonpath_set:$PYTHONPATH"/home/workspace/validation_case/validation_pipeline_tqdm2_gpt51_medium_v1/tqdm/build/lib/:$pythonpath_set:/home/workspace/validation_case/validation_pipeline_tqdm2_claudesonnet45_medium_v1/tqdm/build/lib/:$PYTHONPATH"
+SHOULD CHANGE
+/home/workspace/validation_case/validation_pipeline_tqdm2_claudesonnet45_medium_v1/tqdm/build/lib/
+PYTHONPATH="$pythonpath_set:$PYTHONPATH"
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+EXIT_CODE=0

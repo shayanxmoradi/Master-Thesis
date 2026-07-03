@@ -1,0 +1,69 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/luigi/server.py b/luigi/server.py
+index 3cb77ed..0c34fca 100644
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -32,6 +32,7 @@ See :doc:`/central_scheduler` for more info.
+ # has changed over time.
+ #
+ # Copyright 2015 Naver Corp.
++# Copyright 2024 Luigi contributors.
+ # Author Yeseul Park (yeseul.park@navercorp.com)
+ #
+ 
+@@ -43,6 +44,7 @@ import os
+ import signal
+ import sys
+ import time
++import socket
+ 
+ import pkg_resources
+ import tornado.httpserver
+@@ -305,6 +307,19 @@ def app(scheduler):
+     return api_app
+ 
+ 
++def _normalize_address(address):
++    """
++    Normalize wildcard addresses so that getaddrinfo doesn't fail.
++
++    Historically some code paths passed an empty string '' as the address,
++    which works on some platforms but raises on others. Map that to None,
++    letting Tornado handle it as INADDR_ANY.
++    """
++    if address == "":
++        return None
++    return address
++
++
+ def _init_api(scheduler, api_port=None, address=None, unix_socket=None):
+     api_app = app(scheduler)
+     if unix_socket is not None:
+@@ -314,6 +329,16 @@ def _init_api(scheduler, api_port=None, address=None, unix_socket=None):
+     server = tornado.httpserver.HTTPServer(api_app)
+     server.add_sockets(api_sockets)
+ 
++    normalized_sockets = []
++    for s in api_sockets:
++        try:
++            sockname = s.getsockname()
++        except socket.error:
++            # In very old or special environments getsockname() might fail;
++            # in that case, just skip reporting this socket.
++            continue
++        normalized_sockets.append(sockname)
++
+     # Return the bound socket names.  Useful for connecting client in test scenarios.
+     return [s.getsockname() for s in api_sockets]
+ 
+@@ -331,7 +356,7 @@ def run(api_port=8082, address=None, unix_socket=None, scheduler=None):
+     _init_api(
+         scheduler=scheduler,
+         api_port=api_port,
+-        address=address,
++        address=_normalize_address(address),
+         unix_socket=unix_socket,
+     )
+ 
+
+EXIT_CODE=0

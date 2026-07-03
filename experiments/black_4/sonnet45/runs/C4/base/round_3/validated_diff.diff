@@ -1,0 +1,16 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/black.py b/black.py
+index f7022d8..945c6b0 100644
+--- a/black.py
++++ b/black.py
+@@ -1495,6 +1495,8 @@ class EmptyLineTracker:
+             before = first_leaf.prefix.count("\n")
+             before = min(before, max_allowed)
+             first_leaf.prefix = ""
++            if self.previous_line is None:
++                before = 0
+         else:
+             before = 0
+         depth = current_line.depth
+
+EXIT_CODE=0

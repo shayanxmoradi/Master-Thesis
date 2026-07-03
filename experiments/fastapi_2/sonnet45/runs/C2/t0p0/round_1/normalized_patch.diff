@@ -1,0 +1,12 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -227,7 +227,7 @@ class APIWebSocketRoute(routing.WebSocketRoute):
+         self.app = websocket_session(
+             get_websocket_app(
+                 dependant=self.dependant,
+-                dependency_overrides_provider=dependency_overrides_provider,
++                dependency_overrides_provider=dependency_overrides_provider or self,
+             )
+         )
+         self.path_regex, self.path_format, self.param_convertors = compile_path(path)

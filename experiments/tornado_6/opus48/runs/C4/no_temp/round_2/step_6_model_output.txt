@@ -1,0 +1,5 @@
+The leak is in `BaseAsyncIOLoop.close` — it doesn't remove the entry from `_ioloop_for_asyncio`. But that file isn't allowed to edit. The fix must be in `tornado/ioloop.py`. Let me look — the `initialize` adds the entry. The close should delete it. Since I can only edit ioloop.py, I need to add cleanup there. Let me check the close method in ioloop.py around line 886 and the asyncio close.
+
+The actual leak: `_ioloop_for_asyncio` is a WeakKeyDictionary keyed by asyncio loops. When loops are closed but kept referenced (test keeps 10), they leak. The fix is to `del IOLoop._ioloop_for_asyncio[loop]` on close. Since BaseAsyncIOLoop.close isn't editable, but the test counts entries. Let me verify the test.
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n 'LeakTest\\|_ioloop_for_asyncio\\|close_leak' -A 20 tornado/test/asyncio_test.py | head -60"}}

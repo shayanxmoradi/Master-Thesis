@@ -1,0 +1,71 @@
+Task:
+Produce a patch for the Python bug.
+
+Project:
+tornado
+
+Bug ID:
+6
+
+Allowed target files:
+- tornado/ioloop.py
+
+Output format:
+Return only a raw unified diff patch.
+Do not include markdown fences.
+Do not include explanations.
+Do not use *** Begin Patch / *** Update File / *** End Patch format.
+Start with diff --git a/<path> b/<path>.
+Use --- a/<path> and +++ b/<path>.
+Use real unified diff hunk headers with line numbers, for example @@ -10,7 +10,7 @@.
+Do not output fake hunks like @@ alone.
+The patch may modify one or more allowed target files only.
+
+Buggy source files:
+
+
+Important for this case:
+The patch must target the exact allowed repository file path shown above. Do not invent another path.
+
+Runtime evidence:
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+FAIL: test_ioloop_close_leak (tornado.test.asyncio_test.LeakTest)
+Traceback (most recent call last):
+AssertionError: 10 != 0
+Ran 1 test in 0.003s
+FAILED (failures=1)
+FAIL: test_asyncio_close_leak (tornado.test.asyncio_test.LeakTest)
+Traceback (most recent call last):
+AssertionError: 10 != 1
+Ran 1 test in 0.007s
+FAILED (failures=1)
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+FAIL: test_ioloop_close_leak (tornado.test.asyncio_test.LeakTest)
+Traceback (most recent call last):
+AssertionError: 10 != 0
+Ran 1 test in 0.002s
+FAILED (failures=1)
+FAIL: test_asyncio_close_leak (tornado.test.asyncio_test.LeakTest)
+Traceback (most recent call last):
+AssertionError: 10 != 1
+Ran 1 test in 0.005s
+FAILED (failures=1)
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+FAIL: test_ioloop_close_leak (tornado.test.asyncio_test.LeakTest)
+Traceback (most recent call last):
+AssertionError: 10 != 0
+Ran 1 test in 0.003s
+FAILED (failures=1)
+FAIL: test_asyncio_close_leak (tornado.test.asyncio_test.LeakTest)
+Traceback (most recent call last):
+AssertionError: 10 != 1
+Ran 1 test in 0.002s
+FAILED (failures=1)
+TEST_EXIT_CODE_2=1
+
+Test commands:
+bash bugsinpy_run_test.sh
+
+Relevant tests:

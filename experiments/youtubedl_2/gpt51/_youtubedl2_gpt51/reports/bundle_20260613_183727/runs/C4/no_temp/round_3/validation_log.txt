@@ -1,0 +1,192 @@
+CASE_ID=validation_pipeline_youtubedl2_gpt51_medium_v1
+CONDITION=C4
+TEMPERATURE_LABEL=no_temp
+ROUND=3
+MODEL_REQUESTED=gpt-5.1
+VALIDATION_DIR=/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r3/project
+PATCH_ORIGINAL=validation_pipeline_youtubedl2_gpt51_medium_v1_C4_no_temp_round3_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "youtube_dl/extractor/common.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 2,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "read_or_match_failed:youtube_dl/extractor/common.py:TypeError",
+      "no_anchor_match:youtube_dl/extractor/common.py:@@ -1,4 +1,5 @@",
+      "read_or_match_failed:youtube_dl/extractor/common.py:TypeError",
+      "no_anchor_match:youtube_dl/extractor/common.py:@@ -2084,7 +2085,31 @@"
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -1,4 +1,5 @@
+ # coding: utf-8
++from __future__ import unicode_literals
+ 
+ import base64
+ import datetime
+@@ -2084,6 +2085,31 @@
+             elif ext == 'flv':
+                 f.update({'vcodec': 'h264', 'acodec': 'mp3'})
+ 
+         return formats
++
++    # Backwards‑compatibility helper for older callers/tests that still use
++    # the historical name ``_parse_mpd_formats``. In current youtube-dl
++    # versions the implementation lives in ``_parse_dash_manifest``.  The
++    # test suite (see ``test_parse_mpd_formats``) expects this entry point to
++    # exist and to return the same list of formats as the DASH parser.
++    def _parse_mpd_formats(self, *args, **kwargs):
++        """Parse a DASH MPD manifest into a list of formats.
++
++        This thin wrapper simply delegates to ``_parse_dash_manifest`` while
++        preserving the historical method name.  Keeping this shim restores the
++        behaviour expected by older code and tests without changing the
++        current extraction logic.
++        """
++
++        # ``_parse_dash_manifest`` is the canonical implementation.  If it is
++        # missing, fail loudly instead of silently changing behaviour.
++        parse_dash = getattr(self, '_parse_dash_manifest', None)
++        if parse_dash is None:
++            raise NotImplementedError(
++                'DASH MPD parsing is not available on this extractor; '
++                'expected _parse_dash_manifest to be defined')
++
++        return parse_dash(*args, **kwargs)
+ 
+     def _calc_headers(self, url, origin_url=None):
+         headers = {}
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -1,4 +1,5 @@
+ # coding: utf-8
++from __future__ import unicode_literals
+
+ import base64
+ import datetime
+@@ -2084,7 +2085,31 @@
+             elif ext == 'flv':
+                 f.update({'vcodec': 'h264', 'acodec': 'mp3'})
+
+         return formats
++
++    # Backwards‑compatibility helper for older callers/tests that still use
++    # the historical name ``_parse_mpd_formats``. In current youtube-dl
++    # versions the implementation lives in ``_parse_dash_manifest``.  The
++    # test suite (see ``test_parse_mpd_formats``) expects this entry point to
++    # exist and to return the same list of formats as the DASH parser.
++    def _parse_mpd_formats(self, *args, **kwargs):
++        """Parse a DASH MPD manifest into a list of formats.
++
++        This thin wrapper simply delegates to ``_parse_dash_manifest`` while
++        preserving the historical method name.  Keeping this shim restores the
++        behaviour expected by older code and tests without changing the
++        current extraction logic.
++        """
++
++        # ``_parse_dash_manifest`` is the canonical implementation.  If it is
++        # missing, fail loudly instead of silently changing behaviour.
++        parse_dash = getattr(self, '_parse_dash_manifest', None)
++        if parse_dash is None:
++            raise NotImplementedError(
++                'DASH MPD parsing is not available on this extractor; '
++                'expected _parse_dash_manifest to be defined')
++
++        return parse_dash(*args, **kwargs)
+
+     def _calc_headers(self, url, origin_url=None):
+         headers = {}
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_parse_mpd_formats (test.test_InfoExtractor.TestInfoExtractor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r3/project/test/test_InfoExtractor.py", line 668, in test_parse_mpd_formats
+    expect_value(self, formats, expected_formats, None)
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r3/project/test/helper.py", line 137, in expect_value
+    self.assertEqual(
+AssertionError: 7 != 6 : Expect a list of length 7, but got a list of length 6 for field None
+
+----------------------------------------------------------------------
+Ran 1 test in 0.039s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_parse_mpd_formats (test.test_InfoExtractor.TestInfoExtractor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r3/project/test/test_InfoExtractor.py", line 668, in test_parse_mpd_formats
+    expect_value(self, formats, expected_formats, None)
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r3/project/test/helper.py", line 137, in expect_value
+    self.assertEqual(
+AssertionError: 7 != 6 : Expect a list of length 7, but got a list of length 6 for field None
+
+----------------------------------------------------------------------
+Ran 1 test in 0.033s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+======================================================================
+FAIL: test_parse_mpd_formats (test.test_InfoExtractor.TestInfoExtractor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r3/project/test/test_InfoExtractor.py", line 668, in test_parse_mpd_formats
+    expect_value(self, formats, expected_formats, None)
+  File "/home/workspace/validation_pipeline_youtubedl2_gpt51_medium_v1_gpt51_C4_no_temp_r3/project/test/helper.py", line 137, in expect_value
+    self.assertEqual(
+AssertionError: 7 != 6 : Expect a list of length 7, but got a list of length 6 for field None
+
+----------------------------------------------------------------------
+Ran 1 test in 0.035s
+
+FAILED (failures=1)
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: patch failed: youtube_dl/extractor/common.py:1
+error: youtube_dl/extractor/common.py: patch does not apply
+
+EXIT_CODE=1
+
+----- CHECK_P0 -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: a/youtube_dl/extractor/common.py: No such file or directory
+
+EXIT_CODE=1
+
+----- AFTER_TESTS -----
+AFTER_TESTS_NOT_RUN
+APPLY_MODE=none
+APPLY_EXIT_CODE=1
+VALIDATION_STATUS=failed
+FAILURE_TYPE=patch_not_applicable
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

@@ -1,0 +1,12 @@
+diff --git a/tornado/websocket.py b/tornado/websocket.py
+--- a/tornado/websocket.py
++++ b/tornado/websocket.py
+@@ -1020,7 +1020,7 @@ class WebSocketProtocol(object):
+         self._abort()
+
+     def is_closing(self) -> bool:
+-        return self._close_frame is not None or self._closing
++        return self._close_frame is not None or self._closing or self._conn is None
+
+     def _abort(self) -> None:
+         # If the connection is closed, the delegate is not notified.

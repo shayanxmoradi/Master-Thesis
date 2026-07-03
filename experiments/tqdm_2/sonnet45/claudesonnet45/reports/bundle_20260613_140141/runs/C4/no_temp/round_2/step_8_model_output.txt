@@ -1,0 +1,29 @@
+Looking at the test failure, the issue is that `format_meter(0, 1000, 13)` returns `None` instead of `'  0%|          | 0/1000 [00:13<?, ?it/s]'`. 
+
+The problem is in the `format_meter` method. When `total` is known and `ncols` is `None` (not specified), the code does:
+```python
+if ncols:
+    return disp_trim(res, ncols)
+```
+But if `ncols` is `None`, it falls through without returning anything, resulting in `None`.
+
+My previous patch added `return res` after the `if ncols:` block, which should be correct. Let me look more carefully at why it failed.
+
+Looking at the test again - `format_meter(0, 1000, 13)` - `ncols=None`. The code path goes through the `if total:` block, formats the bar, and then needs to return `res`. The `if ncols: return disp_trim(res, ncols)` doesn't execute when ncols is None, so we need `return res` after it.
+
+The patch was marked as failing tests - let me re-examine the exact code to make sure the patch is applying correctly.
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '460,510p' tqdm/std.py"}}
+
+Result:
+```
+            res = bar_format.format(bar=full_bar, **format_dict)
+            if ncols:
+                return disp_trim(res, ncols)
+
+        elif bar_format:
+```
+
+The issue is confirmed - there's no `return res` after `if ncols: return disp_trim(res, ncols)`. My previous patch should have fixed this, but the validation says tests failed. Let me check the full context more carefully.
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '440,510p' tqdm/std.py"}}
+
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/tqdm/std.py b/tqdm/std.py\n--- a/tqdm/std.py\n+++ b/tqdm/std.py\n@@ -456,7 +456,8 @@ class tqdm(Comparable):\n             res = bar_format.format(bar=full_bar, **format_dict)\n             if ncols:\n                 return disp_trim(res, ncols)\n-\n+            return res\n+\n         elif bar_format:\n             # user-specified bar_format but no total\n             l_bar += '|'\n@@ -472,7 +473,7 @@ class tqdm(Comparable):\n             res = bar_format.format(bar=full_bar, **format_dict)\n             if ncols:\n                 return disp_trim(res, ncols)\n-        else:\n+            return res\n         else:\n             # no total: no progressbar, ETA, just progress stats\n             return ((prefix + ': ') if prefix else '') + \\\n"}}

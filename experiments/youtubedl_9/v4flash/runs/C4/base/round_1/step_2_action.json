@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "search_project",
+  "arguments": {
+    "pattern": "test_youtube_format_selection"
+  }
+}

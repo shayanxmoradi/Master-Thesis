@@ -1,0 +1,13 @@
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -250,7 +250,9 @@ class HTTP1Connection(httputil.HTTPConnection):
+             self._chunking_output = (
+                 start_line.method in ("POST", "PUT", "PATCH")
+                 and "Content-Length" not in headers
+-                and "Transfer-Encoding" not in headers
++                and (
++                    "Transfer-Encoding" not in headers
++                    or headers.get("Transfer-Encoding") == "chunked"
++                )
+             )

@@ -1,0 +1,13 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+301:    except (toml.TomlDecodeError, OSError) as e:
+621:    executor = ProcessPoolExecutor(max_workers=worker_count)
+631:                executor=executor,
+636:        executor.shutdown()
+646:    executor: Executor,
+648:    """Run formatting of `sources` in parallel using the provided `executor`.
+674:            loop.run_in_executor(
+675:                executor, format_file_in_place, src, fast, mode, write_back, lock
+5721:        except OSError as e:
+6316:    except OSError:
+
+EXIT_CODE=0

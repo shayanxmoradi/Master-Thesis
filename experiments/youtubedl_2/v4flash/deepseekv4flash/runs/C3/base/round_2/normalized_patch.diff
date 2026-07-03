@@ -1,0 +1,15 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -1359,10 +1359,10 @@
+             representation_id = representation.get('id')
+             manifest_url = base_url + representation.get('baseURL', '')
+             f = {
+-                'url': manifest_url,
+                 'format_id': representation_id,
+                 'format_index': representation_index,
+                 'manifest_url': base_url,
++                'ext': 'mp4',
+                 'fragment_base_url': base_url,
+                 'fragments': [{
+                     'path': fragment['path'],

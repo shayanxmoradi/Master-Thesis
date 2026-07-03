@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/sanic/log.py b/sanic/log.py\n--- a/sanic/log.py\n+++ b/sanic/log.py\n@@ -5,7 +5,7 @@\n     version=1,\n     disable_existing_loggers=False,\n     loggers={\n-        \"root\": {\"level\": \"INFO\", \"handlers\": [\"console\"]},\n+        \"sanic.root\": {\"level\": \"INFO\", \"handlers\": [\"console\"]},\n         \"sanic.error\": {\n             \"level\": \"INFO\",\n             \"handlers\": [\"error_console\"],\n"
+  }
+}

@@ -1,0 +1,63 @@
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -162,6 +162,8 @@
+         self._expected_content_remaining = None  # type: Optional[int]
+         # A Future for our outgoing writes, returned by IOStream.write.
+         self._pending_write = None  # type: Optional[Future[None]]
++        # True if we have already written any part of the request/response.
++        self._write_started = False
+
+     def read_response(self, delegate: httputil.HTTPMessageDelegate) -> Awaitable[bool]:
+         """Read a single HTTP response.
+@@ -383,6 +383,14 @@
+         """Implements `.HTTPConnection.write_headers`."""
+         lines = []
+         if self.is_client:
++            # For historical reasons it is allowed (but deprecated) to send a
++            # pre-encoded request by calling ``write()`` without first calling
++            # ``write_headers()``.  However, calling ``write_headers()`` after
++            # any part of the body has been written is always an error.
++            # See GH-1876 / Bug #2: chunked PUT requests must use chunked
++            # output framing.
++            assert not self._write_started, (
++                "write_headers() may not be called after write()")
+             assert isinstance(start_line, httputil.RequestStartLine)
+             self._request_start_line = start_line
+             lines.append(utf8("%s %s HTTP/1.1" % (start_line[0], start_line[1])))
+@@ -460,6 +460,7 @@
+                 data += self._format_chunk(chunk)
+             self._pending_write = self.stream.write(data)
+             future_add_done_callback(self._pending_write, self._on_write_complete)
++        self._write_started = True
+         return future
+
+     def _format_chunk(self, chunk: bytes) -> bytes:
+@@ -484,7 +484,20 @@
+         For backwards compatibility it is allowed but deprecated to
+         skip `write_headers` and instead call `write()` with a
+         pre-encoded header block.
++
++        When `write()` is used without `write_headers()` for client requests,
++        Tornado cannot apply chunked transfer-encoding automatically.  This
++        means that chunked uploads must use `write_headers()` so that the
++        decision about framing can be made before any body bytes are sent.
++        To catch incorrect usage early, we remember whether headers have been
++        sent and which method is being used, and assert if a method that
++        requires chunked framing would otherwise be sent without it.
+         """
++        if self.is_client and self._request_start_line is not None:
++            if self._request_start_line.method in ("POST", "PUT", "PATCH"):
++                assert self._chunking_output, (
++                    "chunked %s requests must use chunked output framing" %
++                    self._request_start_line.method)
+         future = None
+         if self.stream.closed():
+             future = self._write_future = Future()
+@@ -493,5 +493,6 @@
+         else:
+             future = self._write_future = Future()
+             self._pending_write = self.stream.write(self._format_chunk(chunk))
++            self._write_started = True
+             future_add_done_callback(self._pending_write, self._on_write_complete)
+         return future

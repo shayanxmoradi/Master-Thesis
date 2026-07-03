@@ -1,0 +1,10 @@
+{
+  "case_id": "sanic_5_gemini25flash_full_c4_40_v1",
+  "condition": "C0",
+  "temperature_label": "t0p0",
+  "round_id": 1,
+  "model_requested": "gemini-2.5-flash",
+  "patch_file": "sanic_5_gemini25flash_full_c4_40_v1_C0_t0p0_round1_patch.diff",
+  "patch_bytes": 340,
+  "manual_edit": "none"
+}

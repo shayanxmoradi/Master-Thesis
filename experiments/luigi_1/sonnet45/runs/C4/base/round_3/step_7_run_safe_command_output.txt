@@ -1,0 +1,5 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+87:RPC_METHODS = {}
+124:        RPC_METHODS[fn_name] = rpc_func
+
+EXIT_CODE=0

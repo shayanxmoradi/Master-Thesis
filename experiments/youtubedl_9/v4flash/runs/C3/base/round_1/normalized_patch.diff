@@ -1,0 +1,10 @@
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -620,4 +620,6 @@ class YoutubeDL(object):
+     def _select_format(self, format_spec, formats):
++        if not formats:
++            return None
+         if self.params.get('format') is None:
+             return None
+         if not isinstance(formats, list):

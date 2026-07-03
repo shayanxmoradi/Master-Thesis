@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/luigi/server.py b/luigi/server.py\n--- a/luigi/server.py\n+++ b/luigi/server.py\n@@ -43,8 +43,9 @@\n # Author Yeseul Park (yeseul.park@navercorp.com)\n #\n \n import atexit\n+import calendar\n import datetime\n import json\n import logging\n import os\n import signal\n import sys\n import time\n@@ -266,12 +266,12 @@ def from_utc(utcTime, fmt=None):\n     \"\"\"convert UTC time string to time.struct_time: change datetime.datetime to time, return time.struct_time type\"\"\"\n     if fmt is None:\n         try_formats = [\"%Y-%m-%d %H:%M:%S.%f\", \"%Y-%m-%d %H:%M:%S\"]\n     else:\n         try_formats = [fmt]\n\n     for fmt in try_formats:\n         try:\n             time_struct = datetime.datetime.strptime(utcTime, fmt)\n         except ValueError:\n             pass\n         else:\n-            date = int(time.mktime(time_struct.timetuple()))\n+            date = calendar.timegm(time_struct.timetuple())\n             return date\n     else:\n         raise ValueError(\"No UTC format matches {}\".format(utcTime))\n@@ -282,7 +282,7 @@ class MetricsHandler(tornado.web.RequestHandler):\n     def get(self):\n         metrics = self._scheduler._state._metrics_collector.generate_latest()\n         if metrics:\n-            metrics.configure_http_handler(self)\n+            self.set_header('Content-Type', 'text/plain; version=0.0.4; charset=utf-8')\n             self.write(metrics)"
+  }
+}

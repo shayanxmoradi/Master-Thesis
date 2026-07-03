@@ -1,0 +1,11 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -X,Y +X,Y @@
+-            if format_id in seen_formats:
+-                continue
+-            seen_formats.add(format_id)
++            dedup_key = (format_id, base_url)
++            if dedup_key in seen_formats:
++                continue
++            seen_formats.add(dedup_key)

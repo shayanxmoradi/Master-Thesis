@@ -1,0 +1,1168 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+dos2unix: converting file /home/workspace/validation_case/validation_pipeline_thefuck16_claudeopus48_complex_v3/thefuck/bugsinpy_requirements.txt to Unix format...
+Collecting atomicwrites==1.4.0
+  Using cached atomicwrites-1.4.0-py2.py3-none-any.whl (6.8 kB)
+Installing collected packages: atomicwrites
+Successfully installed atomicwrites-1.4.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting attrs==19.3.0
+  Using cached attrs-19.3.0-py2.py3-none-any.whl (39 kB)
+Installing collected packages: attrs
+Successfully installed attrs-19.3.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting bleach==3.1.5
+  Using cached bleach-3.1.5-py2.py3-none-any.whl (151 kB)
+Collecting six>=1.9.0
+  Using cached six-1.17.0-py2.py3-none-any.whl (11 kB)
+Collecting webencodings
+  Using cached webencodings-0.5.1-py2.py3-none-any.whl (11 kB)
+Collecting packaging
+  Using cached packaging-26.2-py3-none-any.whl (100 kB)
+Installing collected packages: webencodings, six, packaging, bleach
+Successfully installed bleach-3.1.5 packaging-26.2 six-1.17.0 webencodings-0.5.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting certifi==2020.4.5.1
+  Using cached certifi-2020.4.5.1-py2.py3-none-any.whl (157 kB)
+Installing collected packages: certifi
+Successfully installed certifi-2020.4.5.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting chardet==3.0.4
+  Using cached chardet-3.0.4-py2.py3-none-any.whl (133 kB)
+Installing collected packages: chardet
+Successfully installed chardet-3.0.4
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting colorama==0.4.3
+  Using cached colorama-0.4.3-py2.py3-none-any.whl (15 kB)
+Installing collected packages: colorama
+Successfully installed colorama-0.4.3
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting decorator==4.4.2
+  Using cached decorator-4.4.2-py2.py3-none-any.whl (9.2 kB)
+Installing collected packages: decorator
+Successfully installed decorator-4.4.2
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting docutils==0.16
+  Using cached docutils-0.16-py2.py3-none-any.whl (548 kB)
+Installing collected packages: docutils
+Successfully installed docutils-0.16
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting flake8==3.8.2
+  Using cached flake8-3.8.2-py2.py3-none-any.whl (72 kB)
+Collecting pyflakes<2.3.0,>=2.2.0
+  Using cached pyflakes-2.2.0-py2.py3-none-any.whl (66 kB)
+Collecting pycodestyle<2.7.0,>=2.6.0a1
+  Using cached pycodestyle-2.6.0-py2.py3-none-any.whl (41 kB)
+Collecting mccabe<0.7.0,>=0.6.0
+  Using cached mccabe-0.6.1-py2.py3-none-any.whl (8.6 kB)
+Installing collected packages: mccabe, pyflakes, pycodestyle, flake8
+Successfully installed flake8-3.8.2 mccabe-0.6.1 pycodestyle-2.6.0 pyflakes-2.2.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+WARNING: Retrying (Retry(total=9, connect=None, read=None, redirect=None, status=None)) after connection broken by 'SSLError(SSLZeroReturnError(6, 'TLS/SSL connection has been closed (EOF) (_ssl.c:1149)'))': /simple/idna/
+Collecting idna==2.9
+  Using cached idna-2.9-py2.py3-none-any.whl (58 kB)
+Installing collected packages: idna
+Successfully installed idna-2.9
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting importlib-metadata==1.6.0
+  Using cached importlib_metadata-1.6.0-py2.py3-none-any.whl (30 kB)
+Collecting zipp>=0.5
+  Using cached zipp-3.20.2-py3-none-any.whl (9.2 kB)
+Installing collected packages: zipp, importlib-metadata
+Successfully installed importlib-metadata-1.6.0 zipp-3.20.2
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting keyring==21.2.1
+  Using cached keyring-21.2.1-py3-none-any.whl (31 kB)
+Collecting SecretStorage>=3
+  Using cached SecretStorage-3.3.3-py3-none-any.whl (15 kB)
+Collecting jeepney>=0.4.2
+  Using cached jeepney-0.9.0-py3-none-any.whl (49 kB)
+Collecting cryptography>=2.0
+  Using cached cryptography-47.0.0-cp38-abi3-manylinux_2_34_x86_64.whl (4.7 MB)
+Collecting cffi>=1.14
+  Using cached cffi-1.17.1-cp38-cp38-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (446 kB)
+Collecting typing-extensions>=4.13.2
+  Using cached typing_extensions-4.13.2-py3-none-any.whl (45 kB)
+Collecting pycparser
+  Using cached pycparser-2.23-py3-none-any.whl (118 kB)
+Installing collected packages: typing-extensions, pycparser, jeepney, cffi, cryptography, SecretStorage, keyring
+Successfully installed SecretStorage-3.3.3 cffi-1.17.1 cryptography-47.0.0 jeepney-0.9.0 keyring-21.2.1 pycparser-2.23 typing-extensions-4.13.2
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: mccabe==0.6.1 in ./env/lib/python3.8/site-packages (0.6.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting mock==4.0.2
+  Using cached mock-4.0.2-py3-none-any.whl (28 kB)
+Installing collected packages: mock
+Successfully installed mock-4.0.2
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting more-itertools==8.3.0
+  Using cached more_itertools-8.3.0-py3-none-any.whl (44 kB)
+Installing collected packages: more-itertools
+Successfully installed more-itertools-8.3.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting packaging==20.4
+  Using cached packaging-20.4-py2.py3-none-any.whl (37 kB)
+Collecting pyparsing>=2.0.2
+  Using cached pyparsing-3.1.4-py3-none-any.whl (104 kB)
+Requirement already satisfied: six in ./env/lib/python3.8/site-packages (from packaging==20.4) (1.17.0)
+Installing collected packages: pyparsing, packaging
+  Attempting uninstall: packaging
+    Found existing installation: packaging 26.2
+    Uninstalling packaging-26.2:
+      Successfully uninstalled packaging-26.2
+Successfully installed packaging-20.4 pyparsing-3.1.4
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting pexpect==4.8.0
+  Using cached pexpect-4.8.0-py2.py3-none-any.whl (59 kB)
+Collecting ptyprocess>=0.5
+  Using cached ptyprocess-0.7.0-py2.py3-none-any.whl (13 kB)
+Installing collected packages: ptyprocess, pexpect
+Successfully installed pexpect-4.8.0 ptyprocess-0.7.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting pkginfo==1.5.0.1
+  Using cached pkginfo-1.5.0.1-py2.py3-none-any.whl (25 kB)
+Installing collected packages: pkginfo
+Successfully installed pkginfo-1.5.0.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting pluggy==0.13.1
+  Using cached pluggy-0.13.1-py2.py3-none-any.whl (18 kB)
+Installing collected packages: pluggy
+Successfully installed pluggy-0.13.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting psutil==5.7.0
+  Using cached psutil-5.7.0.tar.gz (449 kB)
+  Preparing metadata (setup.py): started
+  Preparing metadata (setup.py): finished with status 'done'
+Installing collected packages: psutil
+  DEPRECATION: psutil is being installed using the legacy 'setup.py install' method, because it does not have a 'pyproject.toml' and the 'wheel' package is not installed. pip 23.1 will enforce this behaviour change. A possible replacement is to enable the '--use-pep517' option. Discussion can be found at https://github.com/pypa/pip/issues/8559
+  Running setup.py install for psutil: started
+  Running setup.py install for psutil: finished with status 'error'
+  error: subprocess-exited-with-error
+  
+  Ã— Running setup.py install for psutil did not run successfully.
+  â”‚ exit code: 1
+  â•°â”€> [115 lines of output]
+      running install
+      running build
+      running build_py
+      creating build
+      creating build/lib.linux-x86_64-3.8
+      creating build/lib.linux-x86_64-3.8/psutil
+      copying psutil/_psposix.py -> build/lib.linux-x86_64-3.8/psutil
+      copying psutil/_common.py -> build/lib.linux-x86_64-3.8/psutil
+      copying psutil/_psosx.py -> build/lib.linux-x86_64-3.8/psutil
+      copying psutil/_psaix.py -> build/lib.linux-x86_64-3.8/psutil
+      copying psutil/_compat.py -> build/lib.linux-x86_64-3.8/psutil
+      copying psutil/_pswindows.py -> build/lib.linux-x86_64-3.8/psutil
+      copying psutil/_psbsd.py -> build/lib.linux-x86_64-3.8/psutil
+      copying psutil/__init__.py -> build/lib.linux-x86_64-3.8/psutil
+      copying psutil/_pslinux.py -> build/lib.linux-x86_64-3.8/psutil
+      copying psutil/_pssunos.py -> build/lib.linux-x86_64-3.8/psutil
+      creating build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_osx.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_posix.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/__main__.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_misc.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_sunos.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/runner.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_memory_leaks.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_contracts.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_bsd.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_unicode.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/__init__.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_connections.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_process.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_linux.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_system.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_windows.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_aix.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      running build_ext
+      building 'psutil._psutil_linux' extension
+      creating build/temp.linux-x86_64-3.8
+      creating build/temp.linux-x86_64-3.8/psutil
+      gcc -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O3 -Wall -fPIC -DPSUTIL_POSIX=1 -DPSUTIL_SIZEOF_PID_T=4 -DPSUTIL_VERSION=570 -DPSUTIL_LINUX=1 -DPSUTIL_ETHTOOL_MISSING_TYPES=1 -I/home/env/include -I/usr/local/include/python3.8 -c psutil/_psutil_common.c -o build/temp.linux-x86_64-3.8/psutil/_psutil_common.o
+      unable to execute 'gcc': No such file or directory
+      Traceback (most recent call last):
+        File "/usr/local/lib/python3.8/distutils/unixccompiler.py", line 117, in _compile
+          self.spawn(compiler_so + cc_args + [src, '-o', obj] +
+        File "/usr/local/lib/python3.8/distutils/ccompiler.py", line 910, in spawn
+          spawn(cmd, dry_run=self.dry_run)
+        File "/usr/local/lib/python3.8/distutils/spawn.py", line 36, in spawn
+          _spawn_posix(cmd, search_path, dry_run=dry_run)
+        File "/usr/local/lib/python3.8/distutils/spawn.py", line 157, in _spawn_posix
+          raise DistutilsExecError(
+      distutils.errors.DistutilsExecError: command 'gcc' failed with exit status 1
+      
+      During handling of the above exception, another exception occurred:
+      
+      Traceback (most recent call last):
+        File "/usr/local/lib/python3.8/distutils/core.py", line 148, in setup
+          dist.run_commands()
+        File "/usr/local/lib/python3.8/distutils/dist.py", line 966, in run_commands
+          self.run_command(cmd)
+        File "/usr/local/lib/python3.8/distutils/dist.py", line 985, in run_command
+          cmd_obj.run()
+        File "/home/env/lib/python3.8/site-packages/setuptools/command/install.py", line 61, in run
+          return orig.install.run(self)
+        File "/usr/local/lib/python3.8/distutils/command/install.py", line 545, in run
+          self.run_command('build')
+        File "/usr/local/lib/python3.8/distutils/cmd.py", line 313, in run_command
+          self.distribution.run_command(command)
+        File "/usr/local/lib/python3.8/distutils/dist.py", line 985, in run_command
+          cmd_obj.run()
+        File "/usr/local/lib/python3.8/distutils/command/build.py", line 135, in run
+          self.run_command(cmd_name)
+        File "/usr/local/lib/python3.8/distutils/cmd.py", line 313, in run_command
+          self.distribution.run_command(command)
+        File "/usr/local/lib/python3.8/distutils/dist.py", line 985, in run_command
+          cmd_obj.run()
+        File "/home/env/lib/python3.8/site-packages/setuptools/command/build_ext.py", line 79, in run
+          _build_ext.run(self)
+        File "/usr/local/lib/python3.8/distutils/command/build_ext.py", line 340, in run
+          self.build_extensions()
+        File "/usr/local/lib/python3.8/distutils/command/build_ext.py", line 449, in build_extensions
+          self._build_extensions_serial()
+        File "/usr/local/lib/python3.8/distutils/command/build_ext.py", line 474, in _build_extensions_serial
+          self.build_extension(ext)
+        File "/home/env/lib/python3.8/site-packages/setuptools/command/build_ext.py", line 196, in build_extension
+          _build_ext.build_extension(self, ext)
+        File "/usr/local/lib/python3.8/distutils/command/build_ext.py", line 528, in build_extension
+          objects = self.compiler.compile(sources,
+        File "/usr/local/lib/python3.8/distutils/ccompiler.py", line 574, in compile
+          self._compile(obj, src, ext, cc_args, extra_postargs, pp_opts)
+        File "/usr/local/lib/python3.8/distutils/unixccompiler.py", line 120, in _compile
+          raise CompileError(msg)
+      distutils.errors.CompileError: command 'gcc' failed with exit status 1
+      
+      During handling of the above exception, another exception occurred:
+      
+      Traceback (most recent call last):
+        File "/tmp/pip-install-gw9qk3pm/psutil_40fe754ba29b4f1b968369fca37fab70/setup.py", line 393, in main
+          setup(**kwargs)
+        File "/home/env/lib/python3.8/site-packages/setuptools/__init__.py", line 153, in setup
+          return distutils.core.setup(**attrs)
+        File "/usr/local/lib/python3.8/distutils/core.py", line 163, in setup
+          raise SystemExit("error: " + str(msg))
+      SystemExit: error: command 'gcc' failed with exit status 1
+      
+      During handling of the above exception, another exception occurred:
+      
+      Traceback (most recent call last):
+        File "<string>", line 2, in <module>
+        File "<pip-setuptools-caller>", line 34, in <module>
+        File "/tmp/pip-install-gw9qk3pm/psutil_40fe754ba29b4f1b968369fca37fab70/setup.py", line 426, in <module>
+          main()
+        File "/tmp/pip-install-gw9qk3pm/psutil_40fe754ba29b4f1b968369fca37fab70/setup.py", line 400, in main
+          missdeps("sudo apt-get install gcc python%s-dev" % py3)
+        File "/tmp/pip-install-gw9qk3pm/psutil_40fe754ba29b4f1b968369fca37fab70/setup.py", line 116, in missdeps
+          s = hilite("C compiler or Python headers are not installed ", ok=False)
+      TypeError: hilite() got an unexpected keyword argument 'ok'
+      [end of output]
+  
+  note: This error originates from a subprocess, and is likely not a problem with pip.
+error: legacy-install-failure
+
+Ã— Encountered error while trying to install package.
+â•°â”€> psutil
+
+note: This is an issue with the package mentioned above, not pip.
+hint: See above for output from the failure.
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting ptyprocess==0.6.0
+  Using cached ptyprocess-0.6.0-py2.py3-none-any.whl (39 kB)
+Installing collected packages: ptyprocess
+  Attempting uninstall: ptyprocess
+    Found existing installation: ptyprocess 0.7.0
+    Uninstalling ptyprocess-0.7.0:
+      Successfully uninstalled ptyprocess-0.7.0
+Successfully installed ptyprocess-0.6.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting py==1.8.1
+  Using cached py-1.8.1-py2.py3-none-any.whl (83 kB)
+Installing collected packages: py
+Successfully installed py-1.8.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting py-cpuinfo==5.0.0
+  Using cached py_cpuinfo-5.0.0-py3-none-any.whl
+Installing collected packages: py-cpuinfo
+Successfully installed py-cpuinfo-5.0.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pycodestyle==2.6.0 in ./env/lib/python3.8/site-packages (2.6.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pyflakes==2.2.0 in ./env/lib/python3.8/site-packages (2.2.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting Pygments==2.6.1
+  Using cached Pygments-2.6.1-py3-none-any.whl (914 kB)
+Installing collected packages: Pygments
+Successfully installed Pygments-2.6.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting pypandoc==1.5
+  Using cached pypandoc-1.5-py3-none-any.whl
+Collecting wheel>=0.25.0
+  Using cached wheel-0.45.1-py3-none-any.whl (72 kB)
+Requirement already satisfied: pip>=8.1.0 in ./env/lib/python3.8/site-packages (from pypandoc==1.5) (23.0.1)
+Requirement already satisfied: setuptools in ./env/lib/python3.8/site-packages (from pypandoc==1.5) (56.0.0)
+Installing collected packages: wheel, pypandoc
+Successfully installed pypandoc-1.5 wheel-0.45.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting pyparsing==2.4.7
+  Using cached pyparsing-2.4.7-py2.py3-none-any.whl (67 kB)
+Installing collected packages: pyparsing
+  Attempting uninstall: pyparsing
+    Found existing installation: pyparsing 3.1.4
+    Uninstalling pyparsing-3.1.4:
+      Successfully uninstalled pyparsing-3.1.4
+Successfully installed pyparsing-2.4.7
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting pyte==0.8.0
+  Using cached pyte-0.8.0-py2.py3-none-any.whl (31 kB)
+Collecting wcwidth
+  Using cached wcwidth-0.8.1-py3-none-any.whl (323 kB)
+Installing collected packages: wcwidth, pyte
+Successfully installed pyte-0.8.0 wcwidth-0.8.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting pytest==3.10.1
+  Using cached pytest-3.10.1-py2.py3-none-any.whl (216 kB)
+Requirement already satisfied: pluggy>=0.7 in ./env/lib/python3.8/site-packages (from pytest==3.10.1) (0.13.1)
+Requirement already satisfied: atomicwrites>=1.0 in ./env/lib/python3.8/site-packages (from pytest==3.10.1) (1.4.0)
+Requirement already satisfied: attrs>=17.4.0 in ./env/lib/python3.8/site-packages (from pytest==3.10.1) (19.3.0)
+Requirement already satisfied: setuptools in ./env/lib/python3.8/site-packages (from pytest==3.10.1) (56.0.0)
+Requirement already satisfied: py>=1.5.0 in ./env/lib/python3.8/site-packages (from pytest==3.10.1) (1.8.1)
+Requirement already satisfied: six>=1.10.0 in ./env/lib/python3.8/site-packages (from pytest==3.10.1) (1.17.0)
+Requirement already satisfied: more-itertools>=4.0.0 in ./env/lib/python3.8/site-packages (from pytest==3.10.1) (8.3.0)
+Installing collected packages: pytest
+Successfully installed pytest-3.10.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting pytest-benchmark==3.2.3
+  Using cached pytest_benchmark-3.2.3-py2.py3-none-any.whl (49 kB)
+Requirement already satisfied: py-cpuinfo in ./env/lib/python3.8/site-packages (from pytest-benchmark==3.2.3) (5.0.0)
+Requirement already satisfied: pytest>=3.8 in ./env/lib/python3.8/site-packages (from pytest-benchmark==3.2.3) (3.10.1)
+Requirement already satisfied: more-itertools>=4.0.0 in ./env/lib/python3.8/site-packages (from pytest>=3.8->pytest-benchmark==3.2.3) (8.3.0)
+Requirement already satisfied: six>=1.10.0 in ./env/lib/python3.8/site-packages (from pytest>=3.8->pytest-benchmark==3.2.3) (1.17.0)
+Requirement already satisfied: pluggy>=0.7 in ./env/lib/python3.8/site-packages (from pytest>=3.8->pytest-benchmark==3.2.3) (0.13.1)
+Requirement already satisfied: atomicwrites>=1.0 in ./env/lib/python3.8/site-packages (from pytest>=3.8->pytest-benchmark==3.2.3) (1.4.0)
+Requirement already satisfied: attrs>=17.4.0 in ./env/lib/python3.8/site-packages (from pytest>=3.8->pytest-benchmark==3.2.3) (19.3.0)
+Requirement already satisfied: setuptools in ./env/lib/python3.8/site-packages (from pytest>=3.8->pytest-benchmark==3.2.3) (56.0.0)
+Requirement already satisfied: py>=1.5.0 in ./env/lib/python3.8/site-packages (from pytest>=3.8->pytest-benchmark==3.2.3) (1.8.1)
+Installing collected packages: pytest-benchmark
+Successfully installed pytest-benchmark-3.2.3
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting pytest-docker-pexpect==0.9
+  Using cached pytest_docker_pexpect-0.9-py3-none-any.whl (3.8 kB)
+Requirement already satisfied: pytest in ./env/lib/python3.8/site-packages (from pytest-docker-pexpect==0.9) (3.10.1)
+Requirement already satisfied: pexpect in ./env/lib/python3.8/site-packages (from pytest-docker-pexpect==0.9) (4.8.0)
+Requirement already satisfied: six in ./env/lib/python3.8/site-packages (from pytest-docker-pexpect==0.9) (1.17.0)
+Requirement already satisfied: ptyprocess>=0.5 in ./env/lib/python3.8/site-packages (from pexpect->pytest-docker-pexpect==0.9) (0.6.0)
+Requirement already satisfied: pluggy>=0.7 in ./env/lib/python3.8/site-packages (from pytest->pytest-docker-pexpect==0.9) (0.13.1)
+Requirement already satisfied: py>=1.5.0 in ./env/lib/python3.8/site-packages (from pytest->pytest-docker-pexpect==0.9) (1.8.1)
+Requirement already satisfied: more-itertools>=4.0.0 in ./env/lib/python3.8/site-packages (from pytest->pytest-docker-pexpect==0.9) (8.3.0)
+Requirement already satisfied: setuptools in ./env/lib/python3.8/site-packages (from pytest->pytest-docker-pexpect==0.9) (56.0.0)
+Requirement already satisfied: attrs>=17.4.0 in ./env/lib/python3.8/site-packages (from pytest->pytest-docker-pexpect==0.9) (19.3.0)
+Requirement already satisfied: atomicwrites>=1.0 in ./env/lib/python3.8/site-packages (from pytest->pytest-docker-pexpect==0.9) (1.4.0)
+Installing collected packages: pytest-docker-pexpect
+Successfully installed pytest-docker-pexpect-0.9
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting pytest-mock==3.1.0
+  Using cached pytest_mock-3.1.0-py2.py3-none-any.whl (10 kB)
+Requirement already satisfied: pytest>=2.7 in ./env/lib/python3.8/site-packages (from pytest-mock==3.1.0) (3.10.1)
+Requirement already satisfied: attrs>=17.4.0 in ./env/lib/python3.8/site-packages (from pytest>=2.7->pytest-mock==3.1.0) (19.3.0)
+Requirement already satisfied: setuptools in ./env/lib/python3.8/site-packages (from pytest>=2.7->pytest-mock==3.1.0) (56.0.0)
+Requirement already satisfied: py>=1.5.0 in ./env/lib/python3.8/site-packages (from pytest>=2.7->pytest-mock==3.1.0) (1.8.1)
+Requirement already satisfied: more-itertools>=4.0.0 in ./env/lib/python3.8/site-packages (from pytest>=2.7->pytest-mock==3.1.0) (8.3.0)
+Requirement already satisfied: pluggy>=0.7 in ./env/lib/python3.8/site-packages (from pytest>=2.7->pytest-mock==3.1.0) (0.13.1)
+Requirement already satisfied: atomicwrites>=1.0 in ./env/lib/python3.8/site-packages (from pytest>=2.7->pytest-mock==3.1.0) (1.4.0)
+Requirement already satisfied: six>=1.10.0 in ./env/lib/python3.8/site-packages (from pytest>=2.7->pytest-mock==3.1.0) (1.17.0)
+Installing collected packages: pytest-mock
+Successfully installed pytest-mock-3.1.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting pywin32-ctypes==0.2.0
+  Using cached pywin32_ctypes-0.2.0-py2.py3-none-any.whl (28 kB)
+Installing collected packages: pywin32-ctypes
+Successfully installed pywin32-ctypes-0.2.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+WARNING: Retrying (Retry(total=9, connect=None, read=None, redirect=None, status=None)) after connection broken by 'SSLError(SSLZeroReturnError(6, 'TLS/SSL connection has been closed (EOF) (_ssl.c:1149)'))': /simple/readme-renderer/
+Collecting readme-renderer==26.0
+  Using cached readme_renderer-26.0-py2.py3-none-any.whl (15 kB)
+Requirement already satisfied: Pygments>=2.5.1 in ./env/lib/python3.8/site-packages (from readme-renderer==26.0) (2.6.1)
+Requirement already satisfied: six in ./env/lib/python3.8/site-packages (from readme-renderer==26.0) (1.17.0)
+Requirement already satisfied: docutils>=0.13.1 in ./env/lib/python3.8/site-packages (from readme-renderer==26.0) (0.16)
+Requirement already satisfied: bleach>=2.1.0 in ./env/lib/python3.8/site-packages (from readme-renderer==26.0) (3.1.5)
+Requirement already satisfied: packaging in ./env/lib/python3.8/site-packages (from bleach>=2.1.0->readme-renderer==26.0) (20.4)
+Requirement already satisfied: webencodings in ./env/lib/python3.8/site-packages (from bleach>=2.1.0->readme-renderer==26.0) (0.5.1)
+Requirement already satisfied: pyparsing>=2.0.2 in ./env/lib/python3.8/site-packages (from packaging->bleach>=2.1.0->readme-renderer==26.0) (2.4.7)
+Installing collected packages: readme-renderer
+Successfully installed readme-renderer-26.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting requests==2.23.0
+  Using cached requests-2.23.0-py2.py3-none-any.whl (58 kB)
+Requirement already satisfied: idna<3,>=2.5 in ./env/lib/python3.8/site-packages (from requests==2.23.0) (2.9)
+Requirement already satisfied: chardet<4,>=3.0.2 in ./env/lib/python3.8/site-packages (from requests==2.23.0) (3.0.4)
+Requirement already satisfied: certifi>=2017.4.17 in ./env/lib/python3.8/site-packages (from requests==2.23.0) (2020.4.5.1)
+Collecting urllib3!=1.25.0,!=1.25.1,<1.26,>=1.21.1
+  Using cached urllib3-1.25.11-py2.py3-none-any.whl (127 kB)
+Installing collected packages: urllib3, requests
+Successfully installed requests-2.23.0 urllib3-1.25.11
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting requests-toolbelt==0.9.1
+  Using cached requests_toolbelt-0.9.1-py2.py3-none-any.whl (54 kB)
+Requirement already satisfied: requests<3.0.0,>=2.0.1 in ./env/lib/python3.8/site-packages (from requests-toolbelt==0.9.1) (2.23.0)
+Requirement already satisfied: urllib3!=1.25.0,!=1.25.1,<1.26,>=1.21.1 in ./env/lib/python3.8/site-packages (from requests<3.0.0,>=2.0.1->requests-toolbelt==0.9.1) (1.25.11)
+Requirement already satisfied: certifi>=2017.4.17 in ./env/lib/python3.8/site-packages (from requests<3.0.0,>=2.0.1->requests-toolbelt==0.9.1) (2020.4.5.1)
+Requirement already satisfied: chardet<4,>=3.0.2 in ./env/lib/python3.8/site-packages (from requests<3.0.0,>=2.0.1->requests-toolbelt==0.9.1) (3.0.4)
+Requirement already satisfied: idna<3,>=2.5 in ./env/lib/python3.8/site-packages (from requests<3.0.0,>=2.0.1->requests-toolbelt==0.9.1) (2.9)
+Installing collected packages: requests-toolbelt
+Successfully installed requests-toolbelt-0.9.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting six==1.15.0
+  Using cached six-1.15.0-py2.py3-none-any.whl (10 kB)
+Installing collected packages: six
+  Attempting uninstall: six
+    Found existing installation: six 1.17.0
+    Uninstalling six-1.17.0:
+      Successfully uninstalled six-1.17.0
+Successfully installed six-1.15.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Obtaining thefuck from git+https://github.com/nvbn/thefuck@d92765d5df6607cb2f2fb67cee7b63f64ac7aa6b#egg=thefuck
+  Cloning https://github.com/nvbn/thefuck (to revision d92765d5df6607cb2f2fb67cee7b63f64ac7aa6b) to ./env/src/thefuck
+  Running command git clone --filter=blob:none --quiet https://github.com/nvbn/thefuck /home/env/src/thefuck
+  Running command git rev-parse -q --verify 'sha^d92765d5df6607cb2f2fb67cee7b63f64ac7aa6b'
+  Running command git fetch -q https://github.com/nvbn/thefuck d92765d5df6607cb2f2fb67cee7b63f64ac7aa6b
+  Running command git checkout -q d92765d5df6607cb2f2fb67cee7b63f64ac7aa6b
+  Resolved https://github.com/nvbn/thefuck to commit d92765d5df6607cb2f2fb67cee7b63f64ac7aa6b
+  Preparing metadata (setup.py): started
+  Preparing metadata (setup.py): finished with status 'done'
+Collecting psutil
+  Using cached psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl (155 kB)
+Requirement already satisfied: colorama in ./env/lib/python3.8/site-packages (from thefuck) (0.4.3)
+Requirement already satisfied: six in ./env/lib/python3.8/site-packages (from thefuck) (1.15.0)
+Requirement already satisfied: decorator in ./env/lib/python3.8/site-packages (from thefuck) (4.4.2)
+Installing collected packages: psutil, thefuck
+  Running setup.py develop for thefuck
+Successfully installed psutil-7.2.2 thefuck-3.4
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting tqdm==4.46.0
+  Using cached tqdm-4.46.0-py2.py3-none-any.whl (63 kB)
+Installing collected packages: tqdm
+Successfully installed tqdm-4.46.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting twine==3.1.1
+  Using cached twine-3.1.1-py3-none-any.whl (36 kB)
+Requirement already satisfied: requests-toolbelt!=0.9.0,>=0.8.0 in ./env/lib/python3.8/site-packages (from twine==3.1.1) (0.9.1)
+Requirement already satisfied: requests>=2.20 in ./env/lib/python3.8/site-packages (from twine==3.1.1) (2.23.0)
+Requirement already satisfied: pkginfo>=1.4.2 in ./env/lib/python3.8/site-packages (from twine==3.1.1) (1.5.0.1)
+Requirement already satisfied: tqdm>=4.14 in ./env/lib/python3.8/site-packages (from twine==3.1.1) (4.46.0)
+Requirement already satisfied: keyring>=15.1 in ./env/lib/python3.8/site-packages (from twine==3.1.1) (21.2.1)
+Requirement already satisfied: readme-renderer>=21.0 in ./env/lib/python3.8/site-packages (from twine==3.1.1) (26.0)
+Requirement already satisfied: setuptools>=0.7.0 in ./env/lib/python3.8/site-packages (from twine==3.1.1) (56.0.0)
+Requirement already satisfied: SecretStorage>=3 in ./env/lib/python3.8/site-packages (from keyring>=15.1->twine==3.1.1) (3.3.3)
+Requirement already satisfied: jeepney>=0.4.2 in ./env/lib/python3.8/site-packages (from keyring>=15.1->twine==3.1.1) (0.9.0)
+Requirement already satisfied: docutils>=0.13.1 in ./env/lib/python3.8/site-packages (from readme-renderer>=21.0->twine==3.1.1) (0.16)
+Requirement already satisfied: six in ./env/lib/python3.8/site-packages (from readme-renderer>=21.0->twine==3.1.1) (1.15.0)
+Requirement already satisfied: bleach>=2.1.0 in ./env/lib/python3.8/site-packages (from readme-renderer>=21.0->twine==3.1.1) (3.1.5)
+Requirement already satisfied: Pygments>=2.5.1 in ./env/lib/python3.8/site-packages (from readme-renderer>=21.0->twine==3.1.1) (2.6.1)
+Requirement already satisfied: chardet<4,>=3.0.2 in ./env/lib/python3.8/site-packages (from requests>=2.20->twine==3.1.1) (3.0.4)
+Requirement already satisfied: urllib3!=1.25.0,!=1.25.1,<1.26,>=1.21.1 in ./env/lib/python3.8/site-packages (from requests>=2.20->twine==3.1.1) (1.25.11)
+Requirement already satisfied: idna<3,>=2.5 in ./env/lib/python3.8/site-packages (from requests>=2.20->twine==3.1.1) (2.9)
+Requirement already satisfied: certifi>=2017.4.17 in ./env/lib/python3.8/site-packages (from requests>=2.20->twine==3.1.1) (2020.4.5.1)
+Requirement already satisfied: packaging in ./env/lib/python3.8/site-packages (from bleach>=2.1.0->readme-renderer>=21.0->twine==3.1.1) (20.4)
+Requirement already satisfied: webencodings in ./env/lib/python3.8/site-packages (from bleach>=2.1.0->readme-renderer>=21.0->twine==3.1.1) (0.5.1)
+Requirement already satisfied: cryptography>=2.0 in ./env/lib/python3.8/site-packages (from SecretStorage>=3->keyring>=15.1->twine==3.1.1) (47.0.0)
+Requirement already satisfied: cffi>=1.14 in ./env/lib/python3.8/site-packages (from cryptography>=2.0->SecretStorage>=3->keyring>=15.1->twine==3.1.1) (1.17.1)
+Requirement already satisfied: typing-extensions>=4.13.2 in ./env/lib/python3.8/site-packages (from cryptography>=2.0->SecretStorage>=3->keyring>=15.1->twine==3.1.1) (4.13.2)
+Requirement already satisfied: pyparsing>=2.0.2 in ./env/lib/python3.8/site-packages (from packaging->bleach>=2.1.0->readme-renderer>=21.0->twine==3.1.1) (2.4.7)
+Requirement already satisfied: pycparser in ./env/lib/python3.8/site-packages (from cffi>=1.14->cryptography>=2.0->SecretStorage>=3->keyring>=15.1->twine==3.1.1) (2.23)
+Installing collected packages: twine
+Successfully installed twine-3.1.1
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting urllib3==1.25.9
+  Using cached urllib3-1.25.9-py2.py3-none-any.whl (126 kB)
+Installing collected packages: urllib3
+  Attempting uninstall: urllib3
+    Found existing installation: urllib3 1.25.11
+    Uninstalling urllib3-1.25.11:
+      Successfully uninstalled urllib3-1.25.11
+Successfully installed urllib3-1.25.9
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting wcwidth==0.1.9
+  Using cached wcwidth-0.1.9-py2.py3-none-any.whl (19 kB)
+Installing collected packages: wcwidth
+  Attempting uninstall: wcwidth
+    Found existing installation: wcwidth 0.8.1
+    Uninstalling wcwidth-0.8.1:
+      Successfully uninstalled wcwidth-0.8.1
+Successfully installed wcwidth-0.1.9
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: webencodings==0.5.1 in ./env/lib/python3.8/site-packages (0.5.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting win-unicode-console==0.5
+  Using cached win_unicode_console-0.5-py3-none-any.whl
+Installing collected packages: win-unicode-console
+Successfully installed win-unicode-console-0.5
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting zipp==3.1.0
+  Using cached zipp-3.1.0-py3-none-any.whl (4.9 kB)
+Installing collected packages: zipp
+  Attempting uninstall: zipp
+    Found existing installation: zipp 3.20.2
+    Uninstalling zipp-3.20.2:
+      Successfully uninstalled zipp-3.20.2
+Successfully installed zipp-3.1.0
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: atomicwrites==1.4.0 in ./env/lib/python3.8/site-packages (1.4.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: attrs==19.3.0 in ./env/lib/python3.8/site-packages (19.3.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: bleach==3.1.5 in ./env/lib/python3.8/site-packages (3.1.5)
+Requirement already satisfied: six>=1.9.0 in ./env/lib/python3.8/site-packages (from bleach==3.1.5) (1.15.0)
+Requirement already satisfied: packaging in ./env/lib/python3.8/site-packages (from bleach==3.1.5) (20.4)
+Requirement already satisfied: webencodings in ./env/lib/python3.8/site-packages (from bleach==3.1.5) (0.5.1)
+Requirement already satisfied: pyparsing>=2.0.2 in ./env/lib/python3.8/site-packages (from packaging->bleach==3.1.5) (2.4.7)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: certifi==2020.4.5.1 in ./env/lib/python3.8/site-packages (2020.4.5.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: chardet==3.0.4 in ./env/lib/python3.8/site-packages (3.0.4)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: colorama==0.4.3 in ./env/lib/python3.8/site-packages (0.4.3)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: decorator==4.4.2 in ./env/lib/python3.8/site-packages (4.4.2)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: docutils==0.16 in ./env/lib/python3.8/site-packages (0.16)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: flake8==3.8.2 in ./env/lib/python3.8/site-packages (3.8.2)
+Requirement already satisfied: pycodestyle<2.7.0,>=2.6.0a1 in ./env/lib/python3.8/site-packages (from flake8==3.8.2) (2.6.0)
+Requirement already satisfied: pyflakes<2.3.0,>=2.2.0 in ./env/lib/python3.8/site-packages (from flake8==3.8.2) (2.2.0)
+Requirement already satisfied: mccabe<0.7.0,>=0.6.0 in ./env/lib/python3.8/site-packages (from flake8==3.8.2) (0.6.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: idna==2.9 in ./env/lib/python3.8/site-packages (2.9)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: importlib-metadata==1.6.0 in ./env/lib/python3.8/site-packages (1.6.0)
+Requirement already satisfied: zipp>=0.5 in ./env/lib/python3.8/site-packages (from importlib-metadata==1.6.0) (3.1.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: keyring==21.2.1 in ./env/lib/python3.8/site-packages (21.2.1)
+Requirement already satisfied: SecretStorage>=3 in ./env/lib/python3.8/site-packages (from keyring==21.2.1) (3.3.3)
+Requirement already satisfied: jeepney>=0.4.2 in ./env/lib/python3.8/site-packages (from keyring==21.2.1) (0.9.0)
+Requirement already satisfied: cryptography>=2.0 in ./env/lib/python3.8/site-packages (from SecretStorage>=3->keyring==21.2.1) (47.0.0)
+Requirement already satisfied: typing-extensions>=4.13.2 in ./env/lib/python3.8/site-packages (from cryptography>=2.0->SecretStorage>=3->keyring==21.2.1) (4.13.2)
+Requirement already satisfied: cffi>=1.14 in ./env/lib/python3.8/site-packages (from cryptography>=2.0->SecretStorage>=3->keyring==21.2.1) (1.17.1)
+Requirement already satisfied: pycparser in ./env/lib/python3.8/site-packages (from cffi>=1.14->cryptography>=2.0->SecretStorage>=3->keyring==21.2.1) (2.23)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: mccabe==0.6.1 in ./env/lib/python3.8/site-packages (0.6.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: mock==4.0.2 in ./env/lib/python3.8/site-packages (4.0.2)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: more-itertools==8.3.0 in ./env/lib/python3.8/site-packages (8.3.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: packaging==20.4 in ./env/lib/python3.8/site-packages (20.4)
+Requirement already satisfied: six in ./env/lib/python3.8/site-packages (from packaging==20.4) (1.15.0)
+Requirement already satisfied: pyparsing>=2.0.2 in ./env/lib/python3.8/site-packages (from packaging==20.4) (2.4.7)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pexpect==4.8.0 in ./env/lib/python3.8/site-packages (4.8.0)
+Requirement already satisfied: ptyprocess>=0.5 in ./env/lib/python3.8/site-packages (from pexpect==4.8.0) (0.6.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pkginfo==1.5.0.1 in ./env/lib/python3.8/site-packages (1.5.0.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pluggy==0.13.1 in ./env/lib/python3.8/site-packages (0.13.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Collecting psutil==5.7.0
+  Using cached psutil-5.7.0.tar.gz (449 kB)
+  Preparing metadata (setup.py): started
+  Preparing metadata (setup.py): finished with status 'done'
+Building wheels for collected packages: psutil
+  Building wheel for psutil (setup.py): started
+  Building wheel for psutil (setup.py): finished with status 'error'
+  error: subprocess-exited-with-error
+  
+  Ã— python setup.py bdist_wheel did not run successfully.
+  â”‚ exit code: 1
+  â•°â”€> [113 lines of output]
+      running bdist_wheel
+      running build
+      running build_py
+      creating build
+      creating build/lib.linux-x86_64-3.8
+      creating build/lib.linux-x86_64-3.8/psutil
+      copying psutil/_psposix.py -> build/lib.linux-x86_64-3.8/psutil
+      copying psutil/_common.py -> build/lib.linux-x86_64-3.8/psutil
+      copying psutil/_psosx.py -> build/lib.linux-x86_64-3.8/psutil
+      copying psutil/_psaix.py -> build/lib.linux-x86_64-3.8/psutil
+      copying psutil/_compat.py -> build/lib.linux-x86_64-3.8/psutil
+      copying psutil/_pswindows.py -> build/lib.linux-x86_64-3.8/psutil
+      copying psutil/_psbsd.py -> build/lib.linux-x86_64-3.8/psutil
+      copying psutil/__init__.py -> build/lib.linux-x86_64-3.8/psutil
+      copying psutil/_pslinux.py -> build/lib.linux-x86_64-3.8/psutil
+      copying psutil/_pssunos.py -> build/lib.linux-x86_64-3.8/psutil
+      creating build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_osx.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_posix.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/__main__.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_misc.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_sunos.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/runner.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_memory_leaks.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_contracts.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_bsd.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_unicode.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/__init__.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_connections.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_process.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_linux.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_system.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_windows.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_aix.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      running build_ext
+      building 'psutil._psutil_linux' extension
+      creating build/temp.linux-x86_64-3.8
+      creating build/temp.linux-x86_64-3.8/psutil
+      gcc -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O3 -Wall -fPIC -DPSUTIL_POSIX=1 -DPSUTIL_SIZEOF_PID_T=4 -DPSUTIL_VERSION=570 -DPSUTIL_LINUX=1 -DPSUTIL_ETHTOOL_MISSING_TYPES=1 -I/home/env/include -I/usr/local/include/python3.8 -c psutil/_psutil_common.c -o build/temp.linux-x86_64-3.8/psutil/_psutil_common.o
+      unable to execute 'gcc': No such file or directory
+      Traceback (most recent call last):
+        File "/usr/local/lib/python3.8/distutils/unixccompiler.py", line 117, in _compile
+          self.spawn(compiler_so + cc_args + [src, '-o', obj] +
+        File "/usr/local/lib/python3.8/distutils/ccompiler.py", line 910, in spawn
+          spawn(cmd, dry_run=self.dry_run)
+        File "/usr/local/lib/python3.8/distutils/spawn.py", line 36, in spawn
+          _spawn_posix(cmd, search_path, dry_run=dry_run)
+        File "/usr/local/lib/python3.8/distutils/spawn.py", line 157, in _spawn_posix
+          raise DistutilsExecError(
+      distutils.errors.DistutilsExecError: command 'gcc' failed with exit status 1
+      
+      During handling of the above exception, another exception occurred:
+      
+      Traceback (most recent call last):
+        File "/usr/local/lib/python3.8/distutils/core.py", line 148, in setup
+          dist.run_commands()
+        File "/usr/local/lib/python3.8/distutils/dist.py", line 966, in run_commands
+          self.run_command(cmd)
+        File "/usr/local/lib/python3.8/distutils/dist.py", line 985, in run_command
+          cmd_obj.run()
+        File "/home/env/lib/python3.8/site-packages/wheel/_bdist_wheel.py", line 387, in run
+          self.run_command("build")
+        File "/usr/local/lib/python3.8/distutils/cmd.py", line 313, in run_command
+          self.distribution.run_command(command)
+        File "/usr/local/lib/python3.8/distutils/dist.py", line 985, in run_command
+          cmd_obj.run()
+        File "/usr/local/lib/python3.8/distutils/command/build.py", line 135, in run
+          self.run_command(cmd_name)
+        File "/usr/local/lib/python3.8/distutils/cmd.py", line 313, in run_command
+          self.distribution.run_command(command)
+        File "/usr/local/lib/python3.8/distutils/dist.py", line 985, in run_command
+          cmd_obj.run()
+        File "/home/env/lib/python3.8/site-packages/setuptools/command/build_ext.py", line 79, in run
+          _build_ext.run(self)
+        File "/usr/local/lib/python3.8/distutils/command/build_ext.py", line 340, in run
+          self.build_extensions()
+        File "/usr/local/lib/python3.8/distutils/command/build_ext.py", line 449, in build_extensions
+          self._build_extensions_serial()
+        File "/usr/local/lib/python3.8/distutils/command/build_ext.py", line 474, in _build_extensions_serial
+          self.build_extension(ext)
+        File "/home/env/lib/python3.8/site-packages/setuptools/command/build_ext.py", line 196, in build_extension
+          _build_ext.build_extension(self, ext)
+        File "/usr/local/lib/python3.8/distutils/command/build_ext.py", line 528, in build_extension
+          objects = self.compiler.compile(sources,
+        File "/usr/local/lib/python3.8/distutils/ccompiler.py", line 574, in compile
+          self._compile(obj, src, ext, cc_args, extra_postargs, pp_opts)
+        File "/usr/local/lib/python3.8/distutils/unixccompiler.py", line 120, in _compile
+          raise CompileError(msg)
+      distutils.errors.CompileError: command 'gcc' failed with exit status 1
+      
+      During handling of the above exception, another exception occurred:
+      
+      Traceback (most recent call last):
+        File "/tmp/pip-install-rcby1a81/psutil_4168107633d946c3a6d65d597bb63310/setup.py", line 393, in main
+          setup(**kwargs)
+        File "/home/env/lib/python3.8/site-packages/setuptools/__init__.py", line 153, in setup
+          return distutils.core.setup(**attrs)
+        File "/usr/local/lib/python3.8/distutils/core.py", line 163, in setup
+          raise SystemExit("error: " + str(msg))
+      SystemExit: error: command 'gcc' failed with exit status 1
+      
+      During handling of the above exception, another exception occurred:
+      
+      Traceback (most recent call last):
+        File "<string>", line 2, in <module>
+        File "<pip-setuptools-caller>", line 34, in <module>
+        File "/tmp/pip-install-rcby1a81/psutil_4168107633d946c3a6d65d597bb63310/setup.py", line 426, in <module>
+          main()
+        File "/tmp/pip-install-rcby1a81/psutil_4168107633d946c3a6d65d597bb63310/setup.py", line 400, in main
+          missdeps("sudo apt-get install gcc python%s-dev" % py3)
+        File "/tmp/pip-install-rcby1a81/psutil_4168107633d946c3a6d65d597bb63310/setup.py", line 116, in missdeps
+          s = hilite("C compiler or Python headers are not installed ", ok=False)
+      TypeError: hilite() got an unexpected keyword argument 'ok'
+      [end of output]
+  
+  note: This error originates from a subprocess, and is likely not a problem with pip.
+  ERROR: Failed building wheel for psutil
+  Running setup.py clean for psutil
+Failed to build psutil
+Installing collected packages: psutil
+  Attempting uninstall: psutil
+    Found existing installation: psutil 7.2.2
+    Uninstalling psutil-7.2.2:
+      Successfully uninstalled psutil-7.2.2
+  Running setup.py install for psutil: started
+  Running setup.py install for psutil: finished with status 'error'
+  error: subprocess-exited-with-error
+  
+  Ã— Running setup.py install for psutil did not run successfully.
+  â”‚ exit code: 1
+  â•°â”€> [115 lines of output]
+      running install
+      running build
+      running build_py
+      creating build
+      creating build/lib.linux-x86_64-3.8
+      creating build/lib.linux-x86_64-3.8/psutil
+      copying psutil/_psposix.py -> build/lib.linux-x86_64-3.8/psutil
+      copying psutil/_common.py -> build/lib.linux-x86_64-3.8/psutil
+      copying psutil/_psosx.py -> build/lib.linux-x86_64-3.8/psutil
+      copying psutil/_psaix.py -> build/lib.linux-x86_64-3.8/psutil
+      copying psutil/_compat.py -> build/lib.linux-x86_64-3.8/psutil
+      copying psutil/_pswindows.py -> build/lib.linux-x86_64-3.8/psutil
+      copying psutil/_psbsd.py -> build/lib.linux-x86_64-3.8/psutil
+      copying psutil/__init__.py -> build/lib.linux-x86_64-3.8/psutil
+      copying psutil/_pslinux.py -> build/lib.linux-x86_64-3.8/psutil
+      copying psutil/_pssunos.py -> build/lib.linux-x86_64-3.8/psutil
+      creating build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_osx.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_posix.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/__main__.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_misc.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_sunos.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/runner.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_memory_leaks.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_contracts.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_bsd.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_unicode.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/__init__.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_connections.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_process.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_linux.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_system.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_windows.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      copying psutil/tests/test_aix.py -> build/lib.linux-x86_64-3.8/psutil/tests
+      running build_ext
+      building 'psutil._psutil_linux' extension
+      creating build/temp.linux-x86_64-3.8
+      creating build/temp.linux-x86_64-3.8/psutil
+      gcc -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O3 -Wall -fPIC -DPSUTIL_POSIX=1 -DPSUTIL_SIZEOF_PID_T=4 -DPSUTIL_VERSION=570 -DPSUTIL_LINUX=1 -DPSUTIL_ETHTOOL_MISSING_TYPES=1 -I/home/env/include -I/usr/local/include/python3.8 -c psutil/_psutil_common.c -o build/temp.linux-x86_64-3.8/psutil/_psutil_common.o
+      unable to execute 'gcc': No such file or directory
+      Traceback (most recent call last):
+        File "/usr/local/lib/python3.8/distutils/unixccompiler.py", line 117, in _compile
+          self.spawn(compiler_so + cc_args + [src, '-o', obj] +
+        File "/usr/local/lib/python3.8/distutils/ccompiler.py", line 910, in spawn
+          spawn(cmd, dry_run=self.dry_run)
+        File "/usr/local/lib/python3.8/distutils/spawn.py", line 36, in spawn
+          _spawn_posix(cmd, search_path, dry_run=dry_run)
+        File "/usr/local/lib/python3.8/distutils/spawn.py", line 157, in _spawn_posix
+          raise DistutilsExecError(
+      distutils.errors.DistutilsExecError: command 'gcc' failed with exit status 1
+      
+      During handling of the above exception, another exception occurred:
+      
+      Traceback (most recent call last):
+        File "/usr/local/lib/python3.8/distutils/core.py", line 148, in setup
+          dist.run_commands()
+        File "/usr/local/lib/python3.8/distutils/dist.py", line 966, in run_commands
+          self.run_command(cmd)
+        File "/usr/local/lib/python3.8/distutils/dist.py", line 985, in run_command
+          cmd_obj.run()
+        File "/home/env/lib/python3.8/site-packages/setuptools/command/install.py", line 61, in run
+          return orig.install.run(self)
+        File "/usr/local/lib/python3.8/distutils/command/install.py", line 545, in run
+          self.run_command('build')
+        File "/usr/local/lib/python3.8/distutils/cmd.py", line 313, in run_command
+          self.distribution.run_command(command)
+        File "/usr/local/lib/python3.8/distutils/dist.py", line 985, in run_command
+          cmd_obj.run()
+        File "/usr/local/lib/python3.8/distutils/command/build.py", line 135, in run
+          self.run_command(cmd_name)
+        File "/usr/local/lib/python3.8/distutils/cmd.py", line 313, in run_command
+          self.distribution.run_command(command)
+        File "/usr/local/lib/python3.8/distutils/dist.py", line 985, in run_command
+          cmd_obj.run()
+        File "/home/env/lib/python3.8/site-packages/setuptools/command/build_ext.py", line 79, in run
+          _build_ext.run(self)
+        File "/usr/local/lib/python3.8/distutils/command/build_ext.py", line 340, in run
+          self.build_extensions()
+        File "/usr/local/lib/python3.8/distutils/command/build_ext.py", line 449, in build_extensions
+          self._build_extensions_serial()
+        File "/usr/local/lib/python3.8/distutils/command/build_ext.py", line 474, in _build_extensions_serial
+          self.build_extension(ext)
+        File "/home/env/lib/python3.8/site-packages/setuptools/command/build_ext.py", line 196, in build_extension
+          _build_ext.build_extension(self, ext)
+        File "/usr/local/lib/python3.8/distutils/command/build_ext.py", line 528, in build_extension
+          objects = self.compiler.compile(sources,
+        File "/usr/local/lib/python3.8/distutils/ccompiler.py", line 574, in compile
+          self._compile(obj, src, ext, cc_args, extra_postargs, pp_opts)
+        File "/usr/local/lib/python3.8/distutils/unixccompiler.py", line 120, in _compile
+          raise CompileError(msg)
+      distutils.errors.CompileError: command 'gcc' failed with exit status 1
+      
+      During handling of the above exception, another exception occurred:
+      
+      Traceback (most recent call last):
+        File "/tmp/pip-install-rcby1a81/psutil_4168107633d946c3a6d65d597bb63310/setup.py", line 393, in main
+          setup(**kwargs)
+        File "/home/env/lib/python3.8/site-packages/setuptools/__init__.py", line 153, in setup
+          return distutils.core.setup(**attrs)
+        File "/usr/local/lib/python3.8/distutils/core.py", line 163, in setup
+          raise SystemExit("error: " + str(msg))
+      SystemExit: error: command 'gcc' failed with exit status 1
+      
+      During handling of the above exception, another exception occurred:
+      
+      Traceback (most recent call last):
+        File "<string>", line 2, in <module>
+        File "<pip-setuptools-caller>", line 34, in <module>
+        File "/tmp/pip-install-rcby1a81/psutil_4168107633d946c3a6d65d597bb63310/setup.py", line 426, in <module>
+          main()
+        File "/tmp/pip-install-rcby1a81/psutil_4168107633d946c3a6d65d597bb63310/setup.py", line 400, in main
+          missdeps("sudo apt-get install gcc python%s-dev" % py3)
+        File "/tmp/pip-install-rcby1a81/psutil_4168107633d946c3a6d65d597bb63310/setup.py", line 116, in missdeps
+          s = hilite("C compiler or Python headers are not installed ", ok=False)
+      TypeError: hilite() got an unexpected keyword argument 'ok'
+      [end of output]
+  
+  note: This error originates from a subprocess, and is likely not a problem with pip.
+  Rolling back uninstall of psutil
+  Moving to /home/env/lib/python3.8/site-packages/psutil-7.2.2.dist-info/
+   from /home/env/lib/python3.8/site-packages/~sutil-7.2.2.dist-info
+  Moving to /home/env/lib/python3.8/site-packages/psutil/
+   from /home/env/lib/python3.8/site-packages/~sutil
+error: legacy-install-failure
+
+Ã— Encountered error while trying to install package.
+â•°â”€> psutil
+
+note: This is an issue with the package mentioned above, not pip.
+hint: See above for output from the failure.
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: ptyprocess==0.6.0 in ./env/lib/python3.8/site-packages (0.6.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: py==1.8.1 in ./env/lib/python3.8/site-packages (1.8.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: py-cpuinfo==5.0.0 in ./env/lib/python3.8/site-packages (5.0.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pycodestyle==2.6.0 in ./env/lib/python3.8/site-packages (2.6.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pyflakes==2.2.0 in ./env/lib/python3.8/site-packages (2.2.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: Pygments==2.6.1 in ./env/lib/python3.8/site-packages (2.6.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pypandoc==1.5 in ./env/lib/python3.8/site-packages (1.5)
+Requirement already satisfied: setuptools in ./env/lib/python3.8/site-packages (from pypandoc==1.5) (56.0.0)
+Requirement already satisfied: pip>=8.1.0 in ./env/lib/python3.8/site-packages (from pypandoc==1.5) (23.0.1)
+Requirement already satisfied: wheel>=0.25.0 in ./env/lib/python3.8/site-packages (from pypandoc==1.5) (0.45.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pyparsing==2.4.7 in ./env/lib/python3.8/site-packages (2.4.7)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pyte==0.8.0 in ./env/lib/python3.8/site-packages (0.8.0)
+Requirement already satisfied: wcwidth in ./env/lib/python3.8/site-packages (from pyte==0.8.0) (0.1.9)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pytest==3.10.1 in ./env/lib/python3.8/site-packages (3.10.1)
+Requirement already satisfied: attrs>=17.4.0 in ./env/lib/python3.8/site-packages (from pytest==3.10.1) (19.3.0)
+Requirement already satisfied: py>=1.5.0 in ./env/lib/python3.8/site-packages (from pytest==3.10.1) (1.8.1)
+Requirement already satisfied: more-itertools>=4.0.0 in ./env/lib/python3.8/site-packages (from pytest==3.10.1) (8.3.0)
+Requirement already satisfied: pluggy>=0.7 in ./env/lib/python3.8/site-packages (from pytest==3.10.1) (0.13.1)
+Requirement already satisfied: setuptools in ./env/lib/python3.8/site-packages (from pytest==3.10.1) (56.0.0)
+Requirement already satisfied: atomicwrites>=1.0 in ./env/lib/python3.8/site-packages (from pytest==3.10.1) (1.4.0)
+Requirement already satisfied: six>=1.10.0 in ./env/lib/python3.8/site-packages (from pytest==3.10.1) (1.15.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pytest-benchmark==3.2.3 in ./env/lib/python3.8/site-packages (3.2.3)
+Requirement already satisfied: py-cpuinfo in ./env/lib/python3.8/site-packages (from pytest-benchmark==3.2.3) (5.0.0)
+Requirement already satisfied: pytest>=3.8 in ./env/lib/python3.8/site-packages (from pytest-benchmark==3.2.3) (3.10.1)
+Requirement already satisfied: six>=1.10.0 in ./env/lib/python3.8/site-packages (from pytest>=3.8->pytest-benchmark==3.2.3) (1.15.0)
+Requirement already satisfied: more-itertools>=4.0.0 in ./env/lib/python3.8/site-packages (from pytest>=3.8->pytest-benchmark==3.2.3) (8.3.0)
+Requirement already satisfied: attrs>=17.4.0 in ./env/lib/python3.8/site-packages (from pytest>=3.8->pytest-benchmark==3.2.3) (19.3.0)
+Requirement already satisfied: atomicwrites>=1.0 in ./env/lib/python3.8/site-packages (from pytest>=3.8->pytest-benchmark==3.2.3) (1.4.0)
+Requirement already satisfied: py>=1.5.0 in ./env/lib/python3.8/site-packages (from pytest>=3.8->pytest-benchmark==3.2.3) (1.8.1)
+Requirement already satisfied: setuptools in ./env/lib/python3.8/site-packages (from pytest>=3.8->pytest-benchmark==3.2.3) (56.0.0)
+Requirement already satisfied: pluggy>=0.7 in ./env/lib/python3.8/site-packages (from pytest>=3.8->pytest-benchmark==3.2.3) (0.13.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pytest-docker-pexpect==0.9 in ./env/lib/python3.8/site-packages (0.9)
+Requirement already satisfied: six in ./env/lib/python3.8/site-packages (from pytest-docker-pexpect==0.9) (1.15.0)
+Requirement already satisfied: pexpect in ./env/lib/python3.8/site-packages (from pytest-docker-pexpect==0.9) (4.8.0)
+Requirement already satisfied: pytest in ./env/lib/python3.8/site-packages (from pytest-docker-pexpect==0.9) (3.10.1)
+Requirement already satisfied: ptyprocess>=0.5 in ./env/lib/python3.8/site-packages (from pexpect->pytest-docker-pexpect==0.9) (0.6.0)
+Requirement already satisfied: attrs>=17.4.0 in ./env/lib/python3.8/site-packages (from pytest->pytest-docker-pexpect==0.9) (19.3.0)
+Requirement already satisfied: atomicwrites>=1.0 in ./env/lib/python3.8/site-packages (from pytest->pytest-docker-pexpect==0.9) (1.4.0)
+Requirement already satisfied: setuptools in ./env/lib/python3.8/site-packages (from pytest->pytest-docker-pexpect==0.9) (56.0.0)
+Requirement already satisfied: py>=1.5.0 in ./env/lib/python3.8/site-packages (from pytest->pytest-docker-pexpect==0.9) (1.8.1)
+Requirement already satisfied: pluggy>=0.7 in ./env/lib/python3.8/site-packages (from pytest->pytest-docker-pexpect==0.9) (0.13.1)
+Requirement already satisfied: more-itertools>=4.0.0 in ./env/lib/python3.8/site-packages (from pytest->pytest-docker-pexpect==0.9) (8.3.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pytest-mock==3.1.0 in ./env/lib/python3.8/site-packages (3.1.0)
+Requirement already satisfied: pytest>=2.7 in ./env/lib/python3.8/site-packages (from pytest-mock==3.1.0) (3.10.1)
+Requirement already satisfied: py>=1.5.0 in ./env/lib/python3.8/site-packages (from pytest>=2.7->pytest-mock==3.1.0) (1.8.1)
+Requirement already satisfied: six>=1.10.0 in ./env/lib/python3.8/site-packages (from pytest>=2.7->pytest-mock==3.1.0) (1.15.0)
+Requirement already satisfied: pluggy>=0.7 in ./env/lib/python3.8/site-packages (from pytest>=2.7->pytest-mock==3.1.0) (0.13.1)
+Requirement already satisfied: attrs>=17.4.0 in ./env/lib/python3.8/site-packages (from pytest>=2.7->pytest-mock==3.1.0) (19.3.0)
+Requirement already satisfied: setuptools in ./env/lib/python3.8/site-packages (from pytest>=2.7->pytest-mock==3.1.0) (56.0.0)
+Requirement already satisfied: more-itertools>=4.0.0 in ./env/lib/python3.8/site-packages (from pytest>=2.7->pytest-mock==3.1.0) (8.3.0)
+Requirement already satisfied: atomicwrites>=1.0 in ./env/lib/python3.8/site-packages (from pytest>=2.7->pytest-mock==3.1.0) (1.4.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: pywin32-ctypes==0.2.0 in ./env/lib/python3.8/site-packages (0.2.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: readme-renderer==26.0 in ./env/lib/python3.8/site-packages (26.0)
+Requirement already satisfied: bleach>=2.1.0 in ./env/lib/python3.8/site-packages (from readme-renderer==26.0) (3.1.5)
+Requirement already satisfied: six in ./env/lib/python3.8/site-packages (from readme-renderer==26.0) (1.15.0)
+Requirement already satisfied: Pygments>=2.5.1 in ./env/lib/python3.8/site-packages (from readme-renderer==26.0) (2.6.1)
+Requirement already satisfied: docutils>=0.13.1 in ./env/lib/python3.8/site-packages (from readme-renderer==26.0) (0.16)
+Requirement already satisfied: webencodings in ./env/lib/python3.8/site-packages (from bleach>=2.1.0->readme-renderer==26.0) (0.5.1)
+Requirement already satisfied: packaging in ./env/lib/python3.8/site-packages (from bleach>=2.1.0->readme-renderer==26.0) (20.4)
+Requirement already satisfied: pyparsing>=2.0.2 in ./env/lib/python3.8/site-packages (from packaging->bleach>=2.1.0->readme-renderer==26.0) (2.4.7)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: requests==2.23.0 in ./env/lib/python3.8/site-packages (2.23.0)
+Requirement already satisfied: urllib3!=1.25.0,!=1.25.1,<1.26,>=1.21.1 in ./env/lib/python3.8/site-packages (from requests==2.23.0) (1.25.9)
+Requirement already satisfied: certifi>=2017.4.17 in ./env/lib/python3.8/site-packages (from requests==2.23.0) (2020.4.5.1)
+Requirement already satisfied: chardet<4,>=3.0.2 in ./env/lib/python3.8/site-packages (from requests==2.23.0) (3.0.4)
+Requirement already satisfied: idna<3,>=2.5 in ./env/lib/python3.8/site-packages (from requests==2.23.0) (2.9)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: requests-toolbelt==0.9.1 in ./env/lib/python3.8/site-packages (0.9.1)
+Requirement already satisfied: requests<3.0.0,>=2.0.1 in ./env/lib/python3.8/site-packages (from requests-toolbelt==0.9.1) (2.23.0)
+Requirement already satisfied: idna<3,>=2.5 in ./env/lib/python3.8/site-packages (from requests<3.0.0,>=2.0.1->requests-toolbelt==0.9.1) (2.9)
+Requirement already satisfied: urllib3!=1.25.0,!=1.25.1,<1.26,>=1.21.1 in ./env/lib/python3.8/site-packages (from requests<3.0.0,>=2.0.1->requests-toolbelt==0.9.1) (1.25.9)
+Requirement already satisfied: certifi>=2017.4.17 in ./env/lib/python3.8/site-packages (from requests<3.0.0,>=2.0.1->requests-toolbelt==0.9.1) (2020.4.5.1)
+Requirement already satisfied: chardet<4,>=3.0.2 in ./env/lib/python3.8/site-packages (from requests<3.0.0,>=2.0.1->requests-toolbelt==0.9.1) (3.0.4)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: six==1.15.0 in ./env/lib/python3.8/site-packages (1.15.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Obtaining thefuck from git+https://github.com/nvbn/thefuck@d92765d5df6607cb2f2fb67cee7b63f64ac7aa6b#egg=thefuck
+  Skipping because already up-to-date.
+  Preparing metadata (setup.py): started
+  Preparing metadata (setup.py): finished with status 'done'
+Requirement already satisfied: psutil in ./env/lib/python3.8/site-packages (from thefuck) (7.2.2)
+Requirement already satisfied: colorama in ./env/lib/python3.8/site-packages (from thefuck) (0.4.3)
+Requirement already satisfied: six in ./env/lib/python3.8/site-packages (from thefuck) (1.15.0)
+Requirement already satisfied: decorator in ./env/lib/python3.8/site-packages (from thefuck) (4.4.2)
+Installing collected packages: thefuck
+  Attempting uninstall: thefuck
+    Found existing installation: thefuck 3.4
+    Uninstalling thefuck-3.4:
+      Successfully uninstalled thefuck-3.4
+  Running setup.py develop for thefuck
+Successfully installed thefuck-3.4
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: tqdm==4.46.0 in ./env/lib/python3.8/site-packages (4.46.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: twine==3.1.1 in ./env/lib/python3.8/site-packages (3.1.1)
+Requirement already satisfied: tqdm>=4.14 in ./env/lib/python3.8/site-packages (from twine==3.1.1) (4.46.0)
+Requirement already satisfied: pkginfo>=1.4.2 in ./env/lib/python3.8/site-packages (from twine==3.1.1) (1.5.0.1)
+Requirement already satisfied: keyring>=15.1 in ./env/lib/python3.8/site-packages (from twine==3.1.1) (21.2.1)
+Requirement already satisfied: setuptools>=0.7.0 in ./env/lib/python3.8/site-packages (from twine==3.1.1) (56.0.0)
+Requirement already satisfied: requests>=2.20 in ./env/lib/python3.8/site-packages (from twine==3.1.1) (2.23.0)
+Requirement already satisfied: requests-toolbelt!=0.9.0,>=0.8.0 in ./env/lib/python3.8/site-packages (from twine==3.1.1) (0.9.1)
+Requirement already satisfied: readme-renderer>=21.0 in ./env/lib/python3.8/site-packages (from twine==3.1.1) (26.0)
+Requirement already satisfied: SecretStorage>=3 in ./env/lib/python3.8/site-packages (from keyring>=15.1->twine==3.1.1) (3.3.3)
+Requirement already satisfied: jeepney>=0.4.2 in ./env/lib/python3.8/site-packages (from keyring>=15.1->twine==3.1.1) (0.9.0)
+Requirement already satisfied: Pygments>=2.5.1 in ./env/lib/python3.8/site-packages (from readme-renderer>=21.0->twine==3.1.1) (2.6.1)
+Requirement already satisfied: docutils>=0.13.1 in ./env/lib/python3.8/site-packages (from readme-renderer>=21.0->twine==3.1.1) (0.16)
+Requirement already satisfied: bleach>=2.1.0 in ./env/lib/python3.8/site-packages (from readme-renderer>=21.0->twine==3.1.1) (3.1.5)
+Requirement already satisfied: six in ./env/lib/python3.8/site-packages (from readme-renderer>=21.0->twine==3.1.1) (1.15.0)
+Requirement already satisfied: idna<3,>=2.5 in ./env/lib/python3.8/site-packages (from requests>=2.20->twine==3.1.1) (2.9)
+Requirement already satisfied: urllib3!=1.25.0,!=1.25.1,<1.26,>=1.21.1 in ./env/lib/python3.8/site-packages (from requests>=2.20->twine==3.1.1) (1.25.9)
+Requirement already satisfied: certifi>=2017.4.17 in ./env/lib/python3.8/site-packages (from requests>=2.20->twine==3.1.1) (2020.4.5.1)
+Requirement already satisfied: chardet<4,>=3.0.2 in ./env/lib/python3.8/site-packages (from requests>=2.20->twine==3.1.1) (3.0.4)
+Requirement already satisfied: packaging in ./env/lib/python3.8/site-packages (from bleach>=2.1.0->readme-renderer>=21.0->twine==3.1.1) (20.4)
+Requirement already satisfied: webencodings in ./env/lib/python3.8/site-packages (from bleach>=2.1.0->readme-renderer>=21.0->twine==3.1.1) (0.5.1)
+Requirement already satisfied: cryptography>=2.0 in ./env/lib/python3.8/site-packages (from SecretStorage>=3->keyring>=15.1->twine==3.1.1) (47.0.0)
+Requirement already satisfied: cffi>=1.14 in ./env/lib/python3.8/site-packages (from cryptography>=2.0->SecretStorage>=3->keyring>=15.1->twine==3.1.1) (1.17.1)
+Requirement already satisfied: typing-extensions>=4.13.2 in ./env/lib/python3.8/site-packages (from cryptography>=2.0->SecretStorage>=3->keyring>=15.1->twine==3.1.1) (4.13.2)
+Requirement already satisfied: pyparsing>=2.0.2 in ./env/lib/python3.8/site-packages (from packaging->bleach>=2.1.0->readme-renderer>=21.0->twine==3.1.1) (2.4.7)
+Requirement already satisfied: pycparser in ./env/lib/python3.8/site-packages (from cffi>=1.14->cryptography>=2.0->SecretStorage>=3->keyring>=15.1->twine==3.1.1) (2.23)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: urllib3==1.25.9 in ./env/lib/python3.8/site-packages (1.25.9)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: wcwidth==0.1.9 in ./env/lib/python3.8/site-packages (0.1.9)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: webencodings==0.5.1 in ./env/lib/python3.8/site-packages (0.5.1)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: win-unicode-console==0.5 in ./env/lib/python3.8/site-packages (0.5)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+Requirement already satisfied: zipp==3.1.0 in ./env/lib/python3.8/site-packages (3.1.0)
+
+[notice] A new release of pip is available: 23.0.1 -> 25.0.1
+[notice] To update, run: pip install --upgrade pip
+
+EXIT_CODE=0

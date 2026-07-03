@@ -1,0 +1,1 @@
+{"case_id": "validation_pipeline_thefuck4_gpt53codex_medium_v6", "condition": "C4", "temperature_label": "base", "round_id": 1, "model_requested": "gpt-5.3-codex", "patch_file": "validation_pipeline_thefuck4_gpt53codex_medium_v6_C4_base_round1_patch.diff", "patch_bytes": 859, "manual_edit": "none"}

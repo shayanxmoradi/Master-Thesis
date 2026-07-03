@@ -1,0 +1,10 @@
+{
+  "model_requested": "gpt-4.1-mini",
+  "temperature_requested": 0.7,
+  "temperature_sent": true,
+  "attempt": 1,
+  "elapsed_seconds": 3.377,
+  "input_tokens": 652,
+  "output_tokens": 188,
+  "total_tokens": 840
+}

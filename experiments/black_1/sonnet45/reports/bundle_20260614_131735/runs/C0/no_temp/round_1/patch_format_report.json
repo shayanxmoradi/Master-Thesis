@@ -1,0 +1,20 @@
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "black.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 2,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "read_or_match_failed:black.py:TypeError",
+      "no_anchor_match:black.py:@@ -454,7 +454,7 @@ async def schedule_formatting(",
+      "read_or_match_failed:black.py:TypeError",
+      "no_anchor_match:black.py:@@ -461,5 +461,5 @@ async def schedule_formatting("
+    ]
+  }
+}

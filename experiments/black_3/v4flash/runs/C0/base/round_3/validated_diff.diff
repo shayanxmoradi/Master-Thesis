@@ -1,0 +1,39 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/black.py b/black.py
+index d9348a3..be91b54 100644
+--- a/black.py
++++ b/black.py
+@@ -657,6 +657,10 @@ def format_file_in_place(
+     if src.suffix == ".pyi":
+         mode = replace(mode, is_pyi=True)
+ 
++    # Guard against files that may have been deleted (e.g., broken symlinks)
++    if not src.exists():
++        return False
++
+     then = datetime.utcfromtimestamp(src.stat().st_mtime)
+     with open(src, "rb") as buf:
+         src_contents, encoding, newline = decode_bytes(buf.read())
+diff --git a/tests/test_black.py b/tests/test_black.py
+index acbaade..7a4a3bb 100644
+--- a/tests/test_black.py
++++ b/tests/test_black.py
+@@ -1645,6 +1645,16 @@ class BlackTestCase(unittest.TestCase):
+                 raise result.exception
+             self.assertEqual(result.exit_code, 0)
+ 
++    def test_invalid_config_return_code(self) -> None:
++        tmp_file = Path(black.dump_to_file())
++        try:
++            tmp_config = Path(black.dump_to_file())
++            tmp_config.unlink()
++            args = ["--config", str(tmp_config), str(tmp_file)]
++            self.invokeBlack(args, exit_code=2, ignore_config=False)
++        finally:
++            tmp_file.unlink()
++
+ 
+ class BlackDTestCase(AioHTTPTestCase):
+     async def get_application(self) -> web.Application:
+
+EXIT_CODE=0

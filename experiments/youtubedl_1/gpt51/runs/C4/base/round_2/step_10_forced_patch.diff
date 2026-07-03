@@ -1,0 +1,20 @@
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -329,9 +329,12 @@
+ 
+ 
+ def unescapeHTML(s):
+     if s is None:
+         return None
+-    assert type(s) == compat_str
+-
+-    return re.sub(
+-        r'&([^&;]+;)', lambda m: _htmlentity_transform(m.group(1)), s)
++
++    # ``s`` may sometimes be a byte string (e.g. from external callers or
++    # legacy code paths).  Coerce it to the internal text type instead of
++    # raising an AssertionError so that such inputs are handled gracefully.
++    if not isinstance(s, compat_str):
++        s = compat_str(s)
++    return re.sub(r'&([^&;]+;)', lambda m: _htmlentity_transform(m.group(1)), s)

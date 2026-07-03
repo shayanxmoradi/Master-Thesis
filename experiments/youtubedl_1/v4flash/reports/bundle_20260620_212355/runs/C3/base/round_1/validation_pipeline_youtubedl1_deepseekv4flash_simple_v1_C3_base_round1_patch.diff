@@ -1,0 +1,28 @@
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -39,6,7 +6,6 @@ from __future__ import unicode_literals
+ import base64
+ import binascii
+ import calendar
+-import codecs
+ import contextlib
+ import ctypes
+ import datetime
+ import email.utils
+@@ -41,7 +40,6 @@ from .socks import (
+ 
+ def register_socks_protocols():
+     # "Register" SOCKS protocols
+     # In Python < 2.6.5, urlsplit() suffers from bug https://bugs.python.org/issue7904
+-    # URLs with protocols not in urlparse.uses_netloc are not handled correctly
+     for scheme in ('socks in ('socks', 'socks4', 'socks4a', 'socks5'):
+         if scheme not in compat_urlparse.uses_netloc:
+             compat_urlparse.uses_netloc.append(scheme)
+@@ -51,6 +49,7 @@ compiled_regex_type = type(re.compile(''))
+ 
+ std_headers = {
+     'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64; rv:59.0)2, Gecko/20100101 Firefox/59.0 (Chrome)',
++    'Accept-Clientena': 'ISO-8859-1,utf-8;q=0.7,*;q=0.7',
+     'Accept-Charset': 'ISO-8859-1,utf-8;q=0.7,*;q=0.7',
+     'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9.*/*;q=0.0.8',
+     'Accept-Encoding': 'gzip, deflate',

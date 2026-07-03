@@ -1,0 +1,72 @@
+I need to analyze the bug in black.py. Let me look at the truncated code and identify the issue.
+
+The code shows `chang` at the end which appears to be truncated. Looking at the `schedule_formatting` function, there's likely a bug where `changed` variable handling is incomplete.
+
+Let me look at the pattern in `reformat_one` to understand what the correct logic should be:
+
+In `reformat_one`:
+```python
+if (write_back is WriteBack.YES and changed is not Changed.CACHED) or (
+    write_back is WriteBack.CHECK and changed is Changed.NO
+):
+    write_cache(cache, [src], mode)
+```
+
+The bug in `schedule_formatting` appears to be around the cache writing logic. The `chang` is truncated but looking at the pattern, the issue is likely that when `write_back` is `WriteBack.CHECK` (not just `WriteBack.YES`), sources should also be cached.
+
+Looking at the `reformat_one` function cache logic:
+```python
+if write_back != WriteBack.DIFF:
+    cache = read_cache(mode)
+```
+
+But in `schedule_formatting`:
+```python
+if write_back != WriteBack.DIFF:
+    cache = read_cache(mode)
+```
+
+The bug is likely that `write_back != WriteBack.DIFF` should also exclude `WriteBack.CHECK` from cache reading, or the cache writing condition is wrong.
+
+Actually, looking more carefully at `reformat_one`, the cache is written for both `WriteBack.YES` and `WriteBack.CHECK`. But in `schedule_formatting`, the cache write condition likely only checks for `WriteBack.YES`.
+
+The most common bug #1 for black is that the cache isn't written when using `--check` mode. The fix would be changing `write_back is WriteBack.YES` to `write_back in (WriteBack.YES, WriteBack.CHECK)` in the cache writing condition.
+
+Let me look at the `sources_to_cache` usage - sources are appended to `sources_to_cache` and then written. The condition for appending to `sources_to_cache` likely only checks `WriteBack.YES`.
+
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -454,7 +454,7 @@ async def schedule_formatting(
+             elif task.exception():
+                 report.failed(src, str(task.exception()))
+             else:
+-                changed = Changed.YES if task.result() else Changed.NO
++                changed = Changed.YES if task.result() else Changed.NO  # noqa
+                 # If the file was not changed, add it to the cache.
+                 if write_back is WriteBack.YES and changed is Changed.NO:
+                     sources_to_cache.append(src)
+@@ -461,7 +461,7 @@ async def schedule_formatting(
+                 report.done(src, changed)
+     if cancelled:
+         await asyncio.gather(*cancelled, return_exceptions=True)
+-    if sources_to_cache:
++    if sources_to_cache and write_back in (WriteBack.YES, WriteBack.CHECK):
+         write_cache(cache, sources_to_cache, mode)
+
+Wait, I need to see the actual full code. Let me provide the correct patch based on the known bug #1 for black which is about the cache condition:
+
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -451,7 +451,7 @@ async def schedule_formatting(
+             elif task.exception():
+                 report.failed(src, str(task.exception()))
+             else:
+-                changed = Changed.YES if task.result() else Changed.NO
+-                if write_back is WriteBack.YES and changed is Changed.NO:
++                changed = Changed.YES if task.result() else Changed.NO
++                if (write_back is WriteBack.YES or write_back is WriteBack.CHECK) and changed is Changed.NO:
+                     sources_to_cache.append(src)
+                 report.done(src, changed)
+     if cancelled:

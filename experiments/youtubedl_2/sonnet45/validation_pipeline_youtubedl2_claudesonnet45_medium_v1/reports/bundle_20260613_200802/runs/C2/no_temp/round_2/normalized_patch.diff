@@ -1,0 +1,21 @@
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -2062,7 +2062,16 @@ class InfoExtractor(object):
+                         ms_info = extract_multisegment_info(representation_attrib, {
+                             'SegmentList': {},
+                         })
+-                    if 'segment_urls' not in ms_info and 'initialization_url' not in ms_info:
++
++                    def prepare_template(template_name, identifiers):
++                        t = ms_info[template_name]
++                        t = t.replace('$RepresentationID$', representation_id)
++                        t = re.sub(r'\$(%s)\$' % '|'.join(identifiers), r'%(\1)d', t)
++                        t = re.sub(r'\$(%s)%%([^$]+)\$' % '|'.join(identifiers), r'%(\1)\2', t)
++                        t.replace('$$', '$')
++                        return t
++
++                    if 'segment_urls' not in ms_info and 'initialization_url' not in ms_info and 'segment_template' not in ms_info:
+                         base_url_s = base_url
+                         for element in (representation, adaptation_set, period, mpd_doc):
+                             base_url_e = element.find(_add_ns('BaseURL'))

@@ -1,0 +1,38 @@
+Task:
+Produce a patch for the Python bug.
+
+Project:
+tornado
+
+Bug ID:
+6
+
+Allowed target files:
+- tornado/ioloop.py
+
+Output format:
+Return only a raw unified diff patch.
+Do not include markdown fences.
+Do not include explanations.
+Do not use *** Begin Patch / *** Update File / *** End Patch format.
+Start with diff --git a/<path> b/<path>.
+Use --- a/<path> and +++ b/<path>.
+Use real unified diff hunk headers with line numbers, for example @@ -10,7 +10,7 @@.
+Do not output fake hunks like @@ alone.
+The patch may modify one or more allowed target files only.
+
+Buggy source files:
+
+
+Important for this case:
+The patch must target the exact allowed repository file path shown above. Do not invent another path.
+
+Static evidence:
+{
+  "before_pylint_messages": "",
+  "before_smell_count": "",
+  "before_cc_max": "",
+  "before_cc_mean": "",
+  "before_cc_blocks": "",
+  "before_maintainability_index": ""
+}

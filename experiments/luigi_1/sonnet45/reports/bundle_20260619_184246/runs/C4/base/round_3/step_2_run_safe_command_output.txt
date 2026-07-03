@@ -1,0 +1,103 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+# -*- coding: utf-8 -*-
+#
+# Copyright 2012-2015 Spotify AB
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+import functools
+import os
+import multiprocessing
+import shutil
+import signal
+import time
+import tempfile
+from helpers import unittest, skipOnTravis
+import luigi.rpc
+import luigi.server
+import luigi.cmdline
+from luigi.configuration import get_config
+from luigi.scheduler import Scheduler
+from luigi.six.moves.urllib.parse import (
+    urlencode, ParseResult, quote as urlquote
+)
+
+import tornado.ioloop
+from tornado.testing import AsyncHTTPTestCase
+from nose.plugins.attrib import attr
+
+try:
+    from unittest import mock
+except ImportError:
+    import mock
+
+
+def _is_running_from_main_thread():
+    """
+    Return true if we're the same thread as the one that created the Tornado
+    IOLoop. In practice, the problem is that we get annoying intermittent
+    failures because sometimes the KeepAliveThread jumps in and "disturbs" the
+    intended flow of the test case. Worse, it fails in the terrible way that
+    the KeepAliveThread is kept alive, bugging the execution of subsequent test
+    casses.
+
+    Oh, I so wish Tornado would explicitly say that you're acessing it from
+    different threads and things will just not work.
+    """
+    return tornado.ioloop.IOLoop.current(instance=False)
+
+
+class ServerTestBase(AsyncHTTPTestCase):
+
+    def get_app(self):
+        return luigi.server.app(Scheduler())
+
+    def setUp(self):
+        super(ServerTestBase, self).setUp()
+
+        self._old_fetch = luigi.rpc.RemoteScheduler._fetch
+
+        def _fetch(obj, url, body, *args, **kwargs):
+            if _is_running_from_main_thread():
+                body = urlencode(body).encode('utf-8')
+                response = self.fetch(url, body=body, method='POST')
+                if response.code >= 400:
+                    raise luigi.rpc.RPCError(
+                        'Errror when connecting to remote scheduler'
+                    )
+                return response.body.decode('utf-8')
+
+        luigi.rpc.RemoteScheduler._fetch = _fetch
+
+    def tearDown(self):
+        super(ServerTestBase, self).tearDown()
+        luigi.rpc.RemoteScheduler._fetch = self._old_fetch
+
+
+class ServerTest(ServerTestBase):
+
+    def setUp(self):
+        super(ServerTest, self).setUp()
+        get_config().remove_section('cors')
+        self._default_cors = luigi.server.cors()
+
+        get_config().set('cors', 'enabled', 'true')
+        get_config().set('cors', 'allow_any_origin', 'true')
+        get_config().set('cors', 'allow_null_origin', 'true')
+
+    def tearDown(self):
+        super(ServerTest, self).tearDown()
+        get_config().remove_section('cors')
+
+
+EXIT_CODE=0

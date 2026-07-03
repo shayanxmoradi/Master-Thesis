@@ -1,0 +1,15 @@
+diff --git a/tornado/ioloop.py b/tornado/ioloop.py
+--- a/tornado/ioloop.py
++++ b/tornado/ioloop.py
+@@ -271,7 +271,10 @@ class IOLoop(Configurable):
+         IOLoop.clear_current()
+
+     def close(self, all_fds: bool = False) -> None:
+-        raise NotImplementedError()
++        # Clean up the reference to this IOLoop from the global instances
++        # dictionary to avoid leaking IOLoop objects.
++        IOLoop._ioloop_for_asyncio.pop(self.asyncio_loop, None)
++        raise NotImplementedError()
+
+     def add_handler(
+         self, fd: Union[int, _Selectable], handler: Callable[..., None], events: int

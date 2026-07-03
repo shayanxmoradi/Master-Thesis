@@ -1,0 +1,16 @@
+The test expects functions list to not include `cd`, `grep`, `ls`, `man` (overridden), and the functions list from fish doesn't include `alias`. The issue is the `_get_functions` no longer filters certain default functions. Looking at expected output, functions like `fish_config`, `fuck`, etc. are kept but `cd`, `grep`, `ls`, `man` removed (overridden). The current code does filter overridden. 
+
+The likely bug: fish `functions` output now uses comma-separated on one line. Let me check the test input: it's newline separated. That works. But real fish outputs comma separated. Let me make `_get_functions` split on commas too.
+
+diff --git a/thefuck/shells/fish.py b/thefuck/shells/fish.py
+--- a/thefuck/shells/fish.py
++++ b/thefuck/shells/fish.py
+@@ -11,8 +11,9 @@ from .generic import Generic
+ @cache('~/.config/fish/config.fish', '~/.config/fish/functions')
+ def _get_functions(overridden):
+-    proc = Popen(['fish', '-ic', 'functions'], stdout=PIPE, stderr=DEVNULL)
+-    functions = proc.stdout.read().decode('utf-8').strip().split('\n')
++    proc = Popen(['fish', '-ic', 'functions -n'], stdout=PIPE, stderr=DEVNULL)
++    functions = proc.stdout.read().decode('utf-8').strip().split('\n')
++    functions = [func.strip() for line in functions for func in line.split(', ')]
+     return {func: func for func in functions if func not in overridden}

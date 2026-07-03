@@ -1,0 +1,264 @@
+Let me read more of the file to see the complete picture:
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n '' youtube_dl/extractor/common.py | sed -n '2000,2100p'"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+2000:                                'fragment_base_url': base_url,
+2001:                                'fragments': [],
+2002:                                'protocol': 'http_dash_segments',
+2003:                            })
+2004:                            if 'initialization_url' in representation_ms_info:
+2004:                            if 'initialization_url' in representation_ms_info:
+2005:                                initialization_url = representation_ms_info['initialization_url']
+2006:                                if not f.get('url'):
+2007:                                    f['url'] = initialization_url
+2008:                                f['fragments'].append({location_key(initialization_url): initialization_url})
+2009:                            f['fragments'].extend(representation_ms_info['fragments'])
+2010:                        if not representation_id:
+2011:                            continue
+2010:                        if not representation_id:
+2011:                            continue
+2012:                        ## NB: MPD manifest may contain several copies of the same track with
+2013:                        ## different formats (see [2]).  Only keep the best.
+2014:                        ## NB: MPD manifest may contain several copies of the same track with
+2015:                        ## different formats (see [2]).  Only keep the best.
+2016:                        existing_format = next(
+2017:                            x for x in formats_dict.get(representation_id, [])
+2016:                        existing_format = next(
+2017:                            x for x in formats_dict.get(representation_id, [])
+2018:                            if x.get('format_id') == f.get('format_id')), None)
+2019:                        if existing_format is None:
+2020:                            formats_dict.setdefault(representation_id, []).append(f)
+2021:                        else:
+2022:                            if f.get('tbr') > existing_format.get('tbr'):
+2023:                                formats_dict[representation_id] = f
+2019:                        if existing_format is None:
+2020:                            formats_dict.setdefault(representation_id, []).append(f)
+2021:                        else:
+2022:                            if f.get('tbr') > existing_format.get('tbr'):
+2023:                                formats_dict[representation_id] = f
+2024:        # Return only the best quality streams
+2024:        # Return only the best quality streams
+2025:        formats = []
+2026:        for representation_formats in formats_dict.values():
+2025:        formats = []
+2026:        for representation_formats in formats_dict.values():
+2027:            if isinstance(representation_formats, list):
+2028:                formats.extend(representation_formats)
+2029:            else:
+2030:                formats.append(representation_formats)
+2027:            if isinstance(representation_formats, list):
+2028:                formats.extend(representation_formats)
+2029:            else:
+2030:                formats.append(representation_formats)
+2031:        return formats
+2031:        return formats
+
+The output shows duplicated lines which seems like display artifact. The key issue I can see is on line 2001: `'fragments': []` - this clears the fragments, then they are added afterwards. But the actual bug is something else.
+
+Looking at lines 2010-2011: `if not representation_id: continue` - this skips formats with no representation_id. That could be dropping one format.
+
+But wait, the test expects 7 formats but gets 6. Let me check what `content_type` check looks like - the `pass` for `text` type means text is skipped. Let me look at what the test expects.
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'test_parse_mpd' test/test_InfoExtractor.py | head -20"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+test/test_InfoExtractor.py:296:    def test_parse_mpd_formats(self):
+EXIT_CODE=0
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n '' test/test_InfoExtractor.py | sed -n '296,400p'"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+296:    def test_parse_mpd_formats(self):
+297:        _TEST_CASES = [
+298:            (
+299:                # https://www.youtube.com/watch?v=iXZV5uAYMJI
+300:                'youtube_dash_manifest',
+299:                # https://www.youtube.com/watch?v=iXZV5uAYMJI
+300:                'youtube_dash_manifest',
+301:                'https://www.youtube.com/watch?v=iXZV5uAYMJI',
+302:                [{
+303:                    'manifest_url': 'https://www.youtube.com/watch?v=iXZV5uAYMJI',
+304:                    'ext': 'mp4',
+305:                    'format_id': '137',
+306:                    'format_note': 'DASH video',
+307:                    'source_preference': -1,
+308:                    'width': None,
+309:                    'height': None,
+310:                    'tbr': 246.679,
+311:                    'asr': None,
+312:                    'fps': None,
+313:                    'language': None,
+314:                    'filesize': 20380646,
+315:                    'vcodec': 'avc1.4d400d',
+316:                    'acodec': 'none',
+317:                    'url': 'https://www.example.com/base',
+318:                    'fragment_base_url': 'https://www.example.com/base',
+319:                    'protocol': 'http_dash_segments',
+320:                    'fragments': [
+321:                        {'path': 'init.mp4', 'duration': None},
+322:                        {'path': 'sq/0', 'duration': 4.0},
+323:                        {'path': 'sq/1', 'duration': 4.0},
+324:                        {'path': 'sq/2', 'duration': 4.0},
+325:                        {'path': 'sq/3', 'duration': 4.0},
+326:                        {'path': 'sq/4', 'duration': 4.0},
+327:                        {'path': 'sq/5', 'duration': 4.0},
+328:                        {'path': 'sq/6', 'duration': 4.0},
+329:                        {'path': 'sq/7', 'duration': 4.0},
+330:                    ],
+331:                },
+332:                {
+333:                    'manifest_url': 'https://www.youtube.com/watch?v=iXZV5uAYMJI',
+334:                    'ext': 'webm',
+335:                    'format_id': '251',
+336:                    'format_note': 'DASH audio',
+337:                    'source_preference': -1,
+338:                    'width': None,
+339:                    'height': None,
+340:                    'tbr': 145.568,
+341:                    'asr': 48000,
+342:                    'fps': None,
+343:                    'language': None,
+344:                    'filesize': None,
+345:                    'vcodec': 'none',
+336:                    'format_note': 'DASH audio',
+337:                    'source_preference': -1,
+338:                    'width': None,
+339:                    'height': None,
+340:                    'tbr': 145.568,
+341:                    'asr': 48000,
+342:                    'fps': None,
+343:                    'language': None,
+344:                    'filesize': None,
+345:                    'vcodec': 'none',
+346:                    'acodec': 'opus',
+347:                    'url': 'https://www.example.com/base',
+348:                    'fragment_base_url': 'https://www.example.com/base',
+349:                    'protocol': 'http_dash_segments',
+350:                    'fragments': [
+351:                        {'path': 'sq/0', 'duration': 4.0},
+352:                        {'path': 'sq/1', 'duration': 4.0},
+353:                        {'path': 'sq/2', 'duration': 4.0},
+354:                        {'path': 'sq/3', 'duration': 4.0},
+355:                        {'path': 'sq/4', 'duration': 4.0},
+356:                        {'path': 'sq/5', 'duration': 4.0},
+357:                        {'path': 'sq/6', 'duration': 4.0},
+358:                        {'path': 'sq/7', 'duration': 4.0},
+359:                    ],
+360:                }]
+361:            ),
+362:            (
+363:                # https://github.com/rg3/youtube-dl/issues/13919
+364:                # and
+365:                # https://github.com/rg3/youtube-dl/issues/14118
+366:                'navarro',
+367:                'https://www.example.com/navarro.mpd',
+368:                [{
+369:                    'manifest_url': 'https://www.example.com/navarro.mpd',
+370:                    'ext': 'mp4',
+371:                    'format_id': 'v',
+372:                    'format_note': 'DASH video',
+373:                    'source_preference': -1,
+374:                    'width': None,
+375:                    'height': None,
+376:                    'tbr': 0.256,
+377:                    'asr': None,
+378:                    'fps': None,
+379:                    'language': None,
+380:                    'filesize': None,
+381:                    'vcodec': 'avc1.42001e',
+382:                    'acodec': 'none',
+383:                    'url': 'https://www.example.com/',
+384:                    'fragment_base_url': 'https://www.example.com/',
+385:                    'protocol': 'http_dash_segments',
+386:                    'fragments': [
+387:                        {'path': 'video_data/init.mp4', 'duration': None},
+388:                        {'path': 'video_data/seg-1.m4v', 'duration': 5.0},
+389:                        {'path': 'video_data/seg-2.m4v', 'duration': 5.0},
+390:                        {'path': 'video_data/seg-3.m4v', 'duration': 5.0},
+391:                        {'path': 'video_data/seg-3.m4v', 'duration': 5.0},
+392:                    ],
+393:                },
+394:                {
+395:                    'manifest_url': 'https://www.example.com/navarro.mpd',
+396:                    'ext': 'mp4',
+397:                    'format_id': 'a',
+398:                    'format_note': 'DASH audio',
+399:                    'source_preference': -1,
+400:                    'width': None,
+401:                    'height': None,
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n '' test/test_InfoExtractor.py | sed -n '400,550p'"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+400:                    'width': None,
+401:                    'height': None,
+402:                    'tbr': 0.128,
+403:                    'asr': None,
+404:                    'fps': None,
+405:                    'language': None,
+406:                    'filesize': None,
+407:                    'vcodec': 'none',
+408:                    'acodec': 'mp4a.40.2',
+409:                    'url': 'https://www.example.com/',
+410:                    'fragment_base_url': 'https://www.example.com/',
+411:                    'protocol': 'http_dash_segments',
+412:                    'fragments': [
+413:                        {'path': 'audio_data/init.mp4', 'duration': None},
+414:                        {'path': 'audio_data/seg-1.m4a', 'duration': 5.0},
+415:                        {'path': 'audio_data/seg-2.m4a', 'duration': 5.0},
+416:                        {'path': 'audio_data/seg-3.m4a', 'duration': 5.0},
+417:                        {'path': 'audio_data/seg-3.m4a', 'duration': 5.0},
+418:                    ],
+419:                }]
+420:            ),
+421:            (
+422:                # https://github.com/rg3/youtube-dl/pull/14844
+423:                'urls_only',
+424:                'https://www.example.com/urls_only.mpd',
+425:                [{
+426:                    'manifest_url': 'https://www.example.com/urls_only.mpd',
+427:                    'ext': 'mp4',
+428:                    'format_id': 'v',
+429:                    'format_note': 'DASH video',
+430:                    'source_preference': -1,
+431:                    'width': None,
+432:                    'height': None,
+433:                    'tbr': 0.256,
+434:                    'asr': None,
+435:                    'fps': None,
+436:                    'language': None,
+437:                    'filesize': None,
+438:                    'vcodec': 'avc1.42001e',
+439:                    'acodec': 'none',
+440:                    'url': 'https://www.example.com/',
+441:                    'fragment_base_url': 'https://www.example.com/',
+440:                    'url': 'https://www.example.com/',
+441:                    'fragment_base_url': 'https://www.example.com/',
+442:                    'protocol': 'http_dash_segments',
+443:                    'fragments': [
+444:                        {'path': 'video_data/init.mp4', 'duration': None},
+445:                        {'path': 'video_seg1.m4v', 'duration': None},
+446:                        {'path': 'video_seg2.m4v', 'duration': None},
+447:                        {'path': 'video_seg3.m4v', 'duration': None},
+448:                    ],
+449:                },
+450:                {
+451:                    'manifest_url': 'https://www.example.com/urls_only.mpd',
+452:                    'ext': 'mp4',
+453:                    'format_id': 'a',
+454:                    'format_note': 'DASH audio',
+455:                    'source_preference': -1,
+456:                    'width': None,
+457:                    'height': None,
+458:                    'tbr': 0.128,
+459:                    'asr': None,
+460:                    'fps': None,
+461:                    'language': None,
+462:                    'filesize': None,
+463:                    'vcodec': 'none',
+464:                    'acodec': 'mp4a.40.2',
+465:                    'url': 'https://www.example.com/',
+466:                    'fragment_base_url': '

@@ -1,0 +1,18 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -152,8 +152,13 @@
+ def parse_pyproject_toml(path_config: str) -> Dict[str, Any]:
+     """Parse a pyproject toml file, pulling out relevant parts for Black
+
+-    If parsing fails, will raise a toml.TomlDecodeError
++    If parsing fails, will raise a toml.TomlDecodeError or OSError.
+     """
++    if not os.path.exists(path_config):
++        # Mirror click.FileError semantics used in read_pyproject_toml, but raise
++        # an OSError so the caller can handle it uniformly together with
++        # toml.TomlDecodeError.
++        raise OSError(f"Configuration file {path_config!r} does not exist.")
+     pyproject_toml = toml.load(path_config)
+     config = pyproject_toml.get("tool", {}).get("black", {})
+     return {k.replace("--", "").replace("-", "_"): v for k, v in config.items()}

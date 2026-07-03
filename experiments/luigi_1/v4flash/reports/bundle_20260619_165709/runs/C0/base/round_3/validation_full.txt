@@ -1,0 +1,123 @@
+CASE_ID=validation_pipeline_luigi1_deepseekv4flash_simple_v1
+CONDITION=C0
+TEMPERATURE_LABEL=base
+ROUND=3
+MODEL_REQUESTED=deepseek-v4-flash
+VALIDATION_DIR=/home/workspace/validation_pipeline_luigi1_deepseekv4flash_simple_v1_deepseekv4flash_C0_base_r3/project
+PATCH_ORIGINAL=validation_pipeline_luigi1_deepseekv4flash_simple_v1_C0_base_round3_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "luigi/server.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 2,
+    "hunks_reanchored": 1,
+    "warnings": [
+      "no_anchor_match:luigi/server.py:@@ -264,7 +265,7 @@ def from_utc(utcTime, fmt=None):"
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -3,6 +3,7 @@
+ # Copyright 2012-2015 Spotify AB
+ #
+ # Licensed under the Apache License, Version 2.0 (the "License");
++import calendar
+ # you may not use this file except in compliance with the License.
+ # You may obtain a copy of the License at
+ #
+@@ -264,7 +265,7 @@ def from_utc(utcTime, fmt=None):
+             time_struct = datetime.datetime.strptime(utcTime, fmt)
+         except ValueError:
+             pass
+-            date = int(time.mktime(time_struct.timetuple()))
++            date = int(calendar.timegm(time_struct.timetuple()))
+             return date
+     else:
+         raise ValueError("No UTC format matches {}".format(utcTime))
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -4,6 +4,7 @@
+ # Copyright 2012-2015 Spotify AB
+ #
+ # Licensed under the Apache License, Version 2.0 (the "License");
++import calendar
+ # you may not use this file except in compliance with the License.
+ # You may obtain a copy of the License at
+ #
+@@ -264,7 +265,7 @@ def from_utc(utcTime, fmt=None):
+             time_struct = datetime.datetime.strptime(utcTime, fmt)
+         except ValueError:
+             pass
+-            date = int(time.mktime(time_struct.timetuple()))
++            date = int(calendar.timegm(time_struct.timetuple()))
+             return date
+     else:
+         raise ValueError("No UTC format matches {}".format(utcTime))
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_pipeline_luigi1_deepseekv4flash_simple_v1_deepseekv4flash_C0_base_r3/project/luigi/server.py", line 284, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_pipeline_luigi1_deepseekv4flash_simple_v1_deepseekv4flash_C0_base_r3/project/luigi/server.py", line 284, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_pipeline_luigi1_deepseekv4flash_simple_v1_deepseekv4flash_C0_base_r3/project/luigi/server.py", line 284, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: patch failed: luigi/server.py:264
+error: luigi/server.py: patch does not apply
+
+EXIT_CODE=1
+
+----- CHECK_P0 -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: a/luigi/server.py: No such file or directory
+
+EXIT_CODE=1
+
+----- AFTER_TESTS -----
+AFTER_TESTS_NOT_RUN
+APPLY_MODE=none
+APPLY_EXIT_CODE=1
+VALIDATION_STATUS=failed
+FAILURE_TYPE=patch_not_applicable
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

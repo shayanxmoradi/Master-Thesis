@@ -1,0 +1,204 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+1850:                    if content_type == 'text':
+1851:                        # TODO implement WebVTT downloading
+1852:                        pass
+1853:                    elif content_type in ('video', 'audio'):
+1854:                        base_url = ''
+1855:                        for element in (representation, adaptation_set, period, mpd_doc):
+1856:                            base_url_e = element.find(_add_ns('BaseURL'))
+1857:                            if base_url_e is not None:
+1858:                                base_url = base_url_e.text + base_url
+1859:                                if re.match(r'^https?://', base_url):
+1860:                                    break
+1861:                        if mpd_base_url and not re.match(r'^https?://', base_url):
+1862:                            if not mpd_base_url.endswith('/') and not base_url.startswith('/'):
+1863:                                mpd_base_url += '/'
+1864:                            base_url = mpd_base_url + base_url
+1865:                        representation_id = representation_attrib.get('id')
+1866:                        lang = representation_attrib.get('lang')
+1867:                        url_el = representation.find(_add_ns('BaseURL'))
+1868:                        filesize = int_or_none(url_el.attrib.get('{http://youtube.com/yt/2012/10/10}contentLength') if url_el is not None else None)
+1869:                        bandwidth = int_or_none(representation_attrib.get('bandwidth'))
+1870:                        f = {
+1871:                            'format_id': '%s-%s' % (mpd_id, representation_id) if mpd_id else representation_id,
+1872:                            'url': base_url,
+1873:                            'manifest_url': mpd_url,
+1874:                            'ext': mimetype2ext(mime_type),
+1875:                            'width': int_or_none(representation_attrib.get('width')),
+1876:                            'height': int_or_none(representation_attrib.get('height')),
+1877:                            'tbr': float_or_none(bandwidth, 1000),
+1878:                            'asr': int_or_none(representation_attrib.get('audioSamplingRate')),
+1879:                            'fps': int_or_none(representation_attrib.get('frameRate')),
+1880:                            'language': lang if lang not in ('mul', 'und', 'zxx', 'mis') else None,
+1881:                            'format_note': 'DASH %s' % content_type,
+1882:                            'filesize': filesize,
+1883:                        }
+1884:                        f.update(parse_codecs(representation_attrib.get('codecs')))
+1885:                        representation_ms_info = extract_multisegment_info(representation, adaption_set_ms_info)
+1886:
+1887:                        def prepare_template(template_name, identifiers):
+1888:                            t = representation_ms_info[template_name]
+1889:                            t = t.replace('$RepresentationID$', representation_id)
+1890:                            t = re.sub(r'\$(%s)\$' % '|'.join(identifiers), r'%(\1)d', t)
+1891:                            t = re.sub(r'\$(%s)%%([^$]+)\$' % '|'.join(identifiers), r'%(\1)\2', t)
+1892:                            t.replace('$$', '$')
+1893:                            return t
+1894:
+1895:                        # @initialization is a regular template like @media one
+1896:                        # so it should be handled just the same way (see
+1897:                        # https://github.com/rg3/youtube-dl/issues/11605)
+1898:                        if 'initialization' in representation_ms_info:
+1899:                            initialization_template = prepare_template(
+1900:                                'initialization',
+1901:                                # As per [1, 5.3.9.4.2, Table 15, page 54] $Number$ and
+1902:                                # $Time$ shall not be included for @initialization thus
+1903:                                # only $Bandwidth$ remains
+1904:                                ('Bandwidth', ))
+1905:                            representation_ms_info['initialization_url'] = initialization_template % {
+1906:                                'Bandwidth': bandwidth,
+1907:                            }
+1908:
+1909:                        def location_key(location):
+1910:                            return 'url' if re.match(r'^https?://', location) else 'path'
+1911:
+1912:                        if 'segment_urls' not in representation_ms_info and 'media' in representation_ms_info:
+1913:
+1914:                            media_template = prepare_template('media', ('Number', 'Bandwidth', 'Time'))
+1915:                            media_location_key = location_key(media_template)
+1916:
+1917:                            # As per [1, 5.3.9.4.4, Table 16, page 55] $Number$ and $Time$
+1918:                            # can't be used at the same time
+1919:                            if '%(Number' in media_template and 's' not in representation_ms_info:
+1920:                                segment_duration = None
+1921:                                if 'total_number' not in representation_ms_info and 'segment_duration' in representation_ms_info:
+1922:                                    segment_duration = float_or_none(representation_ms_info['segment_duration'], representation_ms_info['timescale'])
+1923:                                    representation_ms_info['total_number'] = int(math.ceil(float(period_duration) / segment_duration))
+1924:                                representation_ms_info['fragments'] = [{
+1925:                                    media_location_key: media_template % {
+1926:                                        'Number': segment_number,
+1927:                                        'Bandwidth': bandwidth,
+1928:                                    },
+1929:                                    'duration': segment_duration,
+1930:                                } for segment_number in range(
+1931:                                    representation_ms_info['start_number'],
+1932:                                    representation_ms_info['total_number'] + representation_ms_info['start_number'])]
+1933:                            else:
+1934:                                # $Number*$ or $Time$ in media template with S list available
+1935:                                # Example $Number*$: http://www.svtplay.se/klipp/9023742/stopptid-om-bjorn-borg
+1936:                                # Example $Time$: https://play.arkena.com/embed/avp/v2/player/media/b41dda37-d8e7-4d3f-b1b5-9a9db578bdfe/1/129411
+1937:                                representation_ms_info['fragments'] = []
+1938:                                segment_time = 0
+1939:                                segment_d = None
+1940:                                segment_number = representation_ms_info['start_number']
+1941:
+1942:                                def add_segment_url():
+1943:                                    segment_url = media_template % {
+1944:                                        'Time': segment_time,
+1945:                                        'Bandwidth': bandwidth,
+1946:                                        'Number': segment_number,
+1947:                                    }
+1948:                                    representation_ms_info['fragments'].append({
+1949:                                        media_location_key: segment_url,
+1950:                                        'duration': float_or_none(segment_d, representation_ms_info['timescale']),
+1951:                                    })
+1952:
+1953:                                for num, s in enumerate(representation_ms_info['s']):
+1954:                                    segment_time = s.get('t') or segment_time
+1955:                                    segment_d = s['d']
+1956:                                    add_segment_url()
+1957:                                    segment_number += 1
+1958:                                    for r in range(s.get('r', 0)):
+1959:                                        segment_time += segment_d
+1960:                                        add_segment_url()
+1961:                                        segment_number += 1
+1962:                                    segment_time += segment_d
+1963:                        elif 'segment_urls' in representation_ms_info and 's' in representation_ms_info:
+1964:                            # No media template
+1965:                            # Example: https://www.youtube.com/watch?v=iXZV5uAYMJI
+1966:                            # or any YouTube dashsegments video
+1967:                            fragments = []
+1968:                            segment_index = 0
+1969:                            timescale = representation_ms_info['timescale']
+1970:                            for s in representation_ms_info['s']:
+1971:                                duration = float_or_none(s['d'], timescale)
+1972:                                for r in range(s.get('r', 0) + 1):
+1973:                                    segment_uri = representation_ms_info['segment_urls'][segment_index]
+1974:                                    fragments.append({
+1975:                                        location_key(segment_uri): segment_uri,
+1976:                                        'duration': duration,
+1977:                                    })
+1978:                                    segment_index += 1
+1979:                            representation_ms_info['fragments'] = fragments
+1980:                        elif 'segment_urls' in representation_ms_info:
+1981:                            # Segment URLs with no SegmentTimeline
+1982:                            # Example: https://www.seznam.cz/zpravy/clanek/cesko-zasahne-vitr-o-sile-vichrice-muze-byt-i-zivotu-nebezpecny-39091
+1983:                            # https://github.com/rg3/youtube-dl/pull/14844
+1984:                            fragments = []
+1985:                            segment_duration = float_or_none(
+1986:                                representation_ms_info['segment_duration'],
+1987:                                representation_ms_info['timescale']) if 'segment_duration' in representation_ms_info else None
+1988:                            for segment_url in representation_ms_info['segment_urls']:
+1989:                                fragment = {
+1990:                                    location_key(segment_url): segment_url,
+1991:                                }
+1992:                                if segment_duration:
+1993:                                    fragment['duration'] = segment_duration
+1994:                                fragments.append(fragment)
+1995:                            representation_ms_info['fragments'] = fragments
+1996:                        # NB: MPD manifest may contain direct URLs to unfragmented media.
+1997:                        # No fragments key is present in this case.
+1998:                        if 'fragments' in representation_ms_info:
+1999:                            f.update({
+2000:                                'fragment_base_url': base_url,
+2001:                                'fragments': [],
+2002:                                'protocol': 'http_dash_segments',
+2003:                            })
+2004:                            if 'initialization_url' in representation_ms_info:
+2005:                                initialization_url = representation_ms_info['initialization_url']
+2006:                                if not f.get('url'):
+2007:                                    f['url'] = initialization_url
+2008:                                f['fragments'].append({location_key(initialization_url): initialization_url})
+2009:                            f['fragments'].extend(representation_ms_info['fragments'])
+2010:                        try:
+2011:                            existing_format = next(
+2012:                                fo for fo in formats
+2013:                                if fo['format_id'] == representation_id)
+2014:                        except StopIteration:
+2015:                            full_info = formats_dict.get(representation_id, {}).copy()
+2016:                            full_info.update(f)
+2017:                            formats.append(full_info)
+2018:                        else:
+2019:                            existing_format.update(f)
+2020:                    else:
+2021:                        self.report_warning('Unknown MIME type %s in DASH manifest' % mime_type)
+2022:        return formats
+2023:
+2024:    def _extract_ism_formats(self, ism_url, video_id, ism_id=None, note=None, errnote=None, fatal=True):
+2025:        res = self._download_webpage_handle(
+2026:            ism_url, video_id,
+2027:            note=note or 'Downloading ISM manifest',
+2028:            errnote=errnote or 'Failed to download ISM manifest',
+2029:            fatal=fatal)
+2030:        if res is False:
+2031:            return []
+2032:        ism, urlh = res
+2033:
+2034:        return self._parse_ism_formats(
+2035:            compat_etree_fromstring(ism.encode('utf-8')), urlh.geturl(), ism_id)
+2036:
+2037:    def _parse_ism_formats(self, ism_doc, ism_url, ism_id=None):
+2038:        """
+2039:        Parse formats from ISM manifest.
+2040:        References:
+2041:         1. [MS-SSTR]: Smooth Streaming Protocol,
+2042:            https://msdn.microsoft.com/en-us/library/ff469518.aspx
+2043:        """
+2044:        if ism_doc.get('IsLive') == 'TRUE' or ism_doc.find('Protection') is not None:
+2045:            return []
+2046:
+2047:        duration = int(ism_doc.attrib['Duration'])
+2048:        timescale = int_or_none(ism_doc.get('TimeScale')) or 10000000
+2049:
+2050:        formats = []
+
+EXIT_CODE=0

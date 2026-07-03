@@ -1,0 +1,29 @@
+Looking at the bug, I need to analyze the `_initialize_geo_bypass` method and related code in `common.py`. The truncated portion suggests there's an issue with the geo bypass initialization logic.
+
+Let me examine the `_initialize_geo_bypass` method more carefully. The method checks `if not self._x_forwarded_for_ip:` but the issue is likely that when `geo_bypass_country` is provided explicitly, the IP should still be generated even if `_GEO_BYPASS` is False.
+
+Looking at the docstring: "_GEO_BYPASS attribute may be set to False in order to disable geo restriction bypass mechanisms for a particular extractor. Though it won't disable explicit geo restriction bypass based on country code provided with geo_bypass_country."
+
+The bug is that the condition `if not country_code and self._GEO_BYPASS and ...` means that if `_GEO_BYPASS` is False, even an explicit `geo_bypass_country` won't work. The explicit country code check should happen regardless of `_GEO_BYPASS`.
+
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -340,15 +340,18 @@ class InfoExtractor(object):
+         if not self._x_forwarded_for_ip:
+             country_code = self._downloader.params.get('geo_bypass_country', None)
+             # If there is no explicit country for geo bypass specified and
+             # the extractor is known to be geo restricted let's fake IP
+             # as X-Forwarded-For right away.
+             if (not country_code and
+                     self._GEO_BYPASS and
+                     countries):
+                 country_code = random.choice(countries)
+             if country_code:
+                 self._x_forwarded_for_ip = GeoUtils.random_ipv4(country_code)
+                 if self._downloader.params.get('verbose', False):
+                     self._downloader.to_screen(
+                         '[debug] Using fake IP %s (%s) as X-Forwarded-For.'
+                         % (self._x_forwarded_for_ip, country_code.upper()))
++            else:
++                self._x_forwarded_for_ip = None

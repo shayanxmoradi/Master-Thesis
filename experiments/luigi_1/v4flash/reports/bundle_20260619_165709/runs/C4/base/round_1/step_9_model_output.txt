@@ -1,0 +1,3 @@
+```json
+{"action": "tool", "tool": "search_project", "arguments": {"pattern": "generate_latest"}}
+```

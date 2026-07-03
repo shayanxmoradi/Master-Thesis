@@ -1,0 +1,25 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+tornado/ioloop.py:85:class IOLoop(Configurable):
+tornado/ioloop.py:187:    # In Python 3, _ioloop_for_asyncio maps from asyncio loops to IOLoops.
+tornado/ioloop.py:188:    _ioloop_for_asyncio = weakref.WeakKeyDictionary()
+tornado/ioloop.py:203:    def instance():
+tornado/ioloop.py:255:    def current(instance=True):
+tornado/ioloop.py:289:                return IOLoop._ioloop_for_asyncio[loop]
+tornado/ioloop.py:298:    def make_current(self):
+tornado/ioloop.py:322:    def clear_current():
+tornado/ioloop.py:354:    def initialize(self, make_current=None):
+tornado/ioloop.py:365:    def close(self, all_fds=False):
+tornado/ioloop.py:816:    def close_fd(self, fd):
+tornado/ioloop.py:844:    def initialize(self, impl, time_func=None, **kwargs):
+tornado/ioloop.py:886:    def close(self, all_fds=False):
+tornado/platform/asyncio.py:32:class BaseAsyncIOLoop(IOLoop):
+tornado/platform/asyncio.py:33:    def initialize(self, asyncio_loop, **kwargs):
+tornado/platform/asyncio.py:41:        IOLoop._ioloop_for_asyncio[asyncio_loop] = self
+tornado/platform/asyncio.py:44:    def close(self, all_fds=False):
+tornado/platform/asyncio.py:166:    def initialize(self, **kwargs):
+tornado/platform/asyncio.py:169:    def make_current(self):
+tornado/platform/asyncio.py:194:    def initialize(self, **kwargs):
+tornado/platform/asyncio.py:205:    def close(self, all_fds=False):
+tornado/platform/asyncio.py:210:    def make_current(self):
+
+EXIT_CODE=0

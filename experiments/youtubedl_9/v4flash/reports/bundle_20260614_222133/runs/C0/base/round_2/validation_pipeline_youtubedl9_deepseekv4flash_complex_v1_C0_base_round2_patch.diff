@@ -1,0 +1,12 @@
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -221,7 +221,8 @@
+         if isinstance(params.get('outtmpl'), bytes):
+             self.report_warning(
+                 'Parameter outtmpl is bytes, but should be a unicode string. '
+                 'Put  from __future__ import unicode_literals  at the top of your code file or consider switching to Python 3.x.')
++            # Convert to unicode to prevent later errors
++            self.params['outtmpl'] = self.params['outtmpl'].decode(preferredencoding())
+ 
+         self._setup_opener()

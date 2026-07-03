@@ -1,0 +1,63 @@
+diff --git a/tornado/test/websocket_test.py b/tornado/test/websocket_test.py
+index 715ecf1e..d4b7a741 100644
+--- a/tornado/test/websocket_test.py
++++ b/tornado/test/websocket_test.py
+@@ -198,6 +198,12 @@ class ErrorInAsyncOpenHandler(TestWebSocketHandler):
+         raise Exception("boom")
+ 
+ 
++class NoDelayHandler(TestWebSocketHandler):
++    def open(self):
++        self.set_nodelay(True)
++        self.write_message("hello")
++
++
+ class WebSocketBaseTestCase(AsyncHTTPTestCase):
+     @gen.coroutine
+     def ws_connect(self, path, **kwargs):
+@@ -258,6 +264,7 @@ class WebSocketTest(WebSocketBaseTestCase):
+                 ),
+                 ("/error_in_open", ErrorInOpenHandler),
+                 ("/error_in_async_open", ErrorInAsyncOpenHandler),
++                ("/nodelay", NoDelayHandler),
+             ],
+             template_loader=DictLoader({"message.html": "<b>{{ message }}</b>"}),
+         )
+@@ -562,6 +569,12 @@ class WebSocketTest(WebSocketBaseTestCase):
+             res = yield ws.read_message()
+         self.assertIsNone(res)
+ 
++    @gen_test
++    def test_nodelay(self):
++        ws = yield self.ws_connect("/nodelay")
++        res = yield ws.read_message()
++        self.assertEqual(res, "hello")
++
+ 
+ class NativeCoroutineOnMessageHandler(TestWebSocketHandler):
+     def initialize(self, **kwargs):
+diff --git a/tornado/websocket.py b/tornado/websocket.py
+index 00d08bab..239704b0 100644
+--- a/tornado/websocket.py
++++ b/tornado/websocket.py
+@@ -69,7 +69,17 @@ if TYPE_CHECKING:
+     class _Decompressor(Protocol):
+         unconsumed_tail = b""  # type: bytes
+ 
+-        def decompress(self, data: bytes, max_length: int) -> bytes:
++        # In some versions of the stdlib the decompress() method of zlib
++        # objects is annotated as accepting only "bytes".  However, it also
++        # accepts "bytearray" and "memoryview" objects that provide the
++        # buffer interface.  Typing this as strictly "bytes" can cause type
++        # checkers to complain about valid uses in this module where
++        # memoryview objects are passed in.  Use "Union[bytes, bytearray,
++        # memoryview]" here to match the actual behaviour of zlib and avoid
++        # spurious type errors.
++        def decompress(
++            self, data: Union[bytes, bytearray, memoryview], max_length: int
++        ) -> bytes:
+             pass
+ 
+     class _WebSocketDelegate(Protocol):
+
+EXIT_CODE=0

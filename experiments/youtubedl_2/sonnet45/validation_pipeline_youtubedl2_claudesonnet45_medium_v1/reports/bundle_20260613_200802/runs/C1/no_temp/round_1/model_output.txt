@@ -1,0 +1,20 @@
+I need to analyze the bug in `youtube_dl/extractor/common.py`. Let me look at the truncated portion and understand what the issue might be.
+
+The file is truncated at the `_initialize_geo_bypass` method. Based on the context, I need to find what the bug is. The method checks `if not self._x_forwarded_for_ip:` and then tries to get `geo_bypass_country` from downloader params.
+
+The bug is likely that when `self._downloader` is `None`, accessing `self._downloader.params` will raise an `AttributeError`. The fix should check if `self._downloader` exists before accessing its params.
+
+diff --git a/youtube_dl/extractor/common.py b/youtube_dl/extractor/common.py
+--- a/youtube_dl/extractor/common.py
++++ b/youtube_dl/extractor/common.py
+@@ -342,7 +342,7 @@ class InfoExtractor(object):
+         This method will be used for initial geo bypass mechanism initialization
+         during the instance initialization with _GEO_COUNTRIES.
+ 
+         You may also manually call it from extractor's code if geo countries
+         information is not available beforehand (e.g. obtained during
+         extraction) or due to some another reason.
+         """
+         if not self._x_forwarded_for_ip:
+-            country_code = self._downloader.params.get('geo_bypass_country', None)
++            country_code = self._downloader.params.get('geo_bypass_country', None) if self._downloader else None

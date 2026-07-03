@@ -1,0 +1,25 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/black.py b/black.py
+index f7022d8..ae48231 100644
+--- a/black.py
++++ b/black.py
+@@ -723,7 +723,7 @@ def format_str(src_contents: str, *, mode: FileMode) -> FileContent:
+         or supports_feature(versions, Feature.UNICODE_LITERALS),
+         is_pyi=mode.is_pyi,
+         normalize_strings=mode.string_normalization,
+-    )
++    ).visit(src_node)
+     elt = EmptyLineTracker(is_pyi=mode.is_pyi)
+     empty_line = Line()
+     after = 0
+@@ -732,7 +732,7 @@ def format_str(src_contents: str, *, mode: FileMode) -> FileContent:
+         for feature in {Feature.TRAILING_COMMA_IN_CALL, Feature.TRAILING_COMMA_IN_DEF}
+         if supports_feature(versions, feature)
+     }
+-    for current_line in lines.visit(src_node):
++    for current_line in lines:
+         for _ in range(after):
+             dst_contents.append(str(empty_line))
+         before, after = elt.maybe_empty_lines(current_line)
+
+EXIT_CODE=0

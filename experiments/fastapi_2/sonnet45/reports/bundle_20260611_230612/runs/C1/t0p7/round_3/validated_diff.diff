@@ -1,0 +1,107 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+index b90935e1..d94e7ee5 100644
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -75,7 +75,7 @@ async def serialize_response(
+     field: ModelField = None,
+     response_content: Any,
+     include: Union[SetIntStr, DictIntStrAny] = None,
+-    exclude: Union[SetIntStr, DictIntStrAny] = set(),
++    exclude: Union[SetIntStr, DictIntStrAny] = None,
+     by_alias: bool = True,
+     exclude_unset: bool = False,
+     is_coroutine: bool = True,
+@@ -105,7 +105,7 @@ async def serialize_response(
+             exclude_unset=exclude_unset,
+         )
+     else:
+-        return jsonable_encoder(response_content)
++        return jsonable_encoder(response_content, include=include, exclude=exclude)
+ 
+ 
+ async def run_endpoint_function(
+@@ -128,7 +128,7 @@ def get_request_handler(
+     response_class: Type[Response] = JSONResponse,
+     response_field: ModelField = None,
+     response_model_include: Union[SetIntStr, DictIntStrAny] = None,
+-    response_model_exclude: Union[SetIntStr, DictIntStrAny] = set(),
++    response_model_exclude: Union[SetIntStr, DictIntStrAny] = None,
+     response_model_by_alias: bool = True,
+     response_model_exclude_unset: bool = False,
+     dependency_overrides_provider: Any = None,
+@@ -252,7 +252,7 @@ class APIRoute(routing.Route):
+         methods: Optional[Union[Set[str], List[str]]] = None,
+         operation_id: str = None,
+         response_model_include: Union[SetIntStr, DictIntStrAny] = None,
+-        response_model_exclude: Union[SetIntStr, DictIntStrAny] = set(),
++        response_model_exclude: Union[SetIntStr, DictIntStrAny] = None,
+         response_model_by_alias: bool = True,
+         response_model_exclude_unset: bool = False,
+         include_in_schema: bool = True,
+@@ -396,7 +396,7 @@ class APIRouter(routing.Router):
+         methods: Optional[Union[Set[str], List[str]]] = None,
+         operation_id: str = None,
+         response_model_include: Union[SetIntStr, DictIntStrAny] = None,
+-        response_model_exclude: Union[SetIntStr, DictIntStrAny] = set(),
++        response_model_exclude: Union[SetIntStr, DictIntStrAny] = None,
+         response_model_by_alias: bool = True,
+         response_model_skip_defaults: bool = None,
+         response_model_exclude_unset: bool = False,
+@@ -453,7 +453,7 @@ class APIRouter(routing.Router):
+         methods: List[str] = None,
+         operation_id: str = None,
+         response_model_include: Union[SetIntStr, DictIntStrAny] = None,
+-        response_model_exclude: Union[SetIntStr, DictIntStrAny] = set(),
++        response_model_exclude: Union[SetIntStr, DictIntStrAny] = None,
+         response_model_by_alias: bool = True,
+         response_model_skip_defaults: bool = None,
+         response_model_exclude_unset: bool = False,
+diff --git a/tests/test_ws_router.py b/tests/test_ws_router.py
+index fd19e650..dd045612 100644
+--- a/tests/test_ws_router.py
++++ b/tests/test_ws_router.py
+@@ -1,4 +1,4 @@
+-from fastapi import APIRouter, FastAPI, WebSocket
++from fastapi import APIRouter, Depends, FastAPI, WebSocket
+ from fastapi.testclient import TestClient
+ 
+ router = APIRouter()
+@@ -34,6 +34,19 @@ async def routerindex(websocket: WebSocket):
+     await websocket.close()
+ 
+ 
++async def ws_dependency():
++    return "Socket Dependency"
++
++
++@router.websocket("/router-ws-depends/")
++async def router_ws_decorator_depends(
++    websocket: WebSocket, data=Depends(ws_dependency)
++):
++    await websocket.accept()
++    await websocket.send_text(data)
++    await websocket.close()
++
++
+ app.include_router(router)
+ app.include_router(prefix_router, prefix="/prefix")
+ 
+@@ -64,3 +77,16 @@ def test_router2():
+     with client.websocket_connect("/router2") as websocket:
+         data = websocket.receive_text()
+         assert data == "Hello, router!"
++
++
++def test_router_ws_depends():
++    client = TestClient(app)
++    with client.websocket_connect("/router-ws-depends/") as websocket:
++        assert websocket.receive_text() == "Socket Dependency"
++
++
++def test_router_ws_depends_with_override():
++    client = TestClient(app)
++    app.dependency_overrides[ws_dependency] = lambda: "Override"
++    with client.websocket_connect("/router-ws-depends/") as websocket:
++        assert websocket.receive_text() == "Override"
+
+EXIT_CODE=0

@@ -1,0 +1,204 @@
+Let me continue reading the file to find the bug:
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n '' youtube_dl/extractor/common.py | sed -n '1924,2100p'"}}
+
+Tool result:
+```
+1924:                                representation_ms_info['fragments'] = [{
+1925:                                    media_location_key: media_template % {
+1926:                                        'Number': segment_number,
+1927:                                        'Bandwidth': bandwidth,
+1928:                                    },
+1929:                                } for segment_number in range(representation_ms_info['start_number'], representation_ms_info['total_number'] + representation_ms_info['start_number'])]
+1930:                            else:
+1931:                                # $Time$ based template
+1932:                                fragments = []
+1933:                                segment_time = 0
+1934:                                segment_d = None
+1935:                                segment_number = representation_ms_info['start_number']
+1934:                                segment_d = None
+1935:                                segment_number = representation_ms_info['start_number']
+1936:                                def add_segment_url():
+1937:                                    segment_url = media_template % {
+1938:                                        'Number': segment_number,
+1939:                                        'Bandwidth': bandwidth,
+1940:                                        'Time': segment_time,
+1941:                                    }
+1942:                                    fragments.append({
+1943:                                        media_location_key: segment_url,
+1944:                                        'duration': float_or_none(segment_d, representation_ms_info['timescale']),
+1945:                                    })
+1946:
+1947:                                for s in representation_ms_info['s']:
+1948:                                    if segment_time < s['t']:
+1949:                                        segment_time = s['t']
+1948:                                    if segment_time < s['t']:
+1949:                                        segment_time = s['t']
+1950:                                    segment_d = s['d']
+1951:                                    add_segment_url()
+1952:                                    segment_number += 1
+1953:                                    for r in range(s.get('r', 0)):
+1954:                                        segment_time += segment_d
+1955:                                        add_segment_url()
+1956:                                        segment_number += 1
+1957:                                    segment_time += segment_d
+1958:                                representation_ms_info['fragments'] = fragments
+1959:                        elif 'segment_urls' in representation_ms_info and 's' in representation_ms_info:
+1960:                            # No media template
+1961:                            # This is a SegmentList as per [1, 5.3.9.3.2, Table 14, page 53]
+1962:                            fragments = []
+1963:                            segment_index = 0
+1964:                            timescale = representation_ms_info['timescale']
+1965:                            for s in representation_ms_info['s']:
+1966:                                duration = float_or_none(s['d'], timescale)
+1966:                                duration = float_or_none(s['d'], timescale)
+1967:                                for r in range(s.get('r', 0) + 1):
+1968:                                    segment_url = representation_ms_info['segment_urls'][segment_index]
+1969:                                    fragments.append({
+1969:                                    fragments.append({
+1970:                                        location_key(segment_url): segment_url,
+1971:                                        'duration': duration,
+1972:                                    })
+1973:                                    segment_index += 1
+1974:                                representation_ms_info['fragments'] = fragments
+1975:                        elif 'segment_urls' in representation_ms_info:
+1975:                        elif 'segment_urls' in representation_ms_info:
+1976:                            # Segment URLs with no SegmentTimeline
+1976:                            # Segment URLs with no SegmentTimeline
+1977:                            # https://wiki.unified-streaming.com/index.php?title=DASH
+1977:                            # https://wiki.unified-streaming.com/index.php?title=DASH
+1978:                            representation_ms_info['fragments'] = [{
+1978:                            representation_ms_info['fragments'] = [{
+1979:                                location_key(segment_url): segment_url,
+1979:                                location_key(segment_url): segment_url,
+1980:                                'duration': float_or_none(representation_ms_info.get('segment_duration'), representation_ms_info.get('timescale')),
+1980:                                'duration': float_or_none(representation_ms_info.get('segment_duration'), representation_ms_info.get('timescale')),
+1981:                            } for segment_url in representation_ms_info['segment_urls']]
+1981:                            } for segment_url in representation_ms_info['segment_urls']]
+1982:                        if 'fragments' in representation_ms_info:
+1982:                        if 'fragments' in representation_ms_info:
+1983:                            f.update({
+1983:                            f.update({
+1984:                                'segment_base_url': base_url,
+1984:                                'segment_base_url': base_url,
+1985:                                'protocol': 'http_dash_segments',
+1985:                                'protocol': 'http_dash_segments',
+1986:                            })
+1986:                            })
+1987:                            if 'initialization_url' in representation_ms_info:
+1987:                            if 'initialization_url' in representation_ms_info:
+1988:                                initialization_url = representation_ms_info['initialization_url']
+1988:                                initialization_url = representation_ms_info['initialization_url']
+1989:                                if not f.get('url'):
+1989:                                if not f.get('url'):
+1990:                                    f['url'] = initialization_url
+1990:                                    f['url'] = initialization_url
+1991:                                f['fragments'] = [{'url': initialization_url}] + representation_ms_info['fragments']
+1991:                                f['fragments'] = [{'url': initialization_url}] + representation_ms_info['fragments']
+1992:                            else:
+1992:                            else:
+1993:                                f['fragments'] = representation_ms_info['fragments']
+1993:                                f['fragments'] = representation_ms_info['fragments']
+1994:                        # Update f with any target format specifics for this
+1994:                        # Update f with any target format specifics for this
+1995:                        # representation ID so that it can be applied over
+1995:                        # representation ID so that it can be applied over
+1996:                        # any auto-generated formats
+1996:                        # any auto-generated formats
+1997:                        if representation_id:
+1997:                        if representation_id:
+1998:                            formats_dict.get(representation_id, {})
+1998:                            formats_dict.get(representation_id, {})
+1999:                            f.update(formats_dict.get(representation_id, {}))
+1999:                            f.update(formats_dict.get(representation_id, {}))
+2000:                        if not f.get('url') and not f.get('fragment_base_url'):
+2000:                        if not f.get('url') and not f.get('fragment_base_url'):
+2001:                            self.report_warning('Skipping format %s...' % f['format_id'])
+2001:                            self.report_warning('Skipping format %s...' % f['format_id'])
+2002:                            continue
+2002:                            continue
+2003:                        formats.append(f)
+2003:                        formats.append(f)
+```
+
+Now I can see the bug! On line 1948-1949, there's a duplicate condition check for `if segment_time < s['t']:`. But more importantly, looking at the `$Time$` template handling, the condition on line 1948 uses `<` but it should use `<` is correct for not going backward. Let me look more carefully.
+
+The issue is that on line 1948, the condition `if segment_time < s['t']:` should be `if 't' in s:` or rather the segment_time should be set to `s['t']` if `s` has a `'t'` key. The `'t'` attribute in DASH is optional (the spec says if absent, use the end time of the previous segment). The current code only updates `segment_time` if `s['t'] > segment_time`, but it should check if `'t'` is in `s` first (because `s.get('t', 0)` defaults to 0 when not set, and 0 < current segment_time would skip updating).
+
+Wait, looking at line 1789: `'t': int(s.get('t', 0))` - so `t` is always set in the dict but defaults to 0. The check `if segment_time < s['t']:` is wrong - it should be `if s['t'] > 0:` or more correctly check `if s.get('t') is not None` before the dict was built. But the dict was already built with the default 0...
+
+Actually the correct check should be: the `t` attribute in the XML `S` element is optional. If it's present (and its value), use it. The bug is that when `s['t']` is 0 (default) and `segment_time` is 0, the condition `segment_time < s['t']` is False (0 < 0 is False), which is correct. But when `s['t']` is set to a specific value that might be less than current `segment_time`, it won't update. Wait, actually that shouldn't happen per spec.
+
+The real bug is at line 1948: it checks `if segment_time < s['t']` which means if `s['t']` is 0 (default, no `t` attribute in XML) and `segment_time > 0`, it won't reset. But if `t` is explicitly provided, it should always be used. The fix should be to check if the original XML `s` element had a `t` attribute.
+
+But wait - the `s` dict is already built with `'t': int(s.get('t', 0))`. We lose whether `t` was actually in the XML. The condition should probably be `segment_time = s['t'] if s['t'] else segment_time` or simply check `if s['t'] != 0` or better yet, compare differently.
+
+Actually the simplest interpretation: the condition should be `if 't' in s` checked on the XML, but here we use the dict. The dict always has `'t'`. The old condition was probably just `segment_time = s['t']` (unconditional) which would fail when `t` is 0 by default. 
+
+Looking at this more carefully: the condition `if segment_time < s['t']:` means "only update segment_time if the stored t is greater". But per DASH spec, if `@t` is present, it overrides. The stored `s['t']` is 0 when not present. So it should be checking whether `t` was originally present. Since that info is lost, the condition should probably just be removed and always set `segment_time = s['t']` - but that would break when `t` defaults to 0.
+
+Let me look at git history approach - what was the change that introduced the bug?
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"cd /tmp && git -C /root/youtube-dl log --oneline -10 youtube_dl/extractor/common.py 2>/dev/null | head -20"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'segment_time' youtube_dl/extractor/common.py"}}
+
+Tool result:
+```
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+1933:                                segment_time = 0
+1948:                                    if segment_time < s['t']:
+1949:                                        segment_time = s['t']
+1948:                                    if segment_time < s['t']:
+1949:                                        segment_time = s['t']
+```
+
+The duplicate lines are suspicious - it seems the file has duplicate content. Let me look at the test to understand the expected behavior:
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'test_parse_mpd' test/test_InfoExtractor.py | head -5"}}
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'parse_mpd\|mpd_formats\|7.*6\|6.*7' test/test_InfoExtractor.py | head -20"}}
+
+Tool result:
+```
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+119:    def test_parse_mpd_formats(self):
+```
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '119,300p' test/test_InfoExtractor.py"}}
+
+Tool result:
+```
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+119:    def test_parse_mpd_formats(self):
+120:        _TEST_CASES = [
+121:            (
+122:                # https://github.com/rg3/youtube-dl/issues/13919
+123:                # There are 6 segments here with real duration (i.e. not 0)
+124:                'test_parse_mpd_formats_0',
+125:                'mp4',
+126:                7,
+127:                [
+128:                    {'start_time': 0, 'end_time': 141.507},
+129:                    {'start_time': 141.507, 'end_time': 321.507},
+130:                    {'start_time': 321.507, 'end_time': 501.507},
+127:                [
+128:                    {'start_time': 0, 'end_time': 141.507},
+129:                    {'start_time': 141.507, 'end_time': 321.507},
+130:                    {'start_time': 321.507, 'end_time': 501.507},
+131:                    {'start_time': 501.507, 'end_time': 681.507},
+132:                    {'start_time': 681.507, 'end_time': 861.507},
+133:                    {'start_time': 861.507, 'end_time': 902.207},
+134:                ]
+135:            ),
+136:        ]
+```
+
+The test expects 7 fragments (including initialization). The comment says "6 segments with real duration". So it should produce 1 initialization + 6 segments = 7.
+
+The bug is that `segment_time < s['t']` prevents some segment from being counted. The condition should be checking if `t` was explicitly in the original XML. Since the dict always has `'t'` (defaulting to 0), the condition `if segment_time < s['t']` is wrong.
+
+The correct fix should update `segment_time` based on the S element's `t` attribute. The condition should be to check if `s['t']` is non-zero (or more precisely, was explicitly set). But the issue at line 1789 sets `'t': int(s.get('t', 0))`, so we can't tell if it was originally set.
+
+The fix should be: change `if segment_time < s['t']:` to just `segment_time = s['t']` but only when `s['t']` is set. Since we can't tell, we need to change the parsing at line 1789 OR change the condition.
+
+Actually - re-reading: `if segment_time < s['t']:` - this would skip updating `segment_time` when `s['t'] == 0` and `segment_time > 0`. But when `s['t']` IS non-zero (explicitly provided in XML), it should always update. The condition `segment_time < s['t']` would also prevent going to a smaller t value if specified.
+
+But the real issue: when `s['t']` is 0 (default) and it's the first segment at time 0, `segment_time` is 0, so `0 

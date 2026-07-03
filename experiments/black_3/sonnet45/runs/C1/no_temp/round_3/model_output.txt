@@ -1,0 +1,50 @@
+Looking at the bug, I need to identify what's wrong. The code is truncated at:
+
+```python
+    if write_back == WriteBack.YES:
+        with open(src, "w", encoding=encoding, newline=new
+```
+
+This is truncated, but the real bug in black issue #3 relates to the `reformat_one` function where the cache is not written when `write_back` is `WriteBack.DIFF`. Let me look more carefully.
+
+The condition in `reformat_one` is:
+```python
+if write_back != WriteBack.DIFF:
+    cache = read_cache(mode)
+```
+
+And later:
+```python
+if (write_back is WriteBack.YES and changed is not Changed.CACHED) or (
+    write_back is WriteBack.CHECK and changed is Changed.NO
+):
+    write_cache(cache, [src], mode)
+```
+
+The bug is that when `write_back` is `WriteBack.DIFF`, the cache is initialized as `{}` but `read_cache` is not called. However, for `WriteBack.DIFF`, we don't write cache anyway so that's fine.
+
+Looking at the actual black bug #3, it's about the `--check` flag not working correctly. The issue is in `reformat_one`: when `write_back` is `WriteBack.CHECK`, the cache should only be written if `changed is Changed.NO` (file was already well-formatted). But there's also a missing case - when `write_back` is `WriteBack.DIFF`, we skip reading the cache but the `cache` dict is empty `{}`.
+
+The real bug is that `write_back != WriteBack.DIFF` should be `write_back not in (WriteBack.DIFF, WriteBack.CHECK)` - but actually checking the condition more carefully...
+
+The bug appears to be that `WriteBack.CHECK` should also not use cache reads in some path, or more likely the condition for writing cache is wrong - it should be `changed is not Changed.CACHED` not just `Changed.NO` for the CHECK case.
+
+Actually, looking at the `schedule_formatting` for comparison - it writes cache when `changed is Changed.NO` for CHECK mode. The `reformat_one` does the same. The bug is likely that the cache isn't read when `write_back == WriteBack.DIFF` but the empty cache `{}` gets passed to `write_cache`. But `write_cache` is never called for DIFF mode so that's OK.
+
+The actual bug #3 for black is about `format_str` with decorators. Let me provide the fix for the cache read condition to also exclude CHECK from cache skipping:
+
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -449,7 +449,7 @@ def reformat_one(
+         changed = Changed.NO
+         if not src.is_file() and str(src) == "-":
+             if format_stdin_to_stdout(fast=fast, write_back=write_back, mode=mode):
+                 changed = Changed.YES
+         else:
+             cache: Cache = {}
+-            if write_back != WriteBack.DIFF:
++            if write_back not in {WriteBack.DIFF, WriteBack.CHECK}:
+                 cache = read_cache(mode)
+                 res_src = src.resolve()
+                 if res_src in cache and cache[res_src] == get_cache_info(res_src):

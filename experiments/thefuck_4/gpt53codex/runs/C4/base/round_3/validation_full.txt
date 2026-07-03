@@ -1,0 +1,229 @@
+CASE_ID=validation_pipeline_thefuck4_gpt53codex_medium_v6
+CONDITION=C4
+TEMPERATURE_LABEL=base
+ROUND=3
+MODEL_REQUESTED=gpt-5.3-codex
+VALIDATION_DIR=/home/workspace/validation_pipeline_thefuck4_gpt53codex_medium_v6_gpt53codex_C4_base_r3/project
+PATCH_ORIGINAL=validation_pipeline_thefuck4_gpt53codex_medium_v6_C4_base_round3_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "thefuck/shells/fish.py"
+  ],
+  "hunks": 1,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 1,
+    "hunks_reanchored": 0,
+    "warnings": []
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/thefuck/shells/fish.py b/thefuck/shells/fish.py
+--- a/thefuck/shells/fish.py
++++ b/thefuck/shells/fish.py
+@@ -23,9 +23,17 @@ def _get_aliases(overridden):
+     proc = Popen(['fish', '-ic', 'alias'], stdout=PIPE, stderr=DEVNULL)
+     alias_out = proc.stdout.read().decode('utf-8').strip().split('\n')
+     for alias in alias_out:
+-        name, value = alias.replace('alias ', '', 1).split(' ', 1)
++        alias = alias.replace('alias ', '', 1).strip()
++        if not alias:
++            continue
++        if '=' in alias and ' ' not in alias:
++            name, value = alias.split('=', 1)
++        elif ' ' in alias:
++            name, value = alias.split(' ', 1)
++        else:
++            continue
+         if name not in overridden:
+-            aliases[name] = value
++            aliases[name] = value.strip()
+     return aliases
+ 
+ 
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/thefuck/shells/fish.py b/thefuck/shells/fish.py
+--- a/thefuck/shells/fish.py
++++ b/thefuck/shells/fish.py
+@@ -23,7 +23,15 @@ def _get_aliases(overridden):
+     proc = Popen(['fish', '-ic', 'alias'], stdout=PIPE, stderr=DEVNULL)
+     alias_out = proc.stdout.read().decode('utf-8').strip().split('\n')
+     for alias in alias_out:
+-        name, value = alias.replace('alias ', '', 1).split(' ', 1)
++        alias = alias.replace('alias ', '', 1).strip()
++        if not alias:
++            continue
++        if '=' in alias and ' ' not in alias:
++            name, value = alias.split('=', 1)
++        elif ' ' in alias:
++            name, value = alias.split(' ', 1)
++        else:
++            continue
+         if name not in overridden:
+-            aliases[name] = value
++            aliases[name] = value.strip()
+     return aliases
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_fish_alias_equal_and_invalid_output ___________________
+
+    def test_fish_alias_equal_and_invalid_output():
+        proc = Mock()
+        proc.stdout.read.return_value = b"alias fish_key_reader /usr/bin/fish_key_reader\nalias g git\nalias alias_with_equal_sign=echo\ninvalid_alias\n"
+        with patch("thefuck.shells.fish.Popen", return_value=proc):
+>           aliases = _get_aliases(set())
+
+/tmp/test_thefuck4_selected.py:9: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+thefuck/utils.py:33: in wrapper
+    memo[key] = fn(*args, **kwargs)
+thefuck/utils.py:267: in wrapper
+    return _cache.get_value(fn, depends_on, args, kwargs)
+thefuck/utils.py:243: in get_value
+    value = fn(*args, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+overridden = set()
+
+    @cache('~/.config/fish/config.fish')
+    def _get_aliases(overridden):
+        aliases = {}
+        proc = Popen(['fish', '-ic', 'alias'], stdout=PIPE, stderr=DEVNULL)
+        alias_out = proc.stdout.read().decode('utf-8').strip().split('\n')
+        for alias in alias_out:
+>           name, value = alias.replace('alias ', '', 1).split(' ', 1)
+E           ValueError: not enough values to unpack (expected 2, got 1)
+
+thefuck/shells/fish.py:25: ValueError
+=============================== warnings summary ===============================
+thefuck/shells/generic.py:85
+  /home/workspace/validation_pipeline_thefuck4_gpt53codex_medium_v6_gpt53codex_C4_base_r3/project/thefuck/shells/generic.py:85: DeprecationWarning: invalid escape sequence \ 
+    splitted = [s.replace("??", "\ ") for s in shlex.split(encoded.replace('\ ', '??'))]
+  /home/workspace/validation_pipeline_thefuck4_gpt53codex_medium_v6_gpt53codex_C4_base_r3/project/thefuck/shells/generic.py:85: DeprecationWarning: invalid escape sequence \ 
+    splitted = [s.replace("??", "\ ") for s in shlex.split(encoded.replace('\ ', '??'))]
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+1 failed, 2 warnings in 0.27 seconds
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_fish_alias_equal_and_invalid_output ___________________
+
+    def test_fish_alias_equal_and_invalid_output():
+        proc = Mock()
+        proc.stdout.read.return_value = b"alias fish_key_reader /usr/bin/fish_key_reader\nalias g git\nalias alias_with_equal_sign=echo\ninvalid_alias\n"
+        with patch("thefuck.shells.fish.Popen", return_value=proc):
+>           aliases = _get_aliases(set())
+
+/tmp/test_thefuck4_selected.py:9: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+thefuck/utils.py:33: in wrapper
+    memo[key] = fn(*args, **kwargs)
+thefuck/utils.py:267: in wrapper
+    return _cache.get_value(fn, depends_on, args, kwargs)
+thefuck/utils.py:243: in get_value
+    value = fn(*args, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+overridden = set()
+
+    @cache('~/.config/fish/config.fish')
+    def _get_aliases(overridden):
+        aliases = {}
+        proc = Popen(['fish', '-ic', 'alias'], stdout=PIPE, stderr=DEVNULL)
+        alias_out = proc.stdout.read().decode('utf-8').strip().split('\n')
+        for alias in alias_out:
+>           name, value = alias.replace('alias ', '', 1).split(' ', 1)
+E           ValueError: not enough values to unpack (expected 2, got 1)
+
+thefuck/shells/fish.py:25: ValueError
+1 failed in 0.15 seconds
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_fish_alias_equal_and_invalid_output ___________________
+
+    def test_fish_alias_equal_and_invalid_output():
+        proc = Mock()
+        proc.stdout.read.return_value = b"alias fish_key_reader /usr/bin/fish_key_reader\nalias g git\nalias alias_with_equal_sign=echo\ninvalid_alias\n"
+        with patch("thefuck.shells.fish.Popen", return_value=proc):
+>           aliases = _get_aliases(set())
+
+/tmp/test_thefuck4_selected.py:9: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+thefuck/utils.py:33: in wrapper
+    memo[key] = fn(*args, **kwargs)
+thefuck/utils.py:267: in wrapper
+    return _cache.get_value(fn, depends_on, args, kwargs)
+thefuck/utils.py:243: in get_value
+    value = fn(*args, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+overridden = set()
+
+    @cache('~/.config/fish/config.fish')
+    def _get_aliases(overridden):
+        aliases = {}
+        proc = Popen(['fish', '-ic', 'alias'], stdout=PIPE, stderr=DEVNULL)
+        alias_out = proc.stdout.read().decode('utf-8').strip().split('\n')
+        for alias in alias_out:
+>           name, value = alias.replace('alias ', '', 1).split(' ', 1)
+E           ValueError: not enough values to unpack (expected 2, got 1)
+
+thefuck/shells/fish.py:25: ValueError
+1 failed in 0.16 seconds
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+EXIT_CODE=0
+
+----- AFTER_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+.                                                                        [100%]
+=============================== warnings summary ===============================
+thefuck/shells/generic.py:85
+  /home/workspace/validation_pipeline_thefuck4_gpt53codex_medium_v6_gpt53codex_C4_base_r3/project/thefuck/shells/generic.py:85: DeprecationWarning: invalid escape sequence \ 
+    splitted = [s.replace("??", "\ ") for s in shlex.split(encoded.replace('\ ', '??'))]
+  /home/workspace/validation_pipeline_thefuck4_gpt53codex_medium_v6_gpt53codex_C4_base_r3/project/thefuck/shells/generic.py:85: DeprecationWarning: invalid escape sequence \ 
+    splitted = [s.replace("??", "\ ") for s in shlex.split(encoded.replace('\ ', '??'))]
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+1 passed, 2 warnings in 0.20 seconds
+TEST_EXIT_CODE_0=0
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+.                                                                        [100%]
+1 passed in 0.10 seconds
+TEST_EXIT_CODE_1=0
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+.                                                                        [100%]
+1 passed in 0.11 seconds
+TEST_EXIT_CODE_2=0
+
+EXIT_CODE=0
+
+APPLY_MODE=default
+APPLY_EXIT_CODE=0
+VALIDATION_STATUS=passed
+FAILURE_TYPE=none
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

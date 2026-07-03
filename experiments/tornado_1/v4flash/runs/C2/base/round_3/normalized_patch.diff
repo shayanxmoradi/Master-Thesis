@@ -1,0 +1,9 @@
+diff --git a/tornado/websocket.py b/tornado/websocket.py
+--- a/tornado/websocket.py
++++ b/tornado/websocket.py
+@@ -578,2 +578,5 @@ class WebSocketHandler(tornado.web.RequestHandler):
+         .. versionadded::
+         """
++        if self.stream is None:
++            raise WebSocketError("Cannot set nodelay on closed connection")
++        self.stream.set_nodelay(value)

@@ -1,0 +1,183 @@
+CASE_ID=validation_pipeline_black4_gpt51_simple_v2
+CONDITION=C3
+TEMPERATURE_LABEL=base
+ROUND=1
+MODEL_REQUESTED=gpt-5.1
+VALIDATION_DIR=/home/workspace/validation_pipeline_black4_gpt51_simple_v2_gpt51_C3_base_r1/project
+PATCH_ORIGINAL=validation_pipeline_black4_gpt51_simple_v2_C3_base_round1_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "black.py"
+  ],
+  "hunks": 3,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 3,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "read_or_match_failed:black.py:TypeError",
+      "no_anchor_match:black.py:@@ -345,9 +345,13 @@ def format_str(src_contents: str, *, mode: FileMode) -> FileContent:",
+      "read_or_match_failed:black.py:TypeError",
+      "no_anchor_match:black.py:@@ -375,6 +379,57 @@ def format_str(src_contents: str, *, mode: FileMode) -> FileContent:",
+      "read_or_match_failed:black.py:TypeError",
+      "no_anchor_match:black.py:@@ -434,6 +490,14 @@ def lib2to3_parse(src_txt: str, target_versions: Iterable[TargetVersion] = ()) -"
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/black.py b/black.py
+index 4b2fda5..a5c6c0b 100644
+--- a/black.py
++++ b/black.py
+@@ -345,9 +345,13 @@ def format_str(src_contents: str, *, mode: FileMode) -> FileContent:
+     if mode.target_versions:
+         versions = mode.target_versions
+     else:
+-        versions = detect_target_versions(src_node)
++        versions = detect_target_versions(src_node, mode)
+     normalize_fmt_off(src_node)
+     lines = LineGenerator(
++        # NOTE: 'remove_u_prefix' cannot depend on 'versions' here for Python 2
++        # code since lib2to3's parser strips 'u' prefixes. Instead, it relies
++        # on 'mode.target_versions'. 'versions' may contain auto-detected
++        # target versions which are based on 'src_node' and thus always 3+.
+         remove_u_prefix="unicode_literals" in future_imports
+         or supports_feature(versions, Feature.UNICODE_LITERALS),
+         is_pyi=mode.is_pyi,
+@@ -375,6 +379,58 @@ def format_str(src_contents: str, *, mode: FileMode) -> FileContent:
+     return "".join(dst_contents)
+ 
+ 
++def detect_target_versions(
++    node: Node, mode: FileMode
++) -> Set[TargetVersion]:
++    """Detect the minimal set of target versions we should support.
++
++    This is a copy of the original 'detect_target_versions' implementation
++    adjusted so that it falls back to the user supplied configuration
++    (via 'mode.target_versions') when no version can be auto-detected.
++
++    This avoids bugs where formatting decisions depend solely on
++    auto-detection, ignoring an explicit configuration provided by the user.
++    """
++
++    versions: Set[TargetVersion] = set()
++    if mode.target_versions:
++        # If the user specified target versions, respect that configuration
++        # and don't attempt any further auto-detection.
++        return set(mode.target_versions)
++
++    for name in get_features_used_in_node(node):
++        if name is Feature.UNICODE_LITERALS:
++            versions.update([TargetVersion.PY33, TargetVersion.PY34, TargetVersion.P
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -345,9 +345,13 @@ def format_str(src_contents: str, *, mode: FileMode) -> FileContent:
+     if mode.target_versions:
+         versions = mode.target_versions
+     else:
+-        versions = detect_target_versions(src_node)
++        versions = detect_target_versions(src_node, mode)
+     normalize_fmt_off(src_node)
+     lines = LineGenerator(
++        # NOTE: 'remove_u_prefix' cannot depend on 'versions' here for Python 2
++        # code since lib2to3's parser strips 'u' prefixes. Instead, it relies
++        # on 'mode.target_versions'. 'versions' may contain auto-detected
++        # target versions which are based on 'src_node' and thus always 3+.
+         remove_u_prefix="unicode_literals" in future_imports
+         or supports_feature(versions, Feature.UNICODE_LITERALS),
+         is_pyi=mode.is_pyi,
+@@ -375,6 +379,57 @@ def format_str(src_contents: str, *, mode: FileMode) -> FileContent:
+     return "".join(dst_contents)
+
+
++def detect_target_versions(
++    node: Node, mode: FileMode
++) -> Set[TargetVersion]:
++    """Detect the minimal set of target versions we should support.
++
++    This is a copy of the original 'detect_target_versions' implementation
++    adjusted so that it falls back to the user supplied configuration
++    (via 'mode.target_versions') when no version can be auto-detected.
++
++    This avoids bugs where formatting decisions depend solely on
++    auto-detection, ignoring an explicit configuration provided by the user.
++    """
++
++    versions: Set[TargetVersion] = set()
++    if mode.target_versions:
++        # If the user specified target versions, respect that configuration
++        # and don't attempt any further auto-detection.
++        return set(mode.target_versions)
++
++    for name in get_features_used_in_node(node):
++        if name is Feature.UNICODE_LITERALS:
++            versions.update([TargetVersion.PY33, TargetVersion.PY34, TargetVersion.PY35,
++                          
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_black4_selected.py", line 9, in <module>
+    assert before == 0, "Black inserted empty lines before the first line"
+AssertionError: Black inserted empty lines before the first line
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_black4_selected.py", line 9, in <module>
+    assert before == 0, "Black inserted empty lines before the first line"
+AssertionError: Black inserted empty lines before the first line
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_black4_selected.py", line 9, in <module>
+    assert before == 0, "Black inserted empty lines before the first line"
+AssertionError: Black inserted empty lines before the first line
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+EXIT_CODE=0
+
+----- AFTER_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_black4_selected.py", line 9, in <module>
+    assert before == 0, "Black inserted empty lines before the first line"
+AssertionError: Black inserted empty lines before the first line
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_black4_selected.py", line 9, in <module>
+    assert before == 0, "Black inserted empty lines before the first line"
+AssertionError: Black inserted empty lines before the first line
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_black4_selected.py", line 9, in <module>
+    assert before == 0, "Black inserted empty lines before the first line"
+AssertionError: Black inserted empty lines before the first line
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+APPLY_MODE=default
+APPLY_EXIT_CODE=0
+VALIDATION_STATUS=failed
+FAILURE_TYPE=failed_tests
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

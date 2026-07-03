@@ -1,0 +1,7 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -315,2 +315,3 @@
+     """The uncompromising code formatter."""
++    freeze_support()
+     write_back = WriteBack.from_configuration(check=check, diff=diff)

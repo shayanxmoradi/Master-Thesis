@@ -1,0 +1,30 @@
+The `runtime failure evidence` shows `FAILED tests/test_logging.py::test_logging_modified_root_logger_config - KeyE...`. This indicates a `KeyError` occurred during the execution of the `test_logging_modified_root_logger_config` test.
+
+Looking at the test code:
+```python
+def test_logging_modified_root_logger_config():
+    reset_logging()
+
+    modified_config = LOGGING_CONFIG_DEFAULTS
+    modified_config['loggers']['sanic.root']['level'] = 'DEBUG' # This line causes the KeyError
+
+    app = Sanic("test_logging", log_config=modified_config)
+
+    assert logging.getLogger('sanic.root').getEffectiveLevel() == logging.DEBUG
+```
+The line `modified_config['loggers']['sanic.root']['level'] = 'DEBUG'` attempts to access the `'sanic.root'` key within the `loggers` dictionary of the logging configuration.
+
+Upon inspecting `sanic/log.py`, the `LOGGING_CONFIG_DEFAULTS` dictionary defines the following loggers:
+- `"root"` (the standard Python root logger)
+- `"sanic.error"`
+- `"sanic.access"`
+
+However, there is no explicit entry for `"sanic.root"` within `LOGGING_CONFIG_DEFAULTS['loggers']`. This is the direct cause of the `KeyError`.
+
+To fix this, an entry for `"sanic.root"` needs to be added to the `loggers` dictionary in `LOGGING_CONFIG_DEFAULTS`. This entry should mirror the general root logger's configuration, using the "console" handler and an "INFO" level by default, along with `propagate` and `qualname` as seen in other Sanic-specific loggers.
+
+The proposed patch adds the `"sanic.root"` logger configuration to `LOGGING_CONFIG_DEFAULTS`.
+
+```json
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/sanic/log.py b/sanic/log.py\nindex 261172a..3007137 100644\n--- a/sanic/log.py\n+++ b/sanic/log.py\n@@ -9,6 +9,13 @@\n     disable_existing_loggers=False,\n     loggers={\n         \"root\": {\"level\": \"INFO\", \"handlers\": ["console"]},\n+        \"sanic.root\": {\n+            \"level\": \"INFO\",\n+            \"handlers\": [\"console\"],\n+            \"propagate\": True,\n+            \"qualname\": \"sanic.root\",\n+        },\n         \"sanic.error\": {\n             \"level\": \"INFO\",\n             \"handlers\": [\"error_console\"],\n"}}
+```

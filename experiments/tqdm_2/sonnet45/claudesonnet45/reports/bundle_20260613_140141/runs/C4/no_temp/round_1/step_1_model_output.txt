@@ -1,0 +1,14 @@
+Looking at the test failure, the issue is that `format_meter` returns `None` when it should return a string. The test expects `'  0%|          | 0/1000 [00:13<?, ?it/s]'`.
+
+Looking at the `format_meter` method, when `total` is known (1000) and `ncols` is provided but the bar is formatted, the function returns the result of `disp_trim(res, ncols)` - but when `ncols` is `None`, it falls through without a return statement!
+
+Looking at the code:
+```python
+            res = bar_format.format(bar=full_bar, **format_dict)
+            if ncols:
+                return disp_trim(res, ncols)
+```
+
+When `ncols` is `None` (falsy), it doesn't return `res`. It should return `res` in that case too.
+
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/tqdm/std.py b/tqdm/std.py\n--- a/tqdm/std.py\n+++ b/tqdm/std.py\n@@ -414,7 +414,7 @@ class tqdm(Comparable):\n             if not _is_ascii(full_bar.charset) and _is_ascii(bar_format):\n                 bar_format = _unicode(bar_format)\n             res = bar_format.format(bar=full_bar, **format_dict)\n-            if ncols:\n+            if ncols and ncols > 0:\n                 return disp_trim(res, ncols)\n+            return res\n \n         elif bar_format:\n"}}

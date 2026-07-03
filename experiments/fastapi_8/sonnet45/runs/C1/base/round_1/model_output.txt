@@ -1,0 +1,71 @@
+Looking at the buggy source, I need to identify the bug. The key issue is in the `serialize_response` function and related code. Let me analyze carefully.
+
+The bug appears to be that `response_model_exclude` defaults to `set()` as a mutable default argument in multiple places. However, the more critical bug I can see is in the `serialize_response` function where `exclude` defaults to `set()` - this is a mutable default argument bug, but more importantly, looking at the function signature:
+
+```python
+def serialize_response(
+    *,
+    field: Field = None,
+    response: Response,
+    ...
+```
+
+The parameter `response: Response` has no default but `field: Field = None` comes before it in keyword-only args - that's fine since they're all keyword-only.
+
+Looking more carefully at the `include_router` method - when routes are included, the `response_class` handling with `default_response_class` seems correct.
+
+The actual bug I see is in `serialize_response`: when `field` is not provided, it calls `jsonable_encoder(response)` without passing `include`, `exclude`, `by_alias`, `skip_defaults` parameters - but that may be intentional.
+
+The real bug: in `serialize_response`, the `exclude` parameter defaults to `set()` (mutable default), which is a common Python bug. But looking at the actual functional bug - when `skip_defaults` is True and response is a BaseModel, it converts to dict first, but then validates the dict against the field, which may cause issues.
+
+The mutable default argument `set()` for `response_model_exclude` is the bug - it should be `None` with internal handling.
+
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -37,7 +37,7 @@ def serialize_response(
+     field: Field = None,
+     response: Response,
+     include: Union[SetIntStr, DictIntStrAny] = None,
+-    exclude: Union[SetIntStr, DictIntStrAny] = set(),
++    exclude: Union[SetIntStr, DictIntStrAny] = None,
+     by_alias: bool = True,
+     skip_defaults: bool = False,
+ ) -> Any:
+@@ -55,7 +55,7 @@ def serialize_response(
+         return jsonable_encoder(
+             value,
+             include=include,
+-            exclude=exclude,
++            exclude=exclude or set(),
+             by_alias=by_alias,
+             skip_defaults=skip_defaults,
+         )
+@@ -77,7 +77,7 @@ def get_app(
+     response_model_include: Union[SetIntStr, DictIntStrAny] = None,
+-    response_model_exclude: Union[SetIntStr, DictIntStrAny] = set(),
++    response_model_exclude: Union[SetIntStr, DictIntStrAny] = None,
+     response_model_by_alias: bool = True,
+     response_model_skip_defaults: bool = False,
+     dependency_overrides_provider: Any = None,
+@@ -174,7 +174,7 @@ class APIRoute(routing.Route):
+         response_model_include: Union[SetIntStr, DictIntStrAny] = None,
+-        response_model_exclude: Union[SetIntStr, DictIntStrAny] = set(),
++        response_model_exclude: Union[SetIntStr, DictIntStrAny] = None,
+         response_model_by_alias: bool = True,
+         response_model_skip_defaults: bool = False,
+         include_in_schema: bool = True,
+@@ -280,7 +280,7 @@ class APIRouter(routing.Router):
+         response_model_include: Union[SetIntStr, DictIntStrAny] = None,
+-        response_model_exclude: Union[SetIntStr, DictIntStrAny] = set(),
++        response_model_exclude: Union[SetIntStr, DictIntStrAny] = None,
+         response_model_by_alias: bool = True,
+         response_model_skip_defaults: bool = False,
+         include_in_schema: bool = True,
+@@ -330,7 +330,7 @@ class APIRouter(routing.Router):
+         response_model_include: Union[SetIntStr, DictIntStrAny] = None,
+-        response_model_exclude: Union[SetIntStr, DictIntStrAny] = set(),
++        response_model_exclude: Union[SetIntStr, DictIntStrAny] = None,
+         response_model_by_alias: bool = True,
+         response_model_skip_defaults: bool = False,
+         include_in_schema: bool = True,

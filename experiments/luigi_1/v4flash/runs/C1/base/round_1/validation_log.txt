@@ -1,0 +1,138 @@
+CASE_ID=validation_pipeline_luigi1_deepseekv4flash_simple_v1
+CONDITION=C1
+TEMPERATURE_LABEL=base
+ROUND=1
+MODEL_REQUESTED=deepseek-v4-flash
+VALIDATION_DIR=/home/workspace/validation_pipeline_luigi1_deepseekv4flash_simple_v1_deepseekv4flash_C1_base_r1/project
+PATCH_ORIGINAL=validation_pipeline_luigi1_deepseekv4flash_simple_v1_C1_base_round1_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": true,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "luigi/server.py"
+  ],
+  "hunks": 2,
+  "reanchoring": {
+    "changed": true,
+    "hunks_checked": 2,
+    "hunks_reanchored": 2,
+    "warnings": []
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -1,6 +1,7 @@
+ # -*- coding: utf-8 -*-
+ #
++import calendar
+ # Copyright 2012-2015 Spotify AB
+ #
+ # Licensed under the Apache License, Version 2.0 (the "License");
+@@ -215,7 +216,7 @@ def from_utc(utcTime, fmt=None):
+         except ValueError:
+             pass
+         else:
+-            date = int(time.mktime(time_struct.timetuple()))
++            date = int(calendar.timegm(time_struct.timetuple()))
+             return date
+     else:
+         raise ValueError("No UTC format matches {}".format(utcTime))
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -2,5 +2,6 @@
+ # -*- coding: utf-8 -*-
+ #
++import calendar
+ # Copyright 2012-2015 Spotify AB
+ #
+ # Licensed under the Apache License, Version 2.0 (the "License");
+@@ -238,7 +238,7 @@ def from_utc(utcTime, fmt=None):
+         except ValueError:
+             pass
+         else:
+-            date = int(time.mktime(time_struct.timetuple()))
++            date = int(calendar.timegm(time_struct.timetuple()))
+             return date
+     else:
+         raise ValueError("No UTC format matches {}".format(utcTime))
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_pipeline_luigi1_deepseekv4flash_simple_v1_deepseekv4flash_C1_base_r1/project/luigi/server.py", line 284, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_pipeline_luigi1_deepseekv4flash_simple_v1_deepseekv4flash_C1_base_r1/project/luigi/server.py", line 284, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_pipeline_luigi1_deepseekv4flash_simple_v1_deepseekv4flash_C1_base_r1/project/luigi/server.py", line 284, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+
+EXIT_CODE=0
+
+----- AFTER_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_pipeline_luigi1_deepseekv4flash_simple_v1_deepseekv4flash_C1_base_r1/project/luigi/server.py", line 285, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_pipeline_luigi1_deepseekv4flash_simple_v1_deepseekv4flash_C1_base_r1/project/luigi/server.py", line 285, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_luigi1_selected.py", line 21, in <module>
+    MetricsHandler.get(handler)
+  File "/home/workspace/validation_pipeline_luigi1_deepseekv4flash_simple_v1_deepseekv4flash_C1_base_r1/project/luigi/server.py", line 285, in get
+    metrics.configure_http_handler(self)
+AttributeError: 'bytes' object has no attribute 'configure_http_handler'
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+APPLY_MODE=default
+APPLY_EXIT_CODE=0
+VALIDATION_STATUS=failed
+FAILURE_TYPE=failed_tests
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

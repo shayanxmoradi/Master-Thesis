@@ -1,0 +1,22 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -340,8 +340,8 @@
+         dst_contents = format_file_contents(src_contents, fast=fast, mode=mode)
+     except NothingChanged:
+         return False
+
+-    if write_back == WriteBack.YES:
++    if write_back is WriteBack.YES:
+         with open(src, "w", encoding=encoding, newline=newline) as f:
+             f.write(dst_contents)
+     elif write_back == WriteBack.DIFF:
+@@ -348,7 +348,7 @@
+             with lock:
+                 _diff(src_contents, dst_contents, src)
+         else:
+-            _diff(src_contents, dst_contents, src)
++            _diff(src_contents, dst_contents, src)
+     elif write_back == WriteBack.CHECK:
+         # Return True if formatting would change the file.
+         return src_contents != dst_contents

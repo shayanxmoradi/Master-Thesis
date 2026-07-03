@@ -1,0 +1,15 @@
+We need to understand the bug. The test `test_route_classes` is failing. Let's look at the test file to see what it does. Search for the test file content.
+
+Tool call: {"action": "tool", "tool": "search_project", "arguments": {"query": "test_custom_route_class"}}
+
+
+Let's read the test file.
+
+Tool call: {"action": "tool", "tool": "read_evidence_file", "arguments": {}}
+
+
+Actually, evidence_file is not specified. We can use read_project_file to read the test file. The path likely is tests/test_custom_route_class.py.
+
+Let's read that file.
+
+Tool call: {"action": "tool", "tool": "read_project_file", "arguments": {"path": "tests/test_custom_route_class.py"}}

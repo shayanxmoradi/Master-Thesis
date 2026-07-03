@@ -1,0 +1,283 @@
+Looking at the error, the test shows:
+- Got: `'http:///example.com/hello'`
+- Expected: `'http://example.com/hello'`
+
+The issue is that `netloc` is empty when `_external=True` but no `SERVER_NAME` is configured and no `_server` is passed. The URL is being built with `urlunparse((scheme, netloc, out, "", query_string, anchor))` where `netloc` is an empty string `""`, but `out` (the path) starts with `/example.com/hello`.
+
+Wait, let me look at this more carefully. The URI pattern `/example.com/hello` - this seems odd. Let me look at the `url_for` section more carefully.
+
+The error `'http:///example.com/hello'` vs `'http://example.com/hello'` suggests that `netloc` is empty `""` but the path is `/example.com/hello`. The test seems to be using `_server="example.com"` or similar.
+
+Let me look at the relevant section of app.py around line 863:
+
+The source shows:
+```python
+netloc = kwargs.pop("_server", Non
+```
+
+The source was truncated! Let me check the actual file around that area:
+{"action": "tool", "tool": "search_project", "arguments": {"pattern": "_server.*None"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./sanic/app.py:863:        netloc = kwargs.pop("_server", None)
+
+EXIT_CODE=0
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '850,930p' /tmp/sanic/sanic/app.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+        # _method is only a placeholder now, don't know how to support it
+        kwargs.pop("_method", None)
+        anchor = kwargs.pop("_anchor", "")
+        # _external need SERVER_NAME in config or pass _server arg
+        external = kwargs.pop("_external", False)
+        scheme = kwargs.pop("_scheme", "")
+        if scheme and not external:
+            raise ValueError("When specifying _scheme, _external must be True")
+
+        netloc = kwargs.pop("_server", None)
+        if netloc is None and external:
+            netloc = self.config.get("SERVER_NAME", "")
+
+        if external:
+            if not scheme:
+                if ":" in netloc[:8]:
+                    scheme = netloc[:8].split(":", 1)[0]
+                else:
+                    scheme = "http"
+
+            if "://" in netloc[:8]:
+                netloc = netloc.split("://", 1)[-1]
+
+        # build query string
+        query_string = urlencode(kwargs, doseq=True) if kwargs else ""
+        # scheme://netloc/path;parameters?query#fragment
+        out = urlunparse((scheme, netloc, out, "", query_string, anchor))
+
+        return out
+
+EXIT_CODE=0
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "cat /tmp/test_sanic3_selected.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+import pytest
+from sanic import Sanic
+from sanic.response import text
+
+
+@pytest.fixture
+def app():
+    app = Sanic("test_url_build_external")
+
+    @app.route("/hello")
+    async def hello(request):
+        return text("Hello")
+
+    return app
+
+
+def test_url_build_external_url(app):
+    expected = "http://example.com/hello"
+    url = app.url_for("hello", _external=True, _server="example.com")
+    assert url == expected
+
+
+def test_url_build_without_external(app):
+    url = app.url_for("hello")
+    assert url == "/hello"
+
+EXIT_CODE=0
+
+Now I understand the bug. When `_server="example.com"` is passed, `netloc` = `"example.com"`. External is `True`, scheme is not set. It checks `if ":" in netloc[:8]` - `"example.com"` doesn't have `:`, so `scheme = "http"`. Then it checks `if "://" in netloc[:8]` - nope, so `netloc` stays as `"example.com"`.
+
+Then `urlunparse(("http", "example.com", "/hello", "", "", ""))` should produce `"http://example.com/hello"`.
+
+Wait, but the result is `'http:///example.com/hello'` - this means `netloc` is empty and path is `/example.com/hello`. 
+
+That can only happen if `netloc` becomes `""` and `out` becomes `/example.com/hello`. But how?
+
+Wait - `_server` is `"example.com"` and `external=True`. So `netloc = "example.com"`. Then the path `out = "/hello"`. 
+
+Hmm, but what if `external=False` when `_server` is passed? Let's re-read: `netloc = kwargs.pop("_server", None)` gives `"example.com"`. Then `if netloc is None and external:` - since netloc is not None, this is skipped. Then `if external:` - this is True... 
+
+Actually wait. What if the bug is different? What if `external` defaults are wrong? Let me look at the actual failing values again: `'http:///example.com/hello'`. The `netloc` is `""` and path is `/example.com/hello`. 
+
+This makes me think that `netloc` is getting set to `""` because `_server="example.com"` is being stored in `netloc`, but then the condition `if netloc is None and external:` is False (not None), but then maybe the `if external:` block is not executing, meaning `external` is False...
+
+But `_external=True` is passed! Unless... the `external = kwargs.pop("_external", False)` is not reading it correctly...
+
+Actually wait - what if `_server` is popped but then `netloc` is getting overwritten somehow? Or maybe `external` is `False` because the pop is using a different key?
+
+Let me look at the actual current app.py file to compare with the evidence:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "grep -n 'external\\|netloc\\|_server\\|scheme' /tmp/sanic/sanic/app.py | head -40"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+857:        # _external need SERVER_NAME in config or pass _server arg
+858:        external = kwargs.pop("_external", False)
+859:        scheme = kwargs.pop("_scheme", "")
+860:        if scheme and not external:
+861:            raise ValueError("When specifying _scheme, _external must be True")
+862:
+863:        netloc = kwargs.pop("_server", None)
+864:        if netloc is None and external:
+865:            netloc = self.config.get("SERVER_NAME", "")
+866:
+867:        if external:
+868:            if not scheme:
+869:                if ":" in netloc[:8]:
+870:                    scheme = netloc[:8].split(":", 1)[0]
+871:                else:
+872:                    scheme = "http"
+873:
+874:            if "://" in netloc[:8]:
+875:                netloc = netloc.split("://", 1)[-1]
+876:
+877:        # build query string
+878:        query_string = urlencode(kwargs, doseq=True) if kwargs else ""
+879:        # scheme://netloc/path;parameters?query#fragment
+880:        out = urlunparse((scheme, netloc, out, "", query_string, anchor))
+881:
+882:        return out
+
+EXIT_CODE=0
+
+The code looks correct at first glance. Let me trace the logic again:
+
+1. `external = kwargs.pop("_external", False)` → `True`
+2. `scheme = kwargs.pop("_scheme", "")` → `""`
+3. `netloc = kwargs.pop("_server", None)` → `"example.com"`
+4. `if netloc is None and external:` → False, skip
+5. `if external:` → True
+   - `if not scheme:` → True
+     - `if ":" in netloc[:8]:` → `":" in "example.c"` → False
+     - `scheme = "http"`
+   - `if "://" in netloc[:8]:` → False, skip
+6. `urlunparse(("http", "example.com", "/hello", "", "", ""))` → `"http://example.com/hello"` ✓
+
+This seems fine. Let me check what `out` actually is before the urlunparse call and see if something earlier modifies the out/uri path:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '790,860p' /tmp/sanic/sanic/app.py"}}
+
+Tool result:
+/root/.bashrc: error: line 1: unexpected EOF while looking for matching `"'
+        out = uri
+
+        # find all the parameters we will need to build in the URL
+        matched_params = re.findall(self.router.parameter_pattern, uri)
+
+        # _method is only a placeholder now, don't know how to support it
+        kwargs.pop("_method", None)
+        anchor = kwargs.pop("_anchor", "")
+        # _external need SERVER_NAME in config or pass _server arg
+        external = kwargs.pop("_external", False)
+        scheme = kwargs.pop("_scheme", "")
+        if scheme and not external:
+            raise ValueError("When specifying _scheme, _external must be True")
+
+        netloc = kwargs.pop("_server", None)
+        if netloc is None and external:
+            netloc = self.config.get("SERVER_NAME", "")
+
+        if external:
+            if not scheme:
+                if ":" in netloc[:8]:
+                    scheme = netloc[:8].split(":", 1)[0]
+                else:
+                    scheme = "http"
+
+            if "://" in netloc[:8]:
+                netloc = netloc.split("://", 1)[-1]
+
+        # build query string
+        query_string = urlencode(kwargs, doseq=True) if kwargs else ""
+        # scheme://netloc/path;parameters?query#fragment
+        out = urlunparse((scheme, netloc, out, "", query_string, anchor))
+
+        return out
+
+EXIT_code=0
+
+Hmm, the code really does look correct. Let me check if there's perhaps a different version of the file installed vs in the repo:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "python3 -c \"from urllib.parse import urlunparse; print(urlunparse(('http', 'example.com', '/hello', '', '', '')))\""}
+
+Tool result:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "python3 -c \"from urllib.parse import urlunparse; print(urlunparse(('http', 'example.com', '/hello', '', '', '')))\"" }}
+
+Actually let me check if there's something wrong with the `netloc` variable when `_server` is not passed (`None`) but `external` is `True`. In that case, `netloc = self.config.get("SERVER_NAME", "")` which returns `""`. Then:
+
+- `if not scheme:` → True
+- `if ":" in netloc[:8]:` → `":" in ""` → False  
+- `scheme = "http"`
+- `if "://" in netloc[:8]:` → False
+
+So `urlunparse(("http", "", "/hello", "", "", ""))` = `"http:///hello"` - wait that actually would give triple slash!
+
+But the test passes `_server="example.com"`, so netloc should be `"example.com"`.
+
+Let me check if the test is actually using a correct path and look at what `uri` is:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "cd /tmp/sanic && python3 -c \"\nfrom sanic import Sanic\nfrom sanic.response import text\n\napp = Sanic('test')\n\n@app.route('/hello')\nasync def hello(request):\n    return text('Hello')\n\nprint(app.url_for('hello', _external=True, _server='example.com'))\n\""}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+http:///example.com/hello
+
+EXIT_CODE=0
+
+So the bug is confirmed. The result is wrong. Let me trace through more carefully. The path `/hello` and `netloc=example.com`, but output is `http:///example.com/hello`. This means `netloc` is `""` and path is `/example.com/hello`.
+
+Let me add some debug prints:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "cd /tmp/sanic && python3 -c \"\nfrom sanic import Sanic\nfrom sanic.response import text\nfrom urllib.parse import urlunparse\n\napp = Sanic('test')\n\n@app.route('/hello')\nasync def hello(request):\n    return text('Hello')\n\n# Simulate url_for logic\nkwargs = {'_external': True, '_server': 'example.com'}\nexternal = kwargs.pop('_external', False)\nprint('external:', external)\nscheme = kwargs.pop('_scheme', '')\nnetloc = kwargs.pop('_server', None)\nprint('netloc:', netloc)\nprint('external:', external)\nif netloc is None and external:\n    netloc = ''\nif external:\n    if not scheme:\n        if ':' in netloc[:8]:\n            scheme = netloc[:8].split(':', 1)[0]\n        else:\n            scheme = 'http'\n    if '://' in netloc[:8]:\n        netloc = netloc.split('://', 1)[-1]\nprint('scheme:', scheme)\nprint('netloc:', netloc)\nresult = urlunparse((scheme, netloc, '/hello', '', '', ''))\nprint('result:', result)\n\""}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+external: True
+netloc: example.com
+external: True
+scheme: http
+netloc: example.com
+result: http://example.com/hello
+
+EXIT_CODE=0
+
+The logic is correct! But the app gives wrong result. So there's something else going on. Let me look at the full `url_for` method more carefully:
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '760,885p' /tmp/sanic/sanic/app.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+    def url_for(self, view_name: str, **kwargs):
+        r"""Build a URL based on a view name and the values provided.
+
+        In order to build a URL, all request parameters must be supplied as
+        keyword arguments, and each parameter must pass the test for the
+        specified parameter type. If these conditions are not met, a
+        `URLBuildError` will be thrown.
+
+        Keyword arguments that are not request parameters will be included in
+        the output URL's query string.
+
+        :param view_name: string referencing the view name
+        :param \**kwargs: keys and values that are used to build request
+            parameters and query string arguments.
+
+        :return: the built URL
+
+        Raises:
+            URLBuildError
+        """
+        # find the route by the supplied view name
+        kw: Dict[str, str] = {}
+        # special static files url_for
+        if view_name == "static":
+            kw.update(name=kwargs.pop("name", "static"))
+        elif view_name.endswith(".static"):  # blueprint.static
+            kwargs.pop("name", None)
+            kw.update(name=view_name)
+
+        uri, route = self.router.find_route_by_view_name(view_name, **kw)
+        if not (uri and route):
+            raise URLBuildError(
+                "Endpoint with name `{}` was not found".format

@@ -1,0 +1,51 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -192,6 +192,7 @@ class APIWebSocketRoute(routing.WebSocketRoute):
+         self.path = path
+         self.endpoint = endpoint
+         self.name = get_name(endpoint) if name is None else name
++        self.dependency_overrides_provider = dependency_overrides_provider
+         self.dependant = get_dependant(path=path, call=self.endpoint)
+         self.app = websocket_session(
+             get_websocket_app(
+@@ -486,10 +486,19 @@ class APIRouter(routing.Router):
+             if isinstance(route, APIRoute):
+                 current_tags = list(tags or [])
+                 if route.tags:
+                     current_tags.extend(route.tags)
+                 current_dependencies = list(dependencies or [])
+                 if route.dependencies:
+                     current_dependencies.extend(route.dependencies)
+                 current_callbacks = list(callbacks or [])
+                 if route.callbacks:
+                     current_callbacks.extend(route.callbacks)
++                current_dependencies = list(dependencies or [])
++                if route.dependencies:
++                    current_dependencies.extend(route.dependencies)
+                 self.add_api_route(
+                     prefix + route.path,
+                     route.endpoint,
+@@ -513,6 +522,18 @@ class APIRouter(routing.Router):
+                     callbacks=current_callbacks,
+                 )
+             elif isinstance(route, routing.Route):
++                self.routes.append(
++                    routing.Route(
++                        prefix + route.path,
++                        route.endpoint,
++                        methods=route.methods,
++                        name=route.name,
++                    )
++                )
++            elif isinstance(route, APIWebSocketRoute):
++                self.add_api_websocket_route(
++                    prefix + route.path,
++                    route.endpoint,
++                    name=route.name,
++                    dependency_overrides_provider=self.dependency_overrides_provider,
++                )
++            elif isinstance(route, routing.WebSocketRoute):
+                 self.routes.append(
+                     routing.Route(
+                         prefix + route.path,

@@ -1,0 +1,12 @@
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -2133,7 +2133,7 @@
+                 req_format = req_format[:-1]
+ 
+         format_filter = None
+-        if req_format.startswith('['):
++        if req_format and req_format.startswith('['):
+             # Format selection example that downloads the best video only
+             # (worst video + best video):
+             #   -f '[height<=?720]+bestaudio/bestvideo[height<=?720]+bestaudio'

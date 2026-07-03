@@ -1,0 +1,25 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+diff --git a/black.py b/black.py
+index f7022d8..6789477 100644
+--- a/black.py
++++ b/black.py
+@@ -523,7 +523,7 @@ def reformat_many(
+                 write_back=write_back,
+                 mode=mode,
+                 report=report,
+-                loop=loop,
++                loop=loop if not loop.is_closed() else asyncio.new_event_loop(),
+                 executor=executor,
+             )
+         )
+@@ -571,7 +571,7 @@ async def schedule_formatting(
+                 executor, format_file_in_place, src, fast, mode, write_back, lock
+             )
+         ): src
+-        for src in sorted(sources)
++        for src in sorted(sources, key=str)
+     }
+     pending: Iterable[asyncio.Future] = tasks.keys()
+     try:
+
+EXIT_CODE=0

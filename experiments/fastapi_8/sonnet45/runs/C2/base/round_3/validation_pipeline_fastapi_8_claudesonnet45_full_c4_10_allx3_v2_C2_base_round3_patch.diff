@@ -1,0 +1,38 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -149,6 +149,7 @@ class APIWebSocketRoute(routing.WebSocketRoute):
+         self.path = path
+         self.endpoint = endpoint
+         self.name = get_name(endpoint) if name is None else name
++        self.dependency_overrides_provider = dependency_overrides_provider
+         self.dependant = get_dependant(path=path, call=self.endpoint)
+         self.app = websocket_session(
+             get_websocket_app(
+@@ -318,7 +318,10 @@ class APIRouter(routing.Router):
+         self.dependency_overrides_provider = dependency_overrides_provider
+         self.route_class = route_class
+ 
+-    def add_api_websocket_route(
+-        self, path: str, endpoint: Callable, name: str = None
+-    ) -> None:
+-        route = APIWebSocketRoute(path, endpoint=endpoint, name=name)
++    def add_api_websocket_route(
++        self, path: str, endpoint: Callable, name: str = None
++    ) -> None:
++        route = APIWebSocketRoute(
++            path,
++            endpoint=endpoint,
++            name=name,
++            dependency_overrides_provider=self.dependency_overrides_provider,
++        )
+         self.routes.append(route)
+@@ -393,7 +396,12 @@ class APIRouter(routing.Router):
+             elif isinstance(route, APIWebSocketRoute):
+                 self.add_api_websocket_route(
+                     prefix + route.path,
+                     route.endpoint,
+                     name=route.name,
+                 )
+             elif isinstance(route, routing.Route):
+                 self.add_route(

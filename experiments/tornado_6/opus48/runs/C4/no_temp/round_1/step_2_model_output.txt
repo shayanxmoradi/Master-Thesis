@@ -1,0 +1,3 @@
+Let me see more of the file, particularly the IOLoop close/instance handling.
+
+{"action": "tool", "tool": "search_project", "arguments": {"query": "_ioloop_for_asyncio"}}

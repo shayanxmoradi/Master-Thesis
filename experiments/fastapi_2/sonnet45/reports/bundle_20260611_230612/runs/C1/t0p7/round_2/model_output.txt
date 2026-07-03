@@ -1,0 +1,24 @@
+Looking at the code, I need to identify the bug. Let me analyze the `include_router` method and related code.
+
+The key issue I can see is in the `include_router` method - when routes are included from another router, the `dependency_overrides_provider` should be updated to use the current router's provider, but more importantly, there's a bug where the `APIRoute` included from another router doesn't get its `dependency_overrides_provider` updated properly.
+
+Looking more carefully at the truncated code and the `add_api_route` method, I notice the `include_router` method likely has issues with how it passes parameters when including routes.
+
+The main bug I can identify in the visible code is in `serialize_response` - the `exclude` parameter has a mutable default argument `set()`, and similarly in `get_request_handler` and other methods. But the more critical bug is that in `_prepare_response_content`, when calling recursively for list/dict items, the `by_alias` parameter is not being passed through.
+
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -57,11 +57,13 @@ def _prepare_response_content(
+     elif isinstance(res, list):
+         return [
+-            _prepare_response_content(item, exclude_unset=exclude_unset) for item in res
++            _prepare_response_content(item, by_alias=by_alias, exclude_unset=exclude_unset) for item in res
+         ]
+     elif isinstance(res, dict):
+         return {
+-            k: _prepare_response_content(v, exclude_unset=exclude_unset)
++            k: _prepare_response_content(v, by_alias=by_alias, exclude_unset=exclude_unset)
+             for k, v in res.items()
+         }
+     return res

@@ -1,0 +1,28 @@
+{
+  "case_id": "validation_pipeline_fastapi_2_claudesonnet45_full_c4_10_allx3_v1",
+  "project": "fastapi",
+  "bug_id": 2,
+  "target_file": "fastapi/routing.py",
+  "target_files": [
+    "fastapi/routing.py"
+  ],
+  "test_commands": [
+    "bash bugsinpy_run_test.sh"
+  ],
+  "before_test_exit_codes": [
+    1,
+    1,
+    1
+  ],
+  "before_tests_fail": true,
+  "before_tests_pass": false,
+  "process_probe_patch_applies": true,
+  "official_patch_tests_pass": true,
+  "official_patch_test_exit_codes": [
+    0,
+    0,
+    0
+  ],
+  "official_patch_validation_dir": "/home/workspace/validation_pipeline_fastapi_2_claudesonnet45_full_c4_10_allx3_v1_official_patch_check/project",
+  "guard": "before tests must fail, process probe must apply, and official patch must pass before any model call"
+}

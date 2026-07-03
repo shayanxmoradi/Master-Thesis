@@ -1,0 +1,104 @@
+CASE_ID=validation_pipeline_black4_claudesonnet45_simple_v1
+CONDITION=C3
+TEMPERATURE_LABEL=base
+ROUND=2
+MODEL_REQUESTED=claude-sonnet-4-5-20250929
+VALIDATION_DIR=/home/workspace/validation_pipeline_black4_claudesonnet45_simple_v1_claudesonnet4520250929_C3_base_r2/project
+PATCH_ORIGINAL=validation_pipeline_black4_claudesonnet45_simple_v1_C3_base_round2_patch.diff
+PATCH_NORMALIZED=normalized_patch.diff
+MANUAL_EDIT=none
+NORMALIZATION=deterministic_format_and_reanchor
+----- PATCH_FORMAT_REPORT -----
+{
+  "changed": false,
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "black.py"
+  ],
+  "hunks": 1,
+  "reanchoring": {
+    "changed": false,
+    "hunks_checked": 1,
+    "hunks_reanchored": 0,
+    "warnings": [
+      "read_or_match_failed:black.py:TypeError",
+      "no_anchor_match:black.py:@@ -2866,6 +2866,9 @@ class EmptyLineTracker:"
+    ]
+  }
+}
+----- ORIGINAL_PATCH_HEAD -----
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -2866,6 +2866,9 @@ class EmptyLineTracker:
+         if a preceding empty line.
+         """
+         if isinstance(current_line.leaves[0], Leaf):
++            # Don't insert empty lines before the first line in the file.
++            if self.previous_line is None:
++                return 0, 0
+             # Consume the first leaf's extra newlines.
+             first_leaf = current_line.leaves[0]
+             before = first_leaf.prefix.count("\n")
+
+----- NORMALIZED_PATCH_HEAD -----
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -2866,6 +2866,9 @@ class EmptyLineTracker:
+         if a preceding empty line.
+         """
+         if isinstance(current_line.leaves[0], Leaf):
++            # Don't insert empty lines before the first line in the file.
++            if self.previous_line is None:
++                return 0, 0
+             # Consume the first leaf's extra newlines.
+             first_leaf = current_line.leaves[0]
+             before = first_leaf.prefix.count("\n")
+
+----- PATCH_HEAD_END -----
+----- BEFORE_TESTS -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+TEST_COMMAND_0=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_black4_selected.py", line 9, in <module>
+    assert before == 0, "Black inserted empty lines before the first line"
+AssertionError: Black inserted empty lines before the first line
+TEST_EXIT_CODE_0=1
+TEST_COMMAND_1=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_black4_selected.py", line 9, in <module>
+    assert before == 0, "Black inserted empty lines before the first line"
+AssertionError: Black inserted empty lines before the first line
+TEST_EXIT_CODE_1=1
+TEST_COMMAND_2=bash bugsinpy_run_test.sh
+Traceback (most recent call last):
+  File "/tmp/test_black4_selected.py", line 9, in <module>
+    assert before == 0, "Black inserted empty lines before the first line"
+AssertionError: Black inserted empty lines before the first line
+TEST_EXIT_CODE_2=1
+
+EXIT_CODE=0
+
+----- APPLY_CHECK_AND_APPLY -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: patch failed: black.py:2866
+error: black.py: patch does not apply
+
+EXIT_CODE=1
+
+----- CHECK_P0 -----
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+error: a/black.py: No such file or directory
+
+EXIT_CODE=1
+
+----- AFTER_TESTS -----
+AFTER_TESTS_NOT_RUN
+APPLY_MODE=none
+APPLY_EXIT_CODE=1
+VALIDATION_STATUS=failed
+FAILURE_TYPE=patch_not_applicable
+BEFORE_TESTS_FAIL=True
+PATCH_HAS_REAL_CODE_CHANGE=True

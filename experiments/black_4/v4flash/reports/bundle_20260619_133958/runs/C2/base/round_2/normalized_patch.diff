@@ -1,0 +1,22 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -500,5 +500,5 @@ class EmptyLineTracker:
+     def __init__(self, is_pyi: bool = False) -> None:
+-        self.previous_line = Line()
++        self.previous_line = None
+         self.previous_after = 0
+         self.previous_defs: List[int] = []
+         self.is_pyi = is_pyi
+@@ -520,8 +520,10 @@ class EmptyLineTracker:
+         is_decorator = current_line.is_decorator
+         if is_decorator or current_line.is_def or current_line.is_class:
+             if not is_decorator:
+                 self.previous_defs.append(depth)
+-            if self.previous_line.is_decorator:
++            if self.previous_line is None:
++                before = 0
++            elif self.previous_line.is_decorator:
+                 before = 0
+             else:
+                 before = 1 if is_decorator else 2

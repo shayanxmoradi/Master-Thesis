@@ -1,0 +1,252 @@
+Let me look at the test file more carefully to understand what's being tested.
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'cors\|CORS\|allowed_origins\|allow_credentials\|exposed_headers\|allow_any\|allow_null' test/server_test.py | head -80"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+97:        get_config().set('cors', 'enabled', 'true')
+100:        get_config().set('cors', 'allow_any_origin', 'true')
+101:        self._allow_any_cors = luigi.server.cors()
+103:        get_config().set('cors', 'allow_null_origin', 'true')
+104:        self._allow_null_cors = luigi.server.cors()
+106:        get_config().set('cors', 'allowed_origins', '["http://example.com", "http://example.net"]')
+107:        self._allowed_origins_cors = luigi.server.cors()
+109:        get_config().set('cors', 'allow_credentials', 'true')
+110:        self._allow_credentials_cors = luigi.server.cors()
+112:        get_config().set('cors', 'exposed_headers', 'X-Accel-Redirect')
+113:        self._exposed_headers_cors = luigi.server.cors()
+114:        get_config().set('cors', 'allow_any_origin', 'false')
+115:        self._exposed_headers_no_any_origin_cors = luigi.server.cors()
+116:        get_config().set('cors', 'exposed_headers', '')
+117:        self._default_set_cors = luigi.server.cors()
+
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'def test_cors\|_handle_cors\|_set_other\|allow_credentials\|exposed_headers' test/server_test.py | head -50"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+150:    def test_cors_allow_credentials(self):
+150:        def test_cors_allow_credentials(self):
+155:        get_config().set('cors', 'allow_credentials', 'true')
+155:        get_config().set('cors', 'allow_credentials', 'true')
+156:        r = luigi.server.cors()
+156:        r = luigi.server.cors()
+157:        r._set_other_cors_headers = mock.Mock()
+157:        r._set_other_cors_headers = mock.Mock()
+158:        r._handle_cors_preflight()
+158:        r._handle_cors_preflight()
+
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '90,250p' test/server_test.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+90:    def setUp(self):
+90:    def setUp(self):
+91:        super(ServerTest, self).setUp()
+91:        super(ServerTest, self).setUp()
+92:        get_config().remove_section('cors')
+92:        get_config().remove_section('cors')
+93:        self._default_cors = luigi.server.cors()
+93:        self._default_cors = luigi.server.cors()
+94:        
+94:        
+95:        get_config().set('cors', 'enabled', 'true')
+95:        get_config().set('cors', 'enabled', 'true')
+96:        self._enabled_cors = luigi.server.cors()
+96:        self._enabled_cors = luigi.server.cors()
+97:        
+97:        
+98:        get_config().set('cors', 'allow_any_origin', 'true')
+98:        get_config().set('cors', 'allow_any_origin', 'true')
+99:        self._allow_any_cors = luigi.server.cors()
+99:        self._allow_any_cors = luigi.server.cors()
+100:        
+100:        
+101:        get_config().set('cors', 'allow_null_origin', 'true')
+101:        get_config().set('cors', 'allow_null_origin', 'true')
+102:        self._allow_null_cors = luigi.server.cors()
+102:        self._allow_null_cors = luigi.server.cors()
+103:        
+103:        
+104:        get_config().set('cors', 'allowed_origins', '["http://example.com", "http://example.net"]')
+104:        get_config().set('cors', 'allowed_origins', '["http://example.com", "http://example.net"]')
+105:        self._allowed_origins_cors = luigi.server.cors()
+105:        self._allowed_origins_cors = luigi.server.cors()
+106:        
+106:        
+107:        get_config().set('cors', 'allow_credentials', 'true')
+107:        get_config().set('cors', 'allow_credentials', 'true')
+108:        self._allow_credentials_cors = luigi.server.cors()
+108:        self._allow_credentials_cors = luigi.server.cors()
+109:        
+109:        
+110:        get_config().set('cors', 'exposed_headers', 'X-Accel-Redirect')
+110:        get_config().set('cors', 'exposed_headers', 'X-Accel-Redirect')
+111:        self._exposed_headers_cors = luigi.server.cors()
+111:        self._exposed_headers_cors = luigi.server.cors()
+112:        
+112:        
+113:        get_config().set('cors', 'allow_any_origin', 'false')
+113:        get_config().set('cors', 'allow_any_origin', 'false')
+114:        self._exposed_headers_no_any_origin_cors = luigi.server.cors()
+114:        self._exposed_headers_no_any_origin_cors = luigi.server.cors()
+115:        
+115:        
+116:        get_config().set('cors', 'exposed_headers', '')
+116:        get_config().set('cors', 'exposed_headers', '')
+117:        self._default_set_cors = luigi.server.cors()
+117:        self._default_set_cors = luigi.server.cors()
+118:        
+118:        
+119:    def test_200_ok(self):
+119:    def test_200_ok(self):
+120:        response = self.fetch('/api/greet')
+120:        response = self.fetch('/api/greet')
+121:        self.assertEqual(response.code, 404)
+121:        self.assertEqual(response.code, 404)
+122:        
+122:        
+123:    def test_api_404(self):
+123:        def test_api_404(self):
+124:        response = self.fetch('/api/greet')
+124:        response = self.fetch('/api/greet')
+125:        self.assertEqual(response.code, 404)
+125:        self.assertEqual(response.code, 404)
+126:        
+126:        
+127:    def test_ping(self):
+127:    def test_ping(self):
+128:        response = self.fetch('/api/ping')
+128:        response = self.fetch('/api/ping')
+129:        self.assertEqual(response.code, 200)
+129:        self.assertEqual(response.code, 200)
+130:        
+130:        
+131:    def test_cors_disabled(self):
+131:    def test_cors_disabled(self):
+132:        self.assertEqual(self._default_cors.enabled, False)
+132:        self.assertEqual(self._default_cors.enabled, False)
+133:        
+133:        
+134:    def test_cors_default_enabled(self):
+134:    def test_cors_default_enabled(self):
+135:        self.assertEqual(self._enabled_cors.enabled, True)
+135:        self.assertEqual(self._enabled_cors.enabled, True)
+136:        
+136:        
+137:    def test_cors_allow_any_origin(self):
+137:    def test_cors_allow_any_origin(self):
+138:        self.assertEqual(self._allow_any_cors.allow_any_origin, True)
+138:        self.assertEqual(self._allow_any_cors.allow_any_origin, True)
+139:        
+139:        
+140:    def test_cors_allowed_origins(self):
+140:    def test_cors_allowed_origins(self):
+141:        self.assertEqual(self._allowed_origins_cors.allowed_origins, {'http://example.com', 'http://example.net'})
+141:        self.assertEqual(self._allowed_origins_cors.allowed_origins, {'http://example.com', 'http://example.net'})
+142:        
+142:        
+143:    def test_cors_allow_null_origin(self):
+143:        def test_cors_allow_null_origin(self):
+144:        self.assertEqual(self._allow_null_cors.allow_null_origin, True)
+144:        self.assertEqual(self._allow_null_cors.allow_null_origin, True)
+145:        
+145:        
+146:    def test_cors_allow_credentials(self):
+146:        def test_cors_allow_credentials(self):
+147:        self.assertEqual(self._allow_credentials_cors.allow_credentials, True)
+147:        self.assertEqual(self._allow_credentials_cors.allow_credentials, True)
+148:        
+148:        
+149:    def test_cors_exposed_headers(self):
+149:    def test_cors_exposed_headers(self):
+150:        self.assertEqual(self._exposed_headers_cors.exposed_headers, 'X-Accel-Redirect')
+150:        self.assertEqual(self._exposed_headers_cors.exposed_headers, 'X-Accel-Redirect')
+151:        
+151:        
+152:    def test_cors_preflight_allow_credentials(self):
+152:    def test_cors_preflight_allow_credentials(self):
+153:        handler = mock.MagicMock()
+153:        handler = mock.MagicMock()
+154:        handler.request.headers.get.return_value = 'http://example.com'
+154:        handler.request.headers.get.return_value = 'http://example.com'
+155:        luigi.server.RPCHandler._handle_cors_preflight(handler, self._allow_credentials_cors)
+155:        luigi.server.RPCHandler._handle_cors_preflight(handler, self._allow_credentials_cors)
+156:        handler._set_other_cors_headers.assert_called()
+155:        luigi.server.RPCHandler._handle_cors_preflight(handler, self._allow_credentials_cors)
+156:        handler._set_other_cors_headers.assert_called()
+157:        
+157:        
+158:    def test_cors_preflight_exposed_headers(self):
+158:    def test_cors_preflight_exposed_headers(self):
+159:        handler = mock.MagicMock()
+159:        handler = mock.MagicMock()
+160:        handler.request.headers.get.return_value = 'http://example.com'
+160:        handler.request.headers.get.return_value = 'http://example.com'
+161:        luigi.server.RPCHandler._handle_cors_preflight(handler, self._exposed_headers_cors)
+161:        luigi.server.RPCHandler._handle_cors_preflight(handler, self._exposed_headers_cors)
+162:        handler._set_other_cors_headers.assert_called()
+162:        handler._set_other_cors_headers.assert_called()
+163:        
+163:        
+164:    def test_cors_preflight_no_exposed_headers_if_no_origin(self):
+164:    def test_cors_preflight_no_exposed_headers_if_no_origin(self):
+165:        handler = mock.MagicMock()
+165:        handler = mock.MagicMock()
+166:        handler.request.headers.get.return_value = 'http://example.com'
+166:        handler.request.headers.get.return_value = 'http://example.com'
+167:        luigi.server.RPCHandler._handle_cors_preflight(handler, self._exposed_headers_no_any_origin_cors)
+167:        luigi.server.RPCHandler._handle_cors_preflight(handler, self._exposed_headers_no_any_origin_cors)
+168:        handler._set_other_cors_headers.assert_not_called()
+168:        handler._set_other_cors_headers.assert_not_called()
+169:        
+169:        
+170:    def test_cors_actual_request_any_origin(self):
+170:    def test_cors_actual_request_any_origin(self):
+171:        handler = mock.MagicMock()
+171:        handler = mock.MagicMock()
+172:        handler.request.headers.get.return_value = 'http://example.com'
+172:        handler.request.headers.get.return_value = 'http://example.com'
+173:        luigi.server.RPCHandler._handle_cors(handler, self._allow_any_cors)
+173:        luigi.server.RPCHandler._handle_cors(handler, self._allow_any_cors)
+174:        handler.set_header.assert_called_once_with('Access-Control-Allow-Origin', '*')
+174:        handler.set_header.assert_called_once_with('Access-Control-Allow-Origin', '*')
+175:        
+175:        
+176:    def test_cors_actual_request_null_origin(self):
+176:    def test_cors_actual_request_null_origin(self):
+177:        handler = mock.MagicMock()
+177:        handler = mock.MagicMock()
+178:        handler.request.headers.get.return_value = 'null'
+178:        handler.request.headers.get.return_value = 'null'
+179:        luigi.server.RPCHandler._handle_cors(handler, self._allow_null_cors)
+179:        luigi.server.RPCHandler._handle_cors(handler, self._allow_null_cors)
+180:        handler.set_header.assert_called_once_with('Access-Control-Allow-Origin', 'null')
+180:        handler.set_header.assert_called_once_with('Access-Control-Allow-Origin', 'null')
+181:        
+181:        
+182:    def test_cors_actual_request_specific_origin(self):
+182:    def test_cors_actual_request_specific_origin(self):
+183:        handler = mock.MagicMock()
+183:        handler = mock.MagicMock()
+184:        handler.request.headers.get.return_value = 'http://example.com'
+184:        handler.request.headers.get.return_value = 'http://example.com'
+185:        luigi.server.RPCHandler._handle_cors(handler, self._allowed_origins_cors)
+185:        luigi.server.RPCHandler._handle_cors(handler, self._allowed_origins_cors)
+186:        handler.set_header.assert_any_call('Access-Control-Allow-Origin', 'http://example.com')
+186:        handler.set_header.assert_any_call('Access-Control-Allow-Origin', 'http://example.com')
+187:        
+187:        
+188:    def test_cors_actual_request_no_origin_header(self):
+188:    def test_cors_actual_request_no_origin_header(self):
+189:        handler = mock.MagicMock()
+189:        handler = mock.MagicMock()
+190:        handler.request.headers.get.return_value = None
+190:        handler.request.headers.get.return_value = None
+191:        luigi.server.RPCHandler._handle_cors(handler, self._allow_any_cors)
+191:        luigi.server.RPCHandler._handle_cors(handler, self._allow_any_cors)
+192:        handler.set_header.assert_not_called()
+192:        handler.set_header.assert_not_called()
+193:        
+193:        
+194

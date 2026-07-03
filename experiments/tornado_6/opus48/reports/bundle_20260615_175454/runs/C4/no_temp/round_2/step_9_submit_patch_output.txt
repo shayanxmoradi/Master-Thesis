@@ -1,0 +1,1 @@
+{"case_id": "validation_pipeline_tornado6_claudeopus48_complex_v1", "condition": "C4", "temperature_label": "no_temp", "round_id": 2, "model_requested": "claude-opus-4-8", "patch_file": "validation_pipeline_tornado6_claudeopus48_complex_v1_C4_no_temp_round2_patch.diff", "patch_bytes": 381, "manual_edit": "none"}

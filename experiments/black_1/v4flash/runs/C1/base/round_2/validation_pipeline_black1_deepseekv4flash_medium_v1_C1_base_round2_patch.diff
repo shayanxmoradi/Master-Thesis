@@ -1,0 +1,9 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -343,7 +343,7 @@
+         )
+     finally:
+-        shutdown(loop)
++        loop.close()
+         executor.shutdown()

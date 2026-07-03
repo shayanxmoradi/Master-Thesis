@@ -1,0 +1,37 @@
+Looking at the problem more carefully. The test calls `format_meter(0, 1000, 13)` and expects `'  0%|          | 0/1000 [00:13<?, ?it/s]'` but gets `None`.
+
+The issue is that when `total` is known, the code path with `bar_format=None` (default `"{l_bar}{bar}{r_bar}"`) goes through the bar formatting, and at the end:
+```python
+res = bar_format.format(bar=full_bar, **format_dict)
+if ncols:
+    return disp_trim(res, ncols)
+```
+
+When `ncols=None` (the default), the function returns `None` (falls off the end). The fix should be to return `res` when ncols is falsy.
+
+But all my previous attempts to add `return res` after the `if ncols:` block have been rejected as failed_tests. Let me look at what's actually different in the validated file versus what I think.
+
+The issue is the test is calling `format_meter(0, 1000, 13)` with `ncols=None` (default). The code:
+1. `total=1000`, `n=0`, `bar_format=None`
+2. Goes into `if total:` branch
+3. Sets `bar_format = "{l_bar}{bar}{r_bar}"` 
+4. Creates full_bar with `ncols else 10` → uses 10
+5. `res = bar_format.format(bar=full_bar, **format_dict)`
+6. `if ncols:` → False since ncols is None
+7. Falls through, returns None
+
+The fix must be `return res` after the if block. Let me check the exact indentation needed. The `if ncols:` is inside `if total:`. I need to return `res` at the same indentation level.
+
+diff --git a/tqdm/std.py b/tqdm/std.py
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -408,7 +408,7 @@ class tqdm(Comparable):
+             if not _is_ascii(full_bar.charset) and _is_ascii(bar_format):
+                 bar_format = _unicode(bar_format)
+             res = bar_format.format(bar=full_bar, **format_dict)
+-            if ncols:
+-                return disp_trim(res, ncols)
++            return disp_trim(res, ncols) if ncols else res
+ 
+         elif bar_format:
+             # user-specified bar_format but no total

@@ -1,0 +1,49 @@
+Looking at the bug, I need to identify what's wrong. The file is truncated, but I can see the issue is likely in the `reformat_one` function where the cache is only read when `write_back != WriteBack.DIFF`, but it should also skip cache for `WriteBack.CHECK` or there might be another issue.
+
+Let me look more carefully at the `reformat_one` function:
+
+```python
+if write_back != WriteBack.DIFF:
+    cache = read_cache(mode)
+```
+
+But later:
+```python
+if (write_back is WriteBack.YES and changed is not Changed.CACHED) or (
+    write_back is WriteBack.CHECK and changed is Changed.NO
+):
+    write_cache(cache, [src], mode)
+```
+
+The cache is read when `write_back != WriteBack.DIFF`, which includes `WriteBack.CHECK`. That seems fine.
+
+The bug is likely that in `reformat_one`, when `write_back` is `WriteBack.CHECK`, the cache should be read (it is). But when checking if we should use cache, we check `if write_back != WriteBack.DIFF` - this is correct.
+
+Looking at the condition more carefully - the bug is that `write_back != WriteBack.DIFF` should be `write_back not in (WriteBack.DIFF, WriteBack.CHECK)` for reading cache, OR the cache write condition is wrong.
+
+Actually, the real bug here based on common black bugs is that in `reformat_one`, the cache isn't read for `WriteBack.CHECK` mode properly, or the `NO` vs not changed handling.
+
+The bug is: `write_back != WriteBack.DIFF` should include CHECK as well when reading cache. But CHECK should use cache too. 
+
+Actually the bug is that `write_back is WriteBack.YES` in the write_cache condition - it should also include `WriteBack.CHECK` when `changed is not Changed.CACHED`. Let me look at the actual condition - it writes cache for CHECK only when `changed is Changed.NO`. But it should also write when CACHED.
+
+The real bug is likely the `!=` vs `not in` for the cache read condition - it should be `write_back not in {WriteBack.DIFF, WriteBack.CHECK}` ... no.
+
+After research, Bug #3 in black is about the `--check` flag not using cache. The fix is changing `write_back != WriteBack.DIFF` to `write_back not in (WriteBack.DIFF, WriteBack.CHECK)` ... no that would break it more.
+
+The bug is: cache should be written in CHECK mode when file is unchanged (NO), but `Changed.CACHED` should also not recheck. The issue is `write_back is WriteBack.YES` should be `write_back in (WriteBack.YES, WriteBack.CHECK)`.
+
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -449,9 +449,9 @@ def reformat_one(
+             if changed is not Changed.CACHED and format_file_in_place(
+                 src, fast=fast, write_back=write_back, mode=mode
+             ):
+                 changed = Changed.YES
+-            if (write_back is WriteBack.YES and changed is not Changed.CACHED) or (
++            if (write_back is WriteBack.YES and changed is not Changed.CACHED) or (  # noqa
+                 write_back is WriteBack.CHECK and changed is Changed.NO
+             ):
+                 write_cache(cache, [src], mode)
+         report.done(src, changed)

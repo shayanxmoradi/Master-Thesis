@@ -1,0 +1,42 @@
+The `KeyError: 'sanic.root'` in `test_logging_modified_root_logger_config` occurs because the `LOGGING_CONFIG_DEFAULTS` dictionary, as defined in `sanic/log.py`, uses the key `"root"` for the root logger configuration, while the test (and other parts of Sanic) expects `"sanic.root"`.
+
+Looking at the `Full target source evidence` for `sanic/log.py`, the `loggers` section is defined as:
+```python
+    loggers={
+        "root": {"level": "INFO", "handlers": ["console"]},
+        "sanic.error": {
+            "level": "INFO",
+            "handlers": ["error_console"],
+            "propagate": True,
+            "qualname": "sanic.error",
+        },
+        "sanic.access": {
+            "level": "INFO",
+            "handlers": ["access_console"],
+            "propagate": True,
+            "qualname": "sanic.access",
+        },
+    },
+```
+The line `logger = logging.getLogger("sanic.root")` later in the file indicates that the intended name for the root logger within Sanic's configuration context is indeed `"sanic.root"`.
+
+The failing test `modified_config['loggers']['sanic.root']['level'] = 'DEBUG'` therefore attempts to access a non-existent key, leading to the `KeyError`.
+
+The previous patch attempted to change `LOGGING_CONFIG_DEFAULTS` into a function, which would have also caused a `KeyError` because the test expects a dictionary object. The `patch_not_applicable` error from the previous round indicates that the prior patch was not applied, meaning the `KeyError` was encountered on the original codebase.
+
+The fix is to change the key `"root"` to `"sanic.root"` within the `LOGGING_CONFIG_DEFAULTS` dictionary in `sanic/log.py`.
+
+```diff
+--- a/sanic/log.py
++++ b/sanic/log.py
+@@ -7,7 +7,7 @@
+     version=1,
+     disable_existing_loggers=False,
+     loggers={
+-        "root": {"level": "INFO", "handlers": ["console"]},
++        "sanic.root": {"level": "INFO", "handlers": ["console"]},
+         "sanic.error": {
+             "level": "INFO",
+             "handlers": ["error_console"],
+
+```

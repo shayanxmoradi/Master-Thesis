@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "run_safe_command",
+  "arguments": {
+    "command": "cd /home/workspace && python -c \"from tqdm import tqdm; print(repr(tqdm.format_meter(0,1000,13)))\""
+  }
+}

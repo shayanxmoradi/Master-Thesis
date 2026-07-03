@@ -1,0 +1,74 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+2523:def _match_one(filter_part, dct):
+2524-    COMPARISON_OPERATORS = {
+2525-        '<': operator.lt,
+2526-        '<=': operator.le,
+2527-        '>': operator.gt,
+2528-        '>=': operator.ge,
+2529-        '=': operator.eq,
+2530-        '!=': operator.ne,
+2531-    }
+2532-    operator_rex = re.compile(r'''(?x)\s*
+2533-        (?P<key>[a-z_]+)
+2534-        \s*(?P<op>%s)(?P<none_inclusive>\s*\?)?\s*
+2535-        (?:
+2536-            (?P<intval>[0-9.]+(?:[kKmMgGtTpPeEzZyY]i?[Bb]?)?)|
+2537-            (?P<quote>["\'])(?P<quotedstrval>(?:\\.|(?!(?P=quote)|\\).)+?)(?P=quote)|
+2538-            (?P<strval>(?![0-9.])[a-z0-9A-Z]*)
+2539-        )
+2540-        \s*$
+2541-        ''' % '|'.join(map(re.escape, COMPARISON_OPERATORS.keys())))
+2542-    m = operator_rex.search(filter_part)
+2543-    if m:
+2544-        op = COMPARISON_OPERATORS[m.group('op')]
+2545-        actual_value = dct.get(m.group('key'))
+2546-        if (m.group('quotedstrval') is not None or
+2547-            m.group('strval') is not None or
+2548-            # If the original field is a string and matching comparisonvalue is
+2549-            # a number we should respect the origin of the original field
+2550-            # and process comparison value as a string (see
+2551-            # https://github.com/rg3/youtube-dl/issues/11082).
+2552-            actual_value is not None and m.group('intval') is not None and
+2553-                isinstance(actual_value, compat_str)):
+2554-            if m.group('op') not in ('=', '!='):
+2555-                raise ValueError(
+2556-                    'Operator %s does not support string values!' % m.group('op'))
+2557-            comparison_value = m.group('quotedstrval') or m.group('strval') or m.group('intval')
+2558-            quote = m.group('quote')
+2559-            if quote is not None:
+2560-                comparison_value = comparison_value.replace(r'\%s' % quote, quote)
+2561-        else:
+2562-            try:
+2563-                comparison_value = int(m.group('intval'))
+2564-            except ValueError:
+2565-                comparison_value = parse_filesize(m.group('intval'))
+2566-                if comparison_value is None:
+2567-                    comparison_value = parse_filesize(m.group('intval') + 'B')
+2568-                if comparison_value is None:
+2569-                    raise ValueError(
+2570-                        'Invalid integer value %r in filter part %r' % (
+2571-                            m.group('intval'), filter_part))
+2572-        if actual_value is None:
+2573-            return m.group('none_inclusive')
+2574-        return op(actual_value, comparison_value)
+2575-
+2576-    UNARY_OPERATORS = {
+2577-        '': lambda v: v is not None,
+2578-        '!': lambda v: v is None,
+2579-    }
+2580-    operator_rex = re.compile(r'''(?x)\s*
+2581-        (?P<op>%s)\s*(?P<key>[a-z_]+)
+2582-        \s*$
+2583-        ''' % '|'.join(map(re.escape, UNARY_OPERATORS.keys())))
+2584-    m = operator_rex.search(filter_part)
+2585-    if m:
+2586-        op = UNARY_OPERATORS[m.group('op')]
+2587-        actual_value = dct.get(m.group('key'))
+2588-        return op(actual_value)
+2589-
+2590-    raise ValueError('Invalid filter part %r' % filter_part)
+2591-
+2592-
+2593-def match_str(filter_str, dct):
+
+EXIT_CODE=0

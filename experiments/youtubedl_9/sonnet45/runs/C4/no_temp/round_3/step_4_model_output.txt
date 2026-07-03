@@ -1,0 +1,266 @@
+Let me read more of the YoutubeDL.py file to find the format selection logic.
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"grep -n 'build_format_selector\|formats_info\|format_spec\|def select_format\|def build_format' youtube_dl/YoutubeDL.py | head -50"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+1022:    def build_format_selector(self, format_spec):
+1023:        """ Defines and returns a function that takes a single video info dict and returns the selected format.
+1024:        The format specification is a string in the form of ...
+1025:        The format specification is a string in the form of 'FORMAT1[+FORMAT2][/FORMAT3]'
+1025:        where FORMAT is one of:
+1026:        where FORMAT is one of:
+1027:        - selector (quality|res|bitrate|...)
+1028:        - the string 'all'
+1029:        - an extension (mp4, flv, ...)
+1030:        - a quality value (eg, 240p)
+1031:        - the string 'bestvideo' for the best video-only format
+1032:        - the string 'bestaudio' for the best audio-only format
+1033:        - a combination (like 'best[height=720]')
+1034:        - the string 'mergeall' for merging all formats (Experimental)
+1035:        - a '+' separated list of formats to merge (Experimental)
+1036:        - '/' separated list of formats to merge (Experimental)
+1037:        """
+1038:        def syntax_error(note, start):
+1039:        def syntax_error(note, start):
+1040:        def syntax_error(note, start):
+1040:            return SyntaxError(note, ('<format_spec>', start[0], start[1], format_spec))
+1041:        def _parse_filter(tokens):
+1041:        def _parse_filter(tokens):
+1042:        def _parse_filter(tokens):
+1043:            filter_parts = []
+1044:            for type, string, start, _, _ in tokens:
+1044:            for type, string, start, _, _ in tokens:
+1044:            for type, string, start, _, _ in tokens:
+1045:                if type == tokenize.OP and string == ']':
+1045:                if type == tokenize.OP and string == ']':
+1046:                    return ''.join(filter_parts)
+1046:                    return ''.join(filter_parts)
+1047:                else:
+1047:                else:
+1048:                    filter_parts.append(string)
+1048:                    filter_parts.append(string)
+1049:        def _match_one(filter_part, dct):
+1049:        def _match_one(filter_part, dct):
+1050:        def _match_one(filter_part, dct):
+1051:            COMPARISON_OPERATORS = {
+1051:            COMPARISON_OPERATORS = {
+1051:            COMPARISON_OPERATORS = {
+1052:                '<': operator.lt,
+1052:                '<': operator.lt,
+1053:                '<=': operator.le,
+1053:                '<=': operator.le,
+1054:                '>': operator.gt,
+1054:                '>': operator.gt,
+1055:                '>=': operator.ge,
+1055:                '>=': operator.ge,
+1056:                '=': operator.eq,
+1056:                '=': operator.eq,
+1057:                '!=': operator.ne,
+1057:                '!=': operator.ne,
+1058:            }
+1058:            }
+1059:            operator_rex = re.compile(r'''(?x)\s*
+1059:            operator_rex = re.compile(r'''(?x)\s*
+1059:            operator_rex = re.compile(r'''(?x)\s*
+
+EXIT_CODE=0
+
+{"action":"tool","tool":"run_safe_command","arguments":{"command":"sed -n '1022,1300p' youtube_dl/YoutubeDL.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+1022:    def build_format_selector(self, format_spec):
+1023:        """ Defines and returns a function that takes a single video info dict and returns the selected format.
+1024:        The format specification is a string in the form of ...
+1025:        The format specification is a string in the form of 'FORMAT1[+FORMAT2][/FORMAT3]'
+1026:        where FORMAT is one of:
+1027:        - selector (quality|res|bitrate|...)
+1028:        - the string 'all'
+1029:        - an extension (mp4, flv, ...)
+1030:        - a quality value (eg, 240p)
+1031:        - the string 'bestvideo' for the best video-only format
+1032:        - the string 'bestaudio' for the best audio-only format
+1033:        - a combination (like 'best[height=720]')
+1034:        - the string 'mergeall' for merging all formats (Experimental)
+1035:        - a '+' separated list of formats to merge (Experimental)
+1036:        - '/' separated list of formats to merge (Experimental)
+1037:        """
+1038:        def syntax_error(note, start):
+1039:            return SyntaxError(note, ('<format_spec>', start[0], start[1], format_spec))
+1040:
+1041:        def _parse_filter(tokens):
+1042:            filter_parts = []
+1043:            for type, string, start, _, _ in tokens:
+1044:                if type == tokenize.OP and string == ']':
+1045:                    return ''.join(filter_parts)
+1046:                else:
+1047:                    filter_parts.append(string)
+1048:
+1049:        def _match_one(filter_part, dct):
+1050:            COMPARISON_OPERATORS = {
+1051:                '<': operator.lt,
+1052:                '<=': operator.le,
+1053:                '>': operator.gt,
+1054:                '>=': operator.ge,
+1055:                '=': operator.eq,
+1056:                '!=': operator.ne,
+1057:            }
+1058:            operator_rex = re.compile(r'''(?x)\s*
+1059:                (?P<key>[a-z_]+)
+1060:                \s*(?P<op>%s)(?P<none_inclusive>\s*\?)?\s*
+1061:                (?P<value>[0-9.]+(?:[kKmMgGtTpPeEzZyY]i?[Bb]?)?)
+1062:                \s*$
+1063:                ''' % '|'.join(map(re.escape, COMPARISON_OPERATORS.keys())))
+1064:            m = operator_rex.search(filter_part)
+1065:            if m:
+1066:                op = COMPARISON_OPERATORS[m.group('op')]
+1067:                if m.group('none_inclusive'):
+1068:                    comparison_value = m.group('value')
+1069:                else:
+1070:                    comparison_value = int(m.group('value'))
+1071:                actual_value = dct.get(m.group('key'))
+1072:                if actual_value is None:
+1073:                    return m.group('none_inclusive')
+1074:                return op(actual_value, comparison_value)
+1075:
+1076:            str_operator_rex = re.compile(r'''(?x)\s*
+1076:            str_operator_rex = re.compile(r'''(?x)\s*
+1077:                (?P<key>[a-z_]+)
+1077:                (?P<key>[a-z_]+)
+1078:                \s*(?P<op>%s)\s*(?P<value>.+)
+1078:                \s*(?P<op>%s)\s*(?P<value>.+)
+1079:                \s*$
+1079:                \s*$
+1080:                ''' % '|'.join(map(re.escape, {'=': operator.eq, '^=': operator.eq, '$=': operator.eq, '*=': operator.eq}.keys())))
+1080:                ''' % '|'.join(map(re.escape, {'=': operator.eq, '^=': operator.eq, '$=': operator.eq, '*=': operator.eq}.keys())))
+1081:            m = str_operator_rex.search(filter_part)
+1081:            m = str_operator_rex.search(filter_part)
+1082:            if m:
+1082:            if m:
+1083:                op = {'=': operator.eq, '^=': operator.eq, '$=': operator.eq, '*=': operator.eq}[m.group('op')]
+1083:                op = {'=': operator.eq, '^=': operator.eq, '$=': operator.eq, '*=': operator.eq}[m.group('op')]
+1084:                actual_value = dct.get(m.group('key'))
+1084:                actual_value = dct.get(m.group('key'))
+1085:                if actual_value is None:
+1085:                if actual_value is None:
+1086:                    return False
+1086:                    return False
+1087:                return op(actual_value, m.group('value'))
+1087:                return op(actual_value, m.group('value'))
+1088:
+1088:
+1089:            raise ValueError('Invalid filter part %r' % filter_part)
+1089:            raise ValueError('Invalid filter part %r' % filter_part)
+1090:
+1090:
+1091:        def _build_format_filter(filter_spec):
+1091:        def _build_format_filter(filter_spec):
+1092:            """ Returns a function that can be used to filter a dictionary of formats """
+1092:            """ Returns a function that can be used to filter a dictionary of formats """
+1093:            def _filter(f):
+1093:            def _filter(f):
+1094:                for filter_part in filter_spec.split('&'):
+1094:                    for filter_part in filter_spec.split('&'):
+1095:                    return _match_one(filter_part, f)
+1095:                    return _match_one(filter_part, f)
+1096:            return _filter
+1096:            return _filter
+1097:
+1097:
+1098:        def _build_format_filter(filter_spec):
+1099:            """ Returns a function that can be used to filter a dictionary of formats """
+1100:            def _filter(f):
+1101:                tests = filter_spec.split('&')
+1102:                for filter_part in tests:
+1103:                    if not _match_one(filter_part, f):
+1104:                        return False
+1104:                    return True
+1105:            return _filter
+1106:
+1107:        def _build_format_filter(filter_spec):
+1108:            """ Returns a function that can be used to filter a dictionary of formats """
+1109:            def _filter(f):
+1110:                tests = filter_spec.split('&')
+1111:                for filter_part in tests:
+1111:                for filter_part in tests:
+1112:                    if not _match_one(filter_part, f):
+1112:                    if not _match_one(filter_part, f):
+1113:                        return False
+1113:                        return False
+1114:                return True
+1114:                return True
+1115:            return _filter
+1115:            return _filter
+1116:
+1116:
+1117:        def _parse_format_selection(tokens, inside_merge=False, inside_choice=False, inside_group=False):
+1117:        def _parse_format_selection(tokens, inside_merge=False, inside_choice=False, inside_group=False):
+1118:            selectors = []
+1118:            selectors = []
+1119:            current_selector = None
+1119:            current_selector = None
+1120:            for type, string, start, _, _ in tokens:
+1120:            for type, string, start, _, _ in tokens:
+1121:                # BACKTRACK from the current state
+1121:                # BACKTRACK from the current state
+1122:                if type == tokenize.OP and string == ')':
+1122:                if type == tokenize.OP and string == ')':
+1123:                    if not inside_group:
+1123:                    if not inside_group:
+1124:                        # ')' is not the expected closing token for the current state,
+1124:                        # ')' is not the expected closing token for the current state,
+1125:                        # so return
+1125:                        # so return
+1126:                        tokens.restore_last_token()
+1126:                        tokens.restore_last_token()
+1127:                    break
+1127:                    break
+1128:                elif type == tokenize.OP and string == ',':
+1128:                elif type == tokenize.OP and string == ',':
+1129:                    if not inside_merge and not inside_group:
+1129:                    if not inside_merge and not inside_group:
+1130:                        tokens.restore_last_token()
+1130:                        tokens.restore_last_token()
+1131:                        break
+1131:                        break
+1132:                elif type == tokenize.OP and string == '/':
+1132:                elif type == tokenize.OP and string == '/':
+1133:                    if not inside_merge:
+1133:                    if not inside_merge:
+1134:                        tokens.restore_last_token()
+1134:                        tokens.restore_last_token()
+1135:                        break
+1135:                        break
+1136:                elif type == tokenize.OP and string == '+':
+1136:                elif type == tokenize.OP and string == '+':
+1137:                    # MERGE
+1137:                    # MERGE
+1138:                    video_selector = current_selector
+1138:                    video_selector = current_selector
+1139:                    audio_selector = _parse_format_selection(tokens, inside_merge=True, inside_choice=inside_choice, inside_group=inside_group)
+1139:                    audio_selector = _parse_format_selection(tokens, inside_merge=True, inside_choice=inside_choice, inside_group=inside_group)
+1140:                    current_selector = FormatSelector(MERGE, (video_selector, audio_selector), [])
+1140:                    current_selector = FormatSelector(MERGE, (video_selector, audio_selector), [])
+1141:                elif type == tokenize.ENDMARKER:
+1141:                elif type == tokenize.ENDMARKER:
+1142:                    break
+1142:                    break
+1143:                elif type == tokenize.NAME:
+1143:                elif type == tokenize.NAME:
+1144:                    current_selector = FormatSelector(SINGLE, string, [])
+1144:                    current_selector = FormatSelector(SINGLE, string, [])
+1145:                elif type == tokenize.OP and string == '(':
+1145:                elif type == tokenize.OP and string == '(':
+1146:                    group = _parse_format_selection(tokens, inside_group=True)
+1146:                    group = _parse_format_selection(tokens, inside_group=True)
+1147:                    current_selector = FormatSelector(GROUP, group, [])
+1147:                    current_selector = FormatSelector(GROUP, group, [])
+1148:                elif type == tokenize.OP and string == '[':
+1148:                elif type == tokenize.OP and string == '[':
+1149:                    if current_selector is None:
+1149:                    if current_selector is None:
+1150:                        raise syntax_error('Unexpected "[" encountered', start)
+1150:                        raise syntax_error('Unexpected "[" encountered', start)
+1151:                    filter_spec = _parse_filter(tokens)
+1151:                    filter_

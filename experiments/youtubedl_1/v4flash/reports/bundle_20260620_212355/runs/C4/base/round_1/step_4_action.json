@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py\n--- a/youtube_dl/utils.py\n+++ b/youtube_dl/utils.py\n@@ -608,6 +608,8 @@ def encodeFilename(s, for_subprocess=False):\n     \"\"\"\n     @param s The name of the file\n     \"\"\"\n+\n+    if not isinstance(s, compat_str):\n+        s = compat_str(s)\n \n     # Python 3 has a Unicode API\n     if sys.version_info >= (3, 0):\n@@ -1400,6 +1402,8 @@ def unescapeHTML(s):\n     if s is None:\n         return None\n \n+    if not isinstance(s, compat_str):\n+        s = compat_str(s)\n \n     return re.sub(\n         r'&([^&;]+;)', lambda m: _htmlentity_transform(m.group(1)), s)"
+  }
+}

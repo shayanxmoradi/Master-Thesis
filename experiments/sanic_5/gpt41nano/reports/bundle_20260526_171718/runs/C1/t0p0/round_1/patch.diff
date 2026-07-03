@@ -1,0 +1,9 @@
+diff --git a/sanic/log.py b/sanic/log.py
+--- a/sanic/log.py
++++ b/sanic/log.py
+@@ -19,7 +19,7 @@
+ 
+-logger = logging.getLogger("sanic.root")
++logger = logging.getLogger("sanic")
+ error_logger = logging.getLogger("sanic.error")
+ access_logger = logging.getLogger("sanic.access")

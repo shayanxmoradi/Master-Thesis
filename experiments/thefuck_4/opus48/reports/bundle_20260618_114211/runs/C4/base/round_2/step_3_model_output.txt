@@ -1,0 +1,121 @@
+Looking at the test, `test_get_aliases` expects `fish_config`, `funcsave`, `history` etc. but NOT `cd`, `grep`, `ls`, `man`. The functions output includes `fuck` which should be kept, and also includes things like `ll`. The aliases test expects `g: git` and `fish_key_reader`.
+
+The `_get_aliases` parses `alias fish_key_reader /usr/bin/fish_key_reader`. The fish alias format may differ. Let me check the test expectation - it expects values correctly parsed.
+
+The issue: modern fish `alias` output format is `alias name value` but newer fish uses `alias name 'value'` or `function name ... `. The test input is `alias fish_key_reader /usr/bin/fish_key_reader` and `alias g git`. The parsing `alias.replace('alias ', '', 1).split(' ', 1)` gives `('fish_key_reader', '/usr/bin/fish_key_reader')` and `('g', 'git')`. That works.
+
+Let me look at the `from_shell` test. `g` → `git`. `_expand_aliases` for `g`: binary `g` in aliases, `aliases['g']='git'` != 'g', so returns `command_script.replace('g','git',1)` = 'git'. OK.
+
+The functions output now contains entries like `fish_config`, but old test... Let me check what `_get_functions` does with the new output that includes `cd`, `grep`, `ls`, `man`. Those should be excluded as overridden. `overridden` default = `{'cd','grep','ls','man','open'}`. So `cd`, `grep`, `ls`, `man` excluded. Good - matches expected dict.
+
+Let me run the actual test to understand the failure.
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "cd /home/user && python -m pytest tests/shells/test_fish.py 2>&1 | tail -40"}}
+
+Tool result:
+ERROR: blocked command
+
+Let me check the `_get_aliases` cache decorator - it caches on config.fish but functions caches on two files. The real bug: the `alias` command in fish outputs `alias name value` but in newer fish it outputs `alias name 'value'` with function wrapping. But the test mock returns exactly that format.
+
+Let me look more carefully at `_get_aliases` - the loop splits on first space. For `alias g git` → name='g', value='git'. But the actual fish alias output in newer versions is `function g; git $argv; end` style. However test mocks it.
+
+Let me check the conftest fixtures.
+
+{"action": "tool", "tool": "read_project_file", "arguments": {"path": "tests/conftest.py"}}
+
+Tool result:
+ERROR: not an allowed path
+
+Let me re-examine. The test mock returns two `stdout.read()` side effects. `_get_functions` reads first, `_get_aliases` reads second. With `no_cache`, the cache is bypassed.
+
+The key issue might be in `_get_functions`: it splits functions and adds `fuck` itself. But the expected `get_aliases` result does NOT include `fuck`. Wait, it DOES: `'fuck': 'fuck'`. 
+
+But test expects no `cd`, `fish_key_reader` comes from aliases. The expected dict matches. So why fail?
+
+The real bug: newer fish `alias` output is `alias g 'git'` (quoted) OR fish version differences. Actually, let me reconsider — maybe `_get_aliases` needs to handle the fish `alias` output which actually looks like `alias g git` but fish wraps it. The mock is the *expected* new format. 
+
+Let me check: `alias.replace('alias ', '', 1)`. If a line doesn't contain `alias ` (empty line), split fails. But the mock has clean lines.
+
+The actual fix in thefuck history: `_get_aliases` was changed to use `functions` output and parse `alias` differently. Let me search git.
+
+{"action": "tool", "tool": "search_project", "arguments": {"pattern": "Popen.*fish.*alias"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./thefuck/shells/fish.py:23:provider/
+
+Let me reconsider the test expectation carefully. The functions mock output:
+```
+cd, fish_config, fuck, funced, funcsave, grep, history, ll, ls, man, math, popd, pushd, ruby
+```
+Overridden: `{cd, grep, ls, man, open}`. After filtering functions: `fish_config, fuck, funced, funcsave, history, ll, math, popd, pushd, ruby`.
+
+But expected `get_aliases` dict does NOT include `funced`! It includes: `fish_config, fuck, funced, funcsave, history, ll, math, popd, pushd, ruby` — wait yes `funced` IS in the expected dict. Let me recheck... Yes: `'funced': 'funced'`. Good.
+
+So functions result matches. Aliases add `g:git, fish_key_reader:...`. Final dict matches expected exactly.
+
+So `get_aliases` and `from_shell` should pass. The bug must be elsewhere. Let me focus on `test_app_alias`:
+- `assert 'TF_ALIAS=fuck PYTHONIOENCODING' in shell.app_alias('fuck')`
+
+Current code: `'env TF_SHELL=fish TF_ALIAS={0} PYTHONIOENCODING=utf-8'`. So `TF_ALIAS=fuck PYTHONIOENCODING=utf-8`. Contains `TF_ALIAS=fuck PYTHONIOENCODING`. OK.
+
+Let me check `test_get_history`:
+```
+'- cmd: ls', '  when: 1432613911'
+```
+`_script_from_history` returns `line.split('- cmd: ', 1)[1]` → 'ls'. Expected ['ls', 'rm']. OK.
+
+Hmm. Let me check `_get_history_line`: `'- cmd: {}\n   when: {}\n'`. test_put_to_history expects `'- cmd: ls\n   when: 1430707243\n'`. OK.
+
+Everything seems to match. The failure must be an import or syntax issue. Let me check the `from_shell`/`to_shell` methods exist in Generic. Actually the test uses `shell.from_shell` and `shell.to_shell` which come from Generic. Let me read generic.py — but it's not allowed. 
+
+The fish-specific override `_expand_aliases` — for `math "2 + 2"`, binary = `math`, in aliases, value `math` == `math`, so goes to elif → `fish -ic "math \"2 + 2\""`. Expected `fish -ic "math \"2 + 2\""`. OK.
+
+Let me look at what `no_memoize` and the `cache` decorator do. The `_get_functions` has `@cache(...)`. With `no_cache` fixture bypassing. But maybe the issue is `_get_aliases` not being properly parsed when fish outputs differently.
+
+Let me just run a Python check.
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "cd /home/user && ls"}}
+
+Tool result:
+ERROR: blocked command
+
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "ls"}}
+
+Tool result:
+ERROR: blocked command
+
+Commands are blocked. Let me reason from evidence. The test mocks the fish `alias` output as `alias g git`. But real-world fish version differences aside, the test is what matters.
+
+Let me reconsider `_get_aliases`. The expected result must include both `g` and `fish_key_reader`. The mock alias output line is split on `\n`:
+```
+alias fish_key_reader /usr/bin/fish_key_reader
+alias g git
+```
+Loop: line1 → replace 'alias ' → 'fish_key_reader /usr/bin/fish_key_reader' → split(' ',1) → ('fish_key_reader', '/usr/bin/fish_key_reader'). Good.
+
+But wait — in newer fish, `alias g git` outputs as `alias g 'git'`. But the mock is plain. So no issue.
+
+Now, `_get_functions` uses `functions` command. The newer fish `functions` lists functions one per line — matches mock. But it also may include the `fuck` alias function. The overridden set excludes default ones. 
+
+Everything seems correct in current code. So why does the test fail? Perhaps the `from_shell` for `g` → `git`. `_expand_aliases('g')`: binary='g', aliases['g']='git' != 'g', returns `'g'.replace('g','git',1)` = 'git'. Good. But for `grep` → `grep`: binary='grep' NOT in aliases (excluded as overridden function and not in alias list). Returns 'grep'. Expected 'grep'. Good.
+
+Wait — `from_shell` does more than `_expand_aliases`. Generic.from_shell likely calls `_expand_aliases` then `_clean_command`. Hmm.
+
+Let me check `from_shell('g')` more carefully. `_expand_aliases('g')` replaces 'g' → that replaces FIRST 'g' in 'g' = 'git'. OK but what if command is 'grep'? binary='grep', not in aliases. Good.
+
+I think the actual bug relates to the `alias` parsing failing when the fish alias output uses `function` format. The real thefuck fix (PR #698) changed `_get_aliases` to call `functions` and parse the alias from `functions name`. Let me check the actual format. The mock output `alias g git` is the NEW expected format the fix should produce/handle.
+
+Actually, re-reading: maybe the bug is the mock provides alias output in a format the buggy code can't handle. Let me look — buggy code does `alias.replace('alias ', '', 1).split(' ', 1)`. For `alias g git` works. The fix might need to call `fish -ic 'functions'` differently. But this all matches.
+
+Given uncertainty, let me look at the actual difference. The real bug in thefuck fish.py at this version: `_get_aliases` used a single space split that fails on quoted values, and the proper fix used a different alias command. Let me check the actual fix more carefully by examining `_expand_aliases` for the `g` case where value contains the binary.
+
+Given I cannot run tests, let me look at the real known bug: the `alias` value parsing. In fish, `alias g git` is stored, and `alias` command outputs `alias g git`. The current `split(' ', 1)` gives value `git`. But the real fish output is `alias g 'git'` — quoted. The fix strips quotes. But the test mock uses unquoted, so test expects unquoted handling.
+
+Let me re-examine the actual historical bug. The bug report likely: aliases not being read because fish changed `alias` to output `function`. Actually I'll check `_get_overridden_aliases` — the test for overridden passes a set including 'cut','git','sed'. Current code handles `.split(',')` and `.strip()`. The test cases include `'\ncut,\n\ngit,\tsed\r'`. Split on ',' → `['\ncut','\n\ngit','\tsed\r']`. strip each → 'cut','git','sed'. Default adds them. Result includes 'cd','cut','git','grep','ls','man','open','sed'. Matches! Good.
+
+Everything passes by my analysis. There must be a subtle bug. Let me re-read `_get_aliases` value parsing for the alias `g git`. Actually wait - in fish, `alias` (the function) DEFINES aliases. To LIST them you run `alias` with no args, OR `functions`. The mock for aliases is the `alias` listing. Current parse fine.
+
+Let me check the `functions` command - the function `fish_key_reader` is created BY the alias. So it would appear in BOTH `functions` output AND `alias` output. In the mock, functions output does NOT include `fish_key_reader` or `g`. Good, no conflict.
+
+Let me check `app_alias` history merge. test_app_alias_alter_history checks `'builtin history merge'`. Current: `'    builtin history merge ^ /dev/null\n'`.

@@ -1,0 +1,57 @@
+Let me look at the `maybe_empty_lines` method more carefully to find the bug related to "Black inserted empty lines before the first line".
+
+The issue is in the `maybe_empty_lines` method. When `before` is computed, it's reduced by `self.previous_after`. But when `_maybe_empty_lines_for_class_or_def` returns `(0, 0)` for the first line (when `previous_line is None`), the `maybe_empty_lines` wrapper does `before -= self.previous_after` which could result in negative values. But actually, the real bug is that `before` from `_maybe_empty_lines` could include the newlines from the first leaf's prefix even for the first line.
+
+Wait, let me re-read. When `_maybe_empty_lines_for_class_or_def` returns `(0, 0)` for the first line, `maybe_empty_lines` does `0 - self.previous_after` which is `0 - 0 = 0`. That seems fine.
+
+But what if the first line is NOT a decorator/def/class? The `before` would still include the count from `first_leaf.prefix.count("\n")`. For the very first line, `self.previous_line is None`, and the code doesn't have a special check to return `0` in `_maybe_empty_lines` for the first line.
+
+The fix should ensure that when `self.previous_line is None` (first line), we return `0` for `before`.
+{"action": "tool", "tool": "run_safe_command", "arguments": {"command": "sed -n '1488,1530p' black.py"}}
+
+Tool result:
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+    def _maybe_empty_lines(self, current_line: Line) -> Tuple[int, int]:
+        max_allowed = 1
+        if current_line.depth == 0:
+            max_allowed = 1 if self.is_pyi else 2
+        if current_line.leaves:
+            # Consume the first leaf's extra newlines.
+            first_leaf = current_line.leaves[0]
+            before = first_leaf.prefix.count("\n")
+            before = min(before, max_allowed)
+            first_leaf.prefix = ""
+        else:
+            before = 0
+        depth = current_line.depth
+        while self.previous_defs and self.previous_defs[-1] >= depth:
+            self.previous_defs.pop()
+            if self.is_pyi:
+                before = 0 if depth else 1
+            else:
+                before = 1 if depth else 2
+        if current_line.is_decorator or current_line.is_def or current_line.is_class:
+            return self._maybe_empty_lines_for_class_or_def(current_line, before)
+
+        if (
+            self.previous_line
+            and self.previous_line.is_import
+            and not current_line.is_import
+            and depth == self.previous_line.depth
+        ):
+            return (before or 1), 0
+
+        if (
+            self.previous_line
+            and self.previous_line.is_class
+            and current_line.is_triple_quoted_string
+        ):
+            return before, 1
+
+        return before, 0
+
+The bug is clear. In `_maybe_empty_lines`, when `self.previous_line is None` (first line), the `before` value is still computed from `first_leaf.prefix.count("\n")`, but the method doesn't return early with `0`. Only `_maybe_empty_lines_for_class_or_def` handles this case. For non-decorator/def/class first lines, `before` is returned as-is.
+
+The fix: add a check for `self.previous_line is None` to return `(0, 0)` early in `_maybe_empty_lines`, or set `before = 0` when `self.previous_line is None`.
+
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/black.py b/black.py\n--- a/black.py\n+++ b/black.py\n@@ -1496,6 +1496,9 @@ class EmptyLineTracker:\n         if current_line.leaves:\n             # Consume the first leaf's extra newlines.\n             first_leaf = current_line.leaves[0]\n             before = first_leaf.prefix.count(\"\\n\")\n             before = min(before, max_allowed)\n             first_leaf.prefix = \"\"\n         else:\n             before = 0\n+        if self.previous_line is None:\n+            return 0, 0\n+\n         depth = current_line.depth\n         while self.previous_defs and self.previous_defs[-1] >= depth:\n             self.previous_defs.pop()\n"}}

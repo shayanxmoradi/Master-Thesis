@@ -1,0 +1,19 @@
+The test expects `_get_overridden_aliases` to include the default `git`. Let me check: test expects `{'cd', 'cut', 'git', 'grep', 'ls', 'man', 'open', 'sed'}`. The override is `cut,git,sed`, so result = default + cut,git,sed. Default is `{'cd', 'grep', 'ls', 'man', 'open'}`. Adding cut, git, sed = `{'cd', 'cut', 'git', 'grep', 'ls', 'man', 'open', 'sed'}`. That matches.
+
+Now `get_aliases` test: aliases include `fuck` (which is removed in original thefuck since fuck function shouldn't appear). Wait test expects `fuck` to be present. So functions parsing is fine.
+
+But the `_get_functions` first read returns one big string split by `\n`. That works. The aliases read second time gets alias lines. The test expects both. That works too.
+
+Let me look at `test_from_shell`. `fuck` should become `fish -ic "fuck"`. Since `fuck` is in aliases mapped to itself, `_expand_aliases` returns the fish -ic form. Good.
+
+The issue: `_get_functions` caches with two args but the cache decorator. Let me think about the actual bug. The cache decorator key uses files. With `no_cache` fixture, it's bypassed.
+
+The likely bug: `_get_aliases` splits on `' '` but alias format `alias g git` - replace 'alias ' gives `g git`, split gives name=g value=git. Good.
+
+Let me reconsider. Maybe the bug is `value` for `fish_key_reader` - `alias fish_key_reader /usr/bin/fish_key_reader` → `fish_key_reader /usr/bin/fish_key_reader` → name, value correct.
+
+Let me check what actually differs. The current source looks correct. Maybe `_get_functions` should filter out `fuck`. But test expects fuck present. Let me run to understand—but I can't run.
+
+Let me look at `from_shell`/`to_shell` in generic.
+
+{"action": "tool", "tool": "read_project_file", "arguments": {"path": "thefuck/shells/generic.py"}}

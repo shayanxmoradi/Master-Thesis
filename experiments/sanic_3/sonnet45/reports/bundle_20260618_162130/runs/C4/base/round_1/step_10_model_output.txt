@@ -1,0 +1,80 @@
+Looking at the bug: the test expects `'http://example.com/hello'` but gets `'http:///example.com/hello'`. This means when `netloc` is not set and `external=True`, the host from the route is not being used as the netloc.
+
+Let me look at the url_for method more carefully from the evidence:
+
+The issue is at line 863-875 in `sanic/app.py`. When `netloc` is None and `external=True`, it gets `SERVER_NAME` from config. But when the route has a `host` parameter (like `host="example.com"`), that host should be used as the netloc for `_external=True`.
+
+Looking at the evidence:
+- `netloc = kwargs.pop("_server", None)` - line 863
+- `if netloc is None and external:` - line 864
+- `netloc = self.config.get("SERVER_NAME", "")` - line 865
+
+The bug is that when `netloc` is empty string (from `SERVER_NAME` not set) and the route has a host, it should use the route's host as netloc. The route object has host information.
+
+The fix should check if `netloc` is empty and `route` has a host, use that as netloc.
+
+```diff
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -861,6 +861,8 @@ class Sanic:
+         if netloc is None and external:
+             netloc = self.config.get("SERVER_NAME", "")
+ 
++        if not netloc and route.host:
++            netloc = route.host
++
+```
+
+But I need exact line numbers. Based on the source evidence, the url_for section shows:
+
+```
+        netloc = kwargs.pop("_server", Non
+...[truncated]
+```
+
+Let me construct the patch based on what I know:
+
+```diff
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -860,6 +860,9 @@ class Sanic:
+         netloc = kwargs.pop("_server", None)
+         if netloc is None and external:
+             netloc = self.config.get("SERVER_NAME", "")
++
++        if not netloc and route.host:
++            netloc = route.host
+ 
+             if ":" in netloc[:8]:
+```
+
+Wait, I need to be careful with the context. Let me create the patch:
+
+```diff
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -862,6 +862,9 @@ class Sanic:
+         netloc = kwargs.pop("_server", None)
+         if netloc is None and external:
+             netloc = self.config.get("SERVER_NAME", "")
++
++        if not netloc and route.host:
++            netloc = route.host
+ 
+             if ":" in netloc[:8]:
+```
+
+diff --git a/sanic/app.py b/sanic/app.py
+--- a/sanic/app.py
++++ b/sanic/app.py
+@@ -862,6 +862,10 @@ class Sanic:
+         netloc = kwargs.pop("_server", None)
+         if netloc is None and external:
+             netloc = self.config.get("SERVER_NAME", "")
++
++        if not netloc and route.host:
++            netloc = route.host
++
+             if ":" in netloc[:8]:
+                 scheme = netloc[:8].split(":", 1)[0]
+                 netloc = netloc.split("://", 1)[-1]

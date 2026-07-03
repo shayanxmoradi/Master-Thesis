@@ -1,0 +1,5 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+488:            if ncols:
+505:            if ncols:
+
+EXIT_CODE=0

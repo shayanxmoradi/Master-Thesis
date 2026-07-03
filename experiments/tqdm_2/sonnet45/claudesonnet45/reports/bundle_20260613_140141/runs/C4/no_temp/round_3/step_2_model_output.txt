@@ -1,0 +1,24 @@
+Looking at the failure, the test expects `'  0%|          | 0/1000 [00:13<?, ?it/s]'` but gets `None`. This means `format_meter` is returning `None` when `ncols` is not specified (None) and there's a `bar_format` or when `total` is set but `ncols` is None.
+
+The issue is clear: when `ncols` is None (falsy), the code only returns `disp_trim(res, ncols)` when `ncols` is truthy, but when `ncols` is None it falls through and returns `None`. The fix is to add `return res` after the `if ncols` block in both places.
+
+Let me check the test case more carefully - `'  0%|          | 0/1000 [00:13<?, ?it/s]'` - this is when rate is 0 (n=0, no rate), and ncols is not specified (None). The code needs to return `res` even when `ncols` is None.
+
+My previous patch was correct but got rejected. Let me look at the exact file content to make sure I have the right context.
+
+{"action":"tool","tool":"read_project_file","arguments":{"path":"tqdm/std.py"}}
+
+Wait, I already have the full source. Let me check lines around 486-500 more carefully in the truncated source.
+
+The issue is that the previous patch was rejected due to "failed_tests". Let me reconsider. The test at line 259 tests `format_meter` with `n=0, total=1000, elapsed=13`. With no rate (since n=0), `rate=None`, and `ncols` is probably None (default). 
+
+In the `total` branch, after computing `res`, we have:
+```python
+if ncols:
+    return disp_trim(res, ncols)
+```
+If `ncols` is None, nothing is returned → `None`.
+
+The fix is correct: add `return res`. But maybe there's another issue. Let me submit the patch again with cleaner formatting.
+
+{"action":"tool","tool":"submit_patch","arguments":{"patch_text":"diff --git a/tqdm/std.py b/tqdm/std.py\n--- a/tqdm/std.py\n+++ b/tqdm/std.py\n@@ -468,7 +468,8 @@ class tqdm(Comparable):\n             if not _is_ascii(full_bar.charset) and _is_ascii(bar_format):\n                 bar_format = _unicode(bar_format)\n             res = bar_format.format(bar=full_bar, **format_dict)\n-            if ncols:\n-                return disp_trim(res, ncols)\n+            if ncols:\n+                return disp_trim(res, ncols)\n+            return res\n \n         elif bar_format:\n             # user-specified bar_format but no total\n@@ -480,7 +481,8 @@ class tqdm(Comparable):\n             full_bar = Bar(\n                 0,\n                 max(1, ncols - disp_len(nobar))\n                 if ncols else 10,\n                 charset=Bar.BLANK)\n             res = bar_format.format(bar=full_bar, **format_dict)\n-            if ncols:\n-                return disp_trim(res, ncols)\n+            if ncols:\n+                return disp_trim(res, ncols)\n+            return res\n         else:\n             # no total: no progressbar, ETA, just progress stats\n             return ((prefix + ': ') if prefix else '') + \\\n"}}

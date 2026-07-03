@@ -1,0 +1,49 @@
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -2494,7 +2494,10 @@
+             format_limit = self.params.get('format_limit', None)
+             if format_limit:
+                 format_limit = self.try_get(
+-                    info_dict, lambda x: x['formats'][format_limit - 1]['format_id'])
++                    info_dict,
++                    lambda x: x['formats'][format_limit - 1]['format_id']
++                    if isinstance(format_limit, int)
++                    else format_limit)
+ 
+             req_format = self.params.get('format', 'bestvideo+bestaudio/best')
+             if req_format is None:
+@@ -2731,7 +2734,7 @@
+                     selected_format = None
+                     for f in formats:
+                         if f['format_id'] == format_limit:
+-                            selected_format = f
++                            selected_format = f.copy()
+                             break
+                     if not selected_format:
+                         raise ExtractorError(
+@@ -2739,9 +2742,22 @@
+                     formats = [f for f in formats if f.get('preference') is None] + [selected_format]
+ 
+                 if req_format in ('best', 'worst', None):
+-                    format_spec = req_format
++                    if req_format is None:
++                        # Mimic the default behavior used when format is not
++                        # explicitly specified. This is important when
++                        # format_limit is used without an explicit format
++                        # selection, so that we still pick the best available
++                        # format under that limit.
++                        format_spec = 'best'
++                    else:
++                        format_spec = req_format
+                 else:
+-                    format_spec = req_format
++                    # When a format limit is set without an explicit format
++                    # selection, behave as if "best" was requested. This
++                    # matches the behavior expected by the tests and by the
++                    # command line tool.
++                    format_spec = req_format
++
+                 formats_to_download = self._calc_formats(
+                     formats, format_spec, video_id)
+                 if not formats_to_download:

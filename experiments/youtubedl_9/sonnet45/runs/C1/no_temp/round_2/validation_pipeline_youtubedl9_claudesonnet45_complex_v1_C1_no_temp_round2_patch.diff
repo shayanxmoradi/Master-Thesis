@@ -1,0 +1,12 @@
+diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py
+--- a/youtube_dl/YoutubeDL.py
++++ b/youtube_dl/YoutubeDL.py
+@@ -726,7 +726,7 @@ class YoutubeDL(object):
+ 
+     def add_extra_info(self, info_dict, extra_info):
+         '''Set the keys from extra_info in info_dict, if they are missing'''
+-        for key, value in extra_info.items():
++        for key, value in list(extra_info.items()):
+             info_dict.setdefault(key, value)
+ 
+     def extract_info(self, url, download=True, ie_key=None, extra_info={},

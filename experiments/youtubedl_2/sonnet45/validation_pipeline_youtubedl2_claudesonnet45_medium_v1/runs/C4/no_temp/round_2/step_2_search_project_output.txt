@@ -1,0 +1,13 @@
+/root/.bashrc: line 1: unexpected EOF while looking for matching `"'
+./bugsinpy_run_test.sh:1:python -m unittest -q test.test_InfoExtractor.TestInfoExtractor.test_parse_mpd_formats
+./ChangeLog:477:+ [extractor/common] Add support for float durations in _parse_mpd_formats
+./test/test_InfoExtractor.py:492:    def test_parse_mpd_formats(self):
+./test/test_InfoExtractor.py:664:                formats = self.ie._parse_mpd_formats(
+./test/test_YoutubeDL.py:259:            # XXX: In real cases InfoExtractor._parse_mpd_formats() fills up 'acodec'
+./youtube_dl/extractor/common.py:1749:        return self._parse_mpd_formats(
+./youtube_dl/extractor/common.py:1753:    def _parse_mpd_formats(self, mpd_doc, mpd_id=None, mpd_base_url='', formats_dict={}, mpd_url=None):
+./youtube_dl/extractor/facebook.py:360:                formats.extend(self._parse_mpd_formats(
+./youtube_dl/extractor/generic.py:2177:                info_dict['formats'] = self._parse_mpd_formats(
+./youtube_dl/extractor/odnoklassniki.py:203:            formats.extend(self._parse_mpd_formats(
+
+EXIT_CODE=0

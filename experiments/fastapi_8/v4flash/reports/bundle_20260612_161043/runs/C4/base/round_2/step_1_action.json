@@ -1,0 +1,7 @@
+{
+  "action": "tool",
+  "tool": "submit_patch",
+  "arguments": {
+    "patch_text": "diff --git a/fastapi/routing.py b/fastapi/routing.py\n--- a/fastapi/routing.py\n+++ b/fastapi/routing.py\n@@ -90,7 +90,8 @@ def get_app(\n             response = response_class(\n                 content=response_data,\n                 status_code=status_code,\n                 background=background_tasks,\n             )\n-            response.headers.raw.extend(sub_response.headers.raw)\n-            if sub_response.status_code:\n-                response.status_code = sub_response.status_code\n+            if sub_response:\n+                response.headers.raw.extend(sub_response.headers.raw)\n+                if sub_response.status_code:\n+                    response.status_code = sub_response.status_code\n             return response"
+  }
+}
